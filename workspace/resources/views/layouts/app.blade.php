@@ -73,7 +73,7 @@
                 ],
             ],
             'hris' => [
-                'label' => 'HRIS', 'icon' => 'hris', 'url' => route('workspace.hris'), 'permission' => 'access_hris',
+                'label' => 'HRIS', 'icon' => 'hris', 'url' => (auth()->user()?->hasRole('super_admin') || auth()->user()?->can('access_hris')) ? route('workspace.hris') : route('workspace.hris.payroll'), 'permission' => 'access_hris',
                 'items' => [
                     ['label' => 'Ringkasan', 'url' => route('workspace.hris'), 'permission' => 'access_hris'],
                     ['label' => 'Biodata', 'url' => route('workspace.hris.biodata'), 'permission' => 'access_hris'],
@@ -86,6 +86,9 @@
                         ['label' => 'Ringkasan Lembur Karyawan', 'url' => route('workspace.hris.overtime-summary'), 'permission' => 'view_hris_overtime_summary'],
                         ['label' => 'Pengajuan Lembur', 'url' => route('workspace.hris.overtime'), 'permission' => 'view_any_overtime'],
                         ['label' => 'Hari Libur', 'url' => route('workspace.hris.holidays'), 'permission' => 'view_hris_holidays'],
+                    ]],
+                    ['label' => 'Keuangan', 'icon' => 'document', 'items' => [
+                        ['label' => 'Penggajian', 'url' => route('workspace.hris.payroll'), 'permission' => 'view_hris_payroll'],
                     ]],
                     ['label' => 'Manajemen Claim', 'icon' => 'document', 'items' => [
                         ['label' => 'Ringkasan Reimbursement', 'url' => route('workspace.hris.claims', ['view' => 'summary', 'type' => 'reimbursement']), 'active_key' => 'hris-claims-summary-reimbursement', 'permission' => 'view_hris_reimbursement_summary'],
@@ -126,6 +129,7 @@
         ];
         $canModulePermission = fn (?string $permission): bool => blank($permission)
             || auth()->user()?->hasRole('super_admin')
+            || ($permission === 'view_hris_payroll' && auth()->user()?->can('manage_hris_payroll'))
             || auth()->user()?->can($permission);
         foreach (array_keys($moduleDefinitions) as $moduleKey) {
             if ($moduleKey === 'settings') {
@@ -151,8 +155,9 @@
         $enabledModuleKeys = app(\App\Modules\Core\Application\Services\WorkspaceModuleRegistry::class)->enabledKeys();
         $moduleDefinitions = array_filter($moduleDefinitions, function (array $module, string $key) use ($enabledModuleKeys): bool {
             if ($key === 'settings') return auth()->user()?->hasRole('super_admin') || auth()->user()?->can('access_settings');
+            $canOpenHris = $key === 'hris' && auth()->user()?->hasAnyPermission(['view_hris_payroll', 'manage_hris_payroll']);
             return ($key === 'core' || in_array($key, $enabledModuleKeys, true))
-                && (auth()->user()?->hasRole('super_admin') || auth()->user()?->can($module['permission'] ?? ''));
+                && (auth()->user()?->hasRole('super_admin') || auth()->user()?->can($module['permission'] ?? '') || $canOpenHris);
         }, ARRAY_FILTER_USE_BOTH);
         $activeModule = collect(array_keys($moduleDefinitions))->first(fn ($module) => request()->is('workspace/'.$module.'*'));
         if (! $activeModule && request()->is('workspace/core/*') && isset($moduleDefinitions['settings'])) {
@@ -305,7 +310,7 @@
 
             <main class="workspace-main @if(!empty($wide)) workspace-main-wide @endif">
                 <div class="workspace-content">
-                    @if (session('status') && !request()->routeIs('workspace.account.settings', 'workspace.hris.claims.create', 'workspace.hris.claims.edit'))
+                    @if (session('status') && !request()->routeIs('workspace.account.settings', 'workspace.hris.claims.create', 'workspace.hris.claims.edit', 'workspace.hris.payroll.periods.show'))
                         <div class="alert alert-success workspace-alert" role="alert">{{ session('status') }}</div>
                     @endif
                     @if (session('error'))

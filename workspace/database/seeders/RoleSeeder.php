@@ -59,6 +59,8 @@ class RoleSeeder extends Seeder
             'view_hris_approvals',
             'view_hris_leave_summary',
             'view_hris_overtime_summary',
+            'view_hris_payroll',
+            'manage_hris_payroll',
             'view_hris_reimbursement_summary',
             'view_hris_cash_advance_summary',
             'print_hris_reimbursement',
@@ -94,7 +96,7 @@ class RoleSeeder extends Seeder
         $adminPermissions = Permission::whereNotIn('name', [
             'delete_user', 'view_email_queue', 'retry_queue_jobs',
             'print_hris_reimbursement', 'print_hris_cash_advance', 'print_hris_overtime', 'print_hris_leave',
-            'process_hris_payment',
+            'process_hris_payment', 'view_hris_payroll', 'manage_hris_payroll',
         ])->get();
         $admin->syncPermissions($adminPermissions);
 
@@ -109,6 +111,8 @@ class RoleSeeder extends Seeder
         $documentAdmin->syncPermissions($documentPermissions);
         $financeAdmin->syncPermissions($documentPermissions);
         $financeAdmin->givePermissionTo(Permission::firstOrCreate(['name' => 'process_hris_payment', 'guard_name' => 'web']));
+        $financeAdmin->givePermissionTo(Permission::whereIn('name', ['view_hris_payroll', 'manage_hris_payroll'])->get());
+        $financeAdmin->givePermissionTo(Permission::where('name', 'print_hris_overtime')->first());
         $financeReviewer->syncPermissions($documentPermissions->filter(fn ($permission) => str_starts_with($permission->name, 'view')));
         $documentAuditPermission = Permission::firstOrCreate(['name' => 'view_document_audit_trail', 'guard_name' => 'web']);
         $documentAdmin->givePermissionTo($documentAuditPermission);

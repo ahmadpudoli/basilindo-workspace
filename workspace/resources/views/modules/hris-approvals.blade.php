@@ -25,7 +25,7 @@
                                     @if ($section['type'] === 'leave')
                                         {{ $item->type === 'leave' ? 'Cuti' : 'Sakit' }} · {{ $item->date_list }}
                                     @elseif ($section['type'] === 'overtime')
-                                        {{ $item->work_date?->format('d/m/Y') }}
+                                        {{ $item->entries->count() }} rincian · {{ $item->entries->first()?->work_date?->format('d/m/Y') ?? '-' }}@if($item->entries->count() > 1) – {{ $item->entries->last()?->work_date?->format('d/m/Y') }}@endif
                                     @else
                                         {{ $item->type }}
                                     @endif

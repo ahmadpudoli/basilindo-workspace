@@ -5,6 +5,7 @@ namespace App\Modules\HRIS\Application\Services;
 use App\Http\Controllers\Controller;
 use App\Modules\HRIS\Domain\Models\Employee;
 use App\Modules\HRIS\Domain\Models\OvertimeRequest;
+use App\Modules\HRIS\Domain\Models\OvertimeRequestEntry;
 use App\Modules\HRIS\Domain\Models\HrisWorkflowApprover;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ class OvertimeController extends Controller
         $itemsQuery = OvertimeRequest::query()
             ->where(fn ($owner) => $owner->where('requester_user_id', $userId)->orWhereHas('employee', fn ($employee) => $employee->where('user_id', $userId)))
             ->where(fn ($query) => $query->where('status', '!=', 'draft')->orWhere('created_by', $userId))
-            ->with(['employee.organizationUnit', 'entries'])
+            ->with(['employee.organizationUnit', 'entries.payrollRecords.period'])
             ->when($request->filled('q'), fn ($query) => $query->where(fn ($nested) => $nested->where('request_number', 'ilike', '%'.trim($request->q).'%')->orWhereHas('employee', fn ($employee) => $employee->where('full_name', 'ilike', '%'.trim($request->q).'%'))))
             ->when($status !== [], fn ($query) => $query->whereIn('status', $status))
             ->whereHas('entries', fn ($entries) => $entries->whereDate('work_date', '>=', $dateFrom)->whereDate('work_date', '<=', $dateTo));
@@ -47,7 +48,11 @@ class OvertimeController extends Controller
             'rejected' => $summarizeStatuses(['rejected']),
             'draft' => $summarizeStatuses(['draft']),
         ];
-        $items = (clone $itemsQuery)->orderBy($sort, $direction)->paginate($perPage)->withQueryString();
+        $items = (clone $itemsQuery)
+            ->when($sort === 'work_date', fn ($query) => $query->orderBy(OvertimeRequestEntry::query()->select('work_date')->whereColumn('overtime_request_id', 'overtime_requests.id')->orderBy('work_date')->limit(1), $direction))
+            ->when($sort !== 'work_date', fn ($query) => $query->orderBy($sort, $direction))
+            ->paginate($perPage)->withQueryString();
+        $this->attachPayrollRecordingStatus($items->getCollection());
         return view('modules.hris-overtime-index', compact('items', 'perPage', 'sort', 'direction', 'status', 'dateFrom', 'dateTo', 'summary'));
     }
 
@@ -93,12 +98,14 @@ class OvertimeController extends Controller
             'employee.manager',
             'employee.organizationUnit',
             'entries',
+            'entries.payrollRecords.period',
             'approvalEvents.actor',
             'project.company',
             'project.clients',
             'opportunity.company',
             'opportunity.account',
         ]);
+        $this->attachPayrollRecordingStatus(collect([$overtimeRequest]));
         $referenceType = $overtimeRequest->work_reference_type
             ?: ($overtimeRequest->opportunity_id ? 'opportunity' : ($overtimeRequest->project_id ? 'project' : 'none'));
         $referenceProject = $referenceType === 'project' ? $overtimeRequest->project : null;
@@ -166,5 +173,24 @@ class OvertimeController extends Controller
         $opportunities = app(OvertimeWorkReferenceService::class)->availableOpportunities($employee, $request->user(), ignoreCompanyScope: true)->with(['account', 'contact'])->orderBy('name')->get();
         $hrApprovers = HrisWorkflowApprover::query()->with('user')->forWorkflow((int) $employee->company_id, 'leave_sick', 'hr')->get();
         return view('modules.hris-overtime-form', compact('employee', 'requestNumber', 'overtimeRequest', 'projects', 'opportunities', 'hrApprovers'));
+    }
+
+    private function attachPayrollRecordingStatus(\Illuminate\Support\Collection $requests): void
+    {
+        foreach ($requests as $overtimeRequest) {
+            if ($overtimeRequest->status !== 'approved') {
+                continue;
+            }
+
+            $records = $overtimeRequest->entries->flatMap(fn ($entry) => $entry->payrollRecords);
+            $recordedEntryIds = $records->pluck('overtime_request_entry_id')->unique();
+            $recordedCount = $recordedEntryIds->count();
+            $totalCount = $overtimeRequest->entries->count();
+            $overtimeRequest->setAttribute('payroll_recorded_count', $recordedCount);
+            $overtimeRequest->setAttribute('payroll_status_label', $recordedCount === 0
+                ? 'Belum dicatat'
+                : ($recordedCount >= $totalCount ? 'Sudah dicatat' : 'Sebagian dicatat'));
+            $overtimeRequest->setAttribute('payroll_period_names', $records->pluck('period.name')->filter()->unique()->values());
+        }
     }
 }

@@ -1,4 +1,6 @@
 # Feature Checklist
+- [x] Dropdown aksi tabel global tampil compact dan modern dengan ikon beraksen lembut, elevasi halus, serta dukungan reduced motion. (Requirement: `requirements/workspace-ui-pagination.md`)
+- [x] Dropdown aksi tabel global menutup diri setelah tindakan dipilih, termasuk saat tombol tindakan membuka modal.
 - [x] Beranda publik Workspace memakai palet pastel lembut, aksen teks yang terarah, animasi halus, dan layout responsif. (Requirement: `requirements/workspace-public-homepage-redesign.md`)
 - [x] Cetakan reimbursement memiliki panel terpisah untuk rincian biaya dan tanda tangan/persetujuan, serta mencantumkan pengguna dan waktu cetak.
 - [x] Pratinjau cetak menempatkan rincian biaya dan persetujuan pada ruang halaman yang tersedia, memindahkannya bila tidak muat, dan memulai lampiran pada halaman baru.
@@ -717,6 +719,20 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Ringkasan lembur memiliki filter “Disetujui oleh saya” dan “Ditolak oleh saya” berdasarkan event approval pengguna login.
 - [x] Ringkasan lembur memiliki tab per pengajuan dan rekap per karyawan dengan scope/permission yang sama; rekap dipaginasi server-side dan baris grup menampilkan detail expandable.
 - [x] Tab rekap per karyawan memakai default periode tanggal 1 bulan berjalan sampai hari ini; nilai filter tanggal yang dipilih tetap dipertahankan.
+- [x] Pencatatan lembur ke periode penggajian HRIS memakai tanggal persetujuan final HR sebagai acuan penarikan; opsi kebijakan lembur dihapus, informasi acuan tersedia pada panel, dan close/reopen tetap menjadi kontrol periode. Requirement: `docs/requirements/hris-overtime-payroll.md`.
+- [x] Detail payroll HRIS memiliki hero periode modern, metrik ringkas untuk lembur/status, accordion acuan tanggal, serta tabel terpisah bergaya Workspace yang responsif dan mendukung tema gelap.
+- [x] Tabel payroll menampilkan satu baris per pengajuan dengan rincian expandable berbentuk tabel; daftar belum dicatat memakai checkbox custom di samping tombol ikon detail dan highlight baris terpilih, sedangkan pembatalan pada daftar tercatat berlaku untuk seluruh rincian dalam satu pengajuan. Pencarian, sorting, pagination, dan aksi tetap melalui AJAX server-side.
+- [x] Total durasi pengajuan payroll memperlihatkan jumlah keseluruhan dan subtotal hari kerja/hari libur pada tabel belum dicatat maupun sudah dicatat.
+- [x] Dialog edit periode menjelaskan melalui accordion bahwa penarikan mengikuti tanggal persetujuan HR, daftar belum dicatat dihitung ulang setelah perubahan rentang, dan tanggal terkunci selama masih ada pencatatan.
+- [x] Dialog edit periode otomatis mengisi tanggal mulai dan akhir serta menyinkronkan nilai ke tampilan tanggal Workspace.
+- [x] Edit periode disimpan melalui AJAX dengan pesan sukses/gagal dan refresh tabel tanpa reload halaman.
+- [x] Detail periode payroll memakai ringkasan compact dan menyediakan pratinjau cetak yang dilindungi permission `print_hris_overtime` serta akses lihat payroll; rekap memuat rincian per karyawan, tanggal cetak, dan nama pencetak.
+- [x] Daftar periode menyediakan aksi Cetak di menu per baris sesuai permission `print_hris_overtime`; periode ditutup tidak menampilkan aksi Edit dan backend menolak perubahan sampai periode dibuka kembali.
+- [x] Daftar pengajuan lembur karyawan dan detailnya menampilkan status pencatatan payroll hanya setelah disetujui HR, dihitung dari seluruh rincian yang dicatat, beserta periode payroll terkait.
+- [x] Tabel rincian payroll tercatat mendukung pilih beberapa pengajuan dan pembatalan pencatatan massal melalui AJAX; aksi Batalkan per pengajuan tetap tersedia.
+- [x] Checkbox pada tabel tercatat berada di sisi kanan dekat detail/aksi, tombol batal satuan memakai ikon aksesibel, dan highlight selected row memakai style global yang dipakai bersama tabel belum dicatat.
+- [x] Highlight baris terpilih pada tabel rincian tercatat memakai warna merah muda; checkbox baris berada paling kanan setelah tombol batal.
+- [ ] Tambahkan dan jalankan test authorization scope, pencocokan rentang `hr_approved_at`, tumpang tindih periode, dan deduplikasi pencatatan lembur payroll.
 - [x] Ringkasan cuti dan sakit memiliki filter keputusan “Disetujui oleh saya”/“Ditolak oleh saya” berdasarkan event approval pengguna login.
 - [x] KPI Ringkasan Cuti & Sakit memakai style global, tinggi compact, ornamen lingkaran kanan, dan collapsible default tertutup pada mobile.
 - [x] KPI daftar lembur memakai satu panel ringkasan compact tanpa kartu bersarang, pemisah tipis, dan aksen warna status yang lembut serta responsif
@@ -771,3 +787,9 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Dropdown referensi pekerjaan memiliki input pencarian tetap dan overflow vertikal/horizontal hanya pada tabel
 - [x] Pemohon dapat menyimpan perubahan revisi claim tanpa mengirimkannya; Kirim revisi tetap memakai dialog konfirmasi dan memulai ulang approval setelah disetujui
 - [x] Detail claim menampilkan semua siklus workflow secara kronologis; identitas pelaku, komentar, dan snapshot dibatasi permission audit trail claim
+- [x] Penggajian HRIS memiliki halaman daftar periode, dialog AJAX untuk membuat periode dengan validasi client/server, aksi edit/detail, dan halaman detail terpisah untuk pencatatan lembur.
+- [x] Daftar periode Penggajian mengikuti pola global halaman list, memakai dropdown aksi berikon, dan memuat ulang tabel lewat AJAX dengan query string, history, pagination, loading, serta error state; pola AJAX tabel dan menu aksi dicatat sebagai instruksi global.
+- [x] Rincian tanggal/jam lembur menjadi satu-satunya sumber data pelaksanaan; kolom duplikat pada header dihapus melalui migration dengan preservasi data legacy.
+- [x] Tabel payroll belum dicatat menampilkan pilihan per pengajuan yang dapat diexpand ke detail entry; pencatatan memilih seluruh entry eligible dalam pengajuan tersebut.
+- [x] Tabel payroll tercatat menyediakan pembatalan per pengajuan dengan event audit dan memuat ulang tabel payroll melalui AJAX.
+- [x] Pencarian, sorting, pagination, reset, dan pilihan jumlah baris pada kedua tabel detail payroll memakai AJAX server-side tanpa reload penuh.

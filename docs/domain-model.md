@@ -41,9 +41,16 @@ berubah atau dihapus. Jenis internal tidak menyimpan relasi pekerjaan.
   Core. Konsistensi company scope divalidasi pada service karena koneksi memiliki
   prefix tabel berbeda.
 - `overtime_requests`: header laporan realisasi lembur, pemohon, snapshot unit/jabatan,
-  jenis/lokasi, total durasi, dan status workflow Atasan -> HR.
+  jenis/lokasi, total durasi, dan status workflow Atasan -> HR. Header tidak menyimpan
+  tanggal atau jam pelaksanaan; informasi tersebut hanya bersumber dari entri.
 - `overtime_request_entries`: rincian tanggal, waktu mulai/selesai, uraian pekerjaan,
   urutan, dan durasi hasil kebijakan pembulatan untuk satu pengajuan lembur.
+- `payroll_periods`: periode rekonsiliasi penggajian per perusahaan, status buka/tutup,
+  rentang tanggal, serta kebijakan pencatatan lembur terlambat.
+- `payroll_overtime_entries`: snapshot rincian lembur approved yang dicatat Finance ke
+  satu periode; referensi rincian overtime unik agar tidak tercatat dua kali.
+- `payroll_events`: jejak pembuatan periode, pencatatan rincian lembur, penutupan, dan
+  pembukaan kembali atau pembatalan pencatatan beserta actor, waktu, alasan, dan metadata ID.
 
 ## Aturan data
 

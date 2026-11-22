@@ -591,6 +591,23 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!accountNumber) addError('account_number', 'Nomor rekening wajib diisi.');
             else if (!/^[0-9 .-]+$/.test(accountNumber) || accountDigits.length < 6 || accountDigits.length > 34) addError('account_number', 'Nomor rekening harus berupa 6 sampai 34 digit.');
         }
+        if (type === 'overtime-payroll-period') {
+            if (!value('company_id')) addError('company_id', 'Perusahaan wajib dipilih.');
+            if (!value('name')) addError('name', 'Nama periode wajib diisi.');
+            else if (value('name').length > 120) addError('name', 'Nama periode maksimal 120 karakter.');
+            const startDate = value('start_date');
+            const endDate = value('end_date');
+            if (!startDate) addError('start_date', 'Tanggal mulai wajib diisi.');
+            if (!endDate) addError('end_date', 'Tanggal akhir wajib diisi.');
+            else if (startDate && endDate < startDate) addError('end_date', 'Tanggal akhir tidak boleh sebelum tanggal mulai.');
+        }
+        if (type === 'overtime-payroll-entries' && !form.querySelector('[name="request_ids[]"]:checked')) {
+            addError('request_ids[]', 'Pilih minimal satu pengajuan lembur yang akan dicatat.', form.querySelector('[data-payroll-select-all]'));
+        }
+        if (type === 'overtime-payroll-reopen') {
+            if (value('reason').length < 10) addError('reason', 'Alasan membuka kembali minimal 10 karakter.');
+            else if (value('reason').length > 500) addError('reason', 'Alasan membuka kembali maksimal 500 karakter.');
+        }
         if (type === 'hris-claim') {
             const scope = form.querySelector('[name="expense_scope"]:checked')?.value || '';
             const reference = form.querySelector('[name="work_reference_type"]:checked')?.value || '';
@@ -821,6 +838,11 @@ document.addEventListener('DOMContentLoaded', () => {
             pendingConfirmSubmitter = null;
             return;
         }
+        if (form.hasAttribute('data-workspace-ajax-mutation')) {
+            pendingConfirmSubmitter = null;
+            form.requestSubmit(submitter || undefined);
+            return;
+        }
         showLoading(formLoadingMessage(form));
         pendingConfirmSubmitter = null;
         form.submit();
@@ -1046,6 +1068,353 @@ document.addEventListener('DOMContentLoaded', () => {
         companyClassification?.addEventListener('change', syncCompanyRoleField);
         syncCompanyRoleField();
     }
+
+    let activeWorkspaceTableAction = null;
+    const closeWorkspaceTableAction = (restoreFocus = false) => {
+        if (!activeWorkspaceTableAction) return;
+        const { menu, toggle, placeholder } = activeWorkspaceTableAction;
+        menu.classList.remove('show');
+        menu.style.removeProperty('left');
+        menu.style.removeProperty('top');
+        menu.style.removeProperty('visibility');
+        toggle.setAttribute('aria-expanded', 'false');
+        if (placeholder?.isConnected) placeholder.replaceWith(menu);
+        if (restoreFocus) toggle.focus();
+        activeWorkspaceTableAction = null;
+    };
+    const placeWorkspaceTableAction = () => {
+        if (!activeWorkspaceTableAction) return;
+        const { menu, toggle } = activeWorkspaceTableAction;
+        const anchor = toggle.getBoundingClientRect();
+        menu.style.visibility = 'hidden';
+        menu.style.left = '0px';
+        menu.style.top = '0px';
+        const box = menu.getBoundingClientRect();
+        menu.style.left = `${Math.max(8, Math.min(window.innerWidth - box.width - 8, anchor.right - box.width))}px`;
+        const below = anchor.bottom + 8;
+        menu.style.top = `${below + box.height <= window.innerHeight - 8 ? below : Math.max(8, anchor.top - box.height - 8)}px`;
+        menu.style.visibility = 'visible';
+    };
+    document.addEventListener('click', (event) => {
+        const toggle = event.target.closest('[data-workspace-table-action-toggle]');
+        if (toggle) {
+            event.preventDefault();
+            if (activeWorkspaceTableAction?.toggle === toggle) { closeWorkspaceTableAction(); return; }
+            closeWorkspaceTableAction();
+            const menu = document.getElementById(toggle.dataset.menuId);
+            if (!menu) return;
+            const placeholder = document.createComment('workspace-table-action-menu');
+            menu.before(placeholder);
+            document.body.append(menu);
+            menu.classList.add('show');
+            toggle.setAttribute('aria-expanded', 'true');
+            activeWorkspaceTableAction = { menu, toggle, placeholder };
+            placeWorkspaceTableAction();
+            return;
+        }
+        if (activeWorkspaceTableAction?.menu.contains(event.target)) {
+            if (event.target.closest('a, button')) closeWorkspaceTableAction();
+            return;
+        }
+        if (!toggle) closeWorkspaceTableAction();
+    });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeWorkspaceTableAction(true); });
+    window.addEventListener('resize', placeWorkspaceTableAction);
+    window.addEventListener('scroll', placeWorkspaceTableAction, true);
+
+    document.querySelectorAll('[data-workspace-ajax-table]').forEach((tableRoot) => {
+        const filter = tableRoot.querySelector('[data-workspace-ajax-filter]');
+        const container = tableRoot.querySelector('[data-workspace-ajax-table-container]');
+        const error = tableRoot.querySelector('[data-workspace-ajax-error]');
+        const loadingStatus = tableRoot.querySelector('[data-workspace-ajax-loading]');
+        if (!filter || !container) return;
+        let requestController;
+        const clientMode = tableRoot.hasAttribute('data-workspace-client-table');
+        const syncClientFilter = (url) => {
+            if (!clientMode) return;
+            filter.querySelectorAll('[name]').forEach((field) => {
+                const values = url.searchParams.getAll(field.name);
+                if (field.type === 'checkbox' || field.type === 'radio') field.checked = values.includes(field.value);
+                else if (field.type !== 'file') field.value = values[0] || '';
+            });
+        };
+        const renderClientTable = (target = window.location.href) => {
+            if (!clientMode) return;
+            const url = new URL(target, window.location.origin);
+            const kind = tableRoot.dataset.tableKey || 'eligible';
+            const key = kind === 'recorded' ? 'recorded' : 'eligible';
+            if (!url.searchParams.has(`${key}_sort`)) url.searchParams.set(`${key}_sort`, 'work_date');
+            if (!url.searchParams.has(`${key}_direction`)) url.searchParams.set(`${key}_direction`, 'asc');
+            if (!url.searchParams.has('limit')) url.searchParams.set('limit', '10');
+            if (!url.searchParams.has(tableRoot.dataset.pageParam || `${key}_page`)) url.searchParams.set(tableRoot.dataset.pageParam || `${key}_page`, '1');
+            syncClientFilter(url);
+            const table = container.querySelector('table');
+            const body = table?.tBodies[0];
+            const items = body ? [...body.rows]
+                .filter((row) => row.cells.length > 1 && !row.classList.contains('collapse') && (kind === 'recorded'
+                    ? true
+                    : row.querySelector('[data-bs-target]')))
+                .map((row) => {
+                    const targetSelector = row.querySelector('[data-bs-target]')?.getAttribute('data-bs-target');
+                    return { row, detail: targetSelector ? container.querySelector(targetSelector) : null };
+                }) : [];
+            const search = (filter.querySelector(`[name="${key}_q"]`)?.value || '').trim().toLocaleLowerCase();
+            const sort = filter.querySelector(`[name="${key}_sort"]`)?.value || 'work_date';
+            const direction = filter.querySelector(`[name="${key}_direction"]`)?.value || 'asc';
+            const pageSize = Number(filter.querySelector('[name="limit"]')?.value || 10);
+            const pageParam = tableRoot.dataset.pageParam || `${key}_page`;
+            const cellIndex = kind === 'recorded'
+                ? ({ work_date: 2, duration_minutes: 3, recorded_at: 4 }[sort] ?? 2)
+                : ({ employee: 1, request_number: 2, work_date: 3, hr_approved_at: 4, duration_minutes: 5 }[sort] ?? 3);
+            const valueFor = (item) => (item.row.cells[cellIndex]?.innerText || '').replace(/\s+/g, ' ').trim();
+            const sortableValue = (value) => {
+                const date = value.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+                if (date) return `${date[3]}-${date[2].padStart(2, '0')}-${date[1].padStart(2, '0')} ${value.slice(date.index + date[0].length)}`;
+                const duration = value.match(/(?:(\d+)j)?\s*(?:(\d+)m)?/);
+                if (duration && (duration[1] || duration[2])) return Number(duration[1] || 0) * 60 + Number(duration[2] || 0);
+                return value.toLocaleLowerCase();
+            };
+            const matches = items.filter((item) => !search || `${item.row.textContent} ${item.detail?.textContent || ''}`.replace(/\s+/g, ' ').toLocaleLowerCase().includes(search));
+            matches.sort((left, right) => {
+                const a = sortableValue(valueFor(left));
+                const b = sortableValue(valueFor(right));
+                const comparison = typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'id');
+                return direction === 'desc' ? -comparison : comparison;
+            });
+            matches.forEach((item) => {
+                body.append(item.row);
+                if (item.detail) body.append(item.detail);
+            });
+            const requestedPage = Math.max(1, Number(url.searchParams.get(pageParam) || 1));
+            const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
+            const currentPage = Math.min(requestedPage, pageCount);
+            const first = matches.length ? (currentPage - 1) * pageSize : 0;
+            const last = Math.min(first + pageSize, matches.length);
+            matches.forEach((item, index) => {
+                const visible = index >= first && index < last;
+                item.row.hidden = !visible;
+                if (item.detail) item.detail.hidden = !visible;
+            });
+            if (body) {
+                const emptyRow = [...body.rows].find((row) => row.cells.length <= 1 && !row.classList.contains('collapse'));
+                if (emptyRow) {
+                    emptyRow.hidden = matches.length > 0;
+                    if (emptyRow.cells[0]) emptyRow.cells[0].textContent = search ? 'Tidak ada data yang cocok dengan pencarian.' : (kind === 'recorded' ? 'Belum ada rincian yang dicatat pada periode ini.' : 'Tidak ada pengajuan lembur yang cocok untuk dicatat.');
+                }
+            }
+            const summary = tableRoot.querySelector('[data-payroll-client-summary]');
+            if (summary) summary.textContent = `Menampilkan ${matches.length ? first + 1 : 0}–${last} dari ${matches.length} ${kind === 'recorded' ? 'rincian' : 'pengajuan'}`;
+            const pagination = tableRoot.querySelector('[data-payroll-client-pagination]');
+            if (pagination) {
+                const button = (label, page, disabled = false, active = false) => `<li class="page-item${disabled ? ' disabled' : ''}${active ? ' active' : ''}"><button type="button" class="page-link" data-payroll-client-page="${page}" ${disabled ? 'disabled' : ''}>${label}</button></li>`;
+                const start = Math.max(1, Math.min(currentPage - 2, pageCount - 4));
+                const end = Math.min(pageCount, start + 4);
+                pagination.innerHTML = `<ul class="pagination pagination-sm mb-0">${button('‹', currentPage - 1, currentPage <= 1)}${Array.from({ length: end - start + 1 }, (_, index) => button(String(start + index), start + index, false, start + index === currentPage)).join('')}${button('›', currentPage + 1, currentPage >= pageCount)}</ul>`;
+            }
+            url.searchParams.set(pageParam, String(currentPage));
+            url.searchParams.delete('partial');
+            url.searchParams.delete('table');
+            return url;
+        };
+        const applyClientUrl = (url, updateHistory = true, replaceHistory = false) => {
+            if (!clientMode) return;
+            const appliedUrl = renderClientTable(url);
+            if (appliedUrl && (updateHistory || replaceHistory)) {
+                const method = replaceHistory ? 'replaceState' : 'pushState';
+                window.history[method]({}, '', appliedUrl.pathname + appliedUrl.search);
+            }
+        };
+        let clientFilterTimer;
+        const applyLocalFilters = (historyMode = 'push') => {
+            const url = new URL(window.location.href);
+            const formData = new FormData(filter);
+            const names = new Set([...formData.keys()]);
+            names.forEach((name) => url.searchParams.delete(name));
+            for (const [name, value] of formData.entries()) {
+                if (typeof value === 'string' && value !== '') url.searchParams.append(name, value);
+            }
+            url.searchParams.set(tableRoot.dataset.pageParam || 'page', '1');
+            applyClientUrl(url, historyMode === 'push', historyMode === 'replace');
+        };
+        const updatePayrollMetrics = (payload) => {
+            ['eligible', 'recorded'].forEach((kind) => {
+                const count = document.querySelector(`[data-payroll-${kind}-count]`);
+                const duration = document.querySelector(`[data-payroll-${kind}-duration]`);
+                const minutes = Number(payload[`${kind}_minutes`]);
+                if (count && payload[`${kind}_count`] !== undefined) count.textContent = payload[`${kind}_count`];
+                if (duration && Number.isFinite(minutes)) duration.textContent = `${Math.floor(minutes / 60)}j ${minutes % 60}m`;
+            });
+        };
+
+        const loadTable = async (target, updateHistory = true) => {
+            const url = new URL(target, window.location.origin);
+            const displayUrl = new URL(url);
+            displayUrl.searchParams.delete('partial');
+            displayUrl.searchParams.delete('table');
+            url.searchParams.set('table', tableRoot.dataset.tableKey || 'eligible');
+            url.searchParams.set('partial', '1');
+            requestController?.abort();
+            const currentRequest = new AbortController();
+            requestController = currentRequest;
+            closeWorkspaceTableAction();
+            tableRoot.classList.add('is-loading');
+            tableRoot.setAttribute('aria-busy', 'true');
+            if (loadingStatus) loadingStatus.hidden = false;
+            error?.classList.add('d-none');
+            error?.classList.remove('alert-success');
+            error?.classList.add('alert-danger');
+            try {
+                const response = await fetch(url, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin', signal: currentRequest.signal });
+                const payload = await response.json();
+                if (requestController !== currentRequest) return;
+                if (!response.ok || typeof payload.html !== 'string') throw new Error(payload.message || 'Daftar tidak dapat dimuat.');
+                updatePayrollMetrics(payload);
+                container.innerHTML = payload.html;
+                filter.querySelectorAll('[name]').forEach((field) => {
+                    const values = displayUrl.searchParams.getAll(field.name);
+                    if (field.type === 'checkbox' || field.type === 'radio') field.checked = values.includes(field.value);
+                    else if (field instanceof HTMLSelectElement && field.multiple) [...field.options].forEach((option) => { option.selected = values.includes(option.value); });
+                    else if (field.type !== 'file') field.value = values[0] || '';
+                });
+                if (clientMode) renderClientTable(displayUrl);
+                if (updateHistory) window.history.pushState({}, '', displayUrl.pathname + displayUrl.search);
+            } catch (loadError) {
+                if (loadError.name !== 'AbortError' && error) {
+                    error.textContent = loadError.message || 'Koneksi gagal. Periksa jaringan lalu coba kembali.';
+                    error.classList.remove('d-none');
+                }
+            } finally {
+                if (requestController === currentRequest) {
+                    tableRoot.classList.remove('is-loading');
+                    tableRoot.removeAttribute('aria-busy');
+                    if (loadingStatus) loadingStatus.hidden = true;
+                }
+            }
+        };
+
+        filter.addEventListener('submit', (event) => {
+            if (clientMode) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                applyLocalFilters();
+                return;
+            }
+            event.preventDefault();
+            const url = new URL(filter.action || window.location.href, window.location.origin);
+            const formData = new FormData(filter);
+            const names = new Set([...formData.keys()]);
+            names.forEach((name) => url.searchParams.delete(name));
+            for (const [name, value] of formData.entries()) {
+                if (typeof value === 'string' && value !== '') url.searchParams.append(name, value);
+            }
+            const pageParam = tableRoot.dataset.pageParam || 'page';
+            url.searchParams.set(pageParam, '1');
+            loadTable(url);
+        });
+        if (clientMode) {
+            filter.querySelector('button[type="submit"]')?.addEventListener('click', (event) => {
+                event.preventDefault();
+                applyLocalFilters();
+            });
+            filter.addEventListener('input', (event) => {
+                if (event.target.name !== `${tableRoot.dataset.tableKey}_q`) return;
+                clearTimeout(clientFilterTimer);
+                clientFilterTimer = setTimeout(() => applyLocalFilters('replace'), 180);
+            });
+            filter.addEventListener('change', (event) => {
+                if (['limit', `${tableRoot.dataset.tableKey}_sort`, `${tableRoot.dataset.tableKey}_direction`].includes(event.target.name)) applyLocalFilters();
+            });
+        }
+
+        tableRoot.addEventListener('click', (event) => {
+            const reset = event.target.closest('[data-workspace-ajax-reset]');
+            const sort = event.target.closest('[data-workspace-ajax-sort]');
+            const clientPage = event.target.closest('[data-payroll-client-page]');
+            if (clientMode && (reset || sort || clientPage)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                let url = new URL(reset ? reset.href : sort ? sort.href : window.location.href, window.location.origin);
+                if (clientPage) url.searchParams.set(tableRoot.dataset.pageParam || 'page', clientPage.dataset.payrollClientPage);
+                applyClientUrl(url);
+                return;
+            }
+            const page = event.target.closest('[data-workspace-ajax-table-container] .pagination a[href]');
+            const link = reset || sort || page;
+            if (!link) return;
+            event.preventDefault();
+            if (reset) {
+                const resetUrl = new URL(window.location.href);
+                const tableKey = tableRoot.dataset.tableKey || 'eligible';
+                const fields = tableKey === 'recorded'
+                    ? ['recorded_q', 'recorded_sort', 'recorded_direction', 'recorded_page']
+                    : ['eligible_q', 'eligible_sort', 'eligible_direction', 'eligible_page'];
+                fields.forEach((name) => resetUrl.searchParams.delete(name));
+                resetUrl.searchParams.set(tableKey === 'recorded' ? 'recorded_sort' : 'eligible_sort', 'work_date');
+                resetUrl.searchParams.set(tableKey === 'recorded' ? 'recorded_direction' : 'eligible_direction', 'asc');
+                resetUrl.searchParams.set(tableKey === 'recorded' ? 'recorded_page' : 'eligible_page', '1');
+                resetUrl.searchParams.set('limit', '10');
+                resetUrl.searchParams.set('table', tableKey);
+                loadTable(resetUrl);
+                return;
+            }
+            loadTable(link.href);
+        });
+        tableRoot.addEventListener('submit', async (event) => {
+            const form = event.target;
+            if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-workspace-ajax-mutation') || event.defaultPrevented) return;
+            event.preventDefault();
+            if (form.dataset.ajaxConfirm && !window.confirm(form.dataset.ajaxConfirm)) return;
+            requestController?.abort();
+            tableRoot.classList.add('is-loading');
+            tableRoot.setAttribute('aria-busy', 'true');
+            if (loadingStatus) loadingStatus.hidden = false;
+            error?.classList.add('d-none');
+            try {
+                const response = await fetch(form.action, {
+                    method: (form.method || 'POST').toUpperCase(),
+                    body: new FormData(form),
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin',
+                });
+                const payload = await response.json();
+                if (!response.ok) {
+                    const validationMessages = payload.errors ? Object.values(payload.errors).flat().join(' ') : '';
+                    throw new Error(validationMessages || payload.message || 'Perubahan tidak dapat disimpan.');
+                }
+                updatePayrollMetrics(payload);
+                const statusNotice = document.querySelector('[data-payroll-ajax-status]');
+                if (statusNotice) {
+                    statusNotice.textContent = payload.message || 'Perubahan berhasil disimpan.';
+                    statusNotice.classList.remove('d-none');
+                }
+                const refreshUrl = new URL(window.location.href);
+                refreshUrl.searchParams.delete('table');
+                refreshUrl.searchParams.delete('partial');
+                refreshUrl.searchParams.set('eligible_page', '1');
+                refreshUrl.searchParams.set('recorded_page', '1');
+                window.history.pushState({}, '', refreshUrl.pathname + refreshUrl.search);
+                window.dispatchEvent(new CustomEvent('workspace:ajax-table-refresh', { detail: { url: refreshUrl.href } }));
+            } catch (mutationError) {
+                if (error) {
+                    error.textContent = mutationError.message || 'Koneksi gagal. Periksa jaringan lalu coba kembali.';
+                    error.classList.remove('d-none');
+                }
+            } finally {
+                tableRoot.classList.remove('is-loading');
+                tableRoot.removeAttribute('aria-busy');
+                if (loadingStatus) loadingStatus.hidden = true;
+            }
+        });
+        window.addEventListener('workspace:ajax-table-refresh', (event) => {
+            if (event.detail?.url) loadTable(event.detail.url, false);
+        });
+        window.addEventListener('popstate', () => {
+            if (window.location.pathname !== new URL(filter.action, window.location.origin).pathname) return;
+            if (clientMode) renderClientTable(window.location.href);
+            else loadTable(window.location.href, false);
+        });
+        if (clientMode) renderClientTable(window.location.href);
+    });
 
     const companyIndex = document.querySelector('[data-company-index]');
     if (companyIndex) {

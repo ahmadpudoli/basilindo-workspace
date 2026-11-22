@@ -54,6 +54,8 @@
         'delete_organization_unit' => 'Core & Pengaturan',
         'view_hris_leave_summary' => 'HRIS',
         'view_hris_overtime_summary' => 'HRIS',
+        'view_hris_payroll' => 'HRIS',
+        'manage_hris_payroll' => 'HRIS',
         'view_hris_reimbursement_summary' => 'HRIS',
         'view_hris_cash_advance_summary' => 'HRIS',
         'print_hris_reimbursement' => 'HRIS',

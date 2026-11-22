@@ -50,11 +50,7 @@ class OvertimeService
             $reference = app(OvertimeWorkReferenceService::class)->resolve($employee, $data, $actorId);
             $employee->loadMissing(['manager', 'organizationUnit']);
             if (! $draft && ! $revisionDraft && ! $employee->manager?->user_id) throw ValidationException::withMessages(['employee_id' => 'Atasan langsung karyawan harus memiliki akun Workspace sebelum pengajuan dikirim.']);
-            $entries = $data['entries'] ?? [[
-                'work_date' => $data['work_date'], 'start_time' => $data['start_time'], 'end_time' => $data['end_time'],
-                'day_type' => 'workday',
-                'work_description' => $data['work_description'] ?? $data['reason'],
-            ]];
+            $entries = $data['entries'];
             $config = HrisSetting::resolve($employee->company_id, 'hris.overtime_rounding', ['mode' => 'down', 'interval_minutes' => 30]);
             $interval = max(1, (int) ($config['interval_minutes'] ?? 30));
             $normalized = collect($entries)->values()->map(function (array $entry, int $index) use ($config, $interval): array {
@@ -84,7 +80,6 @@ class OvertimeService
                 'request_number' => $requestNumber,
                 'employee_id' => $employee->id, 'company_id' => $employee->company_id,
                 ...$reference,
-                'work_date' => $first['work_date'], 'start_time' => $first['start_time'], 'end_time' => $first['end_time'],
                 'duration_minutes' => $minutes, 'reason' => $data['reason'] ?? ($first['work_description'] ?? 'Pengajuan lembur'), 'overtime_type' => $data['overtime_type'] ?? 'internal',
                 'work_location' => $data['work_location'] ?? null, 'organization_unit_name' => $employee->organizationUnit?->name,
                 'job_title_snapshot' => $employee->job_title, 'created_by' => $request->created_by ?: $actorId,

@@ -158,7 +158,7 @@ class HrisOperationsController extends Controller
         $items = OvertimeRequest::query()
             ->when($summaryView && ! $request->user()->hasRole('super_admin'), fn ($query) => $query->whereIn('company_id', $request->user()->companies()->pluck('companies.id')))
             ->when(! $summaryView, fn ($query) => $query->visibleTo($request->user()))
-            ->with('employee')
+            ->with(['employee', 'entries'])
             ->latest()
             ->paginate(10)
             ->withQueryString();

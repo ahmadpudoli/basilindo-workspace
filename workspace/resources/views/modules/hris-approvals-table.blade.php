@@ -38,7 +38,7 @@
                             };
                             $detail = match ($row['type']) {
                                 'leave' => $item->date_list,
-                                'overtime' => $item->work_date?->format('d/m/Y') ?? '-',
+                                'overtime' => $item->entries->count().' rincian · '.($item->entries->first()?->work_date?->format('d/m/Y') ?? '-').($item->entries->count() > 1 ? ' – '.$item->entries->last()?->work_date?->format('d/m/Y') : ''),
                                 default => 'Pengajuan '.$typeLabel,
                             };
                         @endphp
@@ -109,7 +109,7 @@
                                                 <div class="col-md-6"><div class="small text-secondary">Jumlah hari</div><div class="fw-semibold">{{ $item->total_days ?? '-' }} hari</div></div>
                                                 <div class="col-12"><div class="small text-secondary">Alasan</div><div class="fw-semibold">{{ $item->reason ?: '-' }}</div></div>
                                             @elseif ($row['type'] === 'overtime')
-                                                <div class="col-md-6"><div class="small text-secondary">Jam</div><div class="fw-semibold">{{ $item->start_time ?? '-' }} - {{ $item->end_time ?? '-' }}</div></div>
+                                                <div class="col-12"><div class="small text-secondary">Rincian lembur</div><div class="fw-semibold d-grid gap-1">@foreach($item->entries as $entry)<span>{{ $entry->work_date?->format('d/m/Y') ?? '-' }} · {{ substr((string) $entry->start_time, 0, 5) }}–{{ substr((string) $entry->end_time, 0, 5) }}</span>@endforeach</div></div>
                                                 <div class="col-md-6"><div class="small text-secondary">Durasi</div><div class="fw-semibold">{{ $item->duration_minutes ? $item->duration_minutes.' menit' : '-' }}</div></div>
                                                 <div class="col-12"><div class="small text-secondary">Alasan</div><div class="fw-semibold">{{ $item->reason ?: '-' }}</div></div>
                                             @else

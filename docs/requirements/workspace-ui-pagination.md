@@ -9,7 +9,9 @@ Pagination Workspace menggunakan Bootstrap 5 sebagai fondasi UI, dengan warna da
 - menerima pencarian, filter, sorting kolom, dan jumlah baris melalui parameter GET yang divalidasi dan di-whitelist di server;
 - menggunakan multi-select searchable untuk filter relasi ketika satu record dapat terkait dengan beberapa pilihan, lalu memproses semua nilai terpilih pada query server-side;
 - mengatur sorting dan filter pada query sebelum `paginate()`, lalu meneruskan seluruh parameter dengan `withQueryString()`;
-- memakai interaksi AJAX/partial jika halaman sudah menyediakan pola interaktif, sehingga tidak perlu reload penuh;
+- selalu memakai filter, sorting, reset, pagination, dan perubahan jumlah baris berbasis AJAX tanpa reload penuh. Request partial memakai `partial=1` dan header `X-Requested-With`; controller mengembalikan JSON `{ "html": "..." }` yang berisi tabel serta pagination terbaru;
+- memakai handler tabel bersama di `workspace/resources/js/app.js` melalui atribut `data-workspace-ajax-table`, `data-workspace-ajax-filter`, `data-workspace-ajax-table-container`, `data-workspace-ajax-sort`, `data-workspace-ajax-reset`, dan `data-workspace-ajax-error`. State filter dan sorting tetap di query string/history; back/forward browser memuat ulang tabel sesuai URL;
+- mendukung loading, error, empty state, pembatalan request lama, dan fallback halaman GET penuh;
 - menampilkan ringkasan rentang data dan jumlah total;
 - menyediakan filter dan pilihan jumlah record per halaman jika resource membutuhkannya;
 - menggunakan tinggi kontrol filter yang seragam, serta menempatkan tombol `Reset` dan `Terapkan` dalam satu grup aksi yang menyatu dengan radius luar pada sisi kiri dan kanan;
@@ -23,6 +25,8 @@ Pagination Workspace menggunakan Bootstrap 5 sebagai fondasi UI, dengan warna da
 - menggunakan baris tabel compact dengan padding vertikal yang tidak berlebihan;
 - menggunakan style tabel global `.workspace-table-card` pada container, `.workspace-data-table` pada tabel, serta `.workspace-list-pagination` pada footer bila tabel membutuhkan tampilan kartu putih, header abu-abu uppercase, divider halus, hover lembut, dan pagination yang konsisten; lebar scroll minimum dapat diatur melalui `--workspace-table-min-width` dan modifier konteks seperti `.workspace-data-table--claims`;
 - memakai `.workspace-table-action-toggle` dan `.workspace-table-action-menu` untuk aksi per baris; menu diposisikan fixed di luar container tabel dan dapat dipindahkan ke `document.body` agar tidak terpotong overflow;
+- menjaga menu aksi global tetap compact (lebar sekitar 172px), dengan permukaan berlapis, aksen gradasi halus, tile ikon kecil, elevasi lembut, animasi masuk singkat, serta state hover/focus yang jelas; gerakan dinonaktifkan saat pengguna memilih reduced motion;
+- menutup menu aksi setelah pengguna memilih tindakan apa pun, termasuk tombol yang membuka modal;
 - menetapkan lebar kolom tabel secara proporsional terhadap isi dan prioritas informasi; kolom nominal cukup untuk angka/mata uang, status dibatasi agar tidak mengambil ruang berlebih, dan Aksi tetap ringkas;
 - menggunakan tombol aksi ukuran `btn-sm` dan tabel `table-sm` untuk daftar data yang padat;
 - bila tabel memiliki aksi per baris, kolom `Aksi` hanya menampilkan tombol dropdown compact berikon tiga titik vertikal; seluruh tautan/form aksi ditempatkan di menu ringkas dengan ikon, dan authorization setiap aksi tetap dipertahankan;

@@ -15,4 +15,5 @@ class OvertimeRequestEntry extends Model
     protected function casts(): array { return ['work_date' => 'date', 'duration_minutes' => 'integer', 'sort_order' => 'integer']; }
     protected static function booted(): void { static::creating(fn (self $entry) => $entry->id ??= (string) Str::ulid()); }
     public function overtimeRequest() { return $this->belongsTo(OvertimeRequest::class); }
+    public function payrollRecords() { return $this->hasMany(PayrollOvertimeEntry::class, 'overtime_request_entry_id'); }
 }
