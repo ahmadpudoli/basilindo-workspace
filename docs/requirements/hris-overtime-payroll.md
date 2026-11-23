@@ -9,6 +9,7 @@ Memberi Finance satu tempat untuk mengelola periode penggajian dan mencatat rinc
 - Menu “Keuangan” berada di bawah HRIS sejajar dengan “Manajemen Kehadiran”; menu ini memuat halaman “Penggajian”.
 - Akses halaman dan aksi payroll memakai permission HRIS payroll tersendiri. Finance hanya melihat periode dan data dari perusahaan yang berada dalam scope aksesnya; `super_admin` dapat mengakses seluruh perusahaan.
 - Finance dapat membuat periode untuk satu perusahaan dengan nama, tanggal mulai, dan tanggal akhir. Periode dengan rentang tumpang tindih pada perusahaan yang sama ditolak.
+- Periode payroll tidak menyimpan atau menampilkan kebijakan penanganan lembur terlambat; kelayakan pencatatan ditentukan hanya oleh tanggal persetujuan final HR (`hr_approved_at`).
 - Rentang tanggal periode tidak dapat diubah setelah terdapat rincian lembur yang tercatat. Sebelum pencatatan, perubahan rentang memperbarui daftar pengajuan eligible berdasarkan `hr_approved_at`; pengajuan di luar rentang tidak tampil pada daftar belum dicatat.
 - Periode berstatus ditutup tidak dapat diedit. Perubahan hanya dapat dilakukan setelah periode dibuka kembali oleh pengguna yang berwenang; backend menolak update langsung pada periode tertutup.
 - Menu aksi daftar periode menyediakan opsi Cetak hanya untuk pengguna dengan permission `print_hris_overtime`; aksi Edit hanya tersedia untuk periode terbuka dan pengguna dengan permission pengelolaan payroll.

@@ -1,4 +1,5 @@
 # Feature Checklist
+- [x] Kolom dan referensi runtime `late_overtime_policy` dihapus dari periode payroll; tanggal persetujuan final HR menjadi acuan tunggal eligibility.
 - [x] Dropdown aksi tabel global tampil compact dan modern dengan ikon beraksen lembut, elevasi halus, serta dukungan reduced motion. (Requirement: `requirements/workspace-ui-pagination.md`)
 - [x] Dropdown aksi tabel global menutup diri setelah tindakan dipilih, termasuk saat tombol tindakan membuka modal.
 - [x] Beranda publik Workspace memakai palet pastel lembut, aksen teks yang terarah, animasi halus, dan layout responsif. (Requirement: `requirements/workspace-public-homepage-redesign.md`)
