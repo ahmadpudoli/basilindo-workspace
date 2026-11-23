@@ -188,6 +188,16 @@ class OvertimePayrollController extends Controller
         return $this->index($request, $service);
     }
 
+    public function auditEvents(Request $request, PayrollPeriod $period, OvertimePayrollService $service): JsonResponse
+    {
+        $this->authorizeView($request);
+        $events = $service->periodAuditEvents($request->user(), $period);
+
+        return response()->json([
+            'html' => view('modules.partials.hris-payroll-period-audit-events', compact('events'))->render(),
+        ]);
+    }
+
     public function print(Request $request, PayrollPeriod $period, OvertimePayrollService $service): View
     {
         $this->authorizePrint($request);

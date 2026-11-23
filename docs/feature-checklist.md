@@ -270,6 +270,7 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 
 - [x] CRM minimum memiliki configurable pipeline stage, closing status, board drag-and-drop, dan konteks client/Sales/project untuk HRIS
 - [x] Integration MVP memiliki koneksi Odoo PostgreSQL read-only, external reference, projection, queue sync, scheduler, riwayat sinkronisasi, dan normalisasi upsert CRM/project berbasis company mapping
+- [x] Output command scheduler `integration:sync-odoo` ditambahkan ke `storage/logs/integration-sync-odoo-scheduler.log`; hasil pemrosesan tetap ditelusuri melalui log/status queue job. (Requirement: `requirements/integration-odoo-readonly.md`)
 - [x] Scheduler sinkronisasi Odoo hanya dispatch job dan queue worker menjalankan service sync dengan proteksi unique lock
 - [x] Job asynchronous memiliki queue name eksplisit per domain dan group worker development terdaftar eksplisit di `composer queue-all`
 - [x] Infrastruktur Web Push lintas modul berada di Core Notifications, sedangkan pemicu notifikasi tetap dimiliki modul bisnis
@@ -727,6 +728,15 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Dialog edit periode otomatis mengisi tanggal mulai dan akhir serta menyinkronkan nilai ke tampilan tanggal Workspace.
 - [x] Edit periode disimpan melalui AJAX dengan pesan sukses/gagal dan refresh tabel tanpa reload halaman.
 - [x] Detail periode payroll memakai ringkasan compact dan menyediakan pratinjau cetak yang dilindungi permission `print_hris_overtime` serta akses lihat payroll; rekap memuat rincian per karyawan, tanggal cetak, dan nama pencetak.
+- [x] Jenis hari pada tabel rincian pratinjau cetak payroll memakai badge hijau untuk Hari kerja dan merah muda untuk Hari libur, termasuk saat dicetak.
+- [x] Pratinjau cetak payroll mencantumkan status periode saat dicetak sebagai badge Terbuka atau Ditutup.
+- [-] Detail payroll menyediakan dialog riwayat event audit dengan permission granular dan company scope; verifikasi test akses authorized/unauthorized masih perlu dilakukan. (Requirement: `requirements/hris-overtime-payroll.md`)
+- [x] Dialog riwayat audit periode payroll memakai timeline compact, aksen pastel per kategori event, dan scroll internal pada daftar panjang.
+- [x] Event pencatatan dan pembatalan pada popup audit payroll dapat diexpand melalui accordion compact untuk melihat rincian lembur yang terhubung.
+- [x] Badge jumlah item accordion audit payroll berada tepat di samping label rincian, dengan ikon expand tetap di ujung kanan.
+- [x] Event “Periode ditutup” pada timeline audit memakai badge dan aksen merah muda.
+- [x] Status periode Ditutup pada halaman detail memakai badge merah muda di area aksi dan kartu ringkasan, termasuk mode gelap.
+- [x] Panel header dan kartu metrik detail payroll menggunakan spacing, tinggi, serta ukuran teks/tombol yang lebih compact.
 - [x] Daftar periode menyediakan aksi Cetak di menu per baris sesuai permission `print_hris_overtime`; periode ditutup tidak menampilkan aksi Edit dan backend menolak perubahan sampai periode dibuka kembali.
 - [x] Daftar pengajuan lembur karyawan dan detailnya menampilkan status pencatatan payroll hanya setelah disetujui HR, dihitung dari seluruh rincian yang dicatat, beserta periode payroll terkait.
 - [x] Tabel rincian payroll tercatat mendukung pilih beberapa pengajuan dan pembatalan pencatatan massal melalui AJAX; aksi Batalkan per pengajuan tetap tersedia.

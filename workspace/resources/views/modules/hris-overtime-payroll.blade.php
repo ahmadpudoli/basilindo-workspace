@@ -4,6 +4,7 @@
 
 @section('content')
 @php($canManagePayroll = auth()->user()?->hasRole('super_admin') || auth()->user()?->can('manage_hris_payroll'))
+@php($canViewPayrollAuditTrail = auth()->user()?->hasRole('super_admin') || auth()->user()?->can('view_hris_payroll_audit_trail'))
 <div class="workspace-page-header mb-3">
     <div><div class="workspace-eyebrow">HRIS · KEUANGAN</div><h1 class="h3 mb-1">Penggajian lembur</h1><p class="text-secondary mb-0">Tarik dan catat rincian lembur yang telah disetujui ke periode penggajian.</p></div>
 </div>
@@ -60,16 +61,19 @@
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 payroll-period-hero-heading">
                 <div><div class="workspace-eyebrow">{{ $selectedCompany?->name ?? 'Perusahaan' }} · {{ $selectedPeriod->start_date->format('d/m/Y') }} – {{ $selectedPeriod->end_date->format('d/m/Y') }}</div><h2 class="h5 mb-1">{{ $selectedPeriod->name }}</h2><p class="text-secondary small mb-0">Penarikan berdasarkan tanggal persetujuan final HR.</p><div class="accordion mt-2" id="payroll-selected-date-reference"><div class="accordion-item border rounded-3 overflow-hidden"><h3 class="accordion-header"><button class="accordion-button collapsed py-2 small" type="button" data-bs-toggle="collapse" data-bs-target="#payroll-selected-date-reference-panel" aria-expanded="false" aria-controls="payroll-selected-date-reference-panel">Acuan tanggal penarikan</button></h3><div id="payroll-selected-date-reference-panel" class="accordion-collapse collapse"><div class="accordion-body small text-secondary">Rincian ditarik bila tanggal persetujuan final HR (`hr_approved_at`) berada dalam rentang periode ini. Tanggal kerja menunjukkan kapan lembur dilaksanakan dan tidak menentukan periode payroll.</div></div></div></div></div>
                 <div class="d-flex align-items-center gap-2 payroll-period-actions">
+                    @if($canViewPayrollAuditTrail)
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#payroll-period-audit-modal">Riwayat perubahan</button>
+                    @endif
                     @if(auth()->user()?->hasRole('super_admin') || auth()->user()?->can('print_hris_overtime'))
                         <a href="{{ route('workspace.hris.payroll.periods.print', $selectedPeriod) }}" class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" width="16" height="16"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-4a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 11h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Pratinjau cetak</a>
                     @endif
                     @if($selectedPeriod->status === 'open' && $canManagePayroll)
                         <form method="POST" action="{{ route('workspace.hris.payroll.periods.close', $selectedPeriod) }}" data-confirm="Tutup periode ini? Lembur yang belum dicatat tetap dapat ditinjau selama periode terbuka." data-confirm-action="Tutup periode">@csrf<button class="btn btn-sm btn-outline-secondary" type="submit">Tutup periode</button></form>
                     @elseif($selectedPeriod->status === 'closed' && $canManagePayroll)
-                        <span class="badge text-bg-secondary">Periode ditutup</span>
+                        <span class="badge payroll-period-status-badge is-closed">Periode ditutup</span>
                         <form method="POST" action="{{ route('workspace.hris.payroll.periods.reopen', $selectedPeriod) }}" class="d-flex align-items-center gap-2" data-client-validation="overtime-payroll-reopen" data-confirm="Periode akan dibuka kembali agar lembur terlambat dapat dicatat." data-confirm-action="Buka kembali" novalidate>@csrf<div><input class="form-control form-control-sm @error('reason') is-invalid @enderror" name="reason" type="text" value="{{ old('reason') }}" maxlength="500" minlength="10" placeholder="Alasan membuka kembali" aria-label="Alasan membuka kembali periode" required>@error('reason')<div class="invalid-feedback">{{ $message }}</div>@enderror</div><button class="btn btn-sm btn-outline-primary" type="submit">Buka kembali</button></form>
                     @elseif($selectedPeriod->status === 'closed')
-                        <span class="badge text-bg-secondary">Periode ditutup</span>
+                        <span class="badge payroll-period-status-badge is-closed">Periode ditutup</span>
                     @endif
                 </div>
             </div>
@@ -77,10 +81,25 @@
                 <div class="col-6 col-xl-3"><div class="payroll-summary-stat is-pending card border-0 p-3 h-100"><span><i aria-hidden="true">◷</i>{{ $selectedPeriod->status === 'open' ? 'Pengajuan siap dicatat' : 'Belum dicatat' }}</span><strong data-payroll-eligible-count>{{ $eligibleEntries?->total() ?? 0 }}</strong><small><span data-payroll-eligible-duration>{{ intdiv($eligibleMinutes, 60) }}j {{ $eligibleMinutes % 60 }}m</span> total lembur</small></div></div>
                 <div class="col-6 col-xl-3"><div class="payroll-summary-stat is-recorded card border-0 p-3 h-100"><span><i aria-hidden="true">✓</i>Sudah dicatat</span><strong data-payroll-recorded-count>{{ $recordedCount ?? 0 }}</strong><small><span data-payroll-recorded-duration>{{ intdiv($recordedMinutes, 60) }}j {{ $recordedMinutes % 60 }}m</span> total lembur</small></div></div>
                 <div class="col-6 col-xl-3"><div class="payroll-summary-stat is-period card border-0 p-3 h-100"><span><i aria-hidden="true">▦</i>Rentang periode</span><strong class="is-date-range">{{ $selectedPeriod->start_date->format('d M') }} – {{ $selectedPeriod->end_date->format('d M Y') }}</strong><small>{{ $selectedCompany?->name ?? 'Perusahaan' }}</small></div></div>
-                <div class="col-6 col-xl-3"><div class="payroll-summary-stat is-status is-{{ $selectedPeriod->status }} card border-0 p-3 h-100"><span><i aria-hidden="true">●</i>Status periode</span><strong class="is-status-value">{{ $selectedPeriod->status === 'open' ? 'Terbuka' : 'Ditutup' }}</strong><small>{{ $selectedPeriod->status === 'open' ? 'Pencatatan dapat dilanjutkan' : 'Perlu dibuka kembali untuk mencatat' }}</small></div></div>
+                <div class="col-6 col-xl-3"><div class="payroll-summary-stat is-status is-{{ $selectedPeriod->status }} card border-0 p-3 h-100"><span><i aria-hidden="true">●</i>Status periode</span><strong class="is-status-value">@if($selectedPeriod->status === 'open') Terbuka @else <span class="badge payroll-period-status-badge is-closed">Ditutup</span> @endif</strong><small>{{ $selectedPeriod->status === 'open' ? 'Pencatatan dapat dilanjutkan' : 'Perlu dibuka kembali untuk mencatat' }}</small></div></div>
             </div>
         </div>
     </section>
+
+    @if($canViewPayrollAuditTrail)
+        <div class="modal fade" id="payroll-period-audit-modal" tabindex="-1" aria-labelledby="payroll-period-audit-title" aria-hidden="true" data-audit-url="{{ route('workspace.hris.payroll.periods.audit-events', $selectedPeriod) }}">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable payroll-audit-dialog">
+                <div class="modal-content border-0 shadow payroll-audit-modal">
+                    <div class="modal-header payroll-audit-header"><div class="payroll-audit-header-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 8v4l2.7 1.7M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="flex-grow-1"><h2 class="modal-title fs-5" id="payroll-period-audit-title">Riwayat perubahan</h2><p class="small mb-0">{{ $selectedPeriod->name }}</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+                    <div class="modal-body">
+                        <div class="text-secondary small" data-payroll-audit-loading role="status" hidden>Memuat riwayat perubahan…</div>
+                        <div class="alert alert-danger py-2" data-payroll-audit-error role="alert" hidden>Riwayat perubahan tidak dapat dimuat. Coba buka kembali dialog ini.</div>
+                        <div data-payroll-audit-content></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 
     <section class="workspace-table-card mb-4 payroll-detail-table-card payroll-eligible-card" data-workspace-ajax-table data-page-param="eligible_page" data-table-key="eligible" data-table-label="pengajuan lembur">
         <div class="card-header bg-white"><div class="mb-2"><h2 class="h6 mb-0">Lembur disetujui yang belum dicatat</h2><small class="text-secondary">Pilih pengajuan; buka baris untuk meninjau rincian tanggal dan jam.</small></div>
@@ -122,6 +141,25 @@ document.addEventListener('change', (event) => {
             checkbox.closest('.payroll-request-row')?.classList.toggle('is-selected', input.checked);
         });
         syncRecordedPayrollSelection(root);
+    }
+});
+const payrollAuditModal = document.querySelector('#payroll-period-audit-modal');
+payrollAuditModal?.addEventListener('show.bs.modal', async () => {
+    const loading = payrollAuditModal.querySelector('[data-payroll-audit-loading]');
+    const error = payrollAuditModal.querySelector('[data-payroll-audit-error]');
+    const content = payrollAuditModal.querySelector('[data-payroll-audit-content]');
+    loading.hidden = false;
+    error.hidden = true;
+    content.replaceChildren();
+    try {
+        const response = await fetch(payrollAuditModal.dataset.auditUrl, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        if (!response.ok) throw new Error('Audit request failed');
+        const payload = await response.json();
+        content.innerHTML = payload.html;
+    } catch {
+        error.hidden = false;
+    } finally {
+        loading.hidden = true;
     }
 });
 function syncRecordedPayrollSelection(root) {

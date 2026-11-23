@@ -49,6 +49,7 @@ Schedule::command('hris:cleanup-claim-temp-uploads')->everyTenMinutes()->without
 Schedule::command('integration:sync-odoo')
     ->everyMinute()
     ->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/integration-sync-odoo-scheduler.log'))
     ->when(fn (): bool => (bool) env('ODOO_SYNC_ENABLED', false));
 Schedule::job(new PurgeExpiredBundles())->hourly()->withoutOverlapping();
 

@@ -19,6 +19,7 @@ Fitur ini dimiliki platform Core dan diakses melalui **Pengaturan → Integrasi 
 - external reference berdasarkan source system, database, entity type, dan external ID;
 - riwayat proses dan error tanpa menyimpan credential atau isi sensitif;
 - scheduler dapat diaktifkan melalui `ODOO_SYNC_ENABLED`;
+- output command pemicu scheduler ditambahkan ke `storage/logs/integration-sync-odoo-scheduler.log` agar pesan dispatch dan kegagalan command dapat diperiksa;
 - transaksi HRIS tetap menjadi source of truth Workspace.
 
 ## Kebijakan data integrasi
@@ -49,3 +50,4 @@ Odoo adalah source of truth CRM/Sales/Project. Workspace hanya menyimpan project
 12. Satu perusahaan Workspace tidak boleh dipetakan ke lebih dari satu perusahaan Odoo dalam source database yang sama.
 13. Command scheduler tidak menjalankan service sinkronisasi secara langsung; command hanya dispatch RunOdooReferenceSync dan queue worker menjalankannya.
 14. Job sync incremental dan full tidak boleh berjalan bersamaan dengan jenis yang sama karena job memiliki unique lock.
+15. Output command scheduler Odoo ditambahkan ke file log khusus, bukan dibuang ke `NUL`; file tersebut menunjukkan hasil dispatch command, sedangkan hasil pemrosesan sync dicatat oleh queue job/worker.

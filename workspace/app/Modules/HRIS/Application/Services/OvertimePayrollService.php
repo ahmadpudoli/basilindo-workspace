@@ -11,6 +11,7 @@ use Core\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -20,6 +21,95 @@ class OvertimePayrollService
     {
         return PayrollPeriod::query()
             ->whereIn('company_id', Company::query()->operationalFor($user)->pluck('id'));
+    }
+
+    public function periodAuditEvents(User $user, PayrollPeriod $period): Collection
+    {
+        abort_unless($user->hasRole('super_admin') || $user->can('view_hris_payroll_audit_trail'), 403);
+        abort_unless($this->visiblePeriods($user)->whereKey($period->getKey())->exists(), 404);
+
+        $events = DB::connection('hris')->table('payroll_events')
+            ->where('payroll_period_id', $period->getKey())
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+        $actorNames = User::query()
+            ->whereIn('id', $events->pluck('actor_id')->filter()->unique()->all())
+            ->pluck('name', 'id');
+        $metadataByEvent = [];
+        $entryIds = collect();
+        foreach ($events as $event) {
+            $metadata = is_array($event->metadata)
+                ? $event->metadata
+                : (json_decode((string) $event->metadata, true) ?: []);
+            $metadataByEvent[$event->id] = is_array($metadata) ? $metadata : [];
+            if (in_array($event->event, [
+                'overtime_entries_recorded',
+                'overtime_entry_recording_cancelled',
+                'overtime_request_recording_cancelled',
+                'overtime_requests_recording_cancelled',
+            ], true)) {
+                $entryIds = $entryIds->merge($metadata['overtime_request_entry_ids'] ?? array_filter([
+                    $metadata['overtime_request_entry_id'] ?? null,
+                ]));
+            }
+        }
+        $entryDetails = OvertimeRequestEntry::query()
+            ->with(['overtimeRequest.employee'])
+            ->whereIn('id', $entryIds->filter()->unique()->values())
+            ->get()
+            ->keyBy(fn (OvertimeRequestEntry $entry) => (string) $entry->getKey());
+        $labels = [
+            'period_created' => 'Periode dibuat',
+            'period_updated' => 'Periode diperbarui',
+            'overtime_entries_recorded' => 'Lembur dicatat',
+            'overtime_entry_recording_cancelled' => 'Pencatatan rincian dibatalkan',
+            'overtime_request_recording_cancelled' => 'Pencatatan pengajuan dibatalkan',
+            'overtime_requests_recording_cancelled' => 'Pencatatan beberapa pengajuan dibatalkan',
+            'period_closed' => 'Periode ditutup',
+            'period_reopened' => 'Periode dibuka kembali',
+        ];
+
+        return $events->map(function (object $event) use ($actorNames, $labels, $metadataByEvent, $entryDetails) {
+            $metadata = $metadataByEvent[$event->id] ?? [];
+            $event->label = $labels[$event->event] ?? 'Perubahan periode';
+            $event->actor_name = $actorNames[$event->actor_id] ?? 'Pengguna tidak ditemukan';
+            $eventEntryIds = $metadata['overtime_request_entry_ids'] ?? array_filter([
+                $metadata['overtime_request_entry_id'] ?? null,
+            ]);
+            $event->entry_details = collect($eventEntryIds)
+                ->map(fn ($id) => $entryDetails->get((string) $id))
+                ->filter()
+                ->map(fn (OvertimeRequestEntry $entry) => [
+                    'request_number' => $entry->overtimeRequest?->request_number ?? 'Pengajuan lembur',
+                    'employee_name' => $entry->overtimeRequest?->employee?->full_name ?? 'Karyawan',
+                    'work_date' => $entry->work_date?->format('d/m/Y') ?? '—',
+                    'start_time' => substr((string) $entry->start_time, 0, 5),
+                    'end_time' => substr((string) $entry->end_time, 0, 5),
+                    'day_type' => match ($entry->day_type) {
+                        'holiday' => 'Hari libur',
+                        'weekend' => 'Akhir pekan',
+                        default => 'Hari kerja',
+                    },
+                    'duration_minutes' => (int) $entry->duration_minutes,
+                    'work_description' => $entry->work_description,
+                ])
+                ->values();
+            $event->details = match ($event->event) {
+                'period_created', 'period_updated' => isset($metadata['start_date'], $metadata['end_date'])
+                    ? 'Rentang tanggal '.$metadata['start_date'].' sampai '.$metadata['end_date']
+                    : null,
+                'overtime_entries_recorded' => ((int) ($metadata['entry_count'] ?? 0)).' rincian dari '.count($metadata['overtime_request_ids'] ?? []).' pengajuan dicatat.',
+                'overtime_entry_recording_cancelled' => 'Pencatatan 1 rincian lembur dibatalkan.',
+                'overtime_request_recording_cancelled' => ((int) ($metadata['entry_count'] ?? 0)).' rincian dari 1 pengajuan dibatalkan.',
+                'overtime_requests_recording_cancelled' => ((int) ($metadata['entry_count'] ?? 0)).' rincian dari '.((int) ($metadata['request_count'] ?? 0)).' pengajuan dibatalkan.',
+                'period_closed' => ((int) ($metadata['unrecorded_eligible_count'] ?? 0)).' rincian eligible belum dicatat saat periode ditutup.',
+                default => null,
+            };
+            $event->reason = is_string($event->reason) ? $event->reason : null;
+
+            return $event;
+        });
     }
 
     public function eligibleEntries(PayrollPeriod $period): Builder

@@ -19,9 +19,12 @@
         .company { color: #647991; font-size: 13px; font-weight: 700; }
         .printed { color: #667a91; font-size: 11px; text-align: right; white-space: nowrap; }
         .printed strong { display: block; margin-top: 3px; color: #304b68; font-size: 12px; }
-        .period-info { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 15px 0 18px; padding: 12px 14px; border: 1px solid #e1eaf4; border-radius: 9px; background: linear-gradient(110deg, #f7fbff, #fbfaff); }
+        .period-info { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 15px 0 18px; padding: 12px 14px; border: 1px solid #e1eaf4; border-radius: 9px; background: linear-gradient(110deg, #f7fbff, #fbfaff); }
         .period-info span { display: block; color: #71839a; font-size: 10px; }
         .period-info strong { display: block; margin-top: 2px; color: #2d4764; font-size: 12px; }
+        .period-status { display: inline-block; padding: 3px 8px; border: 1px solid transparent; border-radius: 999px; font-size: 10px !important; font-weight: 700; line-height: 1.3; white-space: nowrap; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+        .period-status--open { border-color: #b9e5ce; background: #e9f7ef; color: #176b3a !important; }
+        .period-status--closed { border-color: #f2d39a; background: #fff4db; color: #8a5600 !important; }
         h2 { margin: 0 0 8px; color: #294765; font-size: 14px; }
         table { width: 100%; border-collapse: collapse; }
         th, td { padding: 8px 9px; border: 1px solid #dce5ef; text-align: left; vertical-align: top; }
@@ -37,6 +40,9 @@
         .detail-table { font-size: 10px; }
         .detail-table th { background: #fafbfd; font-size: 8px; }
         .detail-table th, .detail-table td { padding: 5px 7px; }
+        .day-type-badge { display: inline-block; padding: 3px 8px; border: 1px solid transparent; border-radius: 999px; font-size: 9px; font-weight: 700; line-height: 1.25; white-space: nowrap; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+        .day-type-badge--workday { border-color: #b9e5ce; background: #e9f7ef; color: #176b3a; }
+        .day-type-badge--holiday { border-color: #f1bfd0; background: #fceaf1; color: #9d3158; }
         .detail-table .description { min-width: 190px; white-space: normal; }
         tfoot th { background: #eaf2fb; color: #243f5e; font-size: 10px; }
         .empty { padding: 30px; color: #6d8096; text-align: center; }
@@ -73,6 +79,7 @@
             <div><span>Periode pencatatan</span><strong>{{ $period->name }}</strong></div>
             <div><span>Tanggal mulai</span><strong>{{ $period->start_date->format('d/m/Y') }}</strong></div>
             <div><span>Tanggal akhir</span><strong>{{ $period->end_date->format('d/m/Y') }}</strong></div>
+            <div><span>Status saat dicetak</span><strong><span class="period-status {{ $period->status === 'closed' ? 'period-status--closed' : 'period-status--open' }}">{{ $period->status === 'closed' ? 'Ditutup' : 'Terbuka' }}</span></strong></div>
         </section>
         <h2>Rekap lembur tercatat per karyawan</h2>
         <table class="summary-table">
@@ -83,7 +90,7 @@
                     <tr><td colspan="5" class="detail-cell"><div class="detail-wrap"><p class="detail-caption">Rincian lembur</p><table class="detail-table"><thead><tr><th>Pengajuan</th><th>Tanggal kerja</th><th>Jam</th><th>Jenis hari</th><th>Uraian pekerjaan</th><th class="number">Durasi</th><th>Waktu dicatat</th></tr></thead><tbody>
                         @foreach($group['details'] as $detail)
                             @php($record = $detail['record'])
-                            <tr><td>{{ $detail['request_number'] ?? '—' }}</td><td>{{ $record->work_date?->format('d/m/Y') ?? '—' }}</td><td>{{ substr((string) $detail['start_time'], 0, 5) }}–{{ substr((string) $detail['end_time'], 0, 5) }}</td><td>{{ $detail['day_type'] === 'holiday' ? 'Hari libur' : 'Hari kerja' }}</td><td class="description">{{ $detail['work_description'] ?: '—' }}</td><td class="number">{{ intdiv((int) $record->duration_minutes, 60) }}j {{ (int) $record->duration_minutes % 60 }}m</td><td>{{ $record->recorded_at?->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? '—' }}</td></tr>
+                            <tr><td>{{ $detail['request_number'] ?? '—' }}</td><td>{{ $record->work_date?->format('d/m/Y') ?? '—' }}</td><td>{{ substr((string) $detail['start_time'], 0, 5) }}–{{ substr((string) $detail['end_time'], 0, 5) }}</td><td><span class="day-type-badge {{ $detail['day_type'] === 'holiday' ? 'day-type-badge--holiday' : 'day-type-badge--workday' }}">{{ $detail['day_type'] === 'holiday' ? 'Hari libur' : 'Hari kerja' }}</span></td><td class="description">{{ $detail['work_description'] ?: '—' }}</td><td class="number">{{ intdiv((int) $record->duration_minutes, 60) }}j {{ (int) $record->duration_minutes % 60 }}m</td><td>{{ $record->recorded_at?->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? '—' }}</td></tr>
                         @endforeach
                     </tbody></table></div></td></tr>
                 </tbody>

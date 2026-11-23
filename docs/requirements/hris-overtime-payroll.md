@@ -39,8 +39,18 @@ Memberi Finance satu tempat untuk mengelola periode penggajian dan mencatat rinc
 - Form tambah periode dibuka melalui dialog, divalidasi di browser dan server, lalu dikirim secara asynchronous. Saat berhasil, pengguna diarahkan ke halaman detail periode yang baru dibuat; saat gagal, pesan validasi tampil pada field di dalam dialog.
 - Detail periode menggunakan URL tersendiri dan memuat ringkasan, rincian lembur yang dapat dicatat, serta rincian yang sudah dicatat. Navigasi kembali ke daftar periode tersedia.
 - Detail periode memiliki hierarki visual yang jelas: ringkasan periode, empat metrik status/durasi, panel acuan persetujuan final, dan tabel terpisah untuk rincian belum/sudah dicatat; tampilan responsif mengikuti token visual Workspace termasuk mode gelap.
+- Status Ditutup pada detail periode menggunakan badge merah muda, baik di area aksi maupun kartu ringkasan status; badge tetap terbaca pada tema terang dan gelap.
+- Panel ringkasan detail periode dibuat compact dengan padding, jarak, tinggi kartu metrik, serta ukuran teks dan tombol yang proporsional.
 - Ringkasan detail periode menggunakan layout compact agar tabel menjadi fokus utama.
 - Pengguna harus memiliki permission `print_hris_overtime` dan akses melihat periode untuk membuka pratinjau cetak berisi informasi periode, rekap durasi tercatat per karyawan (hari kerja, hari libur, total), tabel rincian per karyawan, tanggal cetak, dan nama pencetak; pratinjau mendukung cetak browser/simpan PDF. Tombol disembunyikan tanpa permission dan endpoint tetap menolak akses langsung.
+- Kolom jenis hari pada tabel rincian pratinjau cetak memakai badge warna yang konsisten dan tetap terbaca saat dicetak: hijau untuk Hari kerja dan merah muda untuk Hari libur.
+- Informasi periode pada pratinjau cetak menampilkan status saat dicetak dengan label Terbuka atau Ditutup dan badge berwarna, sehingga salinan cetak mencatat status periode pada waktu tersebut.
+- Detail periode menyediakan tombol riwayat audit yang membuka dialog berisi event perubahan periode: pembuatan, perubahan rentang, pencatatan/pembatalan lembur, penutupan, dan pembukaan kembali, termasuk waktu, pelaku, ringkasan metadata, serta alasan bila tersedia.
+- Event penambahan atau pembatalan pencatatan menampilkan rincian lembur terkait dalam accordion sederhana yang tertutup secara default, termasuk tanggal, nomor pengajuan, karyawan, jam, jenis hari, durasi, dan uraian pekerjaan.
+- Dialog riwayat audit memakai header beraksen pastel, timeline event compact dengan warna lembut per jenis aktivitas, serta tinggi terbatasi dengan scroll internal agar tetap mudah dipindai.
+- Riwayat audit payroll hanya dapat dibuka dengan permission granular `view_hris_payroll_audit_trail` dan akses subject periode dalam company scope; akses melihat atau mengelola payroll saja tidak otomatis memberikan akses audit. Controller/service memeriksa otorisasi sebelum query event, dan Blade hanya menampilkan tombol bagi pemegang permission.
+- Permission `view_hris_payroll_audit_trail` diberikan kepada `super_admin` dan `finance_admin`; role assignment dapat diubah melalui Pengaturan Role. Tampilan audit menyediakan empty, loading, dan error state.
+- Verifikasi audit periode mencakup akses tanpa permission, akses dengan permission pada company scope yang sah, dan penolakan periode di luar scope.
 
 ## Asumsi dan batas lingkup
 

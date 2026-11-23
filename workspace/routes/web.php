@@ -190,6 +190,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/hris/overtime-summary', [HrisOperationsController::class, 'overtimeSummary'])->name('workspace.hris.overtime-summary');
     Route::get('/workspace/hris/payroll', [OvertimePayrollController::class, 'index'])->name('workspace.hris.payroll');
     Route::get('/workspace/hris/payroll/periods/{period}', [OvertimePayrollController::class, 'show'])->name('workspace.hris.payroll.periods.show');
+    Route::get('/workspace/hris/payroll/periods/{period}/audit-events', [OvertimePayrollController::class, 'auditEvents'])->name('workspace.hris.payroll.periods.audit-events');
     Route::get('/workspace/hris/payroll/periods/{period}/print', [OvertimePayrollController::class, 'print'])->name('workspace.hris.payroll.periods.print');
     Route::post('/workspace/hris/payroll/periods', [OvertimePayrollController::class, 'storePeriod'])->name('workspace.hris.payroll.periods.store');
     Route::put('/workspace/hris/payroll/periods/{period}', [OvertimePayrollController::class, 'updatePeriod'])->name('workspace.hris.payroll.periods.update');
