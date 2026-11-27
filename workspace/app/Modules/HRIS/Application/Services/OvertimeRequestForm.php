@@ -3,7 +3,6 @@
 namespace App\Modules\HRIS\Application\Services;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
 
 class OvertimeRequestForm extends FormRequest
 {
@@ -49,6 +48,25 @@ class OvertimeRequestForm extends FormRequest
         ];
     }
 
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator): void {
+            foreach ($this->input('entries', []) as $index => $entry) {
+                if (! is_array($entry)) continue;
+
+                $start = $entry['start_time'] ?? null;
+                $end = $entry['end_time'] ?? null;
+                if (! is_string($start) || ! is_string($end)
+                    || ! preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $start)
+                    || ! preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $end)) continue;
+
+                if ($end <= $start) {
+                    $validator->errors()->add("entries.{$index}.end_time", 'Jam selesai harus setelah jam mulai. Lembur lintas tengah malam tidak diperbolehkan.');
+                }
+            }
+        });
+    }
+
     public function messages(): array
     {
         return [
@@ -85,16 +103,4 @@ class OvertimeRequestForm extends FormRequest
         ];
     }
 
-    public function withValidator(Validator $validator): void
-    {
-        $validator->after(function (Validator $validator): void {
-            foreach ((array) $this->input('entries', []) as $index => $entry) {
-                $start = $entry['start_time'] ?? null;
-                $end = $entry['end_time'] ?? null;
-                if (is_string($start) && is_string($end) && preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $start) && preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $end) && $end <= $start) {
-                    $validator->errors()->add("entries.{$index}.end_time", 'Jam selesai harus lebih besar dari jam mulai. Jika lembur melewati tengah malam, buat rincian baru dengan tanggal berikutnya.');
-                }
-            }
-        });
-    }
 }

@@ -23,7 +23,8 @@ class HrisSettingsController extends Controller
         $direction = $request->string('direction')->toString() === 'asc' ? 'asc' : 'desc';
         $status = $request->string('status', 'active')->toString();
         $settings = $this->visibleSettings($request)->when($request->filled('q'), fn ($query) => $query->where('key', 'ilike', '%'.$request->string('q')->toString().'%'))
-            ->when($status === 'active', fn ($query) => $query->whereNull('archived_at'))
+            ->when($status === 'active', fn ($query) => $query->whereNull('archived_at')->where('is_active', true))
+            ->when($status === 'inactive', fn ($query) => $query->whereNull('archived_at')->where('is_active', false))
             ->when($status === 'archived', fn ($query) => $query->whereNotNull('archived_at'))
             ->orderBy($sort, $direction)->paginate($perPage)->withQueryString();
         $companies = Company::query()->operationalFor($request->user())->orderBy('name')->get();
@@ -37,7 +38,7 @@ class HrisSettingsController extends Controller
         $normalized = $this->normalized($request, $data);
         $this->ensureUniqueCutoffYear($normalized);
         HrisSetting::create($normalized);
-        return back()->with('status', 'Parameter HRIS berhasil disimpan.');
+        return redirect()->route('workspace.settings.hris', ['status' => $normalized['is_active'] ? 'active' : 'inactive'])->with('status', 'Parameter HRIS berhasil disimpan.');
     }
 
     public function workflow(Request $request): View
@@ -94,7 +95,7 @@ class HrisSettingsController extends Controller
         $normalized = $this->normalized($request, $this->validated($request), false);
         $this->ensureUniqueCutoffYear($normalized, $setting);
         $setting->update($normalized);
-        return redirect()->route('workspace.settings.hris')->with('status', 'Parameter HRIS berhasil diperbarui.');
+        return redirect()->route('workspace.settings.hris', ['status' => $normalized['is_active'] ? 'active' : 'inactive'])->with('status', 'Parameter HRIS berhasil diperbarui.');
     }
 
     public function archive(Request $request, HrisSetting $setting): RedirectResponse
@@ -217,7 +218,15 @@ class HrisSettingsController extends Controller
 
     private function validated(Request $request): array
     {
-        return $request->validate(['company_id' => ['nullable', 'integer'], 'key' => ['required', 'in:hris.active_year,hris.annual_leave_quota,hris.leave_submission_cutoff,hris.overtime_maximum_minutes,hris.claim_final_approval_threshold'], 'value' => ['required', 'string', 'max:1000'], 'effective_from' => ['nullable', 'date']]);
+        return $request->validate([
+            'company_id' => ['nullable', 'integer'],
+            'key' => ['required', 'in:hris.active_year,hris.annual_leave_quota,hris.leave_submission_cutoff,hris.overtime_maximum_minutes,hris.overtime_daily_limit_minutes,hris.overtime_weekly_limit_minutes,hris.overtime_monthly_limit_minutes,hris.claim_final_approval_threshold'],
+            'value' => ['required', 'string', 'max:1000'],
+            'is_active' => ['required', 'boolean'],
+            'overtime_limit_hours' => ['required_if:key,hris.overtime_daily_limit_minutes,hris.overtime_weekly_limit_minutes,hris.overtime_monthly_limit_minutes', 'nullable', 'integer', 'min:0', 'max:744'],
+            'overtime_limit_minutes' => ['required_if:key,hris.overtime_daily_limit_minutes,hris.overtime_weekly_limit_minutes,hris.overtime_monthly_limit_minutes', 'nullable', 'integer', 'min:0', 'max:59'],
+            'effective_from' => ['nullable', 'date'],
+        ]);
     }
 
     private function normalized(Request $request, array $data, bool $create = true): array
@@ -227,13 +236,27 @@ class HrisSettingsController extends Controller
             if (! filter_var($data['value'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 2000, 'max_range' => 2100]])) $this->throwValidationError('value', 'Tahun aktif harus berupa angka antara 2000 dan 2100.');
         }
         if ($data['company_id'] && ! $request->user()->hasRole('super_admin')) abort_unless($request->user()->companies()->whereKey($data['company_id'])->exists(), 403);
+        $overtimeLimitKeys = ['hris.overtime_daily_limit_minutes', 'hris.overtime_weekly_limit_minutes', 'hris.overtime_monthly_limit_minutes'];
+        if (in_array($data['key'], $overtimeLimitKeys, true)) {
+            $hours = (int) ($data['overtime_limit_hours'] ?? -1);
+            $minutes = (int) ($data['overtime_limit_minutes'] ?? -1);
+            $maximumHours = match ($data['key']) {
+                'hris.overtime_daily_limit_minutes' => 24,
+                'hris.overtime_weekly_limit_minutes' => 168,
+                default => 744,
+            };
+            if ($hours < 0 || $hours > $maximumHours || $minutes < 0 || $minutes > 59 || ($hours === $maximumHours && $minutes > 0)) {
+                $this->throwValidationError('overtime_limit_hours', 'Durasi batas lembur melebihi rentang maksimum periode yang dipilih.');
+            }
+            $data['value'] = (string) (($hours * 60) + $minutes);
+        }
         $value = match ($data['key']) {
             'hris.active_year' => (int) $data['value'],
-            'hris.annual_leave_quota', 'hris.overtime_maximum_minutes', 'hris.claim_final_approval_threshold' => is_numeric($data['value']) ? (float) $data['value'] : $this->throwValidationError('value', 'Nilai harus numerik.'),
+            'hris.annual_leave_quota', 'hris.overtime_maximum_minutes', 'hris.overtime_daily_limit_minutes', 'hris.overtime_weekly_limit_minutes', 'hris.overtime_monthly_limit_minutes', 'hris.claim_final_approval_threshold' => is_numeric($data['value']) ? (float) $data['value'] : $this->throwValidationError('value', 'Nilai harus numerik.'),
             'hris.leave_submission_cutoff' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $data['value']) && strtotime((string) $data['value']) !== false ? $data['value'] : $this->throwValidationError('value', 'Cut-off harus menggunakan format tanggal YYYY-MM-DD.'),
             default => $data['value'],
         };
-        return ['company_id' => $data['company_id'] ?? null, 'key' => $data['key'], 'value' => $value, 'effective_from' => $data['effective_from'] ?? null] + ($create ? ['is_active' => true] : []);
+        return ['company_id' => $data['company_id'] ?? null, 'key' => $data['key'], 'value' => $value, 'effective_from' => $data['effective_from'] ?? null, 'is_active' => (bool) $data['is_active']];
     }
 
     private function throwValidationError(string $field, string $message): never

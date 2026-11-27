@@ -2574,6 +2574,32 @@ html[data-theme="dark"] .payroll-period-status-badge.is-closed { border-color: #
 .workspace-content:has(form[data-client-validation]) form[data-client-validation] .col-lg-7 > .mb-3 input[type=file]::file-selector-button { line-height: 1.25; margin: 0 10px 0 0; padding: 8px 12px; }
 .workspace-content:has(form[data-client-validation]) form[data-client-validation] .col-lg-7 > .mb-3 input[type=file] + .form-text { display: block; line-height: 1.45; margin: 0; max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
 .workspace-content:has(form[data-client-validation]) form[data-client-validation] .col-lg-7 > .mb-3 input[type=file] ~ .invalid-feedback { margin-top: 0; }
+.hris-parameter-info-action { display: flex; justify-content: flex-end; margin-bottom: .55rem; }
+.hris-parameter-info-button { align-items: center; background: #f1f7ff; border: 1px solid #d3e5fb; border-radius: 999px; color: #1769b0; display: inline-flex; font-size: .7rem; font-weight: 700; gap: 5px; line-height: 1; padding: 7px 11px; transition: background .16s ease, box-shadow .16s ease, transform .16s ease; }
+.hris-parameter-info-button:hover, .hris-parameter-info-button:focus-visible { background: #e1efff; box-shadow: 0 3px 10px rgba(23,105,176,.15); color: #0b5596; transform: translateY(-1px); }
+.hris-parameter-info-button svg, .hris-parameter-info-header-icon svg { fill: none; height: 15px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 15px; }
+.hris-parameter-info-modal .modal-content { border: 1px solid rgba(255,255,255,.8); border-radius: 20px; box-shadow: 0 24px 75px rgba(26,52,83,.24); overflow: hidden; }
+.hris-parameter-info-header { align-items: center; background: radial-gradient(circle at 92% 0%, rgba(255,255,255,.2), transparent 32%), linear-gradient(115deg,#0876c9,#13a2ce 62%,#3976cb); border: 0; color: white; padding: 1.15rem 1.35rem; }
+.hris-parameter-info-header .modal-title { color: #fff; font-weight: 750; letter-spacing: -.02em; }
+.hris-parameter-info-header-icon { align-items: center; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.32); border-radius: 13px; display: inline-flex; height: 44px; justify-content: center; width: 44px; }
+.hris-parameter-info-header-icon svg { height: 23px; width: 23px; }
+.hris-parameter-info-modal .modal-body { background: #f7f9fc; padding: 1.1rem 1.25rem; }
+.hris-parameter-info-scope, .hris-parameter-info-note { background: linear-gradient(120deg,#edf6ff,#f4f2ff); border: 1px solid #dce8f7; border-radius: 13px; color: #536b83; font-size: .8rem; line-height: 1.55; margin-bottom: .9rem; padding: .85rem 1rem; }
+.hris-parameter-info-scope strong, .hris-parameter-info-note strong { color: #294b6b; display: block; margin-bottom: .2rem; }
+.hris-parameter-info-scope p, .hris-parameter-info-note p { margin: 0; }
+.hris-parameter-info-grid { display: grid; gap: .65rem; grid-template-columns: repeat(2,minmax(0,1fr)); margin-bottom: .9rem; }
+.hris-parameter-info-card { align-items: flex-start; background: #fff; border: 1px solid #e4eaf2; border-radius: 13px; display: flex; gap: .7rem; min-width: 0; padding: .8rem; transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
+.hris-parameter-info-card:hover { border-color: #c8def5; box-shadow: 0 5px 16px rgba(48,83,120,.07); transform: translateY(-1px); }
+.hris-parameter-info-number { align-items: center; background: #edf5ff; border-radius: 9px; color: #2875b9; display: inline-flex; flex: 0 0 30px; font-size: .66rem; font-weight: 800; height: 30px; justify-content: center; }
+.hris-parameter-info-card h3 { color: #263c54; font-size: .85rem; font-weight: 750; margin: 0 0 .15rem; }
+.hris-parameter-info-card code { color: #788ba1; font-size: .65rem; overflow-wrap: anywhere; }
+.hris-parameter-info-card p { color: #596d82; font-size: .75rem; line-height: 1.45; margin: .45rem 0; }
+.hris-parameter-info-card small { color: #2875a9; display: block; font-size: .68rem; font-weight: 650; line-height: 1.4; }
+.hris-parameter-info-note { background: #fffaf0; border-color: #f2e4c7; margin: 0; }
+.hris-parameter-info-note strong { color: #846020; }
+.hris-parameter-info-modal .modal-footer { background: #fff; border-top-color: #edf0f5; padding: .8rem 1.25rem; }
+.workspace-content form:has(select[name="key"]) [data-overtime-limit-fields] .form-control { min-width: 0; }
+@media (max-width: 767.98px) { .hris-parameter-info-grid { grid-template-columns: 1fr; }.hris-parameter-info-header { padding: 1rem; }.hris-parameter-info-modal .modal-body { padding: .8rem; } }
 .workspace-content:has(form[data-client-validation]) > .mb-4 > div { margin-bottom: 6px !important; }
 @media (max-width: 575.98px) { .workspace-content:has(form[data-client-validation]) > .mb-4 { padding-left: 53px; }.workspace-content:has(form[data-client-validation]) > .mb-4::before { top: 0; } }
 html[data-theme="dark"] .payroll-summary-stat.is-status.is-closed strong .payroll-period-status-badge.is-closed { color: #f1b4cd; }

@@ -1,8 +1,12 @@
 # Feature Checklist
+- [x] Parameter HRIS menyediakan status aktif/nonaktif saat dibuat atau diedit; filter dan badge membedakannya dari arsip, dan hanya parameter aktif yang digunakan resolver termasuk fallback global.
+- [x] Batas lembur HRIS dapat diatur terpisah per hari, minggu Senin–Minggu, dan bulan kalender; hitungan per karyawan mencakup pengajuan pending/approved dan tidak membatasi periode tanpa parameter aktif.
+- [x] Form lembur menolak jam selesai yang sama atau lebih awal dari jam mulai melalui validasi client/server; lembur berlanjut setelah tengah malam dicatat sebagai rincian terpisah pada tanggal berikutnya.
 - [x] Identitas global Workspace dapat diatur dari Core: nama brand, logo privat PNG/JPEG/WebP, permission `manage_workspace_branding`, dan konsistensi pada navigasi, login, landing, title, halaman error, dan nama aplikasi PWA.
 - [x] Kolom dan referensi runtime `late_overtime_policy` dihapus dari periode payroll; tanggal persetujuan final HR menjadi acuan tunggal eligibility.
 - [x] Dropdown aksi tabel global tampil compact dan modern dengan ikon beraksen lembut, elevasi halus, serta dukungan reduced motion. (Requirement: `requirements/workspace-ui-pagination.md`)
 - [x] Dropdown aksi tabel global menutup diri setelah tindakan dipilih, termasuk saat tombol tindakan membuka modal.
+- [x] Menu aksi draft lembur tertutup ketika Hapus draft membuka dialog konfirmasi.
 - [x] Beranda publik Workspace memakai palet pastel lembut, aksen teks yang terarah, animasi halus, dan layout responsif. (Requirement: `requirements/workspace-public-homepage-redesign.md`)
 - [x] Cetakan reimbursement memiliki panel terpisah untuk rincian biaya dan tanda tangan/persetujuan, serta mencantumkan pengguna dan waktu cetak.
 - [x] Pratinjau cetak menempatkan rincian biaya dan persetujuan pada ruang halaman yang tersedia, memindahkannya bila tidak muat, dan memulai lampiran pada halaman baru.
@@ -609,6 +613,7 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Tabel parameter HRIS menampilkan nama bisnis dan kode teknis parameter
 - [x] Field nilai parameter HRIS menyesuaikan tipe parameter yang dipilih
 - [x] Setiap parameter HRIS memiliki deskripsi panduan pengguna
+- [x] Tombol informasi Parameter HRIS membuka modal dengan penjelasan lengkap seluruh parameter dan aturan cakupannya. Requirement: `docs/requirements/hris-overtime-duration-limits.md`.
 - [x] Maksimum lembur bersifat opsional tanpa batas jika belum dikonfigurasi
 - [x] Filter daftar cuti mendukung opsi Semua tahun
 - [x] Approval inbox HRIS memiliki permission khusus dan cakupan bawahan langsung

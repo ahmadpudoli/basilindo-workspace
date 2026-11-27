@@ -56,7 +56,9 @@ class OvertimeService
             $normalized = collect($entries)->values()->map(function (array $entry, int $index) use ($config, $interval): array {
                 $start = CarbonImmutable::createFromFormat('H:i', $entry['start_time']);
                 $end = CarbonImmutable::createFromFormat('H:i', $entry['end_time']);
-                if ($end->lessThanOrEqualTo($start)) throw ValidationException::withMessages(["entries.{$index}.end_time" => 'Jam selesai harus lebih besar dari jam mulai. Lembur yang melewati tengah malam harus dibuat sebagai rincian dengan tanggal berikutnya.']);
+                if ($end->lessThanOrEqualTo($start)) {
+                    throw ValidationException::withMessages(["entries.{$index}.end_time" => 'Jam selesai harus setelah jam mulai. Lembur lintas tengah malam tidak diperbolehkan.']);
+                }
                 $minutes = $start->diffInMinutes($end);
                 $minutes = ($config['mode'] ?? 'down') === 'up' ? (int) (ceil($minutes / $interval) * $interval) : (int) (floor($minutes / $interval) * $interval);
                 if ($minutes <= 0) throw ValidationException::withMessages(["entries.{$index}.end_time" => 'Durasi setelah pembulatan harus lebih dari 0 menit.']);
@@ -65,6 +67,7 @@ class OvertimeService
             $minutes = (int) $normalized->sum('duration_minutes');
             $maximum = HrisSetting::resolve($employee->company_id, 'hris.overtime_maximum_minutes');
             if ($maximum !== null && $minutes > (int) $maximum) throw ValidationException::withMessages(['entries' => "Total durasi lembur setelah pembulatan tidak boleh melebihi {$maximum} menit."]);
+            if (! $draft && ! $revisionDraft) app(OvertimeDurationLimitService::class)->assertWithinLimits($employee, $normalized, $request);
             $first = $normalized->first();
             $revisionRequestedBy = (int) ($request->revision_requested_by ?: 0);
             $revisionRequestedRole = $request->revision_requested_role;

@@ -134,7 +134,8 @@ audit, dan layout aplikasi yang sudah tersedia.
   pengguna memiliki company scope yang lebih luas. Halaman tetap menyediakan filter
   status/periode/karyawan, pagination 10/25/50/100, sorting server-side, detail
   rincian, badge status berwarna sesuai kondisi, serta menu aksi dropdown untuk detail,
-  revisi, dan pengelolaan draft.
+  revisi, dan pengelolaan draft. Menu aksi draft tertutup saat aksi Hapus draft membuka
+  dialog konfirmasi.
 - Panel metrik lembur pada halaman pengajuan disajikan menyatu dalam satu wadah;
   tampilannya lembut dengan warna pembeda tiap metrik (disetujui, proses, ditolak,
   draft) tetap dipertahankan.
