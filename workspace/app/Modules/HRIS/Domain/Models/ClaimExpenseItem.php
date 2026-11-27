@@ -16,4 +16,6 @@ class ClaimExpenseItem extends Model
     protected static function booted(): void { static::creating(function (self $item): void { $item->id ??= (string) Str::ulid(); }); }
     public function claim() { return $this->belongsTo(Claim::class); }
     public function expenseCategory() { return $this->belongsTo(HrisExpenseCategory::class, 'expense_category_id'); }
+    public function attachments() { return $this->hasMany(ClaimExpenseAttachment::class, 'claim_expense_item_id')->where('is_active', true)->orderBy('position'); }
+    public function attachmentRecords() { return $this->hasMany(ClaimExpenseAttachment::class, 'claim_expense_item_id')->orderBy('position'); }
 }

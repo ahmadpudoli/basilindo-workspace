@@ -22,7 +22,7 @@ Browser
 - **Laravel UI**: Blade + Bootstrap untuk layout, navigation, halaman, form, dan tabel dasar. Livewire hanya menjadi adapter presentasi untuk pencarian dinamis, wizard, review interaktif, dan status progress. Controller/Form Request/Policy serta service domain tetap berada di Laravel.
 - **PostgreSQL**: source of truth terpusat untuk metadata dan status bisnis. Binary tidak disimpan di database. Modul Workspace memakai prefix `ws_`, sedangkan model shared memakai koneksi `core` dengan prefix `core_`.
 - **Redis**: cache hasil yang aman, queue backend, distributed lock, dan throttling. Redis bukan source of truth.
-- **MinIO**: bucket private dengan object key yang tidak berasal langsung dari nama file pengguna.
+- **MinIO**: bucket private dengan object key acak yang tidak berasal langsung dari nama file pengguna dan menyertakan ekstensi berdasarkan tipe file tervalidasi.
 - **Queue worker**: OCR, checksum, preview, matching berat, dan bundling berjalan asynchronous.
 - **Worker registry**: `workspace/config/workers.php` adalah inventaris pusat worker group, queue, dan job. Scheduler tetap terdaftar di `workspace/routes/console.php`. Job domain tetap berada di modul pemiliknya.
 - **Email notifications**: Core Notifications menyiapkan outbox email dari notifikasi aplikasi. Worker `email` hanya mengirim outbox; log status khusus berada di `core_email_notification_logs`.

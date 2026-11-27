@@ -89,7 +89,7 @@
                                 <div class="approval-claim-context-item approval-claim-context-total"><span>Total</span><strong>{{ $model->currency ?? 'IDR' }} {{ $model->amount !== null ? number_format((float) $model->amount, 2, ',', '.') : '—' }}</strong></div>
                             </div></div>
                             @if($model->relationLoaded('expenseItems') && $model->expenseItems->isNotEmpty())
-                                <div class="col-12"><div class="approval-claim-items-heading"><div><span>Rincian biaya</span><small>{{ $model->expenseItems->count() }} item pengeluaran</small></div></div><div class="table-responsive approval-claim-items-table"><table class="table align-middle mb-0"><thead><tr><th>#</th><th>Tanggal nota</th><th>Kategori & deskripsi</th><th class="text-end">Nominal</th><th class="text-end">Bukti</th></tr></thead><tbody>@foreach($model->expenseItems as $item)<tr><td><span class="approval-claim-line-number">{{ $item->line_number }}</span></td><td class="text-nowrap">{{ $item->receipt_date?->format('d/m/Y') ?: '—' }}</td><td><strong class="d-block">{{ $item->category ?: 'Pengeluaran' }}</strong><small class="text-secondary">{{ $item->description ?: 'Tanpa deskripsi' }}</small></td><td class="text-end text-nowrap fw-semibold">{{ $item->currency }} {{ number_format((float) $item->amount, 2, ',', '.') }}</td><td class="text-end">@if(filled($item->attachment_object_key))<button type="button" class="btn btn-sm btn-outline-primary approval-claim-preview-trigger" data-bs-toggle="modal" data-bs-target="#approval-claim-receipt-modal" data-preview-url="{{ route('workspace.hris.claims.expense-items.attachment', ['claim' => $model, 'item' => $item, 'preview' => 1]) }}" data-line="{{ $item->line_number }}" data-receipt-date="{{ $item->receipt_date?->format('d/m/Y') ?: '—' }}" data-activity-date="{{ $item->activity_date?->format('d/m/Y') ?: '—' }}" data-category="{{ $item->category }}" data-description="{{ $item->description }}" data-currency="{{ $item->currency }}" data-amount="{{ number_format((float) $item->amount, 2, ',', '.') }}" data-reference="{{ $item->attachment_reference ?: '—' }}">Preview bukti</button>@else<span class="text-secondary">—</span>@endif</td></tr>@endforeach</tbody></table></div></div>
+                                <div class="col-12"><div class="approval-claim-items-heading"><div><span>Rincian biaya</span><small>{{ $model->expenseItems->count() }} item pengeluaran</small></div></div><div class="table-responsive approval-claim-items-table"><table class="table align-middle mb-0"><thead><tr><th>#</th><th>Tanggal nota</th><th>Kategori & deskripsi</th><th class="text-end">Nominal</th><th class="text-end">Bukti</th></tr></thead><tbody>@foreach($model->expenseItems as $item)<tr><td><span class="approval-claim-line-number">{{ $item->line_number }}</span></td><td class="text-nowrap">{{ $item->receipt_date?->format('d/m/Y') ?: '—' }}</td><td><strong class="d-block">{{ $item->category ?: 'Pengeluaran' }}</strong><small class="text-secondary">{{ $item->description ?: 'Tanpa deskripsi' }}</small></td><td class="text-end text-nowrap fw-semibold">{{ $item->currency }} {{ number_format((float) $item->amount, 2, ',', '.') }}</td><td class="text-end">@if($item->attachments->isNotEmpty())<button type="button" class="btn btn-sm btn-outline-primary approval-claim-preview-trigger" data-bs-toggle="modal" data-bs-target="#approval-claim-receipt-modal" data-attachments="{{ json_encode($item->attachments->map(fn ($proof, $index) => ['label' => 'Lampiran '.($index + 1), 'name' => $proof->original_name ?: 'Lampiran '.($index + 1), 'mime' => $proof->mime_type, 'url' => route('workspace.hris.claims.expense-items.attachments.show', ['claim' => $model, 'item' => $item, 'attachment' => $proof, 'preview' => 1]), 'downloadUrl' => route('workspace.hris.claims.expense-items.attachments.show', ['claim' => $model, 'item' => $item, 'attachment' => $proof])])->values(), JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG) }}" data-line="{{ $item->line_number }}" data-receipt-date="{{ $item->receipt_date?->format('d/m/Y') ?: '—' }}" data-activity-date="{{ $item->activity_date?->format('d/m/Y') ?: '—' }}" data-category="{{ $item->category }}" data-description="{{ $item->description }}" data-currency="{{ $item->currency }}" data-amount="{{ number_format((float) $item->amount, 2, ',', '.') }}" data-reference="{{ $item->attachment_reference ?: '—' }}">Preview</button>@else<span class="text-secondary">—</span>@endif</td></tr>@endforeach</tbody></table></div></div>
                             @endif
                             <div class="col-12">
                                     <div class="accordion approval-claim-history" id="approval-claim-history-accordion">
@@ -199,10 +199,10 @@
         <div class="modal fade" id="approval-claim-receipt-modal" tabindex="-1" aria-labelledby="approval-claim-receipt-title" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-xl claim-verification-modal">
                 <div class="modal-content">
-                    <div class="modal-header"><div><span class="approval-claim-modal-kicker">Reimbursement · {{ $model->request_number }}</span><h2 class="modal-title fs-5" id="approval-claim-receipt-title">Preview Bukti Dokumen</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
-                    <div class="modal-body"><div class="claim-verification-grid approval-claim-preview-grid">
-                        <section class="claim-verification-details"><span class="approval-claim-preview-eyebrow">RINCIAN PENGELUARAN</span><h3 class="h6 mt-2 mb-3" data-approval-claim-item-title>Pilih bukti nota</h3><dl class="claim-verification-list" data-approval-claim-item-fields><dt class="claim-verification-label">Dokumen</dt><dd class="claim-verification-value">Pilih tombol Preview bukti pada rincian biaya.</dd></dl></section>
-                        <section class="claim-verification-document"><div class="d-flex justify-content-between align-items-center gap-2 mb-2"><h3 class="h6 mb-0">Viewer dokumen</h3><a class="btn btn-sm btn-outline-secondary" data-approval-claim-download target="_blank" rel="noopener">Buka file</a></div><div class="claim-image-viewer" data-claim-image-viewer><div class="claim-image-zoom-toolbar" data-claim-image-zoom-toolbar hidden><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-out aria-label="Perkecil gambar">−</button><span data-claim-zoom-level aria-live="polite">100%</span><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-in aria-label="Perbesar gambar">+</button><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-reset>Sesuaikan</button></div><iframe class="claim-attachment-preview-frame" data-approval-claim-frame title="Preview Bukti Dokumen" referrerpolicy="no-referrer"></iframe></div></section>
+                    <div class="modal-header"><h2 class="modal-title fs-6" id="approval-claim-receipt-title">Preview Bukti Nota</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+                    <div class="modal-body"><div class="claim-verification-grid">
+                        <section class="claim-verification-details"><h3 class="h6 mb-3">Rincian biaya</h3><dl class="claim-verification-list" data-approval-claim-item-fields></dl></section>
+                        <section class="claim-verification-document"><div class="claim-image-viewer" data-claim-image-viewer><ul class="nav nav-tabs mb-3" data-approval-claim-tabs role="tablist" aria-label="Lampiran bukti"></ul><div class="claim-image-zoom-toolbar" data-claim-image-zoom-toolbar hidden><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-out aria-label="Perkecil gambar">−</button><span data-claim-zoom-level aria-live="polite">100%</span><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-in aria-label="Perbesar gambar">+</button><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-reset>Sesuaikan</button></div><div class="claim-preview-frame-container" data-approval-claim-panel aria-busy="false"><iframe class="claim-attachment-preview-frame" data-approval-claim-frame title="Preview Bukti Nota" referrerpolicy="no-referrer"></iframe><div class="claim-preview-loading" data-approval-claim-loading role="status" aria-live="polite" hidden><span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span>Memuat lampiran…</span></div><div class="claim-preview-load-error" data-approval-claim-error role="alert" hidden>Lampiran membutuhkan waktu terlalu lama untuk dimuat. Pilih tab lagi untuk mencoba kembali.</div></div></div></section>
                     </div></div>
                 </div>
             </div>
@@ -212,18 +212,58 @@
                 const modal = document.getElementById('approval-claim-receipt-modal');
                 if (!modal) return;
                 const frame = modal.querySelector('[data-approval-claim-frame]');
-                const download = modal.querySelector('[data-approval-claim-download]');
-                const title = modal.querySelector('[data-approval-claim-item-title]');
                 const fields = modal.querySelector('[data-approval-claim-item-fields]');
+                const tabs = modal.querySelector('[data-approval-claim-tabs]');
+                const panel = modal.querySelector('[data-approval-claim-panel]');
+                const loading = modal.querySelector('[data-approval-claim-loading]');
+                const error = modal.querySelector('[data-approval-claim-error]');
+                let attachments = [];
+                let loadToken = 0;
+                let loadTimer;
+                const selectAttachment = (index) => {
+                    const attachment = attachments[index];
+                    if (!attachment) return;
+                    tabs.querySelectorAll('[data-approval-claim-index]').forEach((tab) => {
+                        const active = Number(tab.dataset.approvalClaimIndex) === index;
+                        tab.classList.toggle('active', active);
+                        tab.setAttribute('aria-selected', String(active));
+                        tab.tabIndex = active ? 0 : -1;
+                    });
+                    const token = ++loadToken;
+                    window.clearTimeout(loadTimer);
+                    panel.setAttribute('aria-busy', 'true');
+                    loading.hidden = false;
+                    error.hidden = true;
+                    frame.title = `Preview ${attachment.label}`;
+                    frame.src = attachment.url;
+                    const nameTerm = [...fields.querySelectorAll('dt')].find((term) => term.textContent === 'Nama file');
+                    if (nameTerm?.nextElementSibling) nameTerm.nextElementSibling.textContent = attachment.name || attachment.label;
+                    loadTimer = window.setTimeout(() => { if (token === loadToken && panel.getAttribute('aria-busy') === 'true') { loading.hidden = true; error.hidden = false; panel.setAttribute('aria-busy', 'false'); } }, 20000);
+                };
+                frame.addEventListener('load', () => {
+                    if (frame.src === 'about:blank') return;
+                    window.clearTimeout(loadTimer);
+                    loading.hidden = true;
+                    error.hidden = true;
+                    panel.setAttribute('aria-busy', 'false');
+                });
                 document.querySelectorAll('.approval-claim-preview-trigger').forEach((trigger) => trigger.addEventListener('click', () => {
-                    const url = trigger.dataset.previewUrl;
-                    title.textContent = `Rincian biaya #${trigger.dataset.line}`;
-                    const details = [['Tanggal nota', trigger.dataset.receiptDate], ['Tanggal kegiatan', trigger.dataset.activityDate], ['Kategori', trigger.dataset.category], ['Deskripsi', trigger.dataset.description], ['Nominal', `${trigger.dataset.currency} ${trigger.dataset.amount}`], ['Referensi nota', trigger.dataset.reference]];
+                    try { attachments = JSON.parse(trigger.dataset.attachments || '[]'); } catch { attachments = []; }
+                    tabs.replaceChildren(...attachments.map((attachment, index) => {
+                        const item = document.createElement('li'); item.className = 'nav-item'; item.setAttribute('role', 'presentation');
+                        const isImage = String(attachment.mime || '').toLowerCase().startsWith('image/');
+                        const isPdf = String(attachment.mime || '').toLowerCase() === 'application/pdf' || /\.pdf(?:$|[?#])/i.test(attachment.url || '');
+                        const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('aria-hidden', 'true'); icon.classList.add('claim-detail-preview-tab-icon');
+                        icon.innerHTML = isImage ? '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 5-4 3 2 3.2-3 3.8 3"/>' : '<path d="M7 3.5h7l4.5 4.7v12.3H7z"/><path d="M14 3.8v5h4.2"/><text x="8.2" y="16.8" stroke="none" fill="currentColor" font-size="5.2" font-weight="700">PDF</text>';
+                        const button = document.createElement('button'); button.type = 'button'; button.className = `nav-link d-inline-flex align-items-center gap-2${index === 0 ? ' active' : ''}`; button.setAttribute('role', 'tab'); button.setAttribute('aria-selected', String(index === 0)); button.setAttribute('aria-label', `${attachment.label || `Lampiran ${index + 1}`}, ${isImage ? 'gambar' : (isPdf ? 'PDF' : 'file')}`); button.tabIndex = index === 0 ? 0 : -1; button.dataset.approvalClaimIndex = String(index); button.append(icon, document.createTextNode(attachment.label || `Lampiran ${index + 1}`));
+                        item.append(button); return item;
+                    }));
+                    tabs.onclick = (event) => { const tab = event.target.closest('[data-approval-claim-index]'); if (tab) selectAttachment(Number(tab.dataset.approvalClaimIndex)); };
+                    const details = [['Tanggal nota', trigger.dataset.receiptDate], ['Tanggal kegiatan', trigger.dataset.activityDate], ['Kategori biaya', trigger.dataset.category], ['Nominal', `${trigger.dataset.currency} ${trigger.dataset.amount}`], ['Referensi nota', trigger.dataset.reference], ['Deskripsi', trigger.dataset.description], ['Nama file', attachments[0]?.name || 'Lampiran 1']];
                     fields.replaceChildren(...details.flatMap(([label, value]) => { const dt = document.createElement('dt'); dt.className = 'claim-verification-label'; dt.textContent = label; const dd = document.createElement('dd'); dd.className = 'claim-verification-value'; dd.textContent = value || '—'; return [dt, dd]; }));
-                    frame.src = url;
-                    download.href = trigger.dataset.downloadUrl || url;
+                    if (attachments.length) selectAttachment(0);
                 }));
-                modal.addEventListener('hidden.bs.modal', () => { frame.src = 'about:blank'; download.removeAttribute('href'); });
+                modal.addEventListener('hidden.bs.modal', () => { ++loadToken; window.clearTimeout(loadTimer); frame.src = 'about:blank'; tabs.replaceChildren(); attachments = []; loading.hidden = true; error.hidden = true; panel.setAttribute('aria-busy', 'false'); });
             });
         </script>
     @endif

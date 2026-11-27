@@ -70,6 +70,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Support\Facades\View::composer('*', function ($view): void {
+            $view->with('workspaceBranding', app(\App\Modules\Core\Application\Services\WorkspaceBranding::class));
+        });
         Paginator::useBootstrapFive();
         Notification::created(function (Notification $notification): void {
             app(EmailNotificationDispatcher::class)->dispatch($notification);

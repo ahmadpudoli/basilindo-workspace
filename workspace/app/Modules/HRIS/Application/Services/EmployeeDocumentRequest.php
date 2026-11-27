@@ -15,7 +15,7 @@ class EmployeeDocumentRequest extends FormRequest
             'employee_id' => ['required', 'string', 'size:26'],
             'type' => ['required', 'in:employment_contract,contract_addendum,appointment_letter,identity_document,other'],
             'title' => ['required', 'string', 'max:200'],
-            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:20480'],
+            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'effective_from' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date', 'after_or_equal:effective_from'],
         ];

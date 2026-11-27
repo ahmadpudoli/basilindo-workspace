@@ -6,7 +6,7 @@
 </style>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <p class="text-primary fw-semibold mb-1">Basilindo Workspace</p>
+        <p class="text-primary fw-semibold mb-1">{{ $workspaceBranding->fullName() }}</p>
         <h1 class="h3 mb-1">Pilih modul</h1>
         <p class="text-secondary mb-0">Satu login untuk seluruh pekerjaan Anda.</p>
     </div>

@@ -17,7 +17,7 @@ class LeaveRevisionForm extends FormRequest
             'dates' => ['required', 'array', 'min:1'],
             'dates.*' => ['required', 'date', 'distinct'],
             'reason' => ['required', 'string', 'max:2000'],
-            'supporting_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
+            'supporting_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ];
     }
     public function messages(): array

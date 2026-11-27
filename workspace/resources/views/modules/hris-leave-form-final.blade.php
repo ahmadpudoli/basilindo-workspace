@@ -49,7 +49,7 @@
     <section class="workspace-leave-section workspace-leave-document-section">
         <div class="workspace-leave-section-heading"><div><span class="workspace-step-number">3</span><div><h2>Dokumen pendukung</h2><p>Wajib diunggah jika jenis pengajuan adalah sakit.</p></div></div></div>
         <input id="supporting-document" type="file" name="supporting_document" class="form-control" accept=".pdf,.jpg,.jpeg,.png" data-supporting-document>
-        <div class="form-text">Format PDF/JPG/PNG, maksimal 10 MB.</div>
+        <div class="form-text">Format PDF/JPG/PNG, maksimal 5 MB.</div>
     </section>
 
     <section class="workspace-leave-section workspace-leave-reason-section">

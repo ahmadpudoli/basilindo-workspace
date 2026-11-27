@@ -10,6 +10,10 @@ berjenjang sesuai scope perusahaan dan proses pembayaran terpisah oleh Finance.
 ## Acceptance criteria daftar klaim
 
 - Daftar kerja `/workspace/hris/claims` dan tab Semua/Reimbursement/Cash Advance hanya menampilkan klaim milik pengguna login (requester atau karyawan yang terhubung ke akun); draft yang dibuat pengguna sendiri juga tetap terlihat. Hak akses scope perusahaan tidak memperluas daftar pribadi ini.
+- Tabel daftar pribadi membagi lebar kolom untuk delapan kolomnya, memberi ruang minimum terpisah pada Status pengajuan dan Status pembayaran, serta membungkus badge status panjang agar tidak memasuki kolom tetangga; layar sempit memakai scroll horizontal.
+- Tabel ringkasan perusahaan memberi lebar minimum yang cukup pada Status pengajuan dan Status pembayaran agar label panjang tidak terpotong per suku kata; lebar kolom lain tetap dijaga dan tabel dapat digeser horizontal pada layar sempit.
+- Baris berstatus Draft pada daftar pribadi menampilkan aksi Edit draft dan Hapus draft di dalam menu aksi baris; backend tetap membatasi kedua aksi pada draft yang boleh diubah pemohon.
+- Saat aksi Hapus draft dipilih, menu dropdown ditutup sebelum dialog konfirmasi global ditampilkan agar tidak tertinggal di belakang popup.
 - Tab Reimbursement menampilkan panel KPI compact satu panel seperti daftar lembur: total pengajuan, disetujui beserta nominalnya, dalam proses, ditolak, dan draft. Agregasi mengikuti filter daftar aktif serta scope data pemohon; cash advance tidak masuk hitungan.
 - `status` hanya menyimpan status pengajuan/approval. `payment_status` terpisah dan bernilai `null` sebelum approval selesai; setelah status pengajuan menjadi `approved`, status pembayaran otomatis menjadi `pending_payment`, lalu berubah menjadi `paid` setelah Finance mencatat pembayaran. Pengajuan tetap `approved` setelah dibayar; tidak ada transisi reimbursement ke `completed`.
 - Daftar dan ringkasan menyediakan kolom Status pengajuan dan Status pembayaran, serta filter mandiri untuk keduanya. Status pembayaran hanya berlaku untuk Reimbursement; opsi `Belum ada` menyaring nilai `null`.
@@ -29,7 +33,8 @@ berjenjang sesuai scope perusahaan dan proses pembayaran terpisah oleh Finance.
 - Tombol `Buat Pengajuan` menyediakan pilihan terpisah untuk Reimbursement dan Cash Advance. Reimbursement membuka form yang tersedia; Cash Advance membuka halaman terpisah yang menjelaskan form belum tersedia sampai workflow-nya diimplementasikan.
 - Dropdown `Buat Pengajuan` menampilkan kedua tipe sebagai pilihan yang mudah dibedakan, dengan ikon berwarna, deskripsi singkat, hover/focus state, dan tata letak yang tetap nyaman pada layar kecil.
 - Pemilihan tipe tidak mengubah permission saat ini; permission dan workflow Cash Advance dapat dipisahkan saat fitur pengajuan Cash Advance dibangun.
-- Pada viewport desktop lebar (minimal 1400 px), field jenis, status, kategori, rentang tanggal, dan jumlah baris tersusun di baris pertama; aksi Reset/Terapkan berada rata kiri di baris kedua.
+- Pada viewport desktop lebar (minimal 1200 px), filter utama tersusun rapi di baris pertama; periode, jumlah baris, dan aksi Reset/Terapkan berada pada baris kedua.
+- Filter daftar klaim pribadi pada desktop lebar menata pencarian, jenis, status pengajuan, status pembayaran, dan kategori dalam satu baris; periode, jumlah baris, dan aksi berada rapi pada baris kedua tanpa kontrol yang tersisa sendirian.
 - Lebar kolom mengikuti isi: pilihan kategori/status dan rentang tanggal tetap mudah digunakan, sementara jumlah baris dan aksi tidak mengambil ruang berlebih.
 - Pada viewport yang lebih kecil, filter tetap membungkus secara responsif dan ringkasan klaim tidak terpengaruh.
 - Kolom Kategori pada tabel daftar dibatasi sekitar 19% lebar tabel (maksimum 290 px) dan badge kategori membungkus; tabel tetap dapat digeser horizontal pada viewport sempit.
@@ -39,9 +44,15 @@ berjenjang sesuai scope perusahaan dan proses pembayaran terpisah oleh Finance.
 
 ## Acceptance criteria persetujuan klaim
 
+- Kolom Tanggal pengajuan pada antrean approval reimbursement menampilkan jumlah rincian serta rentang tanggal nota (`receipt_date`) dari rincian biaya aktif, bukan teks generik; rincian dimuat eager load dan tanggal yang sama diringkas satu kali.
 - Panel detail klaim menonjolkan keperluan, jenis pengajuan, cakupan, referensi project/nomor PO bila relevan, kategori, total, serta daftar rincian biaya.
 - Informasi konteks klaim disajikan compact tanpa kartu terpisah per field; keperluan tetap mudah ditemukan.
 - Bukti nota per rincian dibuka dalam modal berjudul “Preview Bukti Dokumen”, dengan informasi rincian di panel kiri dan viewer file di panel kanan.
+- Pada detail persetujuan, setiap rincian biaya dengan bukti hanya menampilkan satu tombol Preview; dialog menampilkan tab Lampiran 1–3 sesuai jumlah bukti dan setiap pergantian tab memperlihatkan indikator pemuatan pada panel viewer sampai file selesai dimuat.
+- Popup preview bukti pada detail approval memakai susunan, judul, tab berikon, panel rincian, viewer, dan kontrol zoom yang sama dengan popup detail reimbursement.
+- Pada form reimbursement, tombol pilih file pada panel Lampiran-N dapat mengganti file di panel tersebut; pergantian mempertahankan batas maksimum tiga bukti per rincian dan tidak menghitung file lama sebagai slot tambahan.
+- Pemilih file reimbursement berfungsi konsisten pada Firefox dan Chrome dengan API pemilih native dan fallback kompatibel.
+- Thumbnail bukti gambar maupun PDF selalu berada di sisi kiri baris preview, sebelum nama file dan tombol aksi, termasuk ketika render thumbnail PDF selesai secara asynchronous.
 - Preview tetap memakai endpoint streaming privat yang memeriksa keterkaitan rincian dengan klaim dan kewenangan pemohon/approver; modal menyesuaikan layar kecil.
 - Preview foto menyediakan kontrol zoom in, zoom out, dan sesuaikan pada form pengajuan/edit serta halaman detail; kontrol hanya tampil untuk gambar, bukan PDF.
 - Halaman detail approval reimbursement menampilkan accordion riwayat/timeline tepat di bawah Rincian biaya dengan kondisi awal tertutup. Timeline tampil bagi setiap pengguna yang lolos otorisasi halaman detail persetujuan; tidak ada permission audit tambahan untuk menampilkannya.
@@ -71,12 +82,16 @@ Keputusan teknis lampiran: [Unggah bukti reimbursement](hris-reimbursement-attac
   form dan alur pertanggungjawaban tersendiri pada fase berikutnya.
 - Pengajuan reimbursement dapat memuat beberapa rincian biaya.
 - Setiap rincian biaya wajib mencantumkan tanggal nota.
-- Setiap rincian biaya wajib menyertakan file bukti nota. Pengguna dapat memilih file dari perangkat atau mengambil foto melalui kamera pada perangkat yang mendukung.
+- Setiap rincian biaya wajib menyertakan minimal satu file bukti nota saat disimpan sebagai draft maupun dikirim; setiap panel lampiran yang ditampilkan harus terisi satu file atau dihapus. Pengguna dapat memilih file dari perangkat atau mengambil foto melalui kamera pada perangkat yang mendukung.
+- Token unggahan sementara lampiran berisi ULID dan ekstensi file yang diizinkan; validasi klaim memeriksa ULID dan ekstensi token tersebut sebelum mengecek object sementara di storage.
+- Form edit draft menampilkan bukti yang sudah tersimpan pada rincian yang sesuai, termasuk bukti legacy dari kolom `attachment_object_key`; input lama dari sesi tidak boleh menghilangkan metadata lampiran tersimpan kecuali pengguna memang menghapusnya. Preview dan penghapusan tetap tersedia.
 - Semua gambar bukti dari kamera maupun galeri dioptimalkan di browser sebelum upload dengan batas dimensi bertahap hingga 1.600 px dan target ukuran sekitar 1,5 MB, menggunakan kompresi JPEG yang menjaga keterbacaan; PDF tidak diubah. Jika browser tidak mendukung pemrosesan atau hasilnya lebih besar, file asli tetap digunakan.
 - Zoom 100% pada preview berarti Sesuaikan ke area viewer; kontrol zoom memperbesar gambar relatif terhadap ukuran pas layar dan area preview tetap dapat digeser.
-- Bukti diunggah satu per satu setelah validasi client-side berhasil ke prefix private MinIO; setiap file maksimal 10 MB dan total seluruh bukti maksimal 50 MB per pengajuan.
+- Bukti diunggah satu per satu setelah validasi client-side berhasil ke prefix private MinIO; setiap file maksimal 5 MB dan total seluruh bukti maksimal 50 MB per pengajuan.
+- Object bukti permanen baru menggunakan prefix `hris/claim-reimbursement/{company_id}/{claim_id}/receipts/`; upload sementara dan thumbnail sementaranya menggunakan `temp/claim-reimbursement/{user_id}/`. Cleanup berkala menghapus file kedaluwarsa dari prefix sementara baru dan selama transisi juga dari prefix lama; object permanen lama tetap dapat dibaca dari object key tersimpan tanpa pemindahan massal.
 - Preview bukti nota pada form edit draft menampilkan rincian biaya pada panel kiri dan gambar/PDF pada panel kanan dalam dialog yang sama; pada layar kecil panel ditumpuk agar tetap dapat digunakan.
-- Halaman detail reimbursement menampilkan tanggal kegiatan per rincian dan aksi Preview Bukti Dokumen yang membuka dialog verifikasi dua panel dengan data rincian di kiri dan dokumen di kanan.
+- Halaman detail reimbursement menampilkan satu tombol Preview per rincian biaya. Dialog menampilkan tab Lampiran 1–3 di dalam panel viewer sesuai bukti yang tersedia; setiap tab memakai ikon gambar atau PDF sesuai MIME tanpa judul duplikat di atas viewer. Informasi rincian tetap di kiri dan file dimuat di viewer kanan.
+- Saat tab lampiran diganti, panel viewer menampilkan indikator memuat sampai gambar/PDF selesai dimuat; indikator dapat dibaca oleh teknologi bantu dan dibersihkan ketika modal ditutup.
 - Referensi opportunity menggunakan UUID CRM dengan panjang maksimum 36 karakter; validasi request dan kolom `claims.opportunity_id` harus kompatibel dengan UUID tersebut.
 - Konteks pada detail reimbursement menampilkan client dari account opportunity atau client project, serta kontak opportunity jika tersedia.
 - Route detail reimbursement tetap menandai menu sidebar “Reimbursement & Cash Advance” aktif dan membuka grup “Manajemen Claim”.
@@ -87,7 +102,9 @@ Keputusan teknis lampiran: [Unggah bukti reimbursement](hris-reimbursement-attac
 - Reimbursement menyediakan tombol Cetak pada daftar pribadi, ringkasan perusahaan, dan halaman detail hanya jika pengguna memiliki hak cetak (otomatis untuk pemilik/pemohon) dan pengajuan sudah melewati seluruh tahap approval. Jika approval final diwajibkan, status `pending_final` belum boleh dicetak; endpoint cetak dan endpoint pratinjau lampiran juga menolak akses pada status tersebut. Dokumen cetak memakai nama perusahaan sebagai kop, nomor pengajuan, status terkini, ringkasan, rincian biaya, total, dan waktu persetujuan Finance.
 - Grup permission `Approval & ringkasan` menyediakan hak `print_hris_reimbursement`, `print_hris_cash_advance`, `print_hris_overtime`, dan `print_hris_leave`, yang ditampilkan sebagai identifier teknis konsisten dengan permission lain seperti `view_hris_approvals`. Hak print mengatur visibilitas tombol dan akses endpoint bagi non-pemilik dalam scope perusahaan; pemilik/pemohon tetap otomatis boleh mencetak tanpa permission print. Permission Cash Advance, Lembur, dan Cuti disediakan untuk alur cetak masing-masing.
 - Permission cetak tidak diberikan otomatis ke role `admin` atau `hris_admin`; akses non-pemilik, termasuk `super_admin`, hanya tersedia bila permission jenis pengajuan diberikan eksplisit dan pengguna berada dalam scope perusahaan. Pemilik/pemohon tetap otomatis dapat mencetak pengajuan miliknya. Draft tidak dapat dicetak.
-- Dokumen cetak menampilkan tanggal pengajuan pertama (tetap setelah revisi), nama approver Atasan dan Finance beserta waktu persetujuan, serta tanda centang hijau pada blok persetujuan yang sudah diberikan.
+- Dokumen cetak menampilkan tanggal pengajuan pertama (tetap setelah revisi), tanda centang hijau dan keterangan dokumen diajukan pada blok tanda tangan Pemohon, serta nama approver Atasan dan Finance beserta waktu persetujuan dan tanda centang hijau pada blok persetujuan yang sudah diberikan.
+- Blok tanda tangan cetak menggunakan baris layout tetap untuk judul, status, ruang tanda tangan, nama, dan waktu; posisi garis, nama, dan waktu Pemohon serta approver sejajar tepat.
+- Baris centang/status pada seluruh blok tanda tangan rata kiri terhadap area ruang tanda tangan dan berada di tengah secara vertikal; garis, nama, dan waktu tetap sejajar.
 - Nama dan waktu approver hanya ditampilkan pada blok persetujuan footer agar tidak berulang pada ringkasan; footer juga menyediakan ruang tanda tangan pemohon beserta nama dan waktu pengajuan.
 - Nama perusahaan hanya tampil pada kop dokumen dan tidak diulang dalam ringkasan.
 - Tabel `hris_claims` menyimpan `submitted_at`; migration mengisi pengajuan lama non-draft dari `created_at` dan tidak mengubah waktu tersebut saat revisi.
@@ -126,7 +143,7 @@ Header: nomor pengajuan, jenis reimbursement (informasi tetap), karyawan, perusa
 project, client, PO number (khusus keperluan project/client), tujuan/keterangan.
 
 Rincian: tanggal nota wajib, tanggal kegiatan opsional, kategori pilihan dari master,
-deskripsi, mata uang, nominal, referensi nota opsional, dan satu file bukti wajib.
+deskripsi, mata uang, nominal, referensi nota opsional, dan 1–3 file bukti.
 
 Pembayaran: metode pembayaran, penerima, bank, nomor rekening, tanggal pembayaran,
 nominal dibayar, referensi pembayaran, dan bukti pembayaran.
@@ -142,10 +159,17 @@ nominal dibayar, referensi pembayaran, dan bukti pembayaran.
 
 - User dapat membuat reimbursement dengan minimal satu rincian biaya.
 - Tanggal nota wajib diisi pada setiap rincian dan divalidasi di browser serta server.
-- Setiap rincian meminta satu bukti nota; mobile menyediakan aksi pilih file dan ambil foto.
-- Bukti nota yang sudah dipilih/tersimpan menyediakan tombol Preview di samping Hapus dan dibuka dalam modal popup; akses bukti tersimpan tetap melewati endpoint privat terotorisasi.
+- Setiap rincian meminta minimal satu dan maksimal tiga bukti nota; mobile menyediakan aksi pilih file dan ambil foto.
+- Area bukti tiap rincian menampilkan panel Lampiran-1 dan tombol “Tambah lampiran” untuk menambah panel hingga Lampiran-3; tombol pilih file dan kamera pada setiap panel harus mengarah ke panel tersebut dan menampilkan file yang dipilih di panel yang sama, dengan batas total tiga file per rincian.
+- Handler pemilihan lampiran harus tetap aktif pada rincian biaya yang ditambahkan secara dinamis setelah form dimuat; unggahan pada panel tambahan di rincian kedua dan seterusnya harus tersimpan dengan indeks rincian yang tepat dan menampilkan thumbnail/nama file pada panel tujuan.
+- Panel lampiran yang baru ditambahkan mulai dalam keadaan collapsed dan menyediakan tombol expand/collapse yang bisa diakses dengan keyboard.
+- File bukti disimpan sebagai baris one-to-many pada `claim_expense_attachments` yang menunjuk `claim_expense_items`; metadata object berada di database HRIS dan binary tetap di MinIO private. Hindari tiga kolom file tetap dan tabel generic-polymorphic untuk fase ini.
+- Pemohon dapat menambah, menghapus, dan mempratinjau tiap bukti secara mandiri pada create/edit draft; bukti tersimpan hanya dapat dibaca melalui endpoint privat terotorisasi. Perubahan pada claim yang sudah masuk workflow mempertahankan metadata bukti lama dalam snapshot revisi.
+- Setiap bukti tampil pada panel `Lampiran-N` tersendiri dengan struktur, kontrol pilih file/kamera, expandable, thumbnail gambar atau halaman pertama PDF, preview, dan hapus yang konsisten dengan form create; bukti tersimpan memiliki aksi preview. Thumbnail PDF dibuat satu kali saat upload dan disimpan di storage privat bersama metadata lampiran agar form edit tidak mengunduh dan merender ulang PDF. PDF lama tanpa thumbnail dibuat dan disimpan satu kali saat pertama kali ditampilkan. Jumlah panel mengikuti file tersimpan dan maksimal tiga per rincian. Prefix nama file yang dihasilkan adalah `lampiran`, bukan `bukti-nota`.
+- Migration membuat tabel bukti secara incremental dan membackfill object key lama menjadi satu record bukti per rincian tanpa menghapus kolom kompatibilitas atau binary lama.
+- Snapshot revisi klaim memuat daftar bukti dan metadata per rincian; bukti yang tidak lagi aktif tetap dipertahankan untuk riwayat.
 - Berkas bukti hanya tersimpan di MinIO private dan dapat diunduh oleh pemohon, reviewer yang berwenang, atau pengguna dengan permission klaim dalam scope perusahaan.
-- Upload per-file dibatasi ukuran; kegagalan unggah tidak mengirim file lain dalam batch yang sama, dan file temporary tertinggal dibersihkan setelah TTL.
+- Setiap unggahan file di seluruh Workspace dibatasi maksimal 5 MB per file secara default, pada validasi browser dan middleware server; validasi fitur boleh menetapkan batas yang lebih rendah. Kegagalan unggah tidak mengirim file lain dalam batch yang sama, dan file temporary tertinggal dibersihkan setelah TTL.
 - User tidak perlu memilih karyawan dan sistem menggunakan employee dari sesi login.
 - Form menampilkan nama atasan dan Finance approver yang aktif dalam scope perusahaan.
 - Form hanya menampilkan informasi tetap “Reimbursement” tanpa pilihan jenis pengajuan;
@@ -155,6 +179,7 @@ nominal dibayar, referensi pembayaran, dan bukti pembayaran.
 - Nomor PO hanya tampil dan dapat diisi ketika keperluan project atau client dipilih.
 - Keterangan umum berada di panel kanan, tepat setelah pilihan keperluan.
 - Keterangan umum bersifat opsional dan tetap kosong jika pemohon tidak mengisinya; sistem tidak menyalin deskripsi rincian pertama ke field ini.
+- Kolom `purpose` pada tabel klaim mengizinkan `NULL` agar penyimpanan klaim sesuai sifat opsional Keterangan umum; migration incremental mempertahankan seluruh data lama.
 - Field lokasi kegiatan tidak ditampilkan pada form.
 - Server menolak nominal rincian nol/negatif dan menghitung total secara konsisten.
 - User tidak dapat memilih karyawan di luar company scope.
@@ -177,6 +202,8 @@ nominal dibayar, referensi pembayaran, dan bukti pembayaran.
 - Setelah pembayaran valid dicatat, hanya `payment_status` yang berubah menjadi `paid`; `status` pengajuan tetap `approved` dan tidak ada aksi Tandai selesai.
 - Aksi approval dan pembayaran mencatat approval/audit event tanpa menyimpan isi dokumen sensitif di log.
 - Form memiliki validasi, empty state, dan pesan error yang dapat dibaca.
+- Pada halaman edit draft, setiap bukti tersimpan untuk rincian biaya harus tampil pada panel `Lampiran-N` tersendiri yang konsisten dengan form create, lengkap dengan thumbnail gambar atau halaman pertama PDF yang dibaca dari object thumbnail privat tersimpan, aksi pilih file/kamera yang berfungsi pada setiap panel, preview, dan hapus; PDF tersimpan tidak dirender ulang bila thumbnail sudah ada; nama file tidak menggunakan prefix `bukti-nota`; style global tidak boleh menyembunyikan bukti yang dirender server.
+- Tombol pilih file memicu file picker secara konsisten pada Chrome dan Firefox; input file tetap aktif secara native meski tersembunyi secara visual, dan handler memakai `showPicker()` bila tersedia dengan fallback ke `click()`.
 - Aksi Simpan draft dan Kirim pengajuan menjalankan validasi client-side sebelum form dikirim; server tetap memvalidasi ulang semua input pada kedua aksi.
 - Simpan draft dengan lampiran tetap berstatus `draft`; hanya tombol Kirim pengajuan yang memulai approval `pending_manager`.
 - Daftar klaim menyediakan detail, edit draft, dan hapus draft; halaman detail draft hanya dapat diakses pemohon atau super admin.
@@ -184,6 +211,9 @@ nominal dibayar, referensi pembayaran, dan bukti pembayaran.
 - Aksi detail, edit, dan hapus draft hanya ditampilkan pada baris draft di daftar; tidak ada panel ringkasan draft terpisah di atas daftar.
 - Saat mengirim draft, validasi client-side harus lolos sebelum dialog konfirmasi tampil; pengiriman baru dilakukan setelah pengguna menyetujui dialog.
 - Simpan draft dan Kirim pengajuan menampilkan popup loading selama proses penyimpanan berlangsung.
+- Simpan draft dan Kirim pengajuan mengirim request AJAX ke atribut `action` form meski tombol submit memakai field bernama `action`. Jika validasi client/server gagal, form tetap berada di halaman dan menampilkan panel pesan umum serta pesan pada rincian/lampiran terkait; setelah draft berhasil, halaman tujuan menampilkan panel sukses melalui session flash.
+- Edit draft memperbarui klaim dan rincian yang sama tanpa mengganti ID klaim; endpoint upload lampiran tetap mengarah ke klaim yang sedang diedit, dan rincian yang dihapus dinonaktifkan.
+- Setiap panel `Lampiran-N` yang tampil harus berisi tepat satu file sebelum aksi Simpan draft maupun Kirim pengajuan; validasi browser dan server mencocokkan jumlah panel dengan file tersimpan/terunggah. Setiap rincian biaya tetap wajib memiliki minimal satu bukti dan maksimal tiga.
 - Textarea Keterangan umum dan Deskripsi pada rincian memiliki tinggi awal minimum dua baris dan dapat diperbesar pengguna.
 - Validasi rincian mencakup minimal satu item, kategori master, nominal positif maksimal dua desimal, deskripsi wajib, mata uang IDR saja, serta pilihan project/opportunity yang diwajibkan sesuai referensi.
 - Kategori biaya dipilih dari master Pengaturan HRIS; kategori tidak diketik bebas.

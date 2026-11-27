@@ -1,7 +1,7 @@
 <div class="card border-0 shadow-sm overflow-hidden claim-summary-table-container workspace-table-card" aria-label="Daftar pengajuan">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0 workspace-data-table workspace-data-table--claims claim-summary-table">
-            <colgroup><col style="width: 15%"><col style="width: 14%"><col style="width: 19%"><col style="width: 14%"><col style="width: 12%"><col style="width: 10%"><col style="width: 9%"><col style="width: 7%"></colgroup>
+            <colgroup><col style="width: 150px"><col style="width: 145px"><col style="width: 165px"><col style="width: 160px"><col style="width: 145px"><col style="width: 205px"><col style="width: 190px"><col style="width: 80px"></colgroup>
             <thead class="table-light"><tr>
                 <th scope="col">Karyawan / Perusahaan</th>
                 <th scope="col">Pengajuan</th>

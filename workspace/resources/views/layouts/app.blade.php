@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? config('app.name', 'Basilindo Workspace') }}</title>
+    <title>{{ isset($title) ? $title.' — '.$workspaceBranding->fullName() : $workspaceBranding->fullName() }}</title>
     @auth
-        <link rel="manifest" href="{{ asset('manifest.json') }}">
+        <link rel="manifest" href="{{ route('workspace.manifest') }}">
         <meta name="theme-color" content="#0d6efd">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
-        <meta name="apple-mobile-web-app-title" content="Basilindo">
+        <meta name="apple-mobile-web-app-title" content="{{ $workspaceBranding->name() }}">
     @endauth
-    <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
-    <link rel="apple-touch-icon" href="{{ asset(auth()->check() ? 'images/pwa-icon-192.png' : 'images/logo-favicon.png') }}">
+    <link rel="icon" href="{{ $workspaceBranding->logoUrl() }}">
+    <link rel="apple-touch-icon" href="{{ $workspaceBranding->logoUrl() }}">
     <link rel="stylesheet" href="{{ asset('vendor/summernote/summernote-lite.css') }}">
     <script src="{{ asset('vendor/summernote/jquery-3.7.1.min.js') }}"></script>
     <script src="{{ asset('vendor/summernote/summernote-lite.js') }}"></script>
@@ -102,6 +102,7 @@
             'label' => 'Pengaturan', 'icon' => 'settings', 'url' => route('workspace.settings'),
             'items' => [
                 ['label' => 'Ringkasan pengaturan', 'url' => route('workspace.settings')],
+                ...(auth()->user()?->can('manage_workspace_branding') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Identitas aplikasi', 'url' => route('workspace.settings.branding'), 'permission' => 'manage_workspace_branding']] : []),
                 ...(auth()->user()?->can('manage_workspace_modules') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Modul aktif', 'url' => route('workspace.settings.modules'), 'permission' => 'manage_workspace_modules']] : []),
                 ...(auth()->user()?->can('view_integration') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Integrasi Odoo', 'url' => route('workspace.core.integration'), 'permission' => 'view_integration', 'items' => [
                     ['label' => 'Sinkronisasi Odoo', 'url' => route('workspace.core.integration'), 'permission' => 'view_integration'],
@@ -169,7 +170,7 @@
             'Account' => 'account', 'Contact' => 'contact', 'Lead' => 'lead', 'Opportunity' => 'opportunity', 'Pipeline Sales' => 'pipeline', 'Aktivitas' => 'activity',
               'Project' => 'project', 'Ticket' => 'ticket', 'Board ticket' => 'board', 'Timeline' => 'timeline', 'Epic' => 'epic', 'Integration' => 'integration', 'Dashboard' => 'dashboard', 'Sinkronisasi Odoo' => 'sync',
             'Catatan' => 'note', 'Komentar' => 'comment', 'Notifikasi' => 'notification', 'Kontribusi pengguna' => 'users',
-            'Leaderboard' => 'leaderboard', 'Status & prioritas' => 'settings', 'Ringkasan pengaturan' => 'settings', 'Modul aktif' => 'toggle', 'Role & permission' => 'settings', 'Kategori biaya reimbursement' => 'document', 'Dokumen' => 'document', 'Upload dokumen' => 'upload', 'Hari Libur' => 'calendar',
+            'Leaderboard' => 'leaderboard', 'Status & prioritas' => 'settings', 'Ringkasan pengaturan' => 'settings', 'Identitas aplikasi' => 'settings', 'Modul aktif' => 'toggle', 'Role & permission' => 'settings', 'Kategori biaya reimbursement' => 'document', 'Dokumen' => 'document', 'Upload dokumen' => 'upload', 'Hari Libur' => 'calendar',
             'Tipe dokumen' => 'document-type', 'Verifikasi' => 'verification', 'Bundel' => 'bundle', 'Karyawan' => 'users', 'Daftar Karyawan' => 'users', 'Biodata' => 'users', 'Cuti & sakit' => 'calendar', 'Cuti & Sakit' => 'calendar', 'Lembur' => 'calendar', 'Reimbursement & cash advance' => 'document', 'Reimbursement & Cash Advance' => 'document', 'Pengaturan HRIS' => 'settings', 'Semua modul' => 'grid',
         ];
         $userName = auth()->user()?->name ?: auth()->user()?->email;
@@ -185,8 +186,8 @@
                     </button>
                 @endif
                 <a class="workspace-brand" href="{{ route('dashboard') }}">
-                    <img class="workspace-brand-logo" src="{{ asset('images/logo-basilindo.png') }}" alt="Logo Basilindo" width="38" height="38">
-                    <span><strong>Basilindo</strong><small>Workspace</small></span>
+                    <img class="workspace-brand-logo" src="{{ $workspaceBranding->logoUrl() }}" alt="Logo {{ $workspaceBranding->name() }}" width="38" height="38">
+                    <span><strong>{{ $workspaceBranding->name() }}</strong><small>Workspace</small></span>
                 </a>
                 @if ($activeModuleDefinition)
                     <span class="workspace-topbar-divider d-none d-lg-inline"></span>
@@ -310,7 +311,7 @@
 
             <main class="workspace-main @if(!empty($wide)) workspace-main-wide @endif">
                 <div class="workspace-content">
-                    @if (session('status') && !request()->routeIs('workspace.account.settings', 'workspace.hris.claims.create', 'workspace.hris.claims.edit', 'workspace.hris.payroll.periods.show'))
+                    @if (session('status') && !request()->routeIs('workspace.account.settings', 'workspace.settings.branding', 'workspace.hris.claims.create', 'workspace.hris.claims.edit', 'workspace.hris.payroll.periods.show'))
                         <div class="alert alert-success workspace-alert" role="alert">{{ session('status') }}</div>
                     @endif
                     @if (session('error'))
@@ -326,7 +327,7 @@
 
     @auth
         <dialog class="workspace-pwa-install-dialog" id="workspacePwaInstallHelp" aria-labelledby="workspacePwaInstallTitle">
-            <div class="workspace-pwa-install-dialog-header"><span class="workspace-pwa-install-dialog-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 7v7m-3-3 3 3 3-3"/></svg></span><div><span class="workspace-pwa-install-dialog-kicker">Akses lebih cepat</span><h2 id="workspacePwaInstallTitle">Pasang Basilindo Workspace</h2></div><button class="workspace-pwa-install-dialog-close" type="button" data-pwa-help-close aria-label="Tutup">&times;</button></div>
+            <div class="workspace-pwa-install-dialog-header"><span class="workspace-pwa-install-dialog-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 7v7m-3-3 3 3 3-3"/></svg></span><div><span class="workspace-pwa-install-dialog-kicker">Akses lebih cepat</span><h2 id="workspacePwaInstallTitle">Pasang {{ $workspaceBranding->fullName() }}</h2></div><button class="workspace-pwa-install-dialog-close" type="button" data-pwa-help-close aria-label="Tutup">&times;</button></div>
             <div class="workspace-pwa-install-dialog-body">
                 <div class="alert alert-warning mb-3" data-pwa-secure-warning hidden><strong>Perlu koneksi aman (HTTPS)</strong><div class="small mt-1">Perangkat ini membuka Workspace melalui alamat HTTP. Chrome Android tidak dapat memasang PWA dari alamat IP komputer seperti <code>http://192.168.x.x:8080</code>. Gunakan alamat HTTPS atau akses pengembangan melalui port forwarding USB agar alamat di ponsel menjadi <code>http://localhost:8080</code>.</div></div>
                 <p class="mb-3" data-pwa-install-intro>Tambahkan Workspace ke layar utama agar mudah dibuka seperti aplikasi.</p>

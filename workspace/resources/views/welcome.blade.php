@@ -1,11 +1,11 @@
-@extends('layouts.app', ['title' => 'Basilindo Workspace'])
+@extends('layouts.app', ['title' => app(\App\Modules\Core\Application\Services\WorkspaceBranding::class)->fullName()])
 
 @section('content')
 <div class="workspace-landing">
     <header class="workspace-landing-nav">
-        <a class="workspace-landing-brand" href="{{ route('home') }}" aria-label="Basilindo Workspace">
-            <img class="workspace-landing-brand-logo" src="{{ asset('images/logo-basilindo.png') }}" alt="Logo Basilindo" width="42" height="42">
-            <span><strong>Basilindo</strong><small>WORKSPACE</small></span>
+        <a class="workspace-landing-brand" href="{{ route('home') }}" aria-label="{{ $workspaceBranding->fullName() }}">
+            <img class="workspace-landing-brand-logo" src="{{ $workspaceBranding->logoUrl() }}" alt="Logo {{ $workspaceBranding->name() }}" width="42" height="42">
+            <span><strong>{{ $workspaceBranding->name() }}</strong><small>WORKSPACE</small></span>
         </a>
         <nav class="workspace-landing-links d-none d-md-flex" aria-label="Navigasi landing page">
             <a href="#platform">Platform</a>
@@ -28,13 +28,13 @@
                     <a class="btn btn-primary btn-lg workspace-landing-primary" href="{{ auth()->check() ? route('dashboard') : route('login') }}">Mulai bekerja <span aria-hidden="true">→</span></a>
                     <a class="workspace-landing-secondary" href="#modules">Jelajahi platform <span aria-hidden="true">↓</span></a>
                 </div>
-                <div class="workspace-landing-trust"><span class="workspace-landing-trust-mark" aria-hidden="true">B</span><span>Ruang kerja bersama untuk tim Basilindo</span></div>
+                <div class="workspace-landing-trust"><span class="workspace-landing-trust-mark" aria-hidden="true">{{ mb_substr($workspaceBranding->name(), 0, 1) }}</span><span>Ruang kerja bersama untuk tim {{ $workspaceBranding->name() }}</span></div>
             </div>
-            <div class="workspace-landing-visual" aria-label="Pratinjau dashboard Basilindo Workspace">
+            <div class="workspace-landing-visual" aria-label="Pratinjau dashboard {{ $workspaceBranding->fullName() }}">
                 <div class="workspace-landing-orb workspace-landing-orb-one"></div>
                 <div class="workspace-landing-orb workspace-landing-orb-two"></div>
                 <div class="workspace-landing-dashboard">
-                    <div class="workspace-landing-dashboard-top"><span class="workspace-landing-mini-brand"><b>B</b> Basilindo Workspace</span><span class="workspace-landing-dots">•••</span></div>
+                    <div class="workspace-landing-dashboard-top"><span class="workspace-landing-mini-brand"><b>{{ mb_substr($workspaceBranding->name(), 0, 1) }}</b> {{ $workspaceBranding->fullName() }}</span><span class="workspace-landing-dots">•••</span></div>
                     <div class="workspace-landing-dashboard-body">
                         <div class="workspace-landing-dashboard-heading"><div><small>RINGKASAN WORKSPACE</small><strong>Selamat datang kembali</strong></div><span class="workspace-landing-dashboard-avatar">A</span></div>
                         <div class="workspace-landing-metrics"><div><span>Total dokumen</span><strong>2,480</strong><small class="up">↑ 12.8%</small></div><div><span>Perlu review</span><strong>24</strong><small class="warning">● Perlu perhatian</small></div></div>

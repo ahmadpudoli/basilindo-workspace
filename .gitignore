@@ -17,3 +17,6 @@
 # Abaikan file logs
 **/*.log
 /pos-laravel-admin
+
+.playwright-mcp
+docs

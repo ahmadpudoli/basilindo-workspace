@@ -1,6 +1,64 @@
 import './bootstrap';
 import * as bootstrap from 'bootstrap';
 
+const DEFAULT_UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
+const uploadError = (input) => {
+    let feedback = input.closest('.claim-attachment-field')?.querySelector('[data-workspace-upload-error]')
+        || input.parentElement?.querySelector('[data-workspace-upload-error]');
+    if (!feedback) {
+        feedback = document.createElement('div');
+        feedback.dataset.workspaceUploadError = '';
+        feedback.className = 'invalid-feedback';
+        const panel = input.closest('.claim-attachment-field');
+        if (panel) panel.append(feedback);
+        else input.insertAdjacentElement('afterend', feedback);
+    }
+    return feedback;
+};
+const validateUploadInput = (input) => {
+    const oversized = [...(input.files || [])].some((file) => file.size > DEFAULT_UPLOAD_MAX_BYTES);
+    input.setCustomValidity(oversized ? 'Ukuran setiap file maksimal 5 MB.' : '');
+    const feedback = uploadError(input);
+    feedback.textContent = oversized ? 'Ukuran setiap file maksimal 5 MB.' : '';
+    feedback.classList.toggle('d-block', oversized);
+    input.classList.toggle('is-invalid', oversized);
+    return !oversized;
+};
+document.addEventListener('change', (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.type === 'file') validateUploadInput(event.target);
+});
+document.addEventListener('submit', (event) => {
+    const invalid = [...event.target.querySelectorAll('input[type="file"]')].find((input) => !validateUploadInput(input));
+    if (!invalid) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    invalid.closest('.claim-attachment-field')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const visibleControl = invalid.closest('.claim-attachment-field')?.querySelector('[data-choose-claim-file], [data-capture-claim-photo]');
+    (visibleControl || invalid).focus({ preventScroll: true });
+}, true);
+
+window.workspaceRenderPdfThumbnail = async (blob) => {
+    const [pdfjsLib, workerModule] = await Promise.all([
+        import('pdfjs-dist'),
+        import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+    ]);
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerModule.default;
+    const loadingTask = pdfjsLib.getDocument({ data: await blob.arrayBuffer() });
+    const pdfDocument = await loadingTask.promise;
+    try {
+        const page = await pdfDocument.getPage(1);
+        const viewport = page.getViewport({ scale: 1 });
+        const scaled = page.getViewport({ scale: 96 / viewport.width });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(scaled.width);
+        canvas.height = Math.ceil(scaled.height);
+        await page.render({ canvas, canvasContext: canvas.getContext('2d'), viewport: scaled }).promise;
+        return canvas.toDataURL('image/jpeg', 0.78);
+    } finally {
+        await loadingTask.destroy();
+    }
+};
+
 // Inline Blade widgets use Bootstrap's modal/dropdown API as well.
 window.bootstrap = bootstrap;
 
@@ -534,6 +592,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const validateWorkspaceForm = (form) => {
         const type = form.dataset.clientValidation;
         if (!type) return true;
+        const claimErrorPanel = type === 'hris-claim' ? form.querySelector('[data-claim-ajax-errors]') : null;
+        claimErrorPanel?.classList.add('d-none');
+        claimErrorPanel?.replaceChildren();
         form.querySelectorAll('.client-validation-error').forEach((element) => element.remove());
         form.querySelectorAll('.is-invalid').forEach((field) => field.classList.remove('is-invalid'));
         const errors = [];
@@ -612,7 +673,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const scope = form.querySelector('[name="expense_scope"]:checked')?.value || '';
             const reference = form.querySelector('[name="work_reference_type"]:checked')?.value || '';
             const items = [...form.querySelectorAll('#claim-items .claim-item')];
-            const selectedAttachments = items.map((item) => item.querySelector('[data-claim-attachment-input]')?.files?.[0]).filter(Boolean);
+            const selectedAttachments = items.flatMap((item) => [...(item.querySelector('[data-claim-attachment-input]')?.files || []), ...(item.querySelector('[data-claim-extra-input]')?.files || [])]);
             if (!['internal', 'external_project'].includes(scope)) addError('expense_scope', 'Keperluan wajib dipilih.', form.querySelector('.workspace-claim-scope-grid'));
             if (!items.length) addError('items', 'Tambahkan minimal satu rincian biaya.', form.querySelector('#claim-items'));
             let selectedCurrency = '';
@@ -630,15 +691,41 @@ document.addEventListener('DOMContentLoaded', () => {
                 else if (description.value.trim().length > 2000) addError(description.name, `Rincian ${index + 1}: deskripsi maksimal 2.000 karakter.`, description);
                 const attachment = item.querySelector('[data-claim-attachment-input]')?.files?.[0];
                 const attachmentToken = item.querySelector('[data-claim-attachment-token]')?.value || '';
-                if (!attachment && !attachmentToken && item.dataset.hasExistingAttachment !== 'true') addError('items', `Rincian ${index + 1}: bukti nota wajib dilampirkan.`, item.querySelector('[data-choose-claim-file]'));
-                if (attachment && attachment.size > 10 * 1024 * 1024) addError('items', `Rincian ${index + 1}: ukuran bukti maksimal 10 MB.`, item.querySelector('[data-choose-claim-file]'));
+                const extraFiles = [...(item.querySelector('[data-claim-extra-input]')?.files || [])];
+                const extraTokens = [...item.querySelectorAll('[data-claim-extra-token]')].filter((field) => field.value).length;
+                const proofCount = [...item.querySelectorAll('[data-claim-existing-attachment]')].filter((field) => field.value).length + Math.max(attachmentToken ? 1 : 0, attachment ? 1 : 0) + Math.max(extraTokens, extraFiles.length);
+                if (proofCount > 3) addError('items', `Rincian ${index + 1}: maksimal tiga file bukti.`, item.querySelector('[data-choose-claim-file]'));
+                const attachmentPanels = [...item.querySelectorAll('.claim-attachment-panels > .claim-attachment-field')];
+                attachmentPanels.forEach((panel, panelIndex) => {
+                    const hasAttachment = Boolean(
+                        panel.querySelector('[data-claim-existing-attachment]')?.value
+                        || panel.querySelector('[data-claim-attachment-token]')?.value
+                        || panel.querySelector('[data-claim-extra-token]')?.value
+                        || panel.querySelector('[data-claim-attachment-input]')?.files?.length
+                        || panel.querySelector('[data-claim-extra-input]')?.files?.length
+                        || (panelIndex === 0 && item.dataset.hasExistingAttachment === 'true')
+                    );
+                    if (!hasAttachment) {
+                        const body = panel.querySelector('[data-claim-panel-body]');
+                        if (body) body.hidden = false;
+                        const expand = panel.querySelector('[data-toggle-claim-attachment-panel]');
+                        expand?.setAttribute('aria-expanded', 'true');
+                        expand?.setAttribute('aria-label', 'Ciutkan lampiran');
+                        addError('items', `Rincian ${index + 1}, Lampiran-${panelIndex + 1}: pilih file bukti atau hapus panel ini.`, panel.querySelector('[data-choose-claim-file]'));
+                    }
+                });
+                if (attachment && attachment.size > 5 * 1024 * 1024) addError('items', `Rincian ${index + 1}: ukuran bukti maksimal 5 MB.`, item.querySelector('[data-choose-claim-file]'));
                 if (attachment && !/\.(pdf|jpe?g|png|webp|heic|heif)$/i.test(attachment.name)) addError('items', `Rincian ${index + 1}: pilih file PDF atau gambar yang didukung.`, item.querySelector('[data-choose-claim-file]'));
+                extraFiles.forEach((file) => {
+                    if (file.size > 5 * 1024 * 1024) addError('items', `Rincian ${index + 1}: ukuran setiap bukti maksimal 5 MB.`, item.querySelector('[data-claim-extra-input]'));
+                    if (!/\.(pdf|jpe?g|png|webp|heic|heif)$/i.test(file.name)) addError('items', `Rincian ${index + 1}: pilih file PDF atau gambar yang didukung.`, item.querySelector('[data-claim-extra-input]'));
+                });
                 const currency = item.querySelector('[name$="[currency]"]')?.value || '';
                 if (!['IDR', 'USD', 'SGD'].includes(currency)) addError(item.querySelector('[name$="[currency]"]')?.name || 'items', `Rincian ${index + 1}: mata uang tidak valid.`, item.querySelector('[name$="[currency]"]'));
                 else if (selectedCurrency && selectedCurrency !== currency) addError('items', 'Satu pengajuan hanya dapat menggunakan satu mata uang.', item.querySelector('[name$="[currency]"]'));
                 else selectedCurrency = currency;
             });
-            if (selectedAttachments.reduce((total, file) => total + file.size, 0) > 50 * 1024 * 1024) addError('items', 'Total ukuran seluruh bukti nota maksimal 50 MB per pengajuan.', items.find((item) => item.querySelector('[data-claim-attachment-input]')?.files?.[0])?.querySelector('[data-choose-claim-file]'));
+            if (selectedAttachments.reduce((total, file) => total + file.size, 0) > 50 * 1024 * 1024) addError('items', 'Total ukuran seluruh bukti nota maksimal 50 MB per pengajuan.', items.find((item) => item.querySelector('[data-claim-attachment-input]')?.files?.[0] || item.querySelector('[data-claim-extra-input]')?.files?.length)?.querySelector('[data-choose-claim-file]'));
             if (scope === 'external_project') {
                 const referenceRadios = form.querySelector('#claim-reference-field .d-flex');
                 if (!['project', 'opportunity', 'none'].includes(reference)) addError('work_reference_type', 'Pilih jenis referensi pekerjaan.', referenceRadios);
@@ -727,9 +814,22 @@ document.addEventListener('DOMContentLoaded', () => {
             if (value('reason').length > 2000) addError('reason', 'Alasan maksimal 2.000 karakter.');
             const file = field('supporting_document')?.files?.[0];
             if (selectedType === 'sick' && !file && !form.dataset.hasSupportingDocument) addError('supporting_document', 'Surat pendukung wajib diunggah untuk pengajuan sakit.', field('supporting_document'));
-            if (file && (!/\.(pdf|jpe?g|png)$/i.test(file.name) || file.size > 10 * 1024 * 1024)) addError('supporting_document', 'Dokumen harus PDF/JPG/PNG dan maksimal 10 MB.', field('supporting_document'));
+            if (file && (!/\.(pdf|jpe?g|png)$/i.test(file.name) || file.size > 5 * 1024 * 1024)) addError('supporting_document', 'Dokumen harus PDF/JPG/PNG dan maksimal 5 MB.', field('supporting_document'));
         }
         if (errors.length) {
+            if (claimErrorPanel) {
+                const heading = document.createElement('strong');
+                heading.textContent = 'Data belum dapat disimpan. Periksa kembali:';
+                const list = document.createElement('ul');
+                list.className = 'mb-0 mt-2';
+                errors.forEach(({ message }) => {
+                    const item = document.createElement('li');
+                    item.textContent = message;
+                    list.append(item);
+                });
+                claimErrorPanel.append(heading, list);
+                claimErrorPanel.classList.remove('d-none');
+            }
             const claimItem = errors[0].target.closest?.('#claim-items .claim-item');
             if (claimItem) {
                 claimItem.dataset.collapsed = 'false';
@@ -1370,8 +1470,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (loadingStatus) loadingStatus.hidden = false;
             error?.classList.add('d-none');
             try {
-                const response = await fetch(form.action, {
-                    method: (form.method || 'POST').toUpperCase(),
+                const response = await fetch(new URL(form.getAttribute('action') || window.location.href, window.location.href), {
+                    method: (form.getAttribute('method') || 'POST').toUpperCase(),
                     body: new FormData(form),
                     headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                     credentials: 'same-origin',

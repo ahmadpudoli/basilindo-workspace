@@ -5,6 +5,7 @@ namespace App\Modules\HRIS\Application\Services;
 use App\Http\Controllers\Controller;
 use App\Modules\HRIS\Domain\Models\Claim;
 use App\Modules\HRIS\Domain\Models\ClaimExpenseItem;
+use App\Modules\HRIS\Domain\Models\ClaimExpenseAttachment;
 use App\Modules\HRIS\Domain\Models\ApprovalEvent;
 use App\Modules\HRIS\Domain\Models\Employee;
 use App\Modules\HRIS\Domain\Models\LeaveRequest;
@@ -43,15 +44,15 @@ class HrisOperationsController extends Controller
         $subordinateIds = $manager ? Employee::query()->where('manager_id', $manager->getKey())->pluck('id') : collect();
         $leaveApprovals = LeaveRequest::query()->with(['employee', 'dates'])->whereIn('employee_id', $subordinateIds)->where('status', 'pending_manager')->when($search !== '', $filterEmployee)->when($typeFilter === '' || $typeFilter === 'leave', fn ($query) => $query)->when($typeFilter === 'overtime' || $typeFilter === 'claim' || $stepFilter === 'hr', fn ($query) => $query->whereRaw('1 = 0'))->latest()->get();
         $overtimeApprovals = OvertimeRequest::query()->with(['employee', 'entries'])->whereIn('employee_id', $subordinateIds)->where('status', 'pending_manager')->when($search !== '', $filterEmployee)->when($typeFilter === '' || $typeFilter === 'overtime', fn ($query) => $query)->when($typeFilter === 'leave' || $typeFilter === 'claim' || $stepFilter === 'hr', fn ($query) => $query->whereRaw('1 = 0'))->latest()->get();
-        $claimApprovals = Claim::query()->with('employee')->whereIn('employee_id', $subordinateIds)->where('status', 'pending_manager')->when($search !== '', $filterEmployee)->when($typeFilter === '' || $typeFilter === 'claim', fn ($query) => $query)->when($typeFilter === 'leave' || $typeFilter === 'overtime' || $stepFilter === 'hr', fn ($query) => $query->whereRaw('1 = 0'))->latest()->get();
+        $claimApprovals = Claim::query()->with(['employee', 'expenseItems'])->whereIn('employee_id', $subordinateIds)->where('status', 'pending_manager')->when($search !== '', $filterEmployee)->when($typeFilter === '' || $typeFilter === 'claim', fn ($query) => $query)->when($typeFilter === 'leave' || $typeFilter === 'overtime' || $stepFilter === 'hr', fn ($query) => $query->whereRaw('1 = 0'))->latest()->get();
         $hrCompanyIds = HrisWorkflowApprover::query()->where('workflow_key', 'leave_sick')->where('step', 'hr')->where('user_id', $request->user()->getKey())->where('is_active', true)->pluck('company_id');
         $overtimeHrCompanyIds = $hrCompanyIds;
         $financeCompanyIds = HrisWorkflowApprover::query()->where('workflow_key', 'claim')->where('step', 'finance')->where('user_id', $request->user()->getKey())->where('is_active', true)->pluck('company_id');
         $finalCompanyIds = HrisWorkflowApprover::query()->where('workflow_key', 'claim')->where('step', 'final')->where('user_id', $request->user()->getKey())->where('is_active', true)->pluck('company_id');
         $leaveHrApprovals = LeaveRequest::query()->with(['employee', 'dates'])->whereIn('company_id', $hrCompanyIds)->where('status', 'pending_hr')->when($search !== '', $filterEmployee)->when($typeFilter === '' || $typeFilter === 'leave', fn ($query) => $query)->when($typeFilter === 'overtime' || $typeFilter === 'claim' || $stepFilter === 'manager', fn ($query) => $query->whereRaw('1 = 0'))->latest()->get();
         $overtimeHrApprovals = OvertimeRequest::query()->with(['employee', 'entries'])->whereIn('company_id', $overtimeHrCompanyIds)->where('status', 'pending_hr')->when($search !== '', $filterEmployee)->when($typeFilter === '' || $typeFilter === 'overtime', fn ($query) => $query)->when($typeFilter === 'leave' || $typeFilter === 'claim' || $stepFilter === 'manager', fn ($query) => $query->whereRaw('1 = 0'))->latest()->get();
-        $financeApprovals = Claim::query()->with('employee')->whereIn('company_id', $financeCompanyIds)->where('status', 'pending_finance')->when($search !== '', $filterEmployee)->when($typeFilter === '' || $typeFilter === 'claim', fn ($query) => $query)->when($typeFilter === 'leave' || $typeFilter === 'overtime' || $stepFilter === 'manager', fn ($query) => $query->whereRaw('1 = 0'))->latest()->get();
-        $finalApprovals = Claim::query()->with('employee')->whereIn('company_id', $finalCompanyIds)->where('status', 'pending_final')->when($search !== '', $filterEmployee)->when($typeFilter === '' || $typeFilter === 'claim', fn ($query) => $query)->when($typeFilter === 'leave' || $typeFilter === 'overtime' || $stepFilter === 'manager', fn ($query) => $query->whereRaw('1 = 0'))->latest()->get();
+        $financeApprovals = Claim::query()->with(['employee', 'expenseItems'])->whereIn('company_id', $financeCompanyIds)->where('status', 'pending_finance')->when($search !== '', $filterEmployee)->when($typeFilter === '' || $typeFilter === 'claim', fn ($query) => $query)->when($typeFilter === 'leave' || $typeFilter === 'overtime' || $stepFilter === 'manager', fn ($query) => $query->whereRaw('1 = 0'))->latest()->get();
+        $finalApprovals = Claim::query()->with(['employee', 'expenseItems'])->whereIn('company_id', $finalCompanyIds)->where('status', 'pending_final')->when($search !== '', $filterEmployee)->when($typeFilter === '' || $typeFilter === 'claim', fn ($query) => $query)->when($typeFilter === 'leave' || $typeFilter === 'overtime' || $stepFilter === 'manager', fn ($query) => $query->whereRaw('1 = 0'))->latest()->get();
         $approvalRows = collect()
             ->concat($leaveApprovals->map(fn ($item) => ['item' => $item, 'type' => 'leave', 'step' => 'manager', 'stage' => 'Atasan']))
             ->concat($overtimeApprovals->map(fn ($item) => ['item' => $item, 'type' => 'overtime', 'step' => 'manager', 'stage' => 'Atasan']))
@@ -90,7 +91,7 @@ class HrisOperationsController extends Controller
         $model = match ($type) {
             'leave' => LeaveRequest::query()->with(['employee.company', 'employee.manager', 'dates', 'approvalEvents'])->findOrFail($id),
             'overtime' => OvertimeRequest::query()->with(['employee.company', 'employee.manager', 'entries', 'approvalEvents'])->findOrFail($id),
-            'claim' => Claim::query()->with(['employee.company', 'employee.manager', 'expenseItems', 'project'])->findOrFail($id),
+            'claim' => Claim::query()->with(['employee.company', 'employee.manager', 'expenseItems.attachments', 'project'])->findOrFail($id),
             default => abort(404),
         };
 
@@ -444,24 +445,30 @@ class HrisOperationsController extends Controller
         return view('modules.hris-claim-form-layout', compact('employee', 'financeApprovers', 'finalApprovers', 'projects', 'opportunities', 'referenceDetails', 'expenseCategories') + ['employees' => collect([$employee]), 'selectedType' => 'reimbursement', 'requestNumber' => $requestNumber, 'isDraft' => false, 'claimData' => [], 'draftItems' => [], 'claimAction' => route('workspace.hris.claims.store')]);
     }
 
-    public function claimStore(ClaimRequestForm $request, ClaimService $service): RedirectResponse
+    public function claimStore(ClaimRequestForm $request, ClaimService $service): RedirectResponse|JsonResponse
     {
         Gate::authorize('create', Claim::class);
         $employee = Employee::query()->visibleTo($request->user())->where('user_id', $request->user()->getKey())->where('status', 'active')->firstOrFail();
         $data = $request->validated();
         if ($request->input('action') === 'draft') {
             $claim = $service->saveDraft($employee, $data, (int) $request->user()->getKey());
-            return redirect()->route('workspace.hris.claims.edit', $claim)->with('status', 'Draft pengajuan reimbursement berhasil disimpan.');
+            $message = 'Draft pengajuan reimbursement berhasil disimpan.';
+            if ($request->expectsJson()) {
+                $request->session()->flash('status', $message);
+                return response()->json(['message' => $message, 'redirect' => route('workspace.hris.claims.edit', $claim)]);
+            }
+            return redirect()->route('workspace.hris.claims.edit', $claim)->with('status', $message);
         }
         $data['request_number'] = $request->session()->pull('hris.request_number.claim', null);
         $service->submit($employee, $data, $request->user()->id);
+        if ($request->expectsJson()) return response()->json(['message' => 'Pengajuan claim berhasil dikirim.', 'redirect' => route('workspace.hris.claims')]);
         return redirect()->route('workspace.hris.claims')->with('status', 'Pengajuan claim berhasil dikirim.');
     }
 
     public function claimEdit(Request $request, Claim $claim): View
     {
         Gate::authorize('update', $claim);
-        $claim->load(['employee.company', 'employee.manager', 'employee.organizationUnit', 'expenseItems']);
+        $claim->load(['employee.company', 'employee.manager', 'employee.organizationUnit', 'expenseItems.attachments']);
         $employee = $claim->employee;
         $financeApprovers = HrisWorkflowApprover::query()->with('user')->forWorkflow((int) $employee->company_id, 'claim', 'finance')->get();
         $finalApprovers = HrisWorkflowApprover::query()->with('user')->forWorkflow((int) $employee->company_id, 'claim', 'final')->get();
@@ -473,7 +480,7 @@ class HrisOperationsController extends Controller
         $firstExpenseDescription = trim((string) ($claim->expenseItems->first()?->description ?? ''));
         $purpose = $storedPurpose !== '' && $storedPurpose === $firstExpenseDescription ? null : $claim->purpose;
         $claimData = ['expense_scope' => $claim->expense_scope, 'work_reference_type' => $claim->work_reference_type, 'opportunity_id' => $claim->opportunity_id, 'department' => $claim->department, 'project_id' => $claim->project_id, 'po_number' => $claim->po_number, 'purpose' => $purpose, 'type' => $claim->type];
-        $draftItems = $claim->expenseItems->map(fn ($item): array => ['id' => $item->getKey(), 'receipt_date' => $item->receipt_date?->format('Y-m-d'), 'activity_date' => $item->activity_date?->format('Y-m-d'), 'expense_category_id' => $item->expense_category_id, 'category' => $item->category, 'description' => $item->description, 'currency' => $item->currency, 'amount' => $item->amount, 'attachment_reference' => $item->attachment_reference, 'attachment_object_key' => $item->attachment_object_key])->values();
+        $draftItems = $claim->expenseItems->map(fn ($item): array => ['id' => $item->getKey(), 'receipt_date' => $item->receipt_date?->format('Y-m-d'), 'activity_date' => $item->activity_date?->format('Y-m-d'), 'expense_category_id' => $item->expense_category_id, 'category' => $item->category, 'description' => $item->description, 'currency' => $item->currency, 'amount' => $item->amount, 'attachment_reference' => $item->attachment_reference, 'attachment_object_key' => $item->attachments->first()?->object_key ?? $item->attachment_object_key, 'attachments' => $item->attachments->map(fn ($attachment): array => ['id' => $attachment->getKey(), 'object_key' => $attachment->object_key, 'thumbnail_object_key' => $attachment->thumbnail_object_key, 'original_name' => $attachment->original_name, 'mime_type' => $attachment->mime_type])->all()])->values()->all();
         $isRevision = $claim->status === 'needs_revision';
         return view('modules.hris-claim-form-layout', compact('claim', 'employee', 'financeApprovers', 'finalApprovers', 'projects', 'opportunities', 'referenceDetails', 'expenseCategories', 'isRevision') + ['employees' => collect([$employee]), 'selectedType' => $claim->type, 'requestNumber' => $claim->request_number, 'isDraft' => true, 'claimData' => $claimData, 'draftItems' => $draftItems, 'claimAction' => route('workspace.hris.claims.update', $claim)]);
     }
@@ -481,7 +488,7 @@ class HrisOperationsController extends Controller
     public function claimShow(Request $request, Claim $claim): View
     {
         Gate::authorize($request->routeIs('workspace.hris.claims.summary.show') ? 'viewFromSummary' : 'view', $claim);
-        $claim->load(['employee.company', 'project.clients', 'opportunity.account', 'opportunity.contact', 'expenseItems']);
+        $claim->load(['employee.company', 'project.clients', 'opportunity.account', 'opportunity.contact', 'expenseItems.attachments']);
         $canViewPaymentDetails = $request->routeIs('workspace.hris.claims.summary.show')
             && $claim->type === 'reimbursement'
             && $claim->payment_status === 'paid'
@@ -552,7 +559,7 @@ class HrisOperationsController extends Controller
             404,
         );
 
-        $claim->load(['employee.company', 'project.clients', 'opportunity.account', 'opportunity.contact', 'expenseItems', 'managerApprover', 'financeApprover', 'finalApprover']);
+        $claim->load(['employee.company', 'project.clients', 'opportunity.account', 'opportunity.contact', 'expenseItems.attachments', 'managerApprover', 'financeApprover', 'finalApprover']);
         $printedBy = (string) ($request->user()->name ?? 'Pengguna Workspace');
         $printedAt = now(config('app.timezone'));
         $canViewPaymentDetails = $claim->payment_status === 'paid'
@@ -560,19 +567,24 @@ class HrisOperationsController extends Controller
         $paymentProof = null;
         $attachmentDisk = Storage::disk((string) config('hris.claim_attachment_disk', 's3'));
         $printAttachments = $claim->expenseItems
-            ->filter(fn (ClaimExpenseItem $item): bool => filled($item->attachment_object_key))
-            ->map(function (ClaimExpenseItem $item) use ($claim, $attachmentDisk): array {
+            ->flatMap(function (ClaimExpenseItem $item) use ($claim, $attachmentDisk): array {
+                $attachments = $item->attachments;
+                return $attachments->map(function ($attachment) use ($item, $claim, $attachmentDisk): array {
                 try {
-                    $mimeType = $attachmentDisk->mimeType((string) $item->attachment_object_key) ?: 'application/octet-stream';
+                    $mimeType = $attachment->mime_type ?: ($attachmentDisk->mimeType((string) $attachment->object_key) ?: 'application/octet-stream');
                 } catch (\Throwable) {
                     $mimeType = 'application/octet-stream';
                 }
 
                 return [
                     'item' => $item,
+                    'attachment' => $attachment,
                     'mime_type' => $mimeType,
-                    'url' => route('workspace.hris.claims.expense-items.attachment', ['claim' => $claim, 'item' => $item, 'preview' => 1]),
+                    'url' => $attachment->id
+                        ? route('workspace.hris.claims.expense-items.attachments.show', ['claim' => $claim, 'item' => $item, 'attachment' => $attachment, 'preview' => 1])
+                        : route('workspace.hris.claims.expense-items.attachment', ['claim' => $claim, 'item' => $item, 'preview' => 1]),
                 ];
+                })->all();
             })
             ->values();
 
@@ -607,7 +619,7 @@ class HrisOperationsController extends Controller
         return view('modules.hris-claim-print', compact('claim', 'printAttachments', 'attachmentPages', 'canViewPaymentDetails', 'paymentProof', 'printedBy', 'printedAt'));
     }
 
-    public function claimUpdate(ClaimRequestForm $request, Claim $claim, ClaimService $service): RedirectResponse
+    public function claimUpdate(ClaimRequestForm $request, Claim $claim, ClaimService $service): RedirectResponse|JsonResponse
     {
         Gate::authorize('update', $claim);
         $employee = $claim->employee()->where('user_id', $request->user()->getKey())->where('status', 'active')->firstOrFail();
@@ -615,18 +627,30 @@ class HrisOperationsController extends Controller
         if ($claim->status === 'needs_revision') {
             if ($request->input('action') === 'draft') {
                 $service->saveRevisionDraft($claim, $employee, $data, (int) $request->user()->getKey());
-                return redirect()->route('workspace.hris.claims.edit', $claim)->with('status', 'Perubahan revisi berhasil disimpan. Anda dapat melanjutkan dan mengirimnya nanti.');
+                $message = 'Perubahan revisi berhasil disimpan. Anda dapat melanjutkan dan mengirimnya nanti.';
+                if ($request->expectsJson()) {
+                    $request->session()->flash('status', $message);
+                    return response()->json(['message' => $message, 'redirect' => route('workspace.hris.claims.edit', $claim)]);
+                }
+                return redirect()->route('workspace.hris.claims.edit', $claim)->with('status', $message);
             }
             abort_unless($request->input('action') === 'submit', 422, 'Aksi revisi tidak valid.');
             $service->resubmit($claim, $employee, $data, (int) $request->user()->getKey());
+            if ($request->expectsJson()) return response()->json(['message' => 'Revisi pengajuan claim berhasil dikirim untuk pemeriksaan ulang.', 'redirect' => route('workspace.hris.claims')]);
             return redirect()->route('workspace.hris.claims')->with('status', 'Revisi pengajuan claim berhasil dikirim untuk pemeriksaan ulang.');
         }
         if ($request->input('action') === 'draft') {
             $updatedClaim = $service->updateDraft($claim, $employee, $data, (int) $request->user()->getKey());
-            return redirect()->route('workspace.hris.claims.edit', $updatedClaim)->with('status', 'Draft berhasil diperbarui.');
+            $message = 'Draft berhasil diperbarui.';
+            if ($request->expectsJson()) {
+                $request->session()->flash('status', $message);
+                return response()->json(['message' => $message, 'redirect' => route('workspace.hris.claims.edit', $updatedClaim)]);
+            }
+            return redirect()->route('workspace.hris.claims.edit', $updatedClaim)->with('status', $message);
         }
 
         $service->submitDraft($claim, $employee, $data, (int) $request->user()->getKey());
+        if ($request->expectsJson()) return response()->json(['message' => 'Pengajuan claim berhasil dikirim.', 'redirect' => route('workspace.hris.claims')]);
         return redirect()->route('workspace.hris.claims')->with('status', 'Pengajuan claim berhasil dikirim.');
     }
 
@@ -671,6 +695,66 @@ class HrisOperationsController extends Controller
             'Content-Disposition' => $disposition.'; filename="bukti-nota-'.$item->line_number.'"',
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    public function claimExpenseAttachmentFile(Request $request, Claim $claim, ClaimExpenseItem $item, ClaimExpenseAttachment $attachment): StreamedResponse
+    {
+        abort_unless((string) $item->claim_id === (string) $claim->getKey() && (string) $attachment->claim_expense_item_id === (string) $item->getKey() && $attachment->is_active, 404);
+        $user = $request->user();
+        $isOwner = (int) $claim->created_by === (int) $user->getKey() || (int) $claim->employee?->user_id === (int) $user->getKey();
+        $isCompanyViewer = $user->can('view_any_claim') && $user->companies()->whereKey($claim->company_id)->exists();
+        $isManager = $claim->status === 'pending_manager' && (int) $claim->employee?->manager?->user_id === (int) $user->getKey();
+        $isFinanceApprover = $claim->status === 'pending_finance' && in_array((int) $user->getKey(), HrisWorkflowApprover::approverIds((int) $claim->company_id, 'claim', 'finance'), true);
+        $isFinalApprover = $claim->status === 'pending_final' && in_array((int) $user->getKey(), HrisWorkflowApprover::approverIds((int) $claim->company_id, 'claim', 'final'), true);
+        $isAuthorizedPrintPreview = $request->boolean('preview') && $claim->type === 'reimbursement' && $claim->finance_approved_at !== null && $claim->status === 'approved' && $user->can('print', $claim);
+        abort_unless($user->hasRole('super_admin') || $isOwner || $isCompanyViewer || $isManager || $isFinanceApprover || $isFinalApprover || $isAuthorizedPrintPreview, 403);
+
+        $disk = Storage::disk((string) config('hris.claim_attachment_disk', 's3'));
+        $thumbnail = $request->boolean('thumbnail');
+        $objectKey = $thumbnail ? (string) $attachment->thumbnail_object_key : (string) $attachment->object_key;
+        if ($thumbnail && ($objectKey === '' || ! $disk->exists($objectKey))) {
+            return response()->stream(static fn () => null, 204, ['Cache-Control' => 'private, no-store']);
+        }
+        abort_unless($objectKey !== '' && $disk->exists($objectKey), 404);
+        $stream = $disk->readStream($objectKey);
+        abort_unless(is_resource($stream), 404);
+        $mimeType = $thumbnail ? 'image/jpeg' : ($attachment->mime_type ?: ($disk->mimeType($objectKey) ?: 'application/octet-stream'));
+        $originalName = (string) ($attachment->original_name ?: 'lampiran-'.$item->line_number);
+        $originalName = preg_replace('/^bukti-nota(?=$|[-_.])/i', 'lampiran', $originalName) ?: 'lampiran';
+        $filename = preg_replace('/[^A-Za-z0-9._-]/', '_', $originalName) ?: 'lampiran';
+
+        return response()->stream(function () use ($stream): void { fpassthru($stream); fclose($stream); }, 200, [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => ($request->boolean('preview') ? 'inline' : 'attachment').'; filename="'.$filename.'"',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    public function storeClaimExpenseAttachmentThumbnail(Request $request, Claim $claim, ClaimExpenseItem $item, ClaimExpenseAttachment $attachment): JsonResponse
+    {
+        abort_unless((string) $item->claim_id === (string) $claim->getKey() && (string) $attachment->claim_expense_item_id === (string) $item->getKey() && $attachment->is_active, 404);
+        $user = $request->user();
+        $isOwner = (int) $claim->created_by === (int) $user->getKey() || (int) $claim->employee?->user_id === (int) $user->getKey();
+        $isCompanyViewer = $user->can('view_any_claim') && $user->companies()->whereKey($claim->company_id)->exists();
+        $isManager = $claim->status === 'pending_manager' && (int) $claim->employee?->manager?->user_id === (int) $user->getKey();
+        $isFinanceApprover = $claim->status === 'pending_finance' && in_array((int) $user->getKey(), HrisWorkflowApprover::approverIds((int) $claim->company_id, 'claim', 'finance'), true);
+        $isFinalApprover = $claim->status === 'pending_final' && in_array((int) $user->getKey(), HrisWorkflowApprover::approverIds((int) $claim->company_id, 'claim', 'final'), true);
+        $isAuthorizedPrintPreview = $request->boolean('preview') && $claim->type === 'reimbursement' && $claim->finance_approved_at !== null && $claim->status === 'approved' && $user->can('print', $claim);
+        abort_unless($user->hasRole('super_admin') || $isOwner || $isCompanyViewer || $isManager || $isFinanceApprover || $isFinalApprover || $isAuthorizedPrintPreview, 403);
+
+        $validated = $request->validate(['thumbnail' => ['required', 'image', 'mimes:jpg,jpeg', 'max:512']]);
+        $disk = Storage::disk((string) config('hris.claim_attachment_disk', 's3'));
+        $mimeType = $attachment->mime_type ?: $disk->mimeType($attachment->object_key);
+        abort_unless($mimeType === 'application/pdf', 415);
+        $thumbnailKey = filled($attachment->thumbnail_object_key) ? $attachment->thumbnail_object_key : $attachment->object_key.'.preview.jpg';
+        $stored = $disk->putFileAs(dirname($thumbnailKey), $validated['thumbnail'], basename($thumbnailKey), ['visibility' => 'private', 'ContentType' => 'image/jpeg']);
+        abort_unless($stored, 500, 'Thumbnail PDF gagal disimpan.');
+        if (blank($attachment->thumbnail_object_key)) $attachment->forceFill(['thumbnail_object_key' => $thumbnailKey])->save();
+
+        return response()->json([
+            'thumbnail_url' => route('workspace.hris.claims.expense-items.attachments.show', ['claim' => $claim, 'item' => $item, 'attachment' => $attachment, 'preview' => 1, 'thumbnail' => 1]),
         ]);
     }
 

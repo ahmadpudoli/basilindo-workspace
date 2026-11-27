@@ -69,7 +69,7 @@
         <div class="col-md-5">
             <label for="supporting-document" class="form-label">Dokumen pendukung <span class="text-danger" data-sick-required>*</span></label>
             <input id="supporting-document" type="file" name="supporting_document" class="form-control" accept=".pdf,.jpg,.jpeg,.png" data-supporting-document>
-            <div class="form-text" data-supporting-help>Wajib untuk sakit. Format PDF/JPG/PNG, maksimal 10 MB.</div>
+            <div class="form-text" data-supporting-help>Wajib untuk sakit. Format PDF/JPG/PNG, maksimal 5 MB.</div>
         </div>
         <div class="col-12">
             <label class="form-label">Approver HR</label>

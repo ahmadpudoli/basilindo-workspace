@@ -249,7 +249,7 @@ class LeaveRequestController extends Controller
         if ($request->input('action') === 'draft') {
             if ($request->hasFile('supporting_document')) {
                 $file = $request->file('supporting_document');
-                $key = 'hris/leave-supporting/'.$employee->getKey().'/'.Str::ulid().'.'.$file->extension();
+                $key = 'hris/leave-supporting/'.$employee->getKey().'/'.Str::ulid().'.'.($file->guessExtension() ?: 'bin');
                 Storage::disk(config('filesystems.default', 's3'))->putFileAs(dirname($key), $file, basename($key), ['visibility' => 'private']);
                 $data['supporting_document_id'] = $key;
             }
@@ -265,7 +265,7 @@ class LeaveRequestController extends Controller
         if (! is_string($data['request_number']) || str_starts_with($data['request_number'], 'Nomor dibuat')) unset($data['request_number']);
         if ($request->hasFile('supporting_document')) {
             $file = $request->file('supporting_document');
-            $key = 'hris/leave-supporting/'.$employee->getKey().'/'.Str::ulid().'.'.$file->extension();
+            $key = 'hris/leave-supporting/'.$employee->getKey().'/'.Str::ulid().'.'.($file->guessExtension() ?: 'bin');
             Storage::disk(config('filesystems.default', 's3'))->putFileAs(dirname($key), $file, basename($key), ['visibility' => 'private']);
             $data['supporting_document_id'] = $key;
         }
@@ -283,7 +283,7 @@ class LeaveRequestController extends Controller
         if ($leaveRequest->status === 'draft') {
             if ($request->hasFile('supporting_document')) {
                 $file = $request->file('supporting_document');
-                $key = 'hris/leave-supporting/'.$employee->getKey().'/'.Str::ulid().'.'.$file->extension();
+                $key = 'hris/leave-supporting/'.$employee->getKey().'/'.Str::ulid().'.'.($file->guessExtension() ?: 'bin');
                 $disk->putFileAs(dirname($key), $file, basename($key), ['visibility' => 'private']);
                 $data['supporting_document_id'] = $key;
             } elseif (filled($leaveRequest->supporting_document_id) && $disk->exists((string) $leaveRequest->supporting_document_id)) {
@@ -307,7 +307,7 @@ class LeaveRequestController extends Controller
         }
         if ($request->hasFile('supporting_document')) {
             $file = $request->file('supporting_document');
-            $key = 'hris/leave-supporting/'.$employee->getKey().'/'.Str::ulid().'.'.$file->extension();
+            $key = 'hris/leave-supporting/'.$employee->getKey().'/'.Str::ulid().'.'.($file->guessExtension() ?: 'bin');
             Storage::disk(config('filesystems.default', 's3'))->putFileAs(dirname($key), $file, basename($key), ['visibility' => 'private']);
             $data['supporting_document_id'] = $key;
         }

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $code }} · Basilindo Workspace</title>
+    <title>{{ $code }} · {{ $workspaceBranding->fullName() }}</title>
     <style>
         :root{color-scheme:light;--blue:#0b74c9;--blue-dark:#075a9d;--ink:#101828;--muted:#667085;--line:#dbe7f1;--bg:#f6f9fc}
         *{box-sizing:border-box}body{margin:0;min-width:320px;background:radial-gradient(circle at 12% 8%,#e7f5ff 0,transparent 32%),var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -29,7 +29,7 @@
                 @elseif($code === 502)<svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14M7 9h10M7 15h10"/><path d="m10 12 2-2 2 2-2 2-2-2Z"/></svg>
                 @else<svg viewBox="0 0 24 24"><path d="M12 4v9M12 17v1M5 20h14a1 1 0 0 0 .9-1.45L13 5a1.15 1.15 0 0 0-2 0l-6.9 13.55A1 1 0 0 0 5 20Z"/></svg>@endif
             </span><span class="error-code">{{ $code }}</span></div></div>
-            <div class="error-copy"><span class="error-eyebrow">Basilindo Workspace</span><h1 id="error-title">{{ $title }}</h1><p>{{ $message }}</p><div class="error-actions"><a class="error-button error-button-primary" href="{{ auth()->check() ? route('dashboard') : route('login') }}">{{ auth()->check() ? 'Ke dashboard' : 'Ke halaman login' }}</a><button class="error-button error-button-secondary" type="button" onclick="history.back()">Kembali</button></div></div>
+            <div class="error-copy"><span class="error-eyebrow">{{ $workspaceBranding->fullName() }}</span><h1 id="error-title">{{ $title }}</h1><p>{{ $message }}</p><div class="error-actions"><a class="error-button error-button-primary" href="{{ auth()->check() ? route('dashboard') : route('login') }}">{{ auth()->check() ? 'Ke dashboard' : 'Ke halaman login' }}</a><button class="error-button error-button-secondary" type="button" onclick="history.back()">Kembali</button></div></div>
         </section>
         <div class="error-brand">Basilindo Workspace · Sistem kerja terpadu</div>
     </main>

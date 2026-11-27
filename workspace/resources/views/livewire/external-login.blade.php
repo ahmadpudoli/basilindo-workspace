@@ -1,8 +1,8 @@
 <div class="row justify-content-center py-5">
     <div class="col-12 col-sm-9 col-md-6 col-lg-4">
         <div class="text-center mb-4">
-            <img class="workspace-brand-logo mb-3" src="{{ asset('images/logo-basilindo.png') }}" alt="Logo Basilindo" width="38" height="38">
-            <h1 class="h4 mb-1">{{ config('app.name') }}</h1>
+            <img class="workspace-brand-logo mb-3" src="{{ $workspaceBranding->logoUrl() }}" alt="Logo {{ $workspaceBranding->name() }}" width="38" height="38">
+            <h1 class="h4 mb-1">{{ $workspaceBranding->fullName() }}</h1>
             <p class="text-secondary mb-0">Akses portal eksternal</p>
         </div>
         <div class="card border-0 shadow-sm">
@@ -23,7 +23,7 @@
                         <span wire:loading>Memeriksa...</span>
                     </button>
                 </form>
-                <p class="text-center text-secondary small mt-4 mb-0">Powered by {{ config('app.name') }}</p>
+                <p class="text-center text-secondary small mt-4 mb-0">Powered by {{ $workspaceBranding->fullName() }}</p>
             </div>
         </div>
     </div>

@@ -30,6 +30,7 @@
         'update_hris_expense_categories' => 'Core & Pengaturan',
         'delete_hris_expense_categories' => 'Core & Pengaturan',
         'manage_workspace_modules' => 'Core & Pengaturan',
+        'manage_workspace_branding' => 'Core & Pengaturan',
         'access_integration' => 'Core & Pengaturan',
         'view_integration' => 'Core & Pengaturan',
         'manage_integration' => 'Core & Pengaturan',

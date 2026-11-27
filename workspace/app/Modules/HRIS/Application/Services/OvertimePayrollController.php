@@ -292,6 +292,21 @@ class OvertimePayrollController extends Controller
             ->with('status', "{$count} rincian lembur berhasil dicatat ke periode penggajian.");
     }
 
+    public function recordAllEligible(Request $request, PayrollPeriod $period, OvertimePayrollService $service): RedirectResponse|JsonResponse
+    {
+        $this->authorizePeriod($request, $service, $period);
+        $count = $service->recordAllEligibleRequests($period, $request->user()->getKey());
+        $message = $count > 0
+            ? "{$count} rincian lembur disetujui berhasil ditarik dan dicatat ke periode penggajian."
+            : 'Tidak ada rincian lembur disetujui yang belum dicatat pada periode ini.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message]);
+        }
+
+        return redirect()->route('workspace.hris.payroll.periods.show', $period)->with('status', $message);
+    }
+
     public function cancelEntry(Request $request, PayrollPeriod $period, PayrollOvertimeEntry $payrollEntry, OvertimePayrollService $service): RedirectResponse|JsonResponse
     {
         $this->authorizePeriod($request, $service, $period);

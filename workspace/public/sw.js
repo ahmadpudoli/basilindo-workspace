@@ -12,7 +12,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const requestUrl = new URL(event.request.url);
     if (event.request.method !== 'GET' || requestUrl.origin !== self.location.origin) return;
-    event.respondWith(fetch(event.request));
+    event.respondWith(fetch(event.request).catch(() => new Response('Koneksi ke server tidak tersedia.', {
+        status: 503,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+    })));
 });
 
 self.addEventListener('push', (event) => {

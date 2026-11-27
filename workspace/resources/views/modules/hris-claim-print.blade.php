@@ -47,14 +47,15 @@
         tfoot th { text-align: right; }
         .signatures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 42px; break-inside: avoid; page-break-inside: avoid; }
         .signatures.has-final-approval { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 24px; }
-        .signature { min-height: 112px; padding: 11px; border: 1px solid #dce5f0; border-radius: 10px; background: #fbfdff; }
+        .signature { display: grid; grid-template-rows: 18px 87px auto auto; align-content: start; min-height: 112px; padding: 11px; border: 1px solid #dce5f0; border-radius: 10px; background: #fbfdff; }
         .signature.final-approval { border-color: #b8dfcc; background: linear-gradient(145deg, #f4fbf7, #fbfdff); }
-        .signature-title { color: #66758c; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
-        .approval-check { display: flex; align-items: center; gap: 9px; margin: 10px 0 6px; color: #15803d; font-size: 14px; font-weight: 700; }
+        .signature-title { color: #66758c; font-size: 12px; font-weight: 700; line-height: 18px; text-transform: uppercase; letter-spacing: .5px; }
+        .signature-mark-area { position: relative; display: grid; place-items: center start; min-height: 87px; }
+        .approval-check { position: relative; z-index: 1; display: flex; align-items: center; justify-content: flex-start; gap: 9px; margin: 0; color: #15803d; font-size: 14px; font-weight: 700; }
         .check-icon { display: inline-grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: #dcfce7; color: #15803d; font-size: 16px; }
         .signer { font-weight: 700; }
         .approval-time { margin-top: 2px; color: #65738a; font-size: 12px; }
-        .requester-signature-space { height: 48px; margin-top: 8px; border-bottom: 1px solid #8793a5; }
+        .signature-mark-area .signature-space { position: absolute; inset: 0; height: auto; margin: 0; border-bottom: 1px solid #8793a5; }
         .attachment-page { break-before: page; page-break-before: always; }
         .attachment-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 2px solid #dce7f3; }
         .attachment-kicker { color: #0875cf; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
@@ -136,11 +137,11 @@
     <section class="print-content-panel signature-panel" data-print-flow-block>
     <h3>Tanda tangan dan persetujuan</h3>
     <div class="signatures {{ $claim->final_approved_at ? 'has-final-approval' : '' }}">
-        <section class="signature"><div class="signature-title">Pemohon</div><div class="requester-signature-space"></div><div class="signer">{{ $claim->employee?->full_name ?? '—' }}</div><div class="approval-time">Diajukan {{ ($claim->submitted_at ?: $claim->created_at)?->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? '—' }} WIB</div></section>
-        <section class="signature"><div class="signature-title">Persetujuan Atasan</div>@if($claim->manager_approved_at)<div class="approval-check"><span class="check-icon">✓</span><span>Disetujui</span></div><div class="signer">{{ $claim->managerApprover?->name ?? 'Atasan' }}</div><div class="approval-time">{{ $claim->manager_approved_at->timezone(config('app.timezone'))->format('d/m/Y H:i') }} WIB</div>@else<div class="muted">Belum disetujui</div>@endif</section>
-        <section class="signature"><div class="signature-title">Persetujuan Finance</div>@if($claim->finance_approved_at)<div class="approval-check"><span class="check-icon">✓</span><span>Disetujui</span></div><div class="signer">{{ $claim->financeApprover?->name ?? 'Finance' }}</div><div class="approval-time">{{ $claim->finance_approved_at->timezone(config('app.timezone'))->format('d/m/Y H:i') }} WIB</div>@else<div class="muted">Belum disetujui</div>@endif</section>
+        <section class="signature"><div class="signature-title">Pemohon</div><div class="signature-mark-area"><div class="approval-check"><span class="check-icon" aria-hidden="true">✓</span><span>Dokumen diajukan</span></div><div class="signature-space"></div></div><div class="signer">{{ $claim->employee?->full_name ?? '—' }}</div><div class="approval-time">Diajukan {{ ($claim->submitted_at ?: $claim->created_at)?->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? '—' }} WIB</div></section>
+        <section class="signature"><div class="signature-title">Persetujuan Atasan</div>@if($claim->manager_approved_at)<div class="signature-mark-area"><div class="approval-check"><span class="check-icon">✓</span><span>Disetujui</span></div><div class="signature-space"></div></div><div class="signer">{{ $claim->managerApprover?->name ?? 'Atasan' }}</div><div class="approval-time">{{ $claim->manager_approved_at->timezone(config('app.timezone'))->format('d/m/Y H:i') }} WIB</div>@else<div class="signature-mark-area"><div class="muted">Belum disetujui</div><div class="signature-space"></div></div>@endif</section>
+        <section class="signature"><div class="signature-title">Persetujuan Finance</div>@if($claim->finance_approved_at)<div class="signature-mark-area"><div class="approval-check"><span class="check-icon">✓</span><span>Disetujui</span></div><div class="signature-space"></div></div><div class="signer">{{ $claim->financeApprover?->name ?? 'Finance' }}</div><div class="approval-time">{{ $claim->finance_approved_at->timezone(config('app.timezone'))->format('d/m/Y H:i') }} WIB</div>@else<div class="signature-mark-area"><div class="muted">Belum disetujui</div><div class="signature-space"></div></div>@endif</section>
         @if($claim->final_approved_at)
-            <section class="signature final-approval"><div class="signature-title">Persetujuan Final</div><div class="approval-check"><span class="check-icon">✓</span><span>Disetujui</span></div><div class="signer">{{ $claim->finalApprover?->name ?? 'Approver final' }}</div><div class="approval-time">{{ $claim->final_approved_at->timezone(config('app.timezone'))->format('d/m/Y H:i') }} WIB</div></section>
+            <section class="signature final-approval"><div class="signature-title">Persetujuan Final</div><div class="signature-mark-area"><div class="approval-check"><span class="check-icon">✓</span><span>Disetujui</span></div><div class="signature-space"></div></div><div class="signer">{{ $claim->finalApprover?->name ?? 'Approver final' }}</div><div class="approval-time">{{ $claim->final_approved_at->timezone(config('app.timezone'))->format('d/m/Y H:i') }} WIB</div></section>
         @endif
     </div>
     </section>

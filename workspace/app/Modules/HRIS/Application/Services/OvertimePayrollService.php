@@ -147,6 +147,11 @@ class OvertimePayrollService
         return $this->recordEligibleEntries($period, $requestIds, 'overtime_request_id', $actorId);
     }
 
+    public function recordAllEligibleRequests(PayrollPeriod $period, int|string $actorId): int
+    {
+        return $this->recordEligibleEntries($period, null, 'overtime_request_id', $actorId);
+    }
+
     public function createPeriod(array $data, int|string $actorId): PayrollPeriod
     {
         return DB::connection('hris')->transaction(function () use ($data, $actorId): PayrollPeriod {
@@ -226,7 +231,7 @@ class OvertimePayrollService
         return $this->recordEligibleEntries($period, $entryIds, 'id', $actorId);
     }
 
-    private function recordEligibleEntries(PayrollPeriod $period, array $ids, string $column, int|string $actorId): int
+    private function recordEligibleEntries(PayrollPeriod $period, ?array $ids, string $column, int|string $actorId): int
     {
         try {
             return DB::connection('hris')->transaction(function () use ($period, $ids, $column, $actorId): int {
@@ -235,16 +240,21 @@ class OvertimePayrollService
                     throw ValidationException::withMessages([($column === 'overtime_request_id' ? 'request_ids' : 'entry_ids') => 'Periode tertutup. Buka kembali periode sebelum mencatat lembur.']);
                 }
 
-                $entries = $this->eligibleEntries($lockedPeriod)
-                    ->whereIn($column, $ids)
-                    ->lockForUpdate()
-                    ->get();
+                $entriesQuery = $this->eligibleEntries($lockedPeriod);
+                if ($ids !== null) {
+                    $entriesQuery->whereIn($column, $ids);
+                }
+                $entries = $entriesQuery->lockForUpdate()->get();
 
                 $selectedCount = $column === 'overtime_request_id'
                     ? $entries->pluck('overtime_request_id')->unique()->count()
                     : $entries->count();
-                if ($selectedCount !== count(array_unique($ids))) {
+                if ($ids !== null && $selectedCount !== count(array_unique($ids))) {
                     throw ValidationException::withMessages([($column === 'overtime_request_id' ? 'request_ids' : 'entry_ids') => 'Sebagian pengajuan sudah dicatat, belum disetujui, atau tidak termasuk dalam periode/perusahaan ini. Muat ulang daftar lalu pilih kembali.']);
+                }
+
+                if ($entries->isEmpty()) {
+                    return 0;
                 }
 
                 $recordedAt = now();

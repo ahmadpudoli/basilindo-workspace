@@ -36,9 +36,18 @@
                                 'overtime' => 'Lembur',
                                 default => $item->type === 'cash_advance' ? 'Cash advance' : 'Reimbursement',
                             };
+                            $claimReceiptDates = $row['type'] === 'claim' && $item->type === 'reimbursement'
+                                ? $item->expenseItems->pluck('receipt_date')->filter()->unique(fn ($date) => $date->toDateString())->sortBy(fn ($date) => $date->timestamp)->values()
+                                : collect();
+                            $claimReceiptDateSummary = $claimReceiptDates->isEmpty()
+                                ? 'Tanggal nota belum tersedia'
+                                : $claimReceiptDates->first()->format('d/m/Y').($claimReceiptDates->count() > 1 ? ' – '.$claimReceiptDates->last()->format('d/m/Y') : '');
                             $detail = match ($row['type']) {
                                 'leave' => $item->date_list,
                                 'overtime' => $item->entries->count().' rincian · '.($item->entries->first()?->work_date?->format('d/m/Y') ?? '-').($item->entries->count() > 1 ? ' – '.$item->entries->last()?->work_date?->format('d/m/Y') : ''),
+                                'claim' => $item->type === 'reimbursement'
+                                    ? $item->expenseItems->count().' rincian · '.$claimReceiptDateSummary
+                                    : 'Pengajuan '.$typeLabel,
                                 default => 'Pengajuan '.$typeLabel,
                             };
                         @endphp

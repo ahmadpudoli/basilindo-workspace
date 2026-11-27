@@ -109,7 +109,7 @@ class DocumentManagementController extends Controller
     {
         Gate::authorize('create', Document::class);
         $this->normalizeAmountInput($request);
-        $data = $request->validate(['upload' => 'required|file|mimes:pdf,jpg,jpeg,png|max:51200', 'company_id' => 'required|exists:core.companies,id', 'counterparty_company_id' => 'nullable|exists:core.companies,id', 'project_id' => 'nullable|exists:core.projects,id', 'document_type_id' => 'required|exists:documents.document_types,id', 'title' => 'required|string|max:255', 'description' => 'nullable|string', 'document_date' => 'required|date', 'reference_number' => 'nullable|string|max:255', 'amount' => 'nullable|numeric|min:0', 'currency' => 'nullable|string|max:10', 'tags' => 'nullable|string', 'metadata' => 'nullable|array']);
+        $data = $request->validate(['upload' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120', 'company_id' => 'required|exists:core.companies,id', 'counterparty_company_id' => 'nullable|exists:core.companies,id', 'project_id' => 'nullable|exists:core.projects,id', 'document_type_id' => 'required|exists:documents.document_types,id', 'title' => 'required|string|max:255', 'description' => 'nullable|string', 'document_date' => 'required|date', 'reference_number' => 'nullable|string|max:255', 'amount' => 'nullable|numeric|min:0', 'currency' => 'nullable|string|max:10', 'tags' => 'nullable|string', 'metadata' => 'nullable|array']);
         $this->ensureOperationalCompanyAllowed($data['company_id'], $request);
         $this->ensureCounterpartyCompanyAllowed($data['counterparty_company_id'] ?? null, $request);
         $this->ensureDocumentTypeAppliesToCompany($data['document_type_id'], $data['company_id']);

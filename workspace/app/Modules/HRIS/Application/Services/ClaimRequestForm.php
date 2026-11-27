@@ -61,7 +61,13 @@ class ClaimRequestForm extends FormRequest
             'items.*.currency' => ['required', 'in:IDR'],
             'items.*.amount' => ['required', 'numeric', 'decimal:0,2', 'min:0.01'],
             'items.*.attachment_reference' => ['nullable', 'string', 'max:255'],
-            'items.*.attachment_token' => ['nullable', 'string', 'size:26', 'regex:/^[0-9A-HJKMNP-TV-Z]{26}$/i'],
+            'items.*.attachment_token' => ['nullable', 'string', 'max:31', 'regex:/^[0-9A-HJKMNP-TV-Z]{26}(?:\.(?:pdf|jpg|jpeg|png|webp|heic|heif))?$/i'],
+            'items.*.attachment_name' => ['nullable', 'string', 'max:255'],
+            'items.*.attachment_slots' => ['required', 'integer', 'min:1', 'max:3'],
+            'items.*.attachments' => ['nullable', 'array', 'max:3'],
+            'items.*.attachments.*.id' => ['nullable', 'string', 'size:26'],
+            'items.*.attachments.*.token' => ['nullable', 'string', 'max:31', 'regex:/^[0-9A-HJKMNP-TV-Z]{26}(?:\.(?:pdf|jpg|jpeg|png|webp|heic|heif))?$/i'],
+            'items.*.attachments.*.name' => ['nullable', 'string', 'max:255'],
             'items.*.remove_attachment' => ['nullable', 'boolean'],
             'category' => ['nullable', 'string', 'max:100'],
             'purpose' => ['nullable', 'string', 'max:2000'],
@@ -100,38 +106,54 @@ class ClaimRequestForm extends FormRequest
                     $validator->errors()->add("items.{$index}.id", 'Rincian biaya tidak sesuai dengan pengajuan ini.');
                     continue;
                 }
-                $token = is_array($item) ? trim((string) ($item['attachment_token'] ?? '')) : '';
-                if ($token === '') {
-                    if (is_array($item) && filter_var($item['remove_attachment'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
-                        $validator->errors()->add("items.{$index}.attachment_token", 'Lampirkan bukti nota pengganti sebelum menyimpan rincian.');
+                $attachments = is_array($item) && is_array($item['attachments'] ?? null) ? $item['attachments'] : [];
+                if (isset($item['attachment_token']) && filled($item['attachment_token'])) $attachments[] = ['token' => $item['attachment_token'], 'name' => $item['attachment_name'] ?? null];
+                $providedIds = collect($attachments)->pluck('id')->filter()->map(fn ($id): string => (string) $id)->values();
+                $allowedIds = $itemId !== ''
+                    ? \App\Modules\HRIS\Domain\Models\ClaimExpenseAttachment::query()->where('claim_expense_item_id', $itemId)->where('is_active', true)->pluck('id')->map(fn ($id): string => (string) $id)
+                    : collect();
+                if ($providedIds->diff($allowedIds)->isNotEmpty()) {
+                    $validator->errors()->add("items.{$index}.attachments", 'Bukti nota tidak sesuai dengan rincian ini.');
+                    continue;
+                }
+                $tokens = collect($attachments)->pluck('token')->filter()->map(fn ($token): string => trim((string) $token))->values();
+                if ($providedIds->count() + $tokens->count() > 3) {
+                    $validator->errors()->add("items.{$index}.attachments", 'Maksimal tiga file bukti untuk setiap rincian biaya.');
+                }
+                $providedAttachmentCount = $providedIds->count() + $tokens->count();
+                $panelCount = (int) (is_array($item) ? ($item['attachment_slots'] ?? 0) : 0);
+                if ($providedAttachmentCount === 0) {
+                    $validator->errors()->add("items.{$index}.attachments", 'Lampirkan minimal satu file bukti untuk setiap rincian biaya, termasuk saat menyimpan draft.');
+                } elseif ($panelCount !== $providedAttachmentCount) {
+                    $validator->errors()->add("items.{$index}.attachments", 'Setiap panel lampiran harus berisi satu file. Lengkapi atau hapus panel yang masih kosong.');
+                }
+                $disk = Storage::disk((string) config('hris.claim_attachment_disk', 's3'));
+                if ($providedIds->isNotEmpty()) {
+                    $storedKeys = \App\Modules\HRIS\Domain\Models\ClaimExpenseAttachment::query()->whereIn('id', $providedIds)->pluck('object_key');
+                    foreach ($storedKeys as $storedKey) if ($disk->exists((string) $storedKey)) $totalAttachmentBytes += $disk->size((string) $storedKey);
+                }
+                foreach ($tokens as $attachmentIndex => $attachmentToken) {
+                    $tokenId = preg_match('/^([0-9A-HJKMNP-TV-Z]{26})(?:\.(?:pdf|jpg|jpeg|png|webp|heic|heif))?$/i', $attachmentToken, $tokenParts) === 1
+                        ? $tokenParts[1]
+                        : null;
+                    if (! $tokenId || ! Str::isUlid($tokenId)) {
+                        $validator->errors()->add("items.{$index}.attachments.{$attachmentIndex}.token", 'Token file bukti tidak valid. Silakan pilih ulang file.');
                         continue;
                     }
-                    $existingKey = $itemId !== '' ? $existingItems->firstWhere('id', $itemId)?->attachment_object_key : null;
-                    $disk = Storage::disk((string) config('hris.claim_attachment_disk', 's3'));
-                    if (blank($existingKey) || ! $disk->exists((string) $existingKey)) {
-                        $validator->errors()->add("items.{$index}.attachment_token", 'Bukti nota wajib diunggah untuk setiap rincian.');
-                    } else {
-                        $totalAttachmentBytes += $disk->size((string) $existingKey);
+                    if (isset($usedTokens[$attachmentToken])) {
+                        $validator->errors()->add("items.{$index}.attachments.{$attachmentIndex}.token", 'Satu file bukti tidak dapat digunakan pada lebih dari satu rincian.');
+                        continue;
                     }
-                    continue;
-                }
-
-                if (! Str::isUlid($token)) {
-                    $validator->errors()->add("items.{$index}.attachment_token", 'Token file bukti tidak valid. Silakan pilih ulang file.');
-                    continue;
-                }
-
-                if (isset($usedTokens[$token])) {
-                    $validator->errors()->add("items.{$index}.attachment_token", 'Satu file bukti tidak dapat digunakan pada lebih dari satu rincian.');
-                    continue;
-                }
-                $usedTokens[$token] = true;
-                $temporaryKey = 'hris-claim-tmp/'.(string) $this->user()->getKey().'/'.$token;
-                $disk = Storage::disk((string) config('hris.claim_attachment_disk', 's3'));
-                if (! $disk->exists($temporaryKey)) {
-                    $validator->errors()->add("items.{$index}.attachment_token", 'File bukti sementara sudah kedaluwarsa. Silakan pilih ulang file.');
-                } else {
-                    $totalAttachmentBytes += $disk->size($temporaryKey);
+                    $usedTokens[$attachmentToken] = true;
+                    $temporaryPrefix = trim((string) config('hris.claim_attachment_temp_prefix', 'temp/claim-reimbursement'), '/');
+                    $temporaryKey = $temporaryPrefix.'/'.(string) $this->user()->getKey().'/'.$attachmentToken;
+                    if (! $disk->exists($temporaryKey)) {
+                        $validator->errors()->add("items.{$index}.attachments.{$attachmentIndex}.token", 'File bukti sementara sudah kedaluwarsa. Silakan pilih ulang file.');
+                    } else {
+                        $totalAttachmentBytes += $disk->size($temporaryKey);
+                        $temporaryThumbnailKey = $temporaryKey.'.preview.jpg';
+                        if ($disk->exists($temporaryThumbnailKey)) $totalAttachmentBytes += $disk->size($temporaryThumbnailKey);
+                    }
                 }
             }
             if ($totalAttachmentBytes > 50 * 1024 * 1024) {

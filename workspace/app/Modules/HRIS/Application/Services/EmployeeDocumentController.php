@@ -56,7 +56,7 @@ class EmployeeDocumentController extends Controller
         $file = $request->file('file');
         $diskName = config('hris.document_disk', 's3');
         $disk = Storage::disk($diskName);
-        $extension = strtolower($file->getClientOriginalExtension() ?: $file->extension());
+        $extension = strtolower($file->guessExtension() ?: 'bin');
         $documentNumber = $request->string('document_number')->toString();
         if ($documentNumber === '' || EmployeeDocument::query()->where('document_number', $documentNumber)->exists()) {
             $documentNumber = EmployeeDocument::generateDocumentNumber();

@@ -14,7 +14,8 @@ class Setting extends Model
     public static function getUserValue(string $key, mixed $default = null, ?int $userId = null): mixed
     {
         try {
-            if (! Schema::hasTable((new static)->getTable())) {
+            $model = new static;
+            if (! Schema::connection($model->getConnectionName())->hasTable($model->getTable())) {
                 return $default;
             }
 

@@ -1,4 +1,5 @@
 # Feature Checklist
+- [x] Identitas global Workspace dapat diatur dari Core: nama brand, logo privat PNG/JPEG/WebP, permission `manage_workspace_branding`, dan konsistensi pada navigasi, login, landing, title, halaman error, dan nama aplikasi PWA.
 - [x] Kolom dan referensi runtime `late_overtime_policy` dihapus dari periode payroll; tanggal persetujuan final HR menjadi acuan tunggal eligibility.
 - [x] Dropdown aksi tabel global tampil compact dan modern dengan ikon beraksen lembut, elevasi halus, serta dukungan reduced motion. (Requirement: `requirements/workspace-ui-pagination.md`)
 - [x] Dropdown aksi tabel global menutup diri setelah tindakan dipilih, termasuk saat tombol tindakan membuka modal.
@@ -64,7 +65,9 @@
 - [x] Dropdown mata uang pada form reimbursement hanya menawarkan IDR dan validasi server menolak mata uang lain.
 - [x] Tabel pribadi Reimbursement & Cash Advance menampilkan nomor pengajuan dengan style `<code>` yang sama seperti tabel Pengajuan Lembur.
 - [x] Ikon menu aksi daftar klaim dibedakan sesuai tindakan Detail, Edit draft, dan Hapus draft.
-- [x] Kolom status pada daftar klaim cukup lebar untuk menjaga label status tetap satu baris, dengan kolom aksi tetap ringkas.
+- [x] Tabel daftar klaim memberi ruang tersendiri pada kolom Status pengajuan dan Status pembayaran; badge panjang membungkus dan tidak bertabrakan, sementara layar sempit dapat menggeser tabel horizontal.
+- [x] Tabel ringkasan klaim memberi lebar eksplisit pada kedua kolom status dan mempertahankan scroll horizontal di layar sempit.
+- [x] Tanggal reimbursement pada antrean persetujuan menampilkan jumlah rincian dan rentang tanggal nota aktif; relasi expense item di-eager-load.
 - [x] Filter ringkasan klaim menyediakan kata kunci nama/nomor/status/kategori, rentang nominal total, dan tata letak dua baris responsif.
 - [x] Filter Status pembayaran hanya muncul pada ringkasan Reimbursement; Cash Advance tidak menampilkan filter tersebut.
 - [x] Pada ringkasan reimbursement desktop lebar, kolom periode/nominal/jumlah baris memiliki lebar seragam dan tombol filter berada di baris kedua.
@@ -88,7 +91,8 @@
 - [x] Daftar claim pribadi Semua dan Reimbursement menyediakan pencarian server-side berdasarkan nama karyawan dan nomor pengajuan pada posisi pertama; keyword bekerja bersama filter lain dan dipertahankan melalui pagination.
 - [x] Field Periode sampai pada filter daftar claim pribadi memiliki lebar yang sama dengan Periode dari; kolom Jenis pengajuan dan Kategori mendapat lebar minimum yang lebih lega.
 - [x] Grid filter klaim desktop menjaga teks kontrol tetap terbaca dan menempatkan tombol Reset/Terapkan yang ringkas pada baris bawah.
-- [x] Seluruh panel filter HRIS memakai class `workspace-list-filter-form` dan padding vertikal global 6px atas/10px bawah serta jarak field konsisten, termasuk tab ringkasan.
+- [x] Filter daftar klaim pribadi menyusun lima filter utama sejajar pada desktop lebar dan mengelompokkan rentang tanggal, jumlah baris, serta aksi pada baris kedua; layar lebih kecil tetap memakai susunan responsif.
+- [x] Seluruh panel filter HRIS memakai class `workspace-list-filter-form` dan padding vertikal global 12px atas/bawah serta horizontal 16px yang seragam, termasuk tab ringkasan.
 - [x] Filter tanggal ringkasan terisi dari awal bulan hingga hari ini, dan tombol Reset/Terapkan didekatkan ke kolom nominal maksimum.
 - [x] Tabel ringkasan pada layar kecil menjaga kolom kategori, nominal, status, dan aksi agar tidak bertumpuk; tombol serta menu dropdown aksi tampil compact.
 - [x] Tabel daftar Semua, Reimbursement, dan Cash Advance memakai dropdown aksi tiga titik yang compact dan mempertahankan aksi serta authorization yang tersedia.
@@ -129,14 +133,27 @@
 - [x] Panel konteks detail reimbursement menampilkan nama client sesuai project/opportunity dan kontak opportunity beserta email jika tersedia.
 - [x] Referensi opportunity reimbursement menerima UUID CRM maksimal 36 karakter; validasi client/server dan kolom database konsisten.
 - [x] Halaman detail reimbursement memakai ringkasan dan tabel compact, menampilkan tanggal kegiatan, serta menyediakan Preview Bukti Dokumen dengan dialog verifikasi dua panel.
+- [x] Halaman detail reimbursement memakai satu tombol Preview per rincian; tab Lampiran di dalam viewer memiliki ikon gambar/PDF sesuai MIME dan tanpa judul file duplikat.
+- [x] Panel viewer detail reimbursement menampilkan indikator memuat saat tab lampiran berganti dan menghilangkannya setelah file selesai dimuat.
 - [x] Dialog preview bukti reimbursement pada form edit menampilkan detail rincian biaya di kiri dan gambar/PDF di kanan, serta menjadi susunan vertikal pada layar kecil.
 - [x] Daftar reimbursement tidak menampilkan panel draft duplikat; aksi Detail, Edit draft, dan Hapus draft tetap tersedia pada baris draft. Pengiriman dari edit draft menampilkan konfirmasi sesudah validasi client-side lolos.
-- [x] Reimbursement mewajibkan tanggal nota dan bukti per rincian; file bisa dipilih dari perangkat atau kamera, diunggah per file ke MinIO private, dan temporary object dibersihkan pada TTL 30 menit.
+- [x] Reimbursement mewajibkan tanggal nota dan 1–3 bukti per rincian; file bisa dipilih dari perangkat atau kamera, diunggah per file ke MinIO private, dan temporary object dibersihkan pada TTL 30 menit.
+- [x] Validasi token unggahan sementara menerima ULID beserta ekstensi file yang diizinkan dan memastikan object sementara milik pengguna ada sebelum menyimpan pengajuan.
+- [x] Bukti rincian klaim memakai relasi one-to-many pada tabel khusus; data lama dibackfill, dan setiap file punya aksi mandiri.
+  - [x] Bukti tersimpan dan unggahan baru tampil sebagai baris file bernama tanpa tile duplikat; tiap bukti tersimpan memiliki aksi hapus dan preview, dan style global tidak menyembunyikan baris tersebut pada halaman edit.
+  - [x] Setiap bukti tersimpan pada form edit tampil sebagai panel Lampiran-N tersendiri dengan thumbnail gambar/ikon PDF, kontrol pilih file/kamera yang mengarah ke panel terkait, expandable, preview, dan hapus yang konsisten dengan create; prefix nama file adalah `lampiran`.
+  - [x] Memilih file pada panel bukti terisi mengganti lampiran pada panel tersebut, menjaga batas tiga file, dan mempertahankan lampiran lain.
+  - [x] Tombol pilih file memicu pemilih native Chrome/Firefox; input tidak memakai `display:none` dan handler menyediakan fallback browser.
 - [x] Tombol Ambil foto membuka kamera browser dengan pratinjau langsung, fallback kamera/file native untuk konteks non-secure, thumbnail foto, ikon file, dan aksi hapus lampiran yang tetap divalidasi wajib pada client/server.
+- [x] Thumbnail gambar dan PDF pada preview lampiran reimbursement konsisten di sisi kiri baris file meski thumbnail PDF selesai dirender belakangan.
 - [x] Bukti nota terlampir menyediakan tombol Preview di samping Hapus dan membuka pratinjau gambar/PDF dalam modal.
 - [x] Tanggal nota wajib diisi pada setiap rincian reimbursement dan divalidasi pada client serta server.
 - [x] Textarea Keterangan umum dan Deskripsi reimbursement compact dengan tinggi awal tepat dua baris dan tetap dapat diperbesar manual.
+- [x] Keterangan umum reimbursement tetap opsional di penyimpanan; kolom klaim menerima `NULL` melalui migration incremental.
 - [x] Form reimbursement memvalidasi Simpan draft dan Kirim pengajuan di client sebelum submit, serta memvalidasi ulang rincian dan referensi kondisional di server.
+- [x] Draft reimbursement dan submit sama-sama mewajibkan satu file pada setiap panel lampiran dan minimal satu bukti per rincian melalui validasi client dan server; simpan/kirim memakai AJAX ke atribut action form meski tombol bernama action, menampilkan error tanpa reload, dan redirect hanya setelah sukses.
+- [x] Simpan draft dari halaman edit mempertahankan ID klaim yang sama agar route edit dan endpoint upload tetap valid; rincian yang dihapus dinonaktifkan saat sinkronisasi.
+- [x] Edit draft reimbursement menampilkan bukti tersimpan dari relasi lampiran meski old input berisi ID lampiran yang sudah tidak cocok; fallback ke object key legacy tetap tersedia dan penghapusan eksplisit dipertahankan.
 - [x] Simpan draft reimbursement dari form baru membuka halaman edit draft yang baru dibuat; penyimpanan draft dari halaman edit tetap di form edit dan menampilkan pesan keberhasilan.
 - [x] Pesan status reimbursement pada form tampil satu kali di dalam form tanpa banner duplikat global.
 - [x] Panel rincian reimbursement dapat dibuka bersamaan secara mandiri, menampilkan ringkasan yang jelas saat tertutup, membuka rincian baru saat ditambahkan, dan validasi membuka panel bermasalah tanpa menutup panel lain.
@@ -188,7 +205,7 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 
 - [x] Sidebar Workspace pada mobile dapat ditutup melalui tombol X dengan handler Offcanvas eksplisit dan target sentuh yang memadai.
 
-- [x] Workspace dapat dipasang sebagai PWA setelah login dengan manifest, ikon, service worker aman, Web Push, dan panduan instalasi lintas browser.
+- [x] Workspace dapat dipasang sebagai PWA setelah login dengan manifest, ikon, service worker aman, Web Push, dan panduan instalasi lintas browser; service worker menangani kegagalan fetch network-only dengan respons 503 tanpa cache.
 
 - [x] Basilindo Workspace modular monolith berbasis `workspace`
 - [x] Migrasi penuh fitur bisnis yang dipertahankan dari legacy app ke `workspace`
@@ -397,6 +414,8 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Master data Basilindo, role/permission baseline, dan akun `admin@basilindo.co.id` diprovision melalui migration incremental
 
 ## Dashboard dan branding
+- [x] Halaman Identitas aplikasi memakai hierarki visual modern, panel pratinjau brand yang menonjol, input unggah yang lebih jelas, dan layout responsif.
+- [x] Input file logo dan keterangan format/ukuran pada Identitas aplikasi memiliki jarak dan pembungkusan responsif tanpa teks bertumpuk atau terpotong.
 
 - [x] `pos-laravel-admin` diaudit dan ditetapkan sebagai referensi UI/UX; template bukan runtime/domain source
 - [x] Shared Workspace UI shell mengikuti acuan template: topbar, sidebar modul, account menu, theme toggle, responsive offcanvas, cards, tables, forms, modal, badge, dan Bootstrap pagination
@@ -729,6 +748,7 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Dialog edit periode otomatis mengisi tanggal mulai dan akhir serta menyinkronkan nilai ke tampilan tanggal Workspace.
 - [x] Edit periode disimpan melalui AJAX dengan pesan sukses/gagal dan refresh tabel tanpa reload halaman.
 - [x] Detail periode payroll memakai ringkasan compact dan menyediakan pratinjau cetak yang dilindungi permission `print_hris_overtime` serta akses lihat payroll; rekap memuat rincian per karyawan, tanggal cetak, dan nama pencetak.
+- [x] Detail periode payroll terbuka menyediakan tombol konfirmasi “Tarik & catat semua” untuk mencatat seluruh rincian lembur disetujui yang belum tercatat; transaksi memakai eligibility, company scope, lock, dan audit service payroll.
 - [x] Jenis hari pada tabel rincian pratinjau cetak payroll memakai badge hijau untuk Hari kerja dan merah muda untuk Hari libur, termasuk saat dicetak.
 - [x] Pratinjau cetak payroll mencantumkan status periode saat dicetak sebagai badge Terbuka atau Ditutup.
 - [-] Detail payroll menyediakan dialog riwayat event audit dengan permission granular dan company scope; verifikasi test akses authorized/unauthorized masih perlu dilakukan. (Requirement: `requirements/hris-overtime-payroll.md`)
@@ -755,6 +775,8 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
   - [x] Panel ringkasan Pengajuan Lembur menyatu dalam satu wadah dan mempertahankan warna masing-masing status
   - [x] KPI Pengajuan Lembur bergaya lembut, badge status memakai warna semantik, dan kolom aksi memakai dropdown detail/revisi/draft
 - [x] Form reimbursement/cash advance memakai layout dua kolom dan pola informasi pengajuan, rincian, karyawan, serta approver yang konsisten dengan form cuti/sakit
+- [x] Validasi Simpan draft dan Kirim pengajuan reimbursement menolak panel lampiran kosong serta memastikan minimal satu bukti per rincian
+- [x] Simpan draft reimbursement via AJAX menampilkan panel sukses setelah redirect, sedangkan kegagalan validasi/server tetap menampilkan panel error tanpa redirect
 - [x] Form reimbursement/cash advance menghapus field Department dan memakai pilihan keperluan Internal atau External / Project dengan referensi lintas perusahaan khusus pada form pengajuan
 - [x] Cash advance pada form claim ditandai sebagai tahap pengembangan berikutnya dan referensi Project/Opportunity ditampilkan sebagai dropdown tabel seperti form lembur
 - [x] Backend claim mengunci pengajuan baru pada Reimbursement sampai workflow Cash Advance dikembangkan
@@ -804,3 +826,17 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Tabel payroll belum dicatat menampilkan pilihan per pengajuan yang dapat diexpand ke detail entry; pencatatan memilih seluruh entry eligible dalam pengajuan tersebut.
 - [x] Tabel payroll tercatat menyediakan pembatalan per pengajuan dengan event audit dan memuat ulang tabel payroll melalui AJAX.
 - [x] Pencarian, sorting, pagination, reset, dan pilihan jumlah baris pada kedua tabel detail payroll memakai AJAX server-side tanpa reload penuh.
+- [x] Thumbnail lampiran reimbursement PDF menampilkan halaman pertamanya; semua unggahan file Workspace dibatasi 5 MB per file secara default di browser dan server.
+- [x] Thumbnail PDF lampiran reimbursement dibuat saat upload dan disimpan privat untuk dipakai ulang di halaman edit.
+- [x] Batas 5 MB per file berlaku secara default untuk seluruh endpoint upload Workspace dan dapat diperketat oleh aturan fitur.
+- [x] Object key unggahan baru di seluruh modul mempertahankan ekstensi tervalidasi dengan nama acak; object key reimbursement yang dibuat lama tetap dapat dibaca.
+- [x] Upload lampiran reimbursement memakai handler dinamis untuk panel yang ditambahkan bersama rincian biaya baru dan mengirim indeks rincian yang sesuai.
+- [x] Bukti reimbursement baru memakai prefix MinIO `hris/claim-reimbursement/` dan sementara `temp/claim-reimbursement/`; cleanup tetap mencakup prefix sementara lama, sedangkan object permanen lama tetap dapat dibaca.
+- [x] Menu aksi baris draft klaim menampilkan Edit draft dan Hapus draft dengan pemeriksaan authorization yang sama seperti endpoint.
+- [x] Memilih Hapus draft menutup dropdown aksi sebelum popup konfirmasi tampil.
+- [x] Detail persetujuan reimbursement menampilkan satu tombol Preview per rincian, tab Lampiran sesuai bukti yang tersedia, dan indikator loading setiap kali tab dipilih.
+- [x] Popup bukti pada detail persetujuan memakai layout dan kontrol preview yang sama dengan popup detail reimbursement.
+- [x] Dokumen cetak reimbursement menampilkan centang hijau dan status Dokumen diajukan pada blok tanda tangan pemohon.
+- [x] Ruang tanda tangan dokumen cetak reimbursement membuat nama dan waktu Pemohon, Atasan, Finance, serta approver final sejajar.
+- [x] Kartu tanda tangan cetak memakai baris layout tetap agar garis tanda tangan dan status pengajuan/persetujuan sejajar tepat antar kolom.
+- [x] Baris centang/status pada kartu tanda tangan cetak rata kiri dan berada di tengah vertikal area ruang tanda tangan, dengan garis/nama/waktu tetap sejajar.

@@ -4,6 +4,7 @@ namespace App\Modules\HRIS\Application\Services;
 
 use App\Modules\HRIS\Domain\Models\Claim;
 use App\Modules\HRIS\Domain\Models\ClaimExpenseItem;
+use App\Modules\HRIS\Domain\Models\ClaimExpenseAttachment;
 use App\Modules\HRIS\Domain\Models\Employee;
 use App\Modules\HRIS\Domain\Models\HrisSetting;
 use App\Modules\HRIS\Domain\Models\HrisWorkflowApprover;
@@ -31,7 +32,7 @@ class ClaimService
     public function updateDraft(Claim $claim, Employee $employee, array $data, int $actorId): Claim
     {
         $existingItems = $claim->expenseItems()->orderBy('line_number')->get();
-        $oldKeys = $existingItems->pluck('attachment_object_key')->filter()->values()->all();
+        $oldKeys = $existingItems->pluck('attachment_object_key')->merge(ClaimExpenseAttachment::query()->whereIn('claim_expense_item_id', $existingItems->pluck('id'))->get(['object_key', 'thumbnail_object_key'])->flatMap(fn (ClaimExpenseAttachment $attachment) => [$attachment->object_key, $attachment->thumbnail_object_key]))->filter()->unique()->values()->all();
         foreach ($data['items'] as $index => &$item) {
             if (blank($item['attachment_token'] ?? null) && ! filter_var($item['remove_attachment'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
                 $item['attachment_object_key'] = $existingItems->get($index)?->attachment_object_key;
@@ -40,13 +41,10 @@ class ClaimService
         unset($item);
 
         $archivedCategoryIds = $existingItems->pluck('expense_category_id')->filter()->all();
-        $updated = $this->persist($employee, $data, $actorId, true, $archivedCategoryIds);
-        DB::connection('hris')->transaction(function () use ($claim): void {
-            $claim->expenseItems()->delete();
-            $claim->delete();
-        });
+        $updated = $this->persist($employee, $data, $actorId, true, $archivedCategoryIds, $claim);
 
-        $newKeys = $updated->expenseItems()->pluck('attachment_object_key')->filter()->all();
+        $newItemIds = $updated->expenseItems()->pluck('id');
+        $newKeys = $updated->expenseItems()->pluck('attachment_object_key')->merge(ClaimExpenseAttachment::query()->whereIn('claim_expense_item_id', $newItemIds)->where('is_active', true)->get(['object_key', 'thumbnail_object_key'])->flatMap(fn (ClaimExpenseAttachment $attachment) => [$attachment->object_key, $attachment->thumbnail_object_key]))->filter()->unique()->values()->all();
         $obsoleteKeys = array_values(array_diff($oldKeys, $newKeys));
         if ($obsoleteKeys !== []) Storage::disk((string) config('hris.claim_attachment_disk', 's3'))->delete($obsoleteKeys);
 
@@ -55,8 +53,9 @@ class ClaimService
 
     public function submitDraft(Claim $claim, Employee $employee, array $data, int $actorId): Claim
     {
-        $oldKeys = $claim->expenseItems()->pluck('attachment_object_key')->filter()->values()->all();
+        $oldKeys = $claim->expenseItems()->pluck('attachment_object_key')->filter()->values();
         $existingItems = $claim->expenseItems()->orderBy('line_number')->get();
+        $oldKeys = $oldKeys->merge(ClaimExpenseAttachment::query()->whereIn('claim_expense_item_id', $existingItems->pluck('id'))->get(['object_key', 'thumbnail_object_key'])->flatMap(fn (ClaimExpenseAttachment $attachment) => [$attachment->object_key, $attachment->thumbnail_object_key]))->filter()->unique()->values();
         foreach ($data['items'] as $index => &$item) {
             if (blank($item['attachment_token'] ?? null) && ! filter_var($item['remove_attachment'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
                 $item['attachment_object_key'] = $existingItems->get($index)?->attachment_object_key;
@@ -66,8 +65,9 @@ class ClaimService
         $submitted = $this->submit($employee, $data, $actorId);
         $claim->expenseItems()->delete();
         $claim->delete();
-        $newKeys = $submitted->expenseItems()->pluck('attachment_object_key')->filter()->all();
-        $obsoleteKeys = array_values(array_diff($oldKeys, $newKeys));
+        $newItemIds = $submitted->expenseItems()->pluck('id');
+        $newKeys = $submitted->expenseItems()->pluck('attachment_object_key')->merge(ClaimExpenseAttachment::query()->whereIn('claim_expense_item_id', $newItemIds)->where('is_active', true)->get(['object_key', 'thumbnail_object_key'])->flatMap(fn (ClaimExpenseAttachment $attachment) => [$attachment->object_key, $attachment->thumbnail_object_key]))->filter()->unique()->values()->all();
+        $obsoleteKeys = array_values(array_diff($oldKeys->all(), $newKeys));
         if ($obsoleteKeys !== []) Storage::disk((string) config('hris.claim_attachment_disk', 's3'))->delete($obsoleteKeys);
         return $submitted;
     }
@@ -186,7 +186,7 @@ class ClaimService
             $claim = $existingClaim ?: new Claim;
             if ($resubmission) {
                 $claimSnapshot = $existingClaim->only(['request_number', 'employee_id', 'company_id', 'type', 'expense_scope', 'work_reference_type', 'status', 'category', 'purpose', 'amount', 'currency', 'supporting_document_id', 'department', 'project_id', 'opportunity_id', 'client_id', 'po_number', 'reference_name_snapshot', 'reference_status_snapshot']);
-                $itemSnapshots = $existingClaim->expenseItems()->orderBy('line_number')->get()->map(fn (ClaimExpenseItem $item): array => $item->only(['id', 'line_number', 'receipt_date', 'activity_date', 'expense_category_id', 'category', 'description', 'currency', 'amount', 'attachment_reference', 'attachment_object_key']))->all();
+                $itemSnapshots = $existingClaim->expenseItems()->with('attachmentRecords')->orderBy('line_number')->get()->map(fn (ClaimExpenseItem $item): array => array_merge($item->only(['id', 'line_number', 'receipt_date', 'activity_date', 'expense_category_id', 'category', 'description', 'currency', 'amount', 'attachment_reference', 'attachment_object_key']), ['attachments' => $item->attachmentRecords->map(fn (ClaimExpenseAttachment $attachment): array => $attachment->only(['id', 'object_key', 'thumbnail_object_key', 'original_name', 'mime_type', 'size_bytes', 'position', 'is_active']))->all()]))->all();
                 DB::connection('hris')->table('claim_revision_snapshots')->insert([
                     'claim_id' => $existingClaim->getKey(), 'revision_number' => ((int) $existingClaim->revision_number) + 1,
                     'actor_id' => (int) $existingClaim->revision_requested_by, 'requested_role' => (string) $existingClaim->revision_requested_role,
@@ -202,7 +202,7 @@ class ClaimService
                 'status' => $revisionDraft ? 'needs_revision' : ($resubmission ? $nextStatus : ($draft ? 'draft' : 'pending_manager')),
                 'submitted_at' => $existingClaim?->submitted_at ?: ($draft ? null : now()),
                 'category' => $items->first()['category'],
-                'purpose' => $data['purpose'] ?? null,
+                'purpose' => filled($data['purpose'] ?? null) ? trim((string) $data['purpose']) : null,
                 'amount' => $amount, 'currency' => $currency,
             ]))->save();
             if ($resubmission) {
@@ -217,34 +217,99 @@ class ClaimService
                     'final_approved_by' => null, 'final_approved_at' => null,
                 ])->save();
             }
-            $activeExistingItems = ($resubmission || $revisionDraft) ? $existingClaim->expenseItems()->get()->keyBy(fn (ClaimExpenseItem $existingItem): string => (string) $existingItem->getKey()) : collect();
+            $activeExistingItems = $existingClaim ? $existingClaim->expenseItems()->get()->keyBy(fn (ClaimExpenseItem $existingItem): string => (string) $existingItem->getKey()) : collect();
             $retainedItemIds = [];
             foreach ($items as $index => $item) {
                 $itemId = trim((string) ($item['id'] ?? ''));
-                $token = trim((string) ($item['attachment_token'] ?? ''));
-                if ($token !== '') {
-                    $temporaryKey = 'hris-claim-tmp/'.$actorId.'/'.$token;
-                    $permanentKey = 'hris-claims/'.$employee->company_id.'/'.$claim->id.'/receipts/'.(string) Str::ulid();
+                $submittedAttachments = is_array($item['attachments'] ?? null) ? $item['attachments'] : [];
+                if (! array_key_exists('attachments', $item) && blank($item['attachment_token'] ?? null) && ! filter_var($item['remove_attachment'] ?? false, FILTER_VALIDATE_BOOLEAN) && $itemId !== '') {
+                    $submittedAttachments = ClaimExpenseAttachment::query()->where('claim_expense_item_id', $itemId)->where('is_active', true)->get()->map(fn (ClaimExpenseAttachment $attachment): array => ['id' => $attachment->getKey()])->all();
+                    if ($submittedAttachments === [] && filled($item['attachment_object_key'] ?? null)) {
+                        $submittedAttachments[] = ['id' => null, 'object_key' => $item['attachment_object_key']];
+                    }
+                }
+                if (filled($item['attachment_token'] ?? null)) $submittedAttachments[] = ['token' => $item['attachment_token'], 'name' => $item['attachment_name'] ?? null];
+                $submittedAttachmentIds = collect($submittedAttachments)->pluck('id')->filter()->map(fn ($id): string => (string) $id)->all();
+                $newAttachments = [];
+                foreach ($submittedAttachments as $attachmentIndex => $attachment) {
+                    if (filled($attachment['id'] ?? null)) {
+                        $existingAttachment = ClaimExpenseAttachment::query()->find($attachment['id']);
+                        if (! $existingAttachment || ($activeExistingItems->has($itemId) && (string) $existingAttachment->claim_expense_item_id === $itemId)) continue;
+                        $newAttachments[] = [
+                            'object_key' => $existingAttachment->object_key,
+                            'thumbnail_object_key' => $existingAttachment->thumbnail_object_key,
+                            'original_name' => $existingAttachment->original_name,
+                            'mime_type' => $existingAttachment->mime_type,
+                            'size_bytes' => $existingAttachment->size_bytes,
+                            'position' => count($newAttachments) + 1,
+                        ];
+                        continue;
+                    }
+                    if (filled($attachment['object_key'] ?? null)) continue;
+                    $token = trim((string) ($attachment['token'] ?? ''));
+                    if ($token === '') continue;
+                    $temporaryPrefix = trim((string) config('hris.claim_attachment_temp_prefix', 'temp/claim-reimbursement'), '/');
+                    $temporaryKey = $temporaryPrefix.'/'.$actorId.'/'.$token;
+                    $mimeType = $disk->mimeType($temporaryKey) ?: null;
+                    $extension = strtolower(pathinfo($token, PATHINFO_EXTENSION));
+                    if ($extension === '') {
+                        $extension = match (strtolower((string) $mimeType)) {
+                            'application/pdf' => 'pdf',
+                            'image/jpeg' => 'jpg',
+                            'image/png' => 'png',
+                            'image/webp' => 'webp',
+                            'image/heic' => 'heic',
+                            'image/heif' => 'heif',
+                            default => 'bin',
+                        };
+                    }
+                    $permanentPrefix = trim((string) config('hris.claim_attachment_prefix', 'hris/claim-reimbursement'), '/');
+                    $permanentKey = $permanentPrefix.'/'.$employee->company_id.'/'.$claim->id.'/receipts/'.(string) Str::ulid().'.'.$extension;
                     if (! $disk->copy($temporaryKey, $permanentKey)) {
-                        throw ValidationException::withMessages(["items.{$index}.attachment_token" => 'File bukti gagal dipindahkan ke penyimpanan klaim. Silakan coba lagi.']);
+                        throw ValidationException::withMessages(["items.{$index}.attachments.{$attachmentIndex}.token" => 'File bukti gagal dipindahkan ke penyimpanan klaim. Silakan coba lagi.']);
                     }
                     $promotedKeys[] = $permanentKey;
                     $temporaryKeys[] = $temporaryKey;
-                    $item['attachment_object_key'] = $permanentKey;
+                    $temporaryThumbnailKey = $temporaryKey.'.preview.jpg';
+                    $permanentThumbnailKey = null;
+                    if ($disk->exists($temporaryThumbnailKey)) {
+                        $permanentThumbnailKey = $permanentKey.'.preview.jpg';
+                        if (! $disk->copy($temporaryThumbnailKey, $permanentThumbnailKey)) {
+                            throw ValidationException::withMessages(["items.{$index}.attachments.{$attachmentIndex}.token" => 'Thumbnail PDF gagal dipindahkan ke penyimpanan klaim. Silakan coba lagi.']);
+                        }
+                        $promotedKeys[] = $permanentThumbnailKey;
+                        $temporaryKeys[] = $temporaryThumbnailKey;
+                    }
+                    $newAttachments[] = [
+                        'object_key' => $permanentKey,
+                        'thumbnail_object_key' => $permanentThumbnailKey,
+                        'original_name' => filled($attachment['name'] ?? null) ? mb_substr((string) $attachment['name'], 0, 255) : null,
+                        'mime_type' => $mimeType,
+                        'size_bytes' => $disk->size($temporaryKey),
+                        'position' => count($submittedAttachmentIds) + count($newAttachments) + 1,
+                    ];
+                    if (count($newAttachments) === 1 && blank($item['attachment_object_key'] ?? null)) $item['attachment_object_key'] = $permanentKey;
                 }
                 unset($item['id']);
+                unset($item['attachments']);
                 unset($item['attachment_token']);
+                unset($item['attachment_name']);
+                unset($item['attachment_slots']);
                 unset($item['remove_attachment']);
                 $itemData = array_merge($item, ['claim_id' => $claim->id, 'line_number' => $index + 1, 'is_active' => true]);
-                if (($resubmission || $revisionDraft) && $itemId !== '' && $activeExistingItems->has($itemId)) {
+                if ($itemId !== '' && $activeExistingItems->has($itemId)) {
                     $existingItem = $activeExistingItems->get($itemId);
                     $existingItem->fill($itemData)->save();
                     $retainedItemIds[] = $itemId;
                 } else {
-                    ClaimExpenseItem::create($itemData);
+                    $existingItem = ClaimExpenseItem::create($itemData);
+                    $itemId = (string) $existingItem->getKey();
                 }
+                $attachmentRelation = ClaimExpenseItem::query()->findOrFail($itemId)->hasMany(ClaimExpenseAttachment::class, 'claim_expense_item_id');
+                $attachmentRelation->whereNotIn('id', $submittedAttachmentIds)->update(['is_active' => false]);
+                foreach ($newAttachments as $attachmentData) $attachmentRelation->create($attachmentData);
             }
-            if ($resubmission || $revisionDraft) $activeExistingItems->reject(fn (ClaimExpenseItem $item): bool => in_array((string) $item->getKey(), $retainedItemIds, true))->each(fn (ClaimExpenseItem $item) => $item->forceFill(['is_active' => false])->save());
+            if ($existingClaim) $activeExistingItems->reject(fn (ClaimExpenseItem $item): bool => in_array((string) $item->getKey(), $retainedItemIds, true))->each(fn (ClaimExpenseItem $item) => $item->forceFill(['is_active' => false])->save());
             if ($draft || $revisionDraft) return $claim;
             $label = $claim->type === 'cash_advance' ? 'cash advance' : 'reimbursement';
             $workflow = app(HrisWorkflowService::class);

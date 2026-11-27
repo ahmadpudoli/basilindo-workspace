@@ -8,6 +8,7 @@ use App\Modules\Core\Http\Controllers\HealthController;
 use App\Modules\Core\Http\Controllers\Auth\LoginController;
 use App\Modules\Core\Http\Controllers\WorkspaceController;
 use App\Modules\Core\Http\Controllers\AdministrationController;
+use App\Modules\Core\Http\Controllers\WorkspaceBrandingController;
 use App\Modules\Core\Http\Controllers\AuditController;
 use App\Modules\Core\Http\Controllers\NotificationController;
 use App\Modules\Core\Http\Controllers\AccountPasswordController;
@@ -44,6 +45,8 @@ use App\Modules\HRIS\Application\Services\HrisHolidayController;
 use App\Modules\Core\Notifications\Http\Controllers\WebPushController;
 
 Route::get('health/ready', [HealthController::class, 'ready'])->name('health.ready');
+Route::get('/workspace-branding/logo', [WorkspaceBrandingController::class, 'logo'])->name('workspace.branding.logo');
+Route::get('/workspace-manifest.json', [WorkspaceBrandingController::class, 'manifest'])->name('workspace.manifest');
 Route::view('/', 'welcome')->name('home');
 Route::get('login', [LoginController::class, 'create'])->middleware('guest')->name('login');
 Route::post('login', [LoginController::class, 'store'])->middleware('guest')->name('login.store');
@@ -56,6 +59,8 @@ Route::redirect('/admin', '/dashboard');
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [WorkspaceController::class, 'dashboard'])->name('dashboard');
     Route::get('/workspace/settings', [AdministrationController::class, 'settings'])->name('workspace.settings');
+    Route::get('/workspace/settings/branding', [WorkspaceBrandingController::class, 'edit'])->name('workspace.settings.branding');
+    Route::put('/workspace/settings/branding', [WorkspaceBrandingController::class, 'update'])->name('workspace.settings.branding.update');
     Route::get('/workspace/account/settings/{section?}', [AccountSettingsController::class, 'index'])->where('section', 'summary|password|notifications')->name('workspace.account.settings');
     Route::get('/workspace/core/audit-log', [AuditController::class, 'index'])->name('workspace.core.audit-log');
     Route::get('/workspace/core/organization-units', [OrganizationUnitController::class, 'index'])->name('workspace.core.organization-units');
@@ -195,6 +200,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/workspace/hris/payroll/periods', [OvertimePayrollController::class, 'storePeriod'])->name('workspace.hris.payroll.periods.store');
     Route::put('/workspace/hris/payroll/periods/{period}', [OvertimePayrollController::class, 'updatePeriod'])->name('workspace.hris.payroll.periods.update');
     Route::post('/workspace/hris/payroll/periods/{period}/entries', [OvertimePayrollController::class, 'recordEntries'])->name('workspace.hris.payroll.periods.entries.store');
+    Route::post('/workspace/hris/payroll/periods/{period}/entries/record-eligible', [OvertimePayrollController::class, 'recordAllEligible'])->name('workspace.hris.payroll.periods.entries.record-eligible');
     Route::delete('/workspace/hris/payroll/periods/{period}/entries/{payrollEntry}', [OvertimePayrollController::class, 'cancelEntry'])->name('workspace.hris.payroll.periods.entries.cancel');
     Route::delete('/workspace/hris/payroll/periods/{period}/requests/cancel-bulk', [OvertimePayrollController::class, 'cancelRequests'])->name('workspace.hris.payroll.periods.requests.cancel-bulk');
     Route::delete('/workspace/hris/payroll/periods/{period}/requests/{overtimeRequest}', [OvertimePayrollController::class, 'cancelRequest'])->name('workspace.hris.payroll.periods.requests.cancel');
@@ -220,6 +226,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/workspace/hris/claims/{claim}', [HrisOperationsController::class, 'claimUpdate'])->name('workspace.hris.claims.update');
     Route::delete('/workspace/hris/claims/{claim}', [HrisOperationsController::class, 'claimDestroy'])->name('workspace.hris.claims.destroy');
     Route::get('/workspace/hris/claims/{claim}/expense-items/{item}/attachment', [HrisOperationsController::class, 'claimExpenseAttachment'])->name('workspace.hris.claims.expense-items.attachment');
+    Route::get('/workspace/hris/claims/{claim}/expense-items/{item}/attachments/{attachment}', [HrisOperationsController::class, 'claimExpenseAttachmentFile'])->name('workspace.hris.claims.expense-items.attachments.show');
+    Route::post('/workspace/hris/claims/{claim}/expense-items/{item}/attachments/{attachment}/thumbnail', [HrisOperationsController::class, 'storeClaimExpenseAttachmentThumbnail'])->middleware('throttle:30,1')->name('workspace.hris.claims.expense-items.attachments.thumbnail.store');
     Route::get('/workspace/hris/approvals', [HrisOperationsController::class, 'approvals'])->name('workspace.hris.approvals');
     Route::get('/workspace/hris/approvals/{type}/{id}/{step}', [HrisOperationsController::class, 'approvalDetail'])->whereIn('type', ['leave', 'overtime', 'claim'])->whereIn('step', ['manager', 'hr', 'finance', 'final'])->name('workspace.hris.approval-detail');
     Route::get('/workspace/hris/{type}/{id}/supporting-document/{step}', [HrisOperationsController::class, 'supportingDocument'])->name('workspace.hris.supporting-document');

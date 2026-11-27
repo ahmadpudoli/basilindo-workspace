@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         \App\Modules\HRIS\Application\Services\CleanupClaimTemporaryUploads::class,
     ])
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        $middleware->append(\App\Modules\Core\Application\Services\EnforceDefaultUploadSize::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
