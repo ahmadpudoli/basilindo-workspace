@@ -1,4 +1,5 @@
 # Feature Checklist
+- [x] Runtime Workspace mensyaratkan PHP 8.5+: constraint Composer, Docker image PHP 8.5.13, dokumentasi setup, dan CI diselaraskan; Laravel 12 diperbarui ke patch terbaru yang tersedia. (Requirement: `requirements/php-runtime.md`)
 - [x] Parameter HRIS menyediakan status aktif/nonaktif saat dibuat atau diedit; filter dan badge membedakannya dari arsip, dan hanya parameter aktif yang digunakan resolver termasuk fallback global.
 - [x] Batas lembur HRIS dapat diatur terpisah per hari, minggu Senin–Minggu, dan bulan kalender; hitungan per karyawan mencakup pengajuan pending/approved dan tidak membatasi periode tanpa parameter aktif.
 - [x] Form lembur menolak jam selesai yang sama atau lebih awal dari jam mulai melalui validasi client/server; lembur berlanjut setelah tengah malam dicatat sebagai rincian terpisah pada tanggal berikutnya.

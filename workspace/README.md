@@ -20,7 +20,7 @@ Semua modul berjalan dalam satu lifecycle deployment dan satu session authentica
 
 ## Teknologi
 
-- PHP 8.2+
+- PHP 8.5+
 - Laravel 12
 - Laravel Blade + Bootstrap
 - Livewire selektif untuk komponen interaktif

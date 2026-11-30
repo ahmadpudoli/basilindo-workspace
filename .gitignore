@@ -20,3 +20,8 @@
 
 .playwright-mcp
 docs
+
+# kebutuhan deployment, tidak di push ke git
+docker-compose-infra.yml
+/data
+/infra
