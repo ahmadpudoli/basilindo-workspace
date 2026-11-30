@@ -139,7 +139,7 @@ services:
     stop_signal: SIGTERM
     stop_grace_period: 330s
     networks:
-      - infra-
+      - infra-network
       
   
   workspace-scheduler:
