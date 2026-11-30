@@ -24,9 +24,9 @@ ARG RENDER_GIT_COMMIT
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
-    git unzip curl libpq-dev libzip-dev libpng-dev libjpeg-dev libfreetype6-dev \
+    git unzip curl libpq-dev libzip-dev libpng-dev libjpeg-dev libfreetype6-dev libonig-dev libicu-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install pdo pdo_pgsql zip gd \
+    && docker-php-ext-install pdo_pgsql zip gd mbstring intl bcmath pcntl exif \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Configure PHP upload settings
@@ -62,18 +62,11 @@ RUN BUILD_ID="$(cat /tmp/build-id)" \
     && printf '%s\n' "$BUILD_ID" > public/build-version.txt \
     && echo "APP_BUILD_ID=$BUILD_ID"
 
-# Copy shared library untuk path repository
-COPY legospay/ematerai-shared ./ematerai-shared
+# `Core\\` in composer.json resolves to ../core/src from this application directory.
+COPY core/ /var/www/core/
 
-# Update composer.json repository path untuk Docker environment
-RUN sed -i 's|"url": "\.\./legospay/ematerai-shared"|"url": "ematerai-shared"|g' composer.json && \
-    cat composer.json | grep -A 5 repositories
-
-# Hapus composer.lock agar composer install generate ulang dengan path yang benar
-RUN rm -f composer.lock
-
-# Install PHP dependencies (production only)
-RUN composer install --optimize-autoloader --no-scripts
+# Install exactly the dependencies committed in composer.lock.
+RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
 
 # Copy startup script
 COPY workspace/entrypoint.sh /entrypoint.sh

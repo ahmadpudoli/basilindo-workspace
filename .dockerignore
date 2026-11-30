@@ -1,0 +1,10 @@
+.git
+.idea
+.vscode
+.env
+**/.env
+**/vendor
+**/node_modules
+data
+docs
+pos-laravel-admin

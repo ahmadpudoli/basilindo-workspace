@@ -15,7 +15,7 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./data/workspace-app/storage:/var/www/workspace-app/storage
-      - ./core:/var/www/workspace-app/vendor/core
+      - ./core:/var/www/core
     restart: always
     environment:
       - UPLOAD_MAX_FILESIZE=10M
@@ -35,7 +35,7 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./data/worker-notifications/storage:/var/www/workspace-app/storage
-      - ./core:/var/www/workspace-app/vendor/core
+      - ./core:/var/www/core
     restart: always
     command: [  "php", 
                 "artisan", 
@@ -64,7 +64,7 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./data/worker-email-notifications/storage:/var/www/workspace-app/storage
-      - ./core:/var/www/workspace-app/vendor/core
+      - ./core:/var/www/core
     restart: always
     command: [  "php", 
                 "artisan", 
@@ -94,7 +94,7 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./data/worker-documents/storage:/var/www/workspace-app/storage
-      - ./core:/var/www/workspace-app/vendor/core
+      - ./core:/var/www/core
     restart: always
     command: [  "php", 
                 "artisan", 
@@ -124,7 +124,7 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./data/worker-integration/storage:/var/www/workspace-app/storage
-      - ./core:/var/www/workspace-app/vendor/core
+      - ./core:/var/www/core
     restart: always
     command: [  "php", 
                 "artisan", 
@@ -154,7 +154,7 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./data/workspace-scheduler/storage:/var/www/workspace-app/storage
-      - ./core:/var/www/workspace-app/vendor/core
+      - ./core:/var/www/core
     restart: always
     command: [  "php", 
                 "artisan", 

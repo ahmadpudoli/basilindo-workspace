@@ -56,6 +56,7 @@ Dokumentasi ini menjadi sumber kebenaran proyek selain kode. Agen wajib membaca 
 - [Requirement master kategori biaya reimbursement HRIS](requirements/hris-expense-categories.md)
 - [Requirement single-app identity](requirements/single-app-identity.md)
 - [Requirement Workspace runtime tunggal](requirements/workspace-runtime.md)
+- [Requirement layout Docker image Workspace](requirements/docker-runtime-image-layout.md)
 - [Requirement runtime PHP 8.5](requirements/php-runtime.md)
 - [Requirement registry worker dan email notifikasi](requirements/queue-worker-registry-and-email-notifications.md)
 - [Requirement tautan detail pengajuan pada notifikasi](requirements/notification-request-links.md)

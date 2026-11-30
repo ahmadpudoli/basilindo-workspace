@@ -8,6 +8,7 @@ Semua queue worker Workspace harus dapat ditemukan dari satu inventaris pusat. J
 
 - Inventaris mencatat setiap worker group, queue, dan kelas job yang menggunakan queue tersebut.
 - Worker Docker menjalankan group dari `config/workers.php`; `composer dev` hanya menjalankan web server dan Vite, sedangkan `composer queue-all` menjalankan group worker yang disebutkan eksplisit.
+- Semua service Docker Compose memakai network external `infra-network` yang dideklarasikan, dan image worker menggunakan layout `workspace/` + `core/` yang sama dengan aplikasi utama.
 - `composer queue-all` tidak menggunakan group agregat `all`; setiap group worker yang dijalankan terlihat eksplisit sebagai daftar dipisahkan koma. Command menggabungkan queue group tersebut ke satu proses worker lokal.
 - Setiap job baru atau perubahan queue wajib memperbarui inventaris pusat dan dokumentasi/checklist.
 - Email notifikasi diproses worker group `email` pada queue `email-notifications`, terpisah dari Web Push.
