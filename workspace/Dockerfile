@@ -5,10 +5,10 @@ ARG APP_BUILD_ID
 ARG RENDER_GIT_COMMIT
 
 WORKDIR /app
-COPY ematerai-internal/package*.json ./
+COPY workspace/package*.json ./
 RUN npm ci --legacy-peer-deps --no-audit --no-fund
 RUN npm install @rollup/rollup-linux-x64-gnu --save-optional --legacy-peer-deps || true
-COPY ematerai-internal/. .
+COPY workspace/. .
 RUN BUILD_ID="${APP_BUILD_ID:-${RENDER_GIT_COMMIT:-$(date -u +%Y%m%d%H%M%S)}}" \
     && printf '%s\n' "$BUILD_ID" > /tmp/build-id \
     && export APP_BUILD_ID="$BUILD_ID" \
@@ -35,7 +35,7 @@ RUN echo "upload_max_filesize = 12M" > /usr/local/etc/php/conf.d/uploads.ini \
     && echo "memory_limit = 1024M" >> /usr/local/etc/php/conf.d/uploads.ini \
     && echo "max_execution_time = 300" >> /usr/local/etc/php/conf.d/uploads.ini
 
-WORKDIR /var/www/internal
+WORKDIR /var/www/workspace-app
 
 # Install Composer
 # RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
@@ -44,7 +44,7 @@ WORKDIR /var/www/internal
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
 # Copy application files (exclude .env for security)
-COPY ematerai-internal/. .
+COPY workspace/. .
 
 # Pastikan public/build hanya berisi output Vite dari node-builder stage.
 RUN rm -rf public/build
@@ -76,7 +76,7 @@ RUN rm -f composer.lock
 RUN composer install --optimize-autoloader --no-scripts
 
 # Copy startup script
-COPY ematerai-internal/entrypoint.sh /entrypoint.sh
+COPY workspace/entrypoint.sh /entrypoint.sh
 
 # Set proper permissions
 RUN mkdir -p storage/logs storage/framework/cache storage/framework/sessions storage/framework/views \

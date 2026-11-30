@@ -1,95 +1,168 @@
 services:
-  app:
+  workspace-app:
+    image: basilindo-workspace-app:latest
+    container_name: basilindo-workspace-app
     build:
       context: .
       dockerfile: workspace/Dockerfile
-    container_name: basilindo_workspace_app
-    restart: unless-stopped
-    working_dir: /var/www
+      args:
+        APP_BUILD_ID: ${APP_BUILD_ID:-}
+        RENDER_GIT_COMMIT: ${RENDER_GIT_COMMIT:-}
+    env_file: ./workspace/.env
+    ports:
+      - "8800:9000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
-      - ./:/var/www
-      - ./php/local.ini:/usr/local/etc/php/conf.d/local.ini
+      - ./data/workspace-app/storage:/var/www/workspace-app/storage
+      - ./core:/var/www/workspace-app/vendor/core
+    restart: always
     environment:
-      DB_HOST: db
-      DB_PORT: 5432
-      REDIS_HOST: redis
-      AWS_ENDPOINT: http://minio:9000
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      minio:
-        condition: service_healthy
+      - UPLOAD_MAX_FILESIZE=10M
+      - POST_MAX_SIZE=10M
     networks:
-      - laravel-network
+      - infra-network
 
   worker-notifications:
-    build: { context: ., dockerfile: workspace/Dockerfile }
-    restart: unless-stopped
-    working_dir: /var/www
-    command: ["php", "artisan", "workspace:queue-work", "notifications"]
-    volumes: ["./:/var/www"]
-    environment: { DB_HOST: db, REDIS_HOST: redis, AWS_ENDPOINT: http://minio:9000 }
-    depends_on:
-      db: { condition: service_healthy }
-      redis: { condition: service_healthy }
-    networks: [laravel-network]
+    image: workspace-worker-notifications:latest
+    container_name: workspace-worker-notifications
+    init: true
+    build:
+      context: .
+      dockerfile: workspace/Dockerfile
+    env_file: ./workspace/.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data/worker-notifications/storage:/var/www/workspace-app/storage
+      - ./core:/var/www/workspace-app/vendor/core
+    restart: always
+    command: [  "php", 
+                "artisan", 
+                "queue:work", 
+                "--queue=notifications", 
+                "--sleep=1", 
+                "--tries=1", 
+                "--timeout=300",
+                "--max-time=3600",
+                "--max-jobs=100"
+    ]
+    stop_signal: SIGTERM
+    stop_grace_period: 330s
+    networks:
+      - infra-network
 
   worker-email-notifications:
-    build: { context: ., dockerfile: workspace/Dockerfile }
-    restart: unless-stopped
-    working_dir: /var/www
-    command: ["php", "artisan", "workspace:queue-work", "email"]
-    volumes: ["./:/var/www"]
-    environment: { DB_HOST: db, REDIS_HOST: redis }
-    depends_on:
-      db: { condition: service_healthy }
-      redis: { condition: service_healthy }
-    networks: [laravel-network]
+    image: workspace-worker-email-notifications:latest
+    container_name: workspace-worker-email-notifications
+    init: true
+    build:
+      context: .
+      dockerfile: workspace/Dockerfile
+    env_file: ./workspace/.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data/worker-email-notifications/storage:/var/www/workspace-app/storage
+      - ./core:/var/www/workspace-app/vendor/core
+    restart: always
+    command: [  "php", 
+                "artisan", 
+                "queue:work", 
+                "--queue=email", 
+                "--sleep=1", 
+                "--tries=1", 
+                "--timeout=300",
+                "--max-time=3600",
+                "--max-jobs=100"
+    ]
+    stop_signal: SIGTERM
+    stop_grace_period: 330s
+    networks:
+      - infra-network
+
 
   worker-documents:
-    build: { context: ., dockerfile: workspace/Dockerfile }
-    restart: unless-stopped
-    working_dir: /var/www
-    command: ["php", "artisan", "workspace:queue-work", "documents"]
-    volumes: ["./:/var/www"]
-    environment: { DB_HOST: db, REDIS_HOST: redis, AWS_ENDPOINT: http://minio:9000 }
-    depends_on:
-      db: { condition: service_healthy }
-      redis: { condition: service_healthy }
-      minio: { condition: service_healthy }
-    networks: [laravel-network]
+    image: workspace-worker-documents:latest
+    container_name: workspace-worker-documents
+    init: true
+    build:
+      context: .
+      dockerfile: workspace/Dockerfile
+    env_file: ./workspace/.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data/worker-documents/storage:/var/www/workspace-app/storage
+      - ./core:/var/www/workspace-app/vendor/core
+    restart: always
+    command: [  "php", 
+                "artisan", 
+                "queue:work", 
+                "--queue=email", 
+                "--sleep=1", 
+                "--tries=1", 
+                "--timeout=300",
+                "--max-time=3600",
+                "--max-jobs=100"
+    ]
+    stop_signal: SIGTERM
+    stop_grace_period: 330s
+    networks:
+      - infra-network
+
 
   worker-integration:
-    build: { context: ., dockerfile: workspace/Dockerfile }
-    restart: unless-stopped
-    working_dir: /var/www
-    command: ["php", "artisan", "workspace:queue-work", "integration"]
-    volumes: ["./:/var/www"]
-    environment: { DB_HOST: db, REDIS_HOST: redis }
-    depends_on:
-      db: { condition: service_healthy }
-      redis: { condition: service_healthy }
-    networks: [laravel-network]
-
-  scheduler:
-    build: { context: ., dockerfile: workspace/Dockerfile }
-    restart: unless-stopped
-    working_dir: /var/www
-    command: ["php", "artisan", "schedule:work"]
-    volumes: ["./:/var/www"]
-    environment: { DB_HOST: db, REDIS_HOST: redis, AWS_ENDPOINT: http://minio:9000 }
-    depends_on:
-      db: { condition: service_healthy }
-      redis: { condition: service_healthy }
-    networks: [laravel-network]
+    image: workspace-worker-integration:latest
+    container_name: workspace-worker-integration
+    init: true
+    build:
+      context: .
+      dockerfile: workspace/Dockerfile
+    env_file: ./workspace/.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data/worker-integration/storage:/var/www/workspace-app/storage
+      - ./core:/var/www/workspace-app/vendor/core
+    restart: always
+    command: [  "php", 
+                "artisan", 
+                "queue:work", 
+                "--queue=integration", 
+                "--sleep=1", 
+                "--tries=1", 
+                "--timeout=300",
+                "--max-time=3600",
+                "--max-jobs=100"
+    ]
+    stop_signal: SIGTERM
+    stop_grace_period: 330s
+    networks:
+      - infra-
+      
+  
+  workspace-scheduler:
+    image: workspace-scheduler:latest
+    container_name: workspace-scheduler
+    init: true
+    build:
+      context: .
+      dockerfile: workspace/Dockerfile
+    env_file: ./workspace/.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data/workspace-scheduler/storage:/var/www/workspace-app/storage
+      - ./core:/var/www/workspace-app/vendor/core
+    restart: always
+    command: [  "php", 
+                "artisan", 
+                "schedule:work", 
+    ]
+    networks:
+      - infra-network
 
 networks:
-  laravel-network:
-    driver: bridge
-
-volumes:
-  postgres-data:
-  redis-data:
-  minio-data:
+  infra-network:
+    external: true
