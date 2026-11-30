@@ -1,5 +1,5 @@
 # Feature Checklist
-- [x] Docker image Workspace mengambil shared source dari `core/` sesuai autoload `../core/src`, menggunakan `composer.lock`, hanya menyalin output Vite yang dibuat, dan worker memakai network external yang dideklarasikan. (Requirement: `requirements/docker-runtime-image-layout.md`)
+- [x] Docker image Workspace mengambil shared source dari `core/` sesuai autoload `../core/src`, menggunakan `composer.lock`, hanya menyalin output Vite yang dibuat, worker memakai network external yang dideklarasikan, dan konfigurasi optional MySQL/logging aman saat `package:discover`. (Requirement: `requirements/docker-runtime-image-layout.md`)
 - [x] Runtime Workspace mensyaratkan PHP 8.5+: constraint Composer, Docker image PHP 8.5.13, dokumentasi setup, dan CI diselaraskan; Laravel 12 diperbarui ke patch terbaru yang tersedia. (Requirement: `requirements/php-runtime.md`)
 - [x] Parameter HRIS menyediakan status aktif/nonaktif saat dibuat atau diedit; filter dan badge membedakannya dari arsip, dan hanya parameter aktif yang digunakan resolver termasuk fallback global.
 - [x] Batas lembur HRIS dapat diatur terpisah per hari, minggu Senin–Minggu, dan bulan kalender; hitungan per karyawan mencakup pengajuan pending/approved dan tidak membatasi periode tanpa parameter aktif.
