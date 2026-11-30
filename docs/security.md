@@ -13,6 +13,7 @@ Risiko utama: kebocoran dokumen melalui URL, user melihat company lain, upload f
 - CSRF, secure cookie, session rotation, rate limit login/upload/download, dan security headers.
 - Penggantian password mensyaratkan verifikasi password saat ini, hash password baru, session rotation, dan pencabutan session database lain milik akun tersebut.
 - Secret hanya melalui environment/secret manager; `.env` tidak di-commit.
+- Kredensial Redis dan MinIO untuk Docker Compose dipasok melalui file secret lokal yang diabaikan Git; Redis memakai ACL hash, dan port host yang perlu diakses hanya di-bind ke loopback.
 - Audit untuk login, upload, replace/version, view/download, relation, verification, bundle, permission, dan delete/restore.
 - Jangan menulis nama lengkap dokumen sensitif, token, isi OCR, atau credential ke log.
 - PostgreSQL backup terenkripsi dan diuji restore. MinIO lifecycle, replication/backup, dan retention harus terdokumentasi.
