@@ -52,7 +52,6 @@ RUN rm -rf public/build
 # Copy built assets from node-builder stage after application files so stale
 # source build artifacts can never overwrite the fresh generated build.
 COPY --from=node-builder /app/public/build ./public/build
-COPY --from=node-builder /app/public/assets ./public/assets
 
 COPY --from=node-builder /tmp/build-id /tmp/build-id
 
