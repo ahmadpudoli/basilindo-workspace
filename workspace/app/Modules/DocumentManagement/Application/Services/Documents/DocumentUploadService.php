@@ -59,7 +59,7 @@ class DocumentUploadService
 
             $savedDocument = DB::transaction(function () use ($document, $file, $disk, $objectKey, $userId, $version, $checksum) {
                 $document->save();
-                DocumentVersion::create([
+                $documentVersion = DocumentVersion::create([
                     'document_id' => $document->id,
                     'version' => $version,
                     'disk' => $disk,
@@ -71,8 +71,8 @@ class DocumentUploadService
                     'is_current' => true,
                 ]);
                 app(\App\Modules\Core\Application\Services\Audit\AuditLogger::class)->record('document.uploaded', $document, $document->company_id, [
-                    'filename' => $document->original_filename, 'checksum' => $checksum,
-                ]);
+                    'version_id' => $documentVersion->getKey(),
+                ], null, $document->only(['id', 'company_id', 'document_type_id', 'title', 'document_date', 'reference_number', 'status']));
 
                 return $document->fresh(['currentVersion']);
             });

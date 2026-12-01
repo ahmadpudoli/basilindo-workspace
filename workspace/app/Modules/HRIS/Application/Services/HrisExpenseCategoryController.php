@@ -37,7 +37,7 @@ class HrisExpenseCategoryController extends Controller
         $data = $this->validated($request);
         $this->ensureUniqueName($data['name']);
         $category = HrisExpenseCategory::create($data + ['is_active' => true]);
-        $audit->record('hris.expense_category.created', $category, null, ['category_id' => $category->getKey()]);
+        $audit->record('hris.expense_category.created', $category, null, [], null, $category->only(['id', 'name', 'description', 'sort_order', 'is_active']));
 
         return redirect()->route('workspace.settings.hris.expense-categories')->with('status', 'Kategori biaya berhasil ditambahkan.');
     }
@@ -57,8 +57,9 @@ class HrisExpenseCategoryController extends Controller
     public function archive(Request $request, HrisExpenseCategory $category, AuditLogger $audit): RedirectResponse
     {
         $this->authorize($request, 'delete_hris_expense_categories');
+        $before = $category->only(['name', 'description', 'sort_order', 'is_active', 'archived_at']);
         $category->update(['is_active' => false, 'archived_at' => now(), 'archived_by' => $request->user()->getKey()]);
-        $audit->record('hris.expense_category.archived', $category, null, ['category_id' => $category->getKey()]);
+        $audit->recordChange('hris.expense_category.archived', $category, $before, $category->fresh()->only(array_keys($before)));
 
         return back()->with('status', 'Kategori biaya diarsipkan dan tidak tersedia untuk pengajuan baru.');
     }
@@ -67,8 +68,9 @@ class HrisExpenseCategoryController extends Controller
     {
         $this->authorize($request, 'delete_hris_expense_categories');
         $this->ensureUniqueName($category->name, $category);
+        $before = $category->only(['name', 'description', 'sort_order', 'is_active', 'archived_at']);
         $category->update(['is_active' => true, 'archived_at' => null, 'archived_by' => null]);
-        $audit->record('hris.expense_category.restored', $category, null, ['category_id' => $category->getKey()]);
+        $audit->recordChange('hris.expense_category.restored', $category, $before, $category->fresh()->only(array_keys($before)));
 
         return back()->with('status', 'Kategori biaya dipulihkan.');
     }

@@ -13,6 +13,7 @@ class DocumentLifecycleService
             throw ValidationException::withMessages(['status' => 'Hanya dokumen quarantine yang dapat dirilis.']);
         }
 
+        $before = $this->snapshot($document);
         $document->forceFill([
             'status' => 'ready',
             'released_at' => now(),
@@ -20,11 +21,10 @@ class DocumentLifecycleService
             'rejected_at' => null,
         ])->save();
 
-        app(\App\Modules\Core\Application\Services\Audit\AuditLogger::class)->record('document.released', $document, $document->company_id, [
-            'actor_id' => $actorId,
-        ]);
+        $document->refresh();
+        app(\App\Modules\Core\Application\Services\Audit\AuditLogger::class)->recordChange('document.released', $document, $before, $this->snapshot($document), $document->company_id, ['actor_id' => $actorId]);
 
-        return $document->refresh();
+        return $document;
     }
 
     public function reject(Document $document, int $actorId, string $reason): Document
@@ -37,6 +37,7 @@ class DocumentLifecycleService
             throw ValidationException::withMessages(['reason' => 'Alasan penolakan wajib diisi.']);
         }
 
+        $before = $this->snapshot($document);
         $document->forceFill([
             'status' => 'rejected',
             'rejection_reason' => $reason,
@@ -44,22 +45,24 @@ class DocumentLifecycleService
             'released_at' => null,
         ])->save();
 
-        app(\App\Modules\Core\Application\Services\Audit\AuditLogger::class)->record('document.rejected', $document, $document->company_id, [
-            'actor_id' => $actorId,
-            'reason_length' => mb_strlen($reason),
-        ]);
+        $document->refresh();
+        app(\App\Modules\Core\Application\Services\Audit\AuditLogger::class)->recordChange('document.rejected', $document, $before, $this->snapshot($document), $document->company_id, ['actor_id' => $actorId, 'reason_length' => mb_strlen($reason)]);
 
-        return $document->refresh();
+        return $document;
     }
 
     public function setLegalHold(Document $document, int $actorId, bool $enabled): Document
     {
+        $before = $this->snapshot($document);
         $document->forceFill(['legal_hold' => $enabled])->save();
-        app(\App\Modules\Core\Application\Services\Audit\AuditLogger::class)->record('document.legal_hold_changed', $document, $document->company_id, [
-            'actor_id' => $actorId,
-            'enabled' => $enabled,
-        ]);
+        $document->refresh();
+        app(\App\Modules\Core\Application\Services\Audit\AuditLogger::class)->recordChange('document.legal_hold_changed', $document, $before, $this->snapshot($document), $document->company_id, ['actor_id' => $actorId, 'enabled' => $enabled]);
 
-        return $document->refresh();
+        return $document;
+    }
+
+    private function snapshot(Document $document): array
+    {
+        return $document->only(['id', 'company_id', 'status', 'released_at', 'rejected_at', 'rejection_reason', 'legal_hold']);
     }
 }

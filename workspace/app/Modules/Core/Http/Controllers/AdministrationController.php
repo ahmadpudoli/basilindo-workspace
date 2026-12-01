@@ -37,8 +37,9 @@ class AdministrationController extends Controller
     {
         $this->authorizeManageModules();
         $data = $request->validate(['active_modules' => ['required', 'array', 'min:1'], 'active_modules.*' => ['string', 'in:company,crm,project-management,documents,hris']]);
+        $before = $registry->enabledKeys();
         $registry->saveEnabledKeys($data['active_modules']);
-        $audit->record('workspace.modules.updated', null, null, ['active_modules' => array_values($data['active_modules'])]);
+        $audit->record('workspace.modules.updated', null, null, [], ['active_modules' => $before], ['active_modules' => $registry->enabledKeys()]);
         return back()->with('status', 'Daftar modul aktif berhasil diperbarui.');
     }
 
@@ -120,10 +121,10 @@ class AdministrationController extends Controller
         return view('modules.core.roles', compact('roles', 'guard', 'perPage'));
     }
     public function roleCreate(): View { Gate::authorize('create', Role::class); return view('modules.core.role-form', ['permissions' => Permission::query()->orderBy('name')->get()]); }
-    public function roleStore(Request $request): RedirectResponse { Gate::authorize('create', Role::class); $data = $request->validate(['name' => ['required', 'string', 'max:255', $this->uniqueRoleName()], 'guard_name' => 'required|string|max:50', 'permissions' => 'nullable|array', 'permissions.*' => ['string', $this->modelExistsRule(Permission::class, 'name')]]); $permissions = $data['permissions'] ?? []; unset($data['permissions']); $role = Role::create($data); if ($permissions) $role->syncPermissions($permissions); return redirect()->route('workspace.core.roles')->with('status', 'Role berhasil dibuat.'); }
+    public function roleStore(Request $request, AuditLogger $audit): RedirectResponse { Gate::authorize('create', Role::class); $data = $request->validate(['name' => ['required', 'string', 'max:255', $this->uniqueRoleName()], 'guard_name' => 'required|string|max:50', 'permissions' => 'nullable|array', 'permissions.*' => ['string', $this->modelExistsRule(Permission::class, 'name')]]); $permissions = $data['permissions'] ?? []; unset($data['permissions']); $role = Role::create($data); $role->syncPermissions($permissions); $audit->record('core.role.created', $role, newValues: $this->roleSnapshot($role)); return redirect()->route('workspace.core.roles')->with('status', 'Role berhasil dibuat.'); }
     public function roleEdit(Role $role): View { Gate::authorize('view', $role); return view('modules.core.role-form', ['role' => $role, 'permissions' => Permission::query()->orderBy('name')->get()]); }
-    public function roleUpdate(Request $request, Role $role): RedirectResponse { Gate::authorize('update', $role); $data = $request->validate(['name' => ['required', 'string', 'max:255', $this->uniqueRoleName($role)], 'guard_name' => 'required|string|max:50', 'permissions' => 'nullable|array', 'permissions.*' => ['string', $this->modelExistsRule(Permission::class, 'name')]]); $permissions = $data['permissions'] ?? []; unset($data['permissions']); if ($role->name === 'super_admin') { $data['name'] = 'super_admin'; $data['guard_name'] = 'web'; } $role->update($data); if ($role->name === 'super_admin') $role->syncPermissions(Permission::all()); else $role->syncPermissions($permissions); return redirect()->route('workspace.core.roles')->with('status', 'Role berhasil diperbarui.'); }
-    public function roleDestroy(Role $role): RedirectResponse { Gate::authorize('delete', $role); abort_if($role->name === 'super_admin', 403, 'Role super_admin tidak dapat dihapus.'); $role->delete(); return back()->with('status', 'Role berhasil dihapus.'); }
+    public function roleUpdate(Request $request, Role $role, AuditLogger $audit): RedirectResponse { Gate::authorize('update', $role); $before = $this->roleSnapshot($role); $data = $request->validate(['name' => ['required', 'string', 'max:255', $this->uniqueRoleName($role)], 'guard_name' => 'required|string|max:50', 'permissions' => 'nullable|array', 'permissions.*' => ['string', $this->modelExistsRule(Permission::class, 'name')]]); $permissions = $data['permissions'] ?? []; unset($data['permissions']); if ($role->name === 'super_admin') { $data['name'] = 'super_admin'; $data['guard_name'] = 'web'; } $role->update($data); if ($role->name === 'super_admin') $role->syncPermissions(Permission::all()); else $role->syncPermissions($permissions); $audit->recordChange('core.role.updated', $role, $before, $this->roleSnapshot($role)); return redirect()->route('workspace.core.roles')->with('status', 'Role berhasil diperbarui.'); }
+    public function roleDestroy(Role $role, AuditLogger $audit): RedirectResponse { Gate::authorize('delete', $role); abort_if($role->name === 'super_admin', 403, 'Role super_admin tidak dapat dihapus.'); $before = $this->roleSnapshot($role); $role->delete(); $audit->recordChange('core.role.deleted', $role, $before, ['deleted_at' => now()->toIso8601String()]); return back()->with('status', 'Role berhasil dihapus.'); }
 
     private function userFormData(?User $user = null): array
     {
@@ -155,7 +156,21 @@ class AdministrationController extends Controller
 
     private function userSnapshot(User $user): array
     {
-        return $user->only(['id', 'name', 'email', 'email_verified_at', 'deleted_at']);
+        return [
+            ...$user->only(['id', 'name', 'email', 'email_verified_at', 'deleted_at']),
+            'role_names' => $user->roles()->orderBy('name')->pluck('name')->all(),
+            'permission_names' => $user->permissions()->orderBy('name')->pluck('name')->all(),
+            'company_ids' => $user->companies()->orderBy('companies.id')->pluck('companies.id')->all(),
+            'employee_ids' => Employee::query()->where('user_id', $user->getKey())->orderBy('id')->pluck('id')->all(),
+        ];
+    }
+
+    private function roleSnapshot(Role $role): array
+    {
+        return [
+            ...$role->only(['id', 'name', 'guard_name']),
+            'permission_names' => $role->permissions()->orderBy('name')->pluck('name')->all(),
+        ];
     }
 
     private function uniqueUserEmail(?User $user = null)

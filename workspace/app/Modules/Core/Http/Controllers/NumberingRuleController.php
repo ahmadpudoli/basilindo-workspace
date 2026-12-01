@@ -3,12 +3,12 @@
 namespace App\Modules\Core\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use Core\Models\Company;
 use Core\Models\NumberingRule;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Illuminate\Support\Facades\DB;
 
 class NumberingRuleController extends Controller
 {
@@ -35,7 +35,7 @@ class NumberingRuleController extends Controller
         return view('modules.core.numbering-rules-v3', compact('rules', 'companies', 'formCatalog', 'perPage', 'sort', 'direction', 'editRule', 'companyIds', 'formKeys'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, AuditLogger $audit): RedirectResponse
     {
         $this->authorize($request, 'create_numbering_rules');
         $catalog = $this->formCatalog();
@@ -45,19 +45,27 @@ class NumberingRuleController extends Controller
         if (NumberingRule::query()->where('company_id', $data['company_id'])->where('form_key', $data['form_key'])->exists()) {
             return back()->withInput()->withErrors(['form_key' => 'Jenis form tersebut sudah memiliki master penomoran untuk perusahaan ini. Gunakan tombol Edit pada tabel.']);
         }
-        NumberingRule::create([...$data, 'is_active' => true]);
+        $rule = NumberingRule::create([...$data, 'is_active' => true]);
+        $audit->record('core.numbering_rule.created', $rule, (int) $rule->company_id, [], null, $this->auditSnapshot($rule));
         return back()->with('status', 'Master penomoran berhasil disimpan.');
     }
 
-    public function update(Request $request, NumberingRule $numberingRule): RedirectResponse
+    public function update(Request $request, NumberingRule $numberingRule, AuditLogger $audit): RedirectResponse
     {
         $this->authorize($request, 'update_numbering_rules');
         $data = $request->validate(['name' => ['nullable', 'string', 'max:150'], 'format' => ['required', 'string', 'max:255'], 'counter_scope' => ['required', 'in:global,yearly,monthly,daily'], 'is_active' => ['nullable', 'boolean']]);
         abort_unless(Company::query()->operationalFor($request->user())->whereKey($numberingRule->company_id)->exists(), 403);
-        $values = ['format' => $data['format'], 'counter_scope' => $data['counter_scope'], 'updated_at' => now()];
+        $before = $this->auditSnapshot($numberingRule);
+        $values = ['format' => $data['format'], 'counter_scope' => $data['counter_scope']];
         if (array_key_exists('name', $data) && filled($data['name'])) $values['name'] = $data['name'];
         if ($request->has('is_active')) $values['is_active'] = $request->boolean('is_active');
-        DB::connection('core')->table('numbering_rules')->where('id', $numberingRule->getKey())->update($values);
+        $numberingRule->update($values);
+        $audit->recordChange('core.numbering_rule.updated', $numberingRule, $before, $this->auditSnapshot($numberingRule), (int) $numberingRule->company_id);
         return redirect()->route('workspace.core.numbering-rules')->with('status', 'Master penomoran berhasil diperbarui. Format: '.$data['format']);
+    }
+
+    private function auditSnapshot(NumberingRule $rule): array
+    {
+        return $rule->only(['id', 'company_id', 'form_key', 'name', 'format', 'counter_scope', 'is_active']);
     }
 }

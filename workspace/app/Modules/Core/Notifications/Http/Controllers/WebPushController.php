@@ -38,8 +38,9 @@ class WebPushController
 
     public function destroy(Request $request): JsonResponse
     {
-        $request->validate(['endpoint' => ['required', 'url', 'max:2000']]);
-        WebPushSubscription::query()->where('user_id', $request->user()->getKey())->where('endpoint', (string) $request->string('endpoint'))->delete();
+        $data = $request->validate(['endpoint' => ['required', 'url', 'max:2000']]);
+        $subscription = WebPushSubscription::query()->where('user_id', $request->user()->getKey())->where('endpoint', $data['endpoint'])->first();
+        if ($subscription) $subscription->delete();
 
         return response()->json(['deleted' => true]);
     }

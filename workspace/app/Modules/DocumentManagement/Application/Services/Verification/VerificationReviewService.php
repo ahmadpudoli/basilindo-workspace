@@ -32,10 +32,6 @@ class VerificationReviewService
             $allReviewed = $case->items->every(fn ($reviewItem) => filled($reviewItem->reviewed_at));
             $hasFailure = $case->items->contains(fn ($reviewItem) => $reviewItem->result === 'failed');
             $case->update(['status' => $hasFailure ? 'rejected' : ($allReviewed ? 'approved' : 'in_review'), 'resolved_at' => $allReviewed ? now() : null]);
-            app(\App\Modules\Core\Application\Services\Audit\AuditLogger::class)->record('verification.reviewed', $item, $case->company_id, [
-                'result' => $result, 'verification_case_id' => $case->id,
-            ]);
-
             return $item->fresh();
         });
     }

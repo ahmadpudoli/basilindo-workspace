@@ -92,7 +92,6 @@ class DocumentBundleService
             fclose($stream);
 
             $result = tap($bundle)->update(['status' => 'completed', 'object_key' => $objectKey, 'document_count' => count($manifest), 'completed_at' => now()]);
-            app(\App\Modules\Core\Application\Services\Audit\AuditLogger::class)->record('bundle.generated', $result, $result->company_id, ['document_count' => count($manifest)]);
             return $result;
         } finally {
             if (is_resource($zip)) {

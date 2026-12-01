@@ -3,6 +3,7 @@
 namespace App\Modules\HRIS\Application\Services;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use App\Modules\HRIS\Domain\Models\Claim;
 use App\Modules\HRIS\Domain\Models\ClaimExpenseItem;
 use App\Modules\HRIS\Domain\Models\ClaimExpenseAttachment;
@@ -485,9 +486,10 @@ class HrisOperationsController extends Controller
         return view('modules.hris-claim-form-layout', compact('claim', 'employee', 'financeApprovers', 'finalApprovers', 'projects', 'opportunities', 'referenceDetails', 'expenseCategories', 'isRevision') + ['employees' => collect([$employee]), 'selectedType' => $claim->type, 'requestNumber' => $claim->request_number, 'isDraft' => true, 'claimData' => $claimData, 'draftItems' => $draftItems, 'claimAction' => route('workspace.hris.claims.update', $claim)]);
     }
 
-    public function claimShow(Request $request, Claim $claim): View
+    public function claimShow(Request $request, Claim $claim, AuditLogger $audit): View
     {
         Gate::authorize($request->routeIs('workspace.hris.claims.summary.show') ? 'viewFromSummary' : 'view', $claim);
+        $audit->record('hris.claim.viewed', $claim, (int) $claim->company_id, ['view' => 'detail']);
         $claim->load(['employee.company', 'project.clients', 'opportunity.account', 'opportunity.contact', 'expenseItems.attachments']);
         $canViewPaymentDetails = $request->routeIs('workspace.hris.claims.summary.show')
             && $claim->type === 'reimbursement'
@@ -549,7 +551,7 @@ class HrisOperationsController extends Controller
         return view('modules.hris-claim-detail', compact('claim', 'statusTimeline', 'timelineEntries', 'canViewAuditTrail', 'canViewPaymentDetails', 'backUrl'));
     }
 
-    public function claimPrint(Request $request, Claim $claim): View
+    public function claimPrint(Request $request, Claim $claim, AuditLogger $audit): View
     {
         Gate::authorize('print', $claim);
         abort_unless(
@@ -558,6 +560,7 @@ class HrisOperationsController extends Controller
                 && $claim->status === 'approved',
             404,
         );
+        $audit->record('hris.claim.printed', $claim, (int) $claim->company_id, ['document_count' => $claim->expenseItems()->count()]);
 
         $claim->load(['employee.company', 'project.clients', 'opportunity.account', 'opportunity.contact', 'expenseItems.attachments', 'managerApprover', 'financeApprover', 'finalApprover']);
         $printedBy = (string) ($request->user()->name ?? 'Pengguna Workspace');
@@ -662,7 +665,7 @@ class HrisOperationsController extends Controller
         return redirect()->route('workspace.hris.claims')->with('status', 'Draft pengajuan reimbursement berhasil dihapus.');
     }
 
-    public function claimExpenseAttachment(Request $request, Claim $claim, ClaimExpenseItem $item): StreamedResponse
+    public function claimExpenseAttachment(Request $request, Claim $claim, ClaimExpenseItem $item, AuditLogger $audit): StreamedResponse
     {
         abort_unless((string) $item->claim_id === (string) $claim->getKey(), 404);
         $user = $request->user();
@@ -686,6 +689,10 @@ class HrisOperationsController extends Controller
 
         $mimeType = $disk->mimeType($objectKey) ?: 'application/octet-stream';
         $disposition = $request->boolean('preview') ? 'inline' : 'attachment';
+        $audit->record($request->boolean('preview') ? 'hris.claim_attachment.previewed' : 'hris.claim_attachment.downloaded', $claim, (int) $claim->company_id, [
+            'expense_item_id' => $item->getKey(),
+            'preview' => $request->boolean('preview'),
+        ]);
 
         return response()->stream(function () use ($stream): void {
             fpassthru($stream);
@@ -698,7 +705,7 @@ class HrisOperationsController extends Controller
         ]);
     }
 
-    public function claimExpenseAttachmentFile(Request $request, Claim $claim, ClaimExpenseItem $item, ClaimExpenseAttachment $attachment): StreamedResponse
+    public function claimExpenseAttachmentFile(Request $request, Claim $claim, ClaimExpenseItem $item, ClaimExpenseAttachment $attachment, AuditLogger $audit): StreamedResponse
     {
         abort_unless((string) $item->claim_id === (string) $claim->getKey() && (string) $attachment->claim_expense_item_id === (string) $item->getKey() && $attachment->is_active, 404);
         $user = $request->user();
@@ -723,6 +730,12 @@ class HrisOperationsController extends Controller
         $originalName = (string) ($attachment->original_name ?: 'lampiran-'.$item->line_number);
         $originalName = preg_replace('/^bukti-nota(?=$|[-_.])/i', 'lampiran', $originalName) ?: 'lampiran';
         $filename = preg_replace('/[^A-Za-z0-9._-]/', '_', $originalName) ?: 'lampiran';
+        $audit->record($request->boolean('preview') ? 'hris.claim_attachment.previewed' : 'hris.claim_attachment.downloaded', $claim, (int) $claim->company_id, [
+            'expense_item_id' => $item->getKey(),
+            'attachment_id' => $attachment->getKey(),
+            'thumbnail' => $thumbnail,
+            'preview' => $request->boolean('preview'),
+        ]);
 
         return response()->stream(function () use ($stream): void { fpassthru($stream); fclose($stream); }, 200, [
             'Content-Type' => $mimeType,
@@ -828,7 +841,7 @@ class HrisOperationsController extends Controller
         return redirect()->route('workspace.hris.claims')->with('status', 'Pembayaran reimbursement berhasil dicatat.');
     }
 
-    public function claimPaymentProof(Request $request, Claim $claim): StreamedResponse
+    public function claimPaymentProof(Request $request, Claim $claim, AuditLogger $audit): StreamedResponse
     {
         $this->authorizePayment($request);
         abort_unless($claim->type === 'reimbursement' && $claim->payment_status === 'paid', 404);
@@ -843,6 +856,7 @@ class HrisOperationsController extends Controller
         $mimeType = $disk->mimeType($objectKey) ?: 'application/octet-stream';
         abort_unless(in_array($mimeType, ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'], true), 415);
         $disposition = $request->boolean('download') ? 'attachment' : 'inline';
+        $audit->record($request->boolean('download') ? 'hris.claim_payment_proof.downloaded' : 'hris.claim_payment_proof.previewed', $claim, (int) $claim->company_id, ['preview' => ! $request->boolean('download')]);
 
         return response()->stream(function () use ($stream): void {
             fpassthru($stream);
@@ -879,7 +893,7 @@ class HrisOperationsController extends Controller
         return redirect()->route('workspace.hris.approvals')->with('status', 'Keputusan workflow berhasil disimpan.');
     }
 
-    public function supportingDocument(Request $request, string $type, string $id, string $step): StreamedResponse
+    public function supportingDocument(Request $request, string $type, string $id, string $step, AuditLogger $audit): StreamedResponse
     {
         abort_unless($request->user()->hasRole('super_admin') || $request->user()->can('view_hris_approvals'), 403);
 
@@ -905,6 +919,12 @@ class HrisOperationsController extends Controller
         abort_unless($disk->exists($objectKey), 404);
         $stream = $disk->readStream($objectKey);
         abort_unless(is_resource($stream), 404);
+
+        $audit->record('hris.supporting_document.accessed', $model, (int) $model->company_id, [
+            'request_type' => $type,
+            'approval_step' => $step,
+            'preview' => $request->boolean('preview'),
+        ]);
 
         $mimeType = $disk->mimeType($objectKey) ?: 'application/octet-stream';
         $filename = basename($objectKey);

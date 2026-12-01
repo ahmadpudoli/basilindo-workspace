@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Notifications\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use App\Modules\Core\Notifications\Jobs\SendEmailNotification;
 use App\Modules\Core\Notifications\Models\EmailNotificationLog;
 use Illuminate\Database\DatabaseManager;
@@ -13,7 +14,7 @@ use Illuminate\View\View;
 
 class EmailQueueController extends Controller
 {
-    public function retry(EmailNotificationLog $emailNotificationLog, DatabaseManager $database): RedirectResponse
+    public function retry(EmailNotificationLog $emailNotificationLog, DatabaseManager $database, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('retry_queue_jobs');
 
@@ -36,9 +37,17 @@ class EmailQueueController extends Controller
             return true;
         });
 
-        return $requeued
-            ? back()->with('status', 'Email berhasil dimasukkan kembali ke antrean.')
-            : back()->with('error', 'Email tidak dapat diantrikan ulang karena statusnya sudah berubah atau percobaan maksimal belum tercapai.');
+        if ($requeued) {
+            $audit->recordChange('notifications.email_retry_requested', $emailNotificationLog,
+                ['status' => 'failed', 'attempts' => $emailNotificationLog->attempts],
+                ['status' => 'queued', 'attempts' => $emailNotificationLog->attempts],
+                metadata: ['template' => $emailNotificationLog->template],
+            );
+
+            return back()->with('status', 'Email berhasil dimasukkan kembali ke antrean.');
+        }
+
+        return back()->with('error', 'Email tidak dapat diantrikan ulang karena statusnya sudah berubah atau percobaan maksimal belum tercapai.');
     }
 
     public function index(Request $request): View

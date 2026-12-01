@@ -3,6 +3,7 @@
 namespace App\Modules\ProjectManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use App\Modules\ProjectManagement\Domain\Models\Ticket;
 use Core\Models\Project;
 use Illuminate\Http\RedirectResponse;
@@ -12,10 +13,11 @@ use Illuminate\Support\Facades\Gate;
 
 class TicketDataController extends Controller
 {
-    public function export(Request $request): StreamedResponse
+    public function export(Request $request, AuditLogger $audit): StreamedResponse
     {
         Gate::authorize('viewAny', Ticket::class);
         $tickets = Ticket::query()->with(['project', 'status', 'priority', 'assignees'])->latest()->get();
+        $audit->record('project_management.tickets.exported', null, metadata: ['record_count' => $tickets->count()]);
 
         return response()->streamDownload(function () use ($tickets): void {
             $output = fopen('php://output', 'wb');

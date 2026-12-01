@@ -3,6 +3,7 @@
 namespace App\Modules\HRIS\Application\Services;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use App\Modules\HRIS\Domain\Models\LeaveRequest as LeaveRequestModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -11,9 +12,10 @@ use Illuminate\View\View;
 
 class LeaveSummaryController extends Controller
 {
-    public function show(Request $request, LeaveRequestModel $leaveRequest): View
+    public function show(Request $request, LeaveRequestModel $leaveRequest, AuditLogger $audit): View
     {
         Gate::authorize('view', $leaveRequest);
+        $audit->record('hris.leave_request.viewed', $leaveRequest, (int) $leaveRequest->company_id, ['view' => 'summary']);
         $leaveRequest->load(['employee.company', 'employee.organizationUnit', 'approvalEvents', 'dates']);
 
         $disk = Storage::disk(config('filesystems.default', 's3'));

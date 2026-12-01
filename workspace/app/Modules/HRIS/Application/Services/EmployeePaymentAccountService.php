@@ -14,12 +14,26 @@ class EmployeePaymentAccountService
 
     public function replace(Employee $employee, string $accountType, array $data, User $actor): EmployeePaymentAccount
     {
+        $previous = $employee->paymentAccounts()->where('account_type', $accountType)->where('is_current', true)->first();
         $version = DB::connection('hris')->transaction(function () use ($employee, $accountType, $data, $actor) {
             $employee->paymentAccounts()->where('account_type', $accountType)->where('is_current', true)->update(['is_current' => false, 'replaced_at' => now(), 'updated_at' => now()]);
             return $employee->paymentAccounts()->create($data + ['company_id' => $employee->company_id, 'account_type' => $accountType, 'is_current' => true, 'created_by' => $actor->getKey()]);
         });
 
-        $this->audit->record('employee_payment_account.updated', $employee, (int) $employee->company_id, ['account_type' => $accountType, 'version_id' => $version->getKey()]);
+        $this->audit->recordChange(
+            'hris.employee_payment_account.replaced',
+            $employee,
+            ['current_account' => $this->snapshot($previous)],
+            ['current_account' => $this->snapshot($version)],
+            (int) $employee->company_id,
+            ['account_type' => $accountType],
+        );
+
         return $version;
+    }
+
+    private function snapshot(?EmployeePaymentAccount $account): ?array
+    {
+        return $account?->only(['id', 'account_type', 'bank_id', 'bank_name', 'bank_code', 'account_holder', 'account_number', 'is_current']);
     }
 }

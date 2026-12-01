@@ -64,7 +64,7 @@ class HrisHolidayController extends Controller
         $data['created_by'] = $request->user()->getKey();
         $holiday = HrisHoliday::create($data);
         $this->syncCompanyIds($holiday, $companyIds);
-        $audit->record('hris.holiday.created', $holiday, null, ['company_ids' => $companyIds, 'holiday_type' => $holiday->type]);
+        $audit->record('hris.holiday.created', $holiday, null, [], null, $holiday->only(['id', 'holiday_date', 'name', 'type', 'description', 'deduct_annual_leave', 'is_global', 'is_active']) + ['company_ids' => $companyIds]);
 
         return redirect()->route('workspace.hris.holidays')->with('status', 'Hari libur berhasil ditambahkan.');
     }
@@ -84,10 +84,11 @@ class HrisHolidayController extends Controller
     {
         Gate::authorize('update', $holiday);
         [$data, $companyIds] = $this->validated($request, $holiday);
-        $before = $holiday->only(['holiday_date', 'name', 'type', 'description', 'deduct_annual_leave', 'is_global', 'is_active']);
+        $before = $holiday->only(['holiday_date', 'name', 'type', 'description', 'deduct_annual_leave', 'is_global', 'is_active']) + ['company_ids' => $holiday->companyIds()->map(fn ($id): int => (int) $id)->all()];
         $holiday->update($data);
         $this->syncCompanyIds($holiday, $companyIds);
-        $audit->recordChange('hris.holiday.updated', $holiday, $before, $holiday->fresh()->only(array_keys($before)), null, ['company_ids' => $companyIds]);
+        $after = $holiday->fresh()->only(['holiday_date', 'name', 'type', 'description', 'deduct_annual_leave', 'is_global', 'is_active']) + ['company_ids' => $companyIds];
+        $audit->recordChange('hris.holiday.updated', $holiday, $before, $after);
 
         return redirect()->route('workspace.hris.holidays')->with('status', 'Hari libur berhasil diperbarui.');
     }
@@ -95,10 +96,10 @@ class HrisHolidayController extends Controller
     public function destroy(HrisHoliday $holiday, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('delete', $holiday);
-        $before = $holiday->only(['holiday_date', 'name', 'type', 'deduct_annual_leave', 'is_global']);
+        $before = $holiday->only(['holiday_date', 'name', 'type', 'deduct_annual_leave', 'is_global', 'is_active']) + ['company_ids' => $holiday->companyIds()->map(fn ($id): int => (int) $id)->all()];
         $holiday->update(['is_active' => false]);
         $holiday->delete();
-        $audit->recordChange('hris.holiday.archived', $holiday, $before, ['is_active' => false, 'deleted_at' => now()->toIso8601String()]);
+        $audit->recordChange('hris.holiday.archived', $holiday, $before, ['is_active' => false, 'deleted_at' => now()->toIso8601String(), 'company_ids' => $before['company_ids']]);
 
         return back()->with('status', 'Hari libur dipindahkan ke arsip.');
     }

@@ -3,6 +3,7 @@
 namespace App\Modules\Integration\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use App\Modules\Integration\Application\Jobs\RunOdooReferenceSync;
 use App\Modules\Integration\Application\Services\OdooPostgresDataSource;
 use App\Modules\Integration\Domain\Models\IntegrationSyncRun;
@@ -81,7 +82,7 @@ class IntegrationController extends Controller
         return view('modules.integration.company-mapping', compact('companies', 'workspaceCompanies'));
     }
 
-    public function storeCompanyMapping(Request $request): RedirectResponse
+    public function storeCompanyMapping(Request $request, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('manage_integration');
         $data = $request->validate(['external_id' => ['required', 'string', 'max:120'], 'company_id' => ['required', 'integer', 'exists:core.companies,id']]);
@@ -89,9 +90,19 @@ class IntegrationController extends Controller
         abort_unless(DB::connection('core')->table('integration_reference_records')->where(['source_system' => 'odoo', 'source_database' => $sourceDatabase, 'entity_type' => 'res_company', 'external_id' => $data['external_id']])->exists(), 422, 'Perusahaan Odoo belum tersinkron.');
         $alreadyMapped = DB::connection('core')->table('external_references')->where(['source_system' => 'odoo', 'source_database' => $sourceDatabase, 'entity_type' => 'res_company', 'local_entity_type' => 'company', 'local_id' => (string) $data['company_id']])->where('external_id', '!=', $data['external_id'])->exists();
         abort_if($alreadyMapped, 422, 'Perusahaan Workspace tersebut sudah dipetakan ke perusahaan Odoo lain.');
+        $previous = DB::connection('core')->table('external_references')->where([
+            'source_system' => 'odoo', 'source_database' => $sourceDatabase,
+            'entity_type' => 'res_company', 'external_id' => $data['external_id'],
+        ])->value('local_id');
         DB::connection('core')->table('external_references')->updateOrInsert(
             ['source_system' => 'odoo', 'source_database' => $sourceDatabase, 'entity_type' => 'res_company', 'external_id' => $data['external_id']],
             ['local_entity_type' => 'company', 'local_id' => (string) $data['company_id'], 'last_synced_at' => now(), 'sync_status' => 'mapped', 'updated_at' => now(), 'created_at' => now()],
+        );
+        $company = Company::query()->findOrFail($data['company_id']);
+        $audit->recordChange('integration.company_mapping.updated', $company,
+            ['odoo_external_id' => $data['external_id'], 'company_id' => $previous],
+            ['odoo_external_id' => $data['external_id'], 'company_id' => (string) $company->getKey()],
+            (int) $company->getKey(),
         );
         return back()->with('status', 'Mapping perusahaan berhasil disimpan.');
     }
@@ -101,24 +112,32 @@ class IntegrationController extends Controller
         return trim((string) preg_replace('/\s+/', ' ', mb_strtolower((string) $name)));
     }
 
-    public function testConnection(OdooPostgresDataSource $source): RedirectResponse
+    public function testConnection(OdooPostgresDataSource $source, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('manage_integration');
-        try { $source->testConnection(); return back()->with('status', 'Koneksi Odoo berhasil diuji.'); }
-        catch (Throwable $exception) { return back()->withErrors(['connection' => 'Koneksi Odoo gagal: '.$exception->getMessage()]); }
+        try {
+            $source->testConnection();
+            $audit->record('integration.connection_test.succeeded');
+            return back()->with('status', 'Koneksi Odoo berhasil diuji.');
+        } catch (Throwable $exception) {
+            $audit->record('integration.connection_test.failed', metadata: ['exception_type' => $exception::class]);
+            return back()->withErrors(['connection' => 'Koneksi Odoo gagal: '.$exception->getMessage()]);
+        }
     }
 
-    public function sync(): RedirectResponse
+    public function sync(AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('run_integration_sync');
         RunOdooReferenceSync::dispatch(false);
+        $audit->record('integration.sync.queued', metadata: ['sync_type' => 'incremental']);
         return back()->with('status', 'Sinkronisasi Odoo masuk antrean.');
     }
 
-    public function initialSync(): RedirectResponse
+    public function initialSync(AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('run_integration_sync');
         RunOdooReferenceSync::dispatch(true);
+        $audit->record('integration.sync.queued', metadata: ['sync_type' => 'initial']);
         return back()->with('status', 'Initial sync Odoo masuk antrean.');
     }
 }

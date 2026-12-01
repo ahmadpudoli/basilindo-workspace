@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use App\Modules\HRIS\Domain\Models\Claim;
 use App\Modules\HRIS\Domain\Models\LeaveRequest;
 use App\Modules\HRIS\Domain\Models\OvertimeRequest;
@@ -59,9 +60,10 @@ class NotificationController extends Controller
         ]);
     }
 
-    public function markAllRead(Request $request): RedirectResponse
+    public function markAllRead(Request $request, AuditLogger $audit): RedirectResponse
     {
-        Notification::query()->where('user_id', $request->user()->getKey())->whereNull('read_at')->update(['read_at' => now()]);
+        $updated = Notification::query()->where('user_id', $request->user()->getKey())->whereNull('read_at')->update(['read_at' => now()]);
+        $audit->record('notifications.marked_all_read', null, metadata: ['updated_count' => $updated], oldValues: ['unread_count' => $updated], newValues: ['unread_count' => 0]);
 
         return back()->with('status', 'Semua notifikasi telah ditandai sudah dibaca.');
     }
@@ -71,7 +73,7 @@ class NotificationController extends Controller
         return redirect()->route('workspace.account.settings', ['section' => 'notifications']);
     }
 
-    public function updateEmailPreferences(Request $request): RedirectResponse
+    public function updateEmailPreferences(Request $request, AuditLogger $audit): RedirectResponse
     {
         $categories = array_keys(config('notifications.email.preference_categories', []));
         $rules = [
@@ -87,9 +89,12 @@ class NotificationController extends Controller
             $preferences[$category] = (bool) $data['email_notification_preferences'][$category];
         }
 
-        $request->user()->forceFill([
+        $user = $request->user();
+        $before = (array) ($user->email_notification_preferences ?? []);
+        $user->forceFill([
             'email_notification_preferences' => $preferences,
         ])->save();
+        $audit->recordChange('notifications.email_preferences.updated', $user, ['email_notification_preferences' => $before], ['email_notification_preferences' => $preferences]);
 
         return redirect()->route('workspace.account.settings', ['section' => 'notifications'])->with('status', 'Preferensi email notifikasi berhasil diperbarui.');
     }

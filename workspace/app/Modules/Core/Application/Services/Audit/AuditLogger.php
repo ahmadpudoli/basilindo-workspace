@@ -6,11 +6,13 @@ use Core\Models\AuditLog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 class AuditLogger
 {
+    public const REQUEST_EVENT_COUNT = 'workspace.audit.events_written';
+
     public function record(string $action, ?Model $subject = null, ?int $companyId = null, array $metadata = [], ?array $oldValues = null, ?array $newValues = null): AuditLog
     {
         $request = Request::instance();
@@ -28,22 +30,65 @@ class AuditLogger
             'device' => $this->device($userAgent),
             'http_method' => $request->method(),
             'route_name' => $request->route()?->getName(),
-            'metadata' => $metadata,
-            'old_values' => $oldValues,
-            'new_values' => $newValues,
+            'metadata' => $this->sanitizeSnapshot($metadata),
+            'old_values' => $oldValues === null ? null : $this->sanitizeSnapshot($oldValues),
+            'new_values' => $newValues === null ? null : $this->sanitizeSnapshot($newValues),
             'created_at' => now(),
         ];
 
-        if (! Schema::connection('core')->hasTable('audit_logs')) {
-            return new AuditLog($attributes);
+        if (! \Illuminate\Support\Facades\Schema::connection('core')->hasTable('audit_logs')) {
+            throw new RuntimeException('Tabel audit_logs pada koneksi core tidak tersedia. Jalankan migration audit sebelum menerima perubahan data.');
         }
 
-        return AuditLog::create($attributes);
+        $event = AuditLog::create($attributes);
+        $request->attributes->set(self::REQUEST_EVENT_COUNT, (int) $request->attributes->get(self::REQUEST_EVENT_COUNT, 0) + 1);
+
+        return $event;
     }
 
     public function recordChange(string $action, Model $subject, array $oldValues, array $newValues, ?int $companyId = null, array $metadata = []): AuditLog
     {
         return $this->record($action, $subject, $companyId, $metadata, $oldValues, $newValues);
+    }
+
+    public function sanitizeSnapshot(array $values): array
+    {
+        return collect($values)->map(fn ($value, $key) => $this->sanitizeValue((string) $key, $value))->all();
+    }
+
+    private function sanitizeValue(string $key, mixed $value): mixed
+    {
+        $key = Str::lower($key);
+        $sensitive = [
+            'password', 'remember_token', 'token', 'secret', 'private_key', 'access_key',
+            'auth', 'credential', 'account_number', 'bank_account', 'iban', 'national_id',
+            'tax_identifier', 'npwp', 'nik', 'object_key', 'file_path', 'storage_path',
+            'thumbnail_path', 'endpoint', 'file_contents', 'binary', 'cipher', 'signature',
+            'salt', 'url', 'message', 'error_message', 'stack_trace',
+        ];
+
+        foreach ($sensitive as $needle) {
+            if ($key === $needle || Str::contains($key, $needle)) {
+                return '[REDACTED]';
+            }
+        }
+
+        if (is_array($value)) {
+            return $this->sanitizeSnapshot($value);
+        }
+
+        if (is_string($value)) {
+            if (in_array($key, ['metadata', 'data', 'payload', 'old_values', 'new_values'], true)) {
+                $decoded = json_decode($value, true);
+                if (is_array($decoded)) {
+                    return $this->sanitizeValue($key, $decoded);
+                }
+            }
+
+            return Str::limit($value, 2000, '');
+        }
+
+        return $value;
     }
 
     private function companyId(?Model $subject): ?int

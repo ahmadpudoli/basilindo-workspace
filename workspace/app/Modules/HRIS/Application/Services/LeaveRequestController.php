@@ -3,6 +3,7 @@
 namespace App\Modules\HRIS\Application\Services;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use App\Modules\HRIS\Application\Services\LeaveRequestService;
 use App\Modules\HRIS\Domain\Exceptions\OverlappingLeaveRequest;
 use App\Modules\HRIS\Domain\Models\Employee;
@@ -90,9 +91,10 @@ class LeaveRequestController extends Controller
         return view('modules.hris-leave-requests-enhanced', compact('requests', 'type', 'status', 'year', 'month', 'activeYear', 'metricYear', 'perPage', 'sort', 'direction', 'baseQuota', 'collectiveHolidays', 'collectiveDays', 'quota', 'usedLeaveRequests', 'usedLeave', 'remainingLeave', 'sickRequests', 'sickDays', 'canViewAll', 'canCreate', 'summaryView', 'searchKeyword'));
     }
 
-    public function show(Request $request, LeaveRequestModel $leaveRequest): View
+    public function show(Request $request, LeaveRequestModel $leaveRequest, AuditLogger $audit): View
     {
         Gate::authorize('viewOwner', $leaveRequest);
+        $audit->record('hris.leave_request.viewed', $leaveRequest, (int) $leaveRequest->company_id, ['view' => 'detail']);
         $leaveRequest->load(['employee.company', 'approvalEvents', 'dates']);
         $detailContext = in_array($request->string('from')->toString(), ['summary', 'leave-requests', 'notification'], true)
             ? $request->string('from')->toString()
@@ -105,7 +107,7 @@ class LeaveRequestController extends Controller
         return view('modules.hris-leave-show-detail', compact('leaveRequest', 'hasSupportingDocument', 'supportingMimeType', 'canPreviewSupportingDocument', 'detailContext', 'showRequesterActions'));
     }
 
-    public function supportingDocument(Request $request, LeaveRequestModel $leaveRequest): StreamedResponse
+    public function supportingDocument(Request $request, LeaveRequestModel $leaveRequest, AuditLogger $audit): StreamedResponse
     {
         Gate::authorize('view', $leaveRequest);
         abort_unless(filled($leaveRequest->supporting_document_id), 404);
@@ -115,6 +117,7 @@ class LeaveRequestController extends Controller
         abort_unless($disk->exists($objectKey), 404);
         $stream = $disk->readStream($objectKey);
         abort_unless(is_resource($stream), 404);
+        $audit->record($request->boolean('preview') ? 'hris.leave_supporting_document.previewed' : 'hris.leave_supporting_document.downloaded', $leaveRequest, (int) $leaveRequest->company_id, ['preview' => $request->boolean('preview')]);
 
         $extension = pathinfo($objectKey, PATHINFO_EXTENSION) ?: 'bin';
         $headers = [

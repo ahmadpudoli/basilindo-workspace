@@ -3,6 +3,7 @@
 namespace App\Modules\HRIS\Application\Services;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use App\Modules\HRIS\Domain\Models\Employee;
 use App\Modules\HRIS\Domain\Models\PayrollOvertimeEntry;
 use App\Modules\HRIS\Domain\Models\PayrollPeriod;
@@ -198,10 +199,11 @@ class OvertimePayrollController extends Controller
         ]);
     }
 
-    public function print(Request $request, PayrollPeriod $period, OvertimePayrollService $service): View
+    public function print(Request $request, PayrollPeriod $period, OvertimePayrollService $service, AuditLogger $audit): View
     {
         $this->authorizePrint($request);
         $period = $service->visiblePeriods($request->user())->whereKey($period->getKey())->firstOrFail();
+        $audit->record('hris.payroll_period.printed', $period, (int) $period->company_id);
         $requests = OvertimeRequest::query()
             ->whereIn('id', PayrollOvertimeEntry::query()
                 ->where('payroll_period_id', $period->getKey())

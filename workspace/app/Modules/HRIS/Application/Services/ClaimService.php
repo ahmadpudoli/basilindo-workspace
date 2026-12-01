@@ -63,7 +63,7 @@ class ClaimService
         }
         unset($item);
         $submitted = $this->submit($employee, $data, $actorId);
-        $claim->expenseItems()->delete();
+        $claim->expenseItems()->get()->each(fn (ClaimExpenseItem $item) => $item->delete());
         $claim->delete();
         $newItemIds = $submitted->expenseItems()->pluck('id');
         $newKeys = $submitted->expenseItems()->pluck('attachment_object_key')->merge(ClaimExpenseAttachment::query()->whereIn('claim_expense_item_id', $newItemIds)->where('is_active', true)->get(['object_key', 'thumbnail_object_key'])->flatMap(fn (ClaimExpenseAttachment $attachment) => [$attachment->object_key, $attachment->thumbnail_object_key]))->filter()->unique()->values()->all();
@@ -306,7 +306,7 @@ class ClaimService
                     $itemId = (string) $existingItem->getKey();
                 }
                 $attachmentRelation = ClaimExpenseItem::query()->findOrFail($itemId)->hasMany(ClaimExpenseAttachment::class, 'claim_expense_item_id');
-                $attachmentRelation->whereNotIn('id', $submittedAttachmentIds)->update(['is_active' => false]);
+                $attachmentRelation->whereNotIn('id', $submittedAttachmentIds)->get()->each(fn (ClaimExpenseAttachment $attachment) => $attachment->update(['is_active' => false]));
                 foreach ($newAttachments as $attachmentData) $attachmentRelation->create($attachmentData);
             }
             if ($existingClaim) $activeExistingItems->reject(fn (ClaimExpenseItem $item): bool => in_array((string) $item->getKey(), $retainedItemIds, true))->each(fn (ClaimExpenseItem $item) => $item->forceFill(['is_active' => false])->save());

@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use App\Modules\Core\Domain\Models\QueueJobLog;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
@@ -63,7 +64,7 @@ class QueueJobController extends Controller
         ]);
     }
 
-    public function retry(QueueJobLog $queueJobLog): RedirectResponse
+    public function retry(QueueJobLog $queueJobLog, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('retry_queue_jobs');
 
@@ -85,6 +86,16 @@ class QueueJobController extends Controller
         if ($exitCode !== 0) {
             return back()->with('error', 'Job gagal dimasukkan kembali ke antrean.');
         }
+
+        $audit->recordChange('core.queue_job.retry_requested', $queueJobLog,
+            ['status' => 'failed', 'attempts' => $queueJobLog->attempts],
+            ['status' => 'retry_requested', 'attempts' => $queueJobLog->attempts],
+            metadata: [
+            'job_name' => $queueJobLog->job_name,
+            'queue_name' => $queueJobLog->queue_name,
+            'failed_job_uuid' => $queueJobLog->failed_job_uuid,
+            ],
+        );
 
         return back()->with('status', 'Job berhasil dimasukkan kembali ke antrean.');
     }

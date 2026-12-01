@@ -28,7 +28,7 @@ class DocumentRelationService
             ], ['created_by' => $user->id]);
             app(\App\Modules\Core\Application\Services\Audit\AuditLogger::class)->record('document.related', $source, $source->company_id, [
                 'target_document_id' => $target->id, 'relation_type' => $type,
-            ]);
+            ], null, $relation->only(['id', 'source_document_id', 'target_document_id', 'relation_type', 'created_by']));
             return $relation;
         });
     }

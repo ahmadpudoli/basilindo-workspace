@@ -21,7 +21,6 @@ use Core\Models\Role;
 use Core\Models\Project;
 use Core\Models\User;
 use Core\Models\Company;
-use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use App\Modules\Core\Application\Services\Audit\AuditModelObserver;
 use App\Modules\Core\Policies\RolePolicy;
 use App\Modules\Core\Policies\UserPolicy;
@@ -148,10 +147,6 @@ class AppServiceProvider extends ServiceProvider
             'livewire.temporary_file_upload.directory' => env('LIVEWIRE_TEMPORARY_FILE_UPLOAD_DIRECTORY', 'workspace-tmp'),
         ]);
 
-        Role::created(fn (Role $role) => app(AuditLogger::class)->record('permission.role_created', $role, null, ['role_id' => $role->getKey()]));
-        Role::updated(fn (Role $role) => app(AuditLogger::class)->record('permission.role_updated', $role, null, ['role_id' => $role->getKey(), 'changed_fields' => array_keys($role->getChanges())]));
-        Role::deleted(fn (Role $role) => app(AuditLogger::class)->record('permission.role_deleted', $role, null, ['role_id' => $role->getKey()]));
-
         foreach ([
             \Core\Models\Company::class,
             \Core\Models\Vendor::class,
@@ -182,12 +177,18 @@ class AppServiceProvider extends ServiceProvider
             \App\Modules\HRIS\Domain\Models\HrisSetting::class,
             \App\Modules\HRIS\Domain\Models\HrisWorkflowApprover::class,
             \App\Modules\HRIS\Domain\Models\ApprovalEvent::class,
+            \App\Modules\HRIS\Domain\Models\ClaimExpenseItem::class,
+            \App\Modules\HRIS\Domain\Models\ClaimExpenseAttachment::class,
+            \App\Modules\HRIS\Domain\Models\PayrollPeriod::class,
+            \App\Modules\HRIS\Domain\Models\PayrollOvertimeEntry::class,
             \App\Modules\DocumentManagement\Domain\Models\DocumentVersion::class,
             \App\Modules\DocumentManagement\Domain\Models\Bundle::class,
-            \App\Modules\DocumentManagement\Domain\Models\DocumentRelation::class,
             \App\Modules\DocumentManagement\Domain\Models\DocumentParty::class,
             \App\Modules\DocumentManagement\Domain\Models\VerificationCase::class,
             \App\Modules\DocumentManagement\Domain\Models\VerificationItem::class,
+            \App\Modules\Integration\Domain\Models\IntegrationSyncRun::class,
+            \App\Modules\Core\Domain\Models\SavedSearch::class,
+            \App\Modules\Core\Notifications\Models\WebPushSubscription::class,
         ] as $auditedModel) {
             if (class_exists($auditedModel)) {
                 $auditedModel::observe(AuditModelObserver::class);

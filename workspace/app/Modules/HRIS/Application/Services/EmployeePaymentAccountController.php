@@ -3,6 +3,7 @@
 namespace App\Modules\HRIS\Application\Services;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use App\Modules\HRIS\Domain\Models\Employee;
 use App\Modules\HRIS\Domain\Models\EmployeePaymentAccount;
 use Core\Models\Bank;
@@ -15,7 +16,7 @@ class EmployeePaymentAccountController extends Controller
 {
     private const TYPES = ['payroll', 'reimbursement'];
 
-    public function show(Employee $employee)
+    public function show(Request $request, Employee $employee, AuditLogger $audit)
     {
         $accounts = [];
         foreach (self::TYPES as $type) {
@@ -26,6 +27,7 @@ class EmployeePaymentAccountController extends Controller
             }
         }
         abort_if($accounts === [], 403);
+        $audit->record('hris.payment_account.list_viewed', $employee, (int) $employee->company_id, ['account_types' => array_keys($accounts)]);
         $canEnrichReimbursement = Gate::allows('viewPayrollAccount', $employee)
             && Gate::allows('updateReimbursementAccount', $employee);
         $banks = Bank::query()->active()->orderBy('name')->orderBy('bank_code')->get();
@@ -82,7 +84,7 @@ class EmployeePaymentAccountController extends Controller
         return back()->with('status', 'Data rekening berhasil diperbarui.');
     }
 
-    public function reveal(Request $request, Employee $employee, EmployeePaymentAccount $paymentAccount)
+    public function reveal(Request $request, Employee $employee, EmployeePaymentAccount $paymentAccount, AuditLogger $audit)
     {
         $accountType = $paymentAccount->account_type;
         abort_unless(in_array($accountType, self::TYPES, true), 404);
@@ -98,12 +100,17 @@ class EmployeePaymentAccountController extends Controller
             'password.current_password' => 'Password akun tidak sesuai.',
         ]);
 
+        $audit->record('hris.payment_account.revealed', $employee, (int) $employee->company_id, [
+            'payment_account_id' => $paymentAccount->getKey(),
+            'account_type' => $accountType,
+        ]);
+
         return response()->json(['account_number' => $paymentAccount->account_number])
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, private')
             ->header('Pragma', 'no-cache');
     }
 
-    public function enrichFromPayroll(Request $request, Employee $employee)
+    public function enrichFromPayroll(Request $request, Employee $employee, AuditLogger $audit)
     {
         Gate::authorize('viewPayrollAccount', $employee);
         Gate::authorize('updateReimbursementAccount', $employee);
@@ -121,6 +128,10 @@ class EmployeePaymentAccountController extends Controller
             ->firstOrFail();
 
         abort_unless($source->bank_id && $source->bank?->status === 'active', 422);
+
+        $audit->record('hris.payment_account.details_used_for_enrichment', $employee, (int) $employee->company_id, [
+            'source_payment_account_id' => $source->getKey(),
+        ]);
 
         return response()->json([
             'bank_id' => $source->bank_id,

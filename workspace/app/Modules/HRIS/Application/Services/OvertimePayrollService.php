@@ -333,9 +333,7 @@ class OvertimePayrollService
                 'overtime_request_entry_ids' => $records->pluck('overtime_request_entry_id')->map(fn ($id) => (string) $id)->values()->all(),
             ]);
 
-            PayrollOvertimeEntry::query()
-                ->whereIn('id', $records->modelKeys())
-                ->delete();
+            $records->each(fn (PayrollOvertimeEntry $record) => $record->delete());
 
             return $records->count();
         });
@@ -367,7 +365,7 @@ class OvertimePayrollService
                 'overtime_request_entry_ids' => $records->pluck('overtime_request_entry_id')->map(fn ($id) => (string) $id)->values()->all(),
             ]);
 
-            PayrollOvertimeEntry::query()->whereIn('id', $records->modelKeys())->delete();
+            $records->each(fn (PayrollOvertimeEntry $record) => $record->delete());
 
             return ['request_count' => $recordedRequestIds->count(), 'entry_count' => $records->count()];
         });

@@ -9,6 +9,11 @@ Workspace harus menyimpan jejak aktivitas pengguna dan perubahan data agar admin
 - Event menyimpan actor, waktu, modul, aksi, subject, request ID, IP address, user agent, device/browser/OS, HTTP method, dan route.
 - Perubahan data menyimpan snapshot `old_values` dan `new_values` dalam JSON; password, token, file binary, dan secret tidak boleh masuk snapshot.
 - Seluruh operasi Create, Update, dan Delete pada resource bisnis aktif wajib menghasilkan audit event, termasuk perubahan melalui relasi atau service; event tidak boleh menggandakan pencatatan eksplisit yang sudah tersedia.
+- Setiap request HTTP berhasil yang mengubah data (POST/PUT/PATCH/DELETE) dan belum menghasilkan event model/domain mendapat satu event fallback berisi nama route, parameter route non-rahasia, actor, status respons, dan request metadata; body request tidak disimpan, dan fallback tidak menggandakan event yang telah dicatat selama request.
+- CRUD pada model bisnis aktif mencatat snapshot melalui observer; relasi pivot, bulk query, dan operasi khusus yang melewati Eloquent observer wajib mencatat event domain eksplisit atau dicakup fallback route.
+- Event dari observer dan logger eksplisit wajib melewati sanitasi rekursif untuk token, secret, kredensial, nomor rekening, object key, URL privat, dan konten file; tidak ada body file atau request yang disimpan.
+- Akses data sensitif HRIS (rekening, lampiran klaim, bukti pembayaran, dokumen pendukung, slip/print payroll) dan ekspor ticket dicatat dengan ID subject dan tipe akses tanpa menyimpan isi berkas atau nilai rekening.
+- Logger tidak boleh diam-diam melewati pencatatan ketika tabel audit tidak tersedia; operasi harus gagal jelas sampai migration audit tersedia.
 - View/preview/download dokumen yang dikategorikan penting atau rahasia wajib menghasilkan event akses tanpa menyimpan isi file, token, atau object binary.
 - Login berhasil, login gagal, logout, upload, update, archive, preview, permission, dan aksi domain yang sudah tersedia dicatat melalui service audit terpusat.
 - Halaman audit berada di Core, hanya dapat dibuka oleh role `super_admin`, memiliki filter server-side untuk kata kunci, modul, pengguna, dan rentang tanggal, serta pagination.

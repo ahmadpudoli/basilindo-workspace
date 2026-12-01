@@ -3,6 +3,7 @@
 namespace App\Modules\ProjectManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use App\Modules\ProjectManagement\Domain\Models\Epic;
 use App\Modules\ProjectManagement\Domain\Models\ProjectNote;
 use App\Modules\ProjectManagement\Domain\Models\Ticket;
@@ -24,7 +25,7 @@ class ProjectManagementController extends Controller
     private const RESOURCES = ['projects' => [Project::class, 'Project'], 'tickets' => [Ticket::class, 'Ticket'], 'epics' => [Epic::class, 'Epic'], 'notes' => [ProjectNote::class, 'Catatan'], 'statuses' => [TicketStatus::class, 'Status ticket'], 'priorities' => [TicketPriority::class, 'Prioritas ticket'], 'comments' => [TicketComment::class, 'Komentar ticket'], 'notifications' => [Notification::class, 'Notifikasi']];
     public function index(Request $request, string $resource): View { [$model, $label] = $this->resource($resource); $this->authorizeResource($model); $column = $resource === 'comments' ? 'comment' : ($resource === 'notifications' ? 'title' : 'name'); $records = $model::query()->when($request->q, fn ($q, $value) => $q->where($column, 'ilike', "%{$value}%"))->latest()->paginate(15)->withQueryString(); return view('modules.project-management.resource-index', ['resource' => $resource, 'label' => $label, 'records' => $records, 'columns' => $this->columns($resource)]); }
     public function create(Request $request, string $resource): View { [$model, $label] = $this->resource($resource); $this->authorizeResource($model, 'create'); return view('modules.project-management.resource-form', array_merge(['resource' => $resource, 'label' => $label], $this->options($resource, $request->user()))); }
-    public function store(Request $request, string $resource): RedirectResponse
+    public function store(Request $request, string $resource, AuditLogger $audit): RedirectResponse
     {
         [$model, $label] = $this->resource($resource);
         $this->authorizeResource($model, 'create');
@@ -33,11 +34,14 @@ class ProjectManagementController extends Controller
         unset($data['assignees']);
         if ($resource === 'comments') { $data['user_id'] = auth()->id(); }
         $record = $model::create($data);
-        if ($resource === 'tickets') { $record->assignees()->sync($assignees); }
+        if ($resource === 'tickets') {
+            $record->assignees()->sync($assignees);
+            if ($assignees !== []) $audit->record('project_management.ticket.assignees_updated', $record, metadata: ['new_user_ids' => array_values($assignees)]);
+        }
         return redirect()->route('workspace.pm.resource', $resource)->with('status', "$label berhasil dibuat.");
     }
     public function edit(Request $request, string $resource, string $id): View { [$model, $label] = $this->resource($resource); $record = $model::query()->findOrFail($id); $this->authorizeRecord($record); return view('modules.project-management.resource-form', array_merge(['resource' => $resource, 'label' => $label, 'record' => $record], $this->options($resource, $request->user()))); }
-    public function update(Request $request, string $resource, string $id): RedirectResponse
+    public function update(Request $request, string $resource, string $id, AuditLogger $audit): RedirectResponse
     {
         [$model, $label] = $this->resource($resource);
         $record = $model::query()->findOrFail($id);
@@ -47,15 +51,20 @@ class ProjectManagementController extends Controller
             $data = Arr::only($data, ['description', 'ticket_prefix', 'color', 'start_date', 'end_date']);
         }
         $assignees = $data['assignees'] ?? [];
+        $previousAssignees = $resource === 'tickets' ? $record->assignees()->allRelatedIds()->map(fn ($id) => (string) $id)->sort()->values()->all() : [];
         unset($data['assignees']);
         $record->update($data);
-        if ($resource === 'tickets') { $record->assignees()->sync($assignees); }
+        if ($resource === 'tickets') {
+            $record->assignees()->sync($assignees);
+            $nextAssignees = collect($assignees)->map(fn ($id) => (string) $id)->sort()->values()->all();
+            if ($previousAssignees !== $nextAssignees) $audit->recordChange('project_management.ticket.assignees_updated', $record, ['user_ids' => $previousAssignees], ['user_ids' => $nextAssignees]);
+        }
         return redirect()->route('workspace.pm.resource', $resource)->with('status', "$label berhasil diperbarui.");
     }
     public function destroy(string $resource, string $id): RedirectResponse { [$model, $label] = $this->resource($resource); $record = $model::query()->findOrFail($id); $this->authorizeRecord($record, 'delete'); $record->delete(); return back()->with('status', "$label dihapus."); }
     public function showProject(string $id): View { $project = Project::query()->with(['company', 'members', 'tickets.status', 'epics', 'notes', 'documents.documentType'])->findOrFail($id); Gate::authorize('view', $project); return view('modules.project-management.project-show', ['project' => $project, 'users' => User::query()->orderBy('name')->pluck('name', 'id')]); }
-    public function addMember(Request $request, string $id): RedirectResponse { $project = Project::query()->findOrFail($id); Gate::authorize('update', $project); $data = $request->validate(['user_id' => 'required|exists:core_users,id']); $project->members()->syncWithoutDetaching([$data['user_id']]); return back()->with('status', 'Anggota project ditambahkan.'); }
-    public function removeMember(string $id, string $userId): RedirectResponse { $project = Project::query()->findOrFail($id); Gate::authorize('update', $project); $project->members()->detach($userId); return back()->with('status', 'Anggota project dihapus.'); }
+    public function addMember(Request $request, string $id, AuditLogger $audit): RedirectResponse { $project = Project::query()->findOrFail($id); Gate::authorize('update', $project); $data = $request->validate(['user_id' => 'required|exists:core_users,id']); $before = $project->members()->allRelatedIds()->map(fn ($memberId) => (string) $memberId)->sort()->values()->all(); $project->members()->syncWithoutDetaching([$data['user_id']]); $after = $project->members()->allRelatedIds()->map(fn ($memberId) => (string) $memberId)->sort()->values()->all(); if ($before !== $after) $audit->recordChange('project_management.project.members_updated', $project, ['user_ids' => $before], ['user_ids' => $after], $project->company_id); return back()->with('status', 'Anggota project ditambahkan.'); }
+    public function removeMember(string $id, string $userId, AuditLogger $audit): RedirectResponse { $project = Project::query()->findOrFail($id); Gate::authorize('update', $project); $before = $project->members()->allRelatedIds()->map(fn ($memberId) => (string) $memberId)->sort()->values()->all(); $project->members()->detach($userId); $after = $project->members()->allRelatedIds()->map(fn ($memberId) => (string) $memberId)->sort()->values()->all(); if ($before !== $after) $audit->recordChange('project_management.project.members_updated', $project, ['user_ids' => $before], ['user_ids' => $after], $project->company_id); return back()->with('status', 'Anggota project dihapus.'); }
     private function resource(string $resource): array { abort_unless(isset(self::RESOURCES[$resource]), 404); return self::RESOURCES[$resource]; }
     private function authorizeResource(string $model, string $ability = 'viewAny'): void { if (in_array($model, [Project::class, Ticket::class], true)) Gate::authorize($ability, $model); else abort_unless(auth()->check(), 401); }
     private function authorizeRecord(object $record, string $ability = 'view'): void { if ($record instanceof Project || $record instanceof Ticket) Gate::authorize($ability, $record); else abort_unless(auth()->check(), 401); }
