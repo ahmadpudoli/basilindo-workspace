@@ -9,7 +9,11 @@ COPY workspace/package*.json ./
 RUN npm ci --legacy-peer-deps --no-audit --no-fund
 RUN npm install @rollup/rollup-linux-x64-gnu --save-optional --legacy-peer-deps || true
 COPY workspace/. .
-RUN BUILD_ID="${APP_BUILD_ID:-${RENDER_GIT_COMMIT:-$(date -u +%Y%m%d%H%M%S)}}" \
+RUN if [ -z "$APP_BUILD_ID" ]; then \
+        echo "APP_BUILD_ID wajib diisi; jalankan docker compose dengan --env-file workspace/.env" >&2; \
+        exit 1; \
+    fi \
+    && BUILD_ID="$APP_BUILD_ID" \
     && printf '%s\n' "$BUILD_ID" > /tmp/build-id \
     && export APP_BUILD_ID="$BUILD_ID" \
     && rm -rf node_modules/.vite \

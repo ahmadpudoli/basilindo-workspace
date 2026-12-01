@@ -1,6 +1,8 @@
 # Abaikan folder vendor dan node_modules di semua subfolder aplikasi
 **/vendor/
 **/node_modules/
+!workspace/public/vendor/
+!workspace/public/vendor/**
 
 # Abaikan file environment/konfigurasi rahasia di semua subfolder
 **/.env
@@ -40,6 +42,7 @@ docs
 !/docs/logs/2026-11-30-scheduler-five-minute-interval.md
 !/docs/logs/2026-12-01-workspace-docker-asset-sync.md
 !/docs/logs/2026-12-01-odoo-scheduler-log-timestamps.md
+!/docs/logs/2026-12-01-workspace-public-assets-404.md
 !/docs/logs/2026-11-30-workspace-ip-nginx-route.md
 
 # kebutuhan deployment, tidak di push ke git

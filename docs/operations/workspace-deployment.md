@@ -19,17 +19,24 @@ APP_BUILD_ID=20261201-01
 Build dan rollout:
 
 ```bash
-docker compose --env-file workspace/.env build --no-cache workspace-app worker-notifications worker-email-notifications worker-documents worker-integration workspace-scheduler
+docker compose --env-file workspace/.env build --no-cache
 docker compose -f docker-compose-tools.yml run --rm workspace-assets-sync
-docker compose --env-file workspace/.env up -d --force-recreate workspace-app
-docker exec -it basilindo-workspace-app php artisan migrate --force
-docker compose --env-file workspace/.env up -d --force-recreate worker-notifications worker-email-notifications worker-documents worker-integration workspace-scheduler
+docker compose --env-file workspace/.env up -d --force-recreate
 docker compose -f infra/docker-compose.yml up -d --force-recreate nginx
 ```
 
-Migration dijalankan setelah container aplikasi baru berjalan dan sebelum worker
-diperbarui. Pastikan migration backward-compatible agar aplikasi lama tetap dapat
-beroperasi saat rollout berlangsung.
+Opsi `--env-file workspace/.env` wajib saat build. Jika terlewat, Dockerfile
+akan menghentikan build dengan pesan error, bukan membuat asset menggunakan ID
+timestamp fallback.
+
+Jika release membawa migration, jalankan setelah container aplikasi baru berjalan:
+
+```bash
+docker exec basilindo-workspace-app php artisan migrate --force
+```
+
+Tidak perlu menjalankan `optimize:clear` terpisah; entrypoint image sudah
+membersihkan dan membangun ulang cache Laravel saat container start.
 
 Jangan jalankan recreate aplikasi/Nginx bila build atau asset sync gagal. Sync
 memeriksa `manifest.json`, direktori `assets`, dan file hasil build sebelum
@@ -48,11 +55,17 @@ mengarah ke direktori hasil build yang baru.
 Compose infra tidak berada di repository Workspace ini; pastikan mount tersebut
 diterapkan di konfigurasi deployment Nginx.
 
+Asset langsung seperti `/vendor/summernote/...` juga harus ada di Nginx document
+root. Sync `public/build` hanya menyalin bundle Vite; file lain di `public` perlu
+ikut disalin dari image Workspace atau dipasang melalui mount public tersendiri.
+
 ## Cache asset
 
 Docker build meneruskan `APP_BUILD_ID` ke Vite. Nama entry, chunk, dan asset
-memuat ID itu serta hash konten. Gunakan ID unik setiap rollout agar browser
-meminta URL asset baru dan tidak memakai bundle versi sebelumnya dari cache.
+berakhir dengan ID tersebut tepat sebelum ekstensi, dengan hash konten tetap
+disertakan (contoh: `app-a1b2c3-20261201-01.js`). Gunakan ID unik setiap rollout
+agar browser meminta URL asset baru dan tidak memakai bundle versi sebelumnya
+dari cache.
 
 Dockerfile juga menyimpan ID pada label `org.opencontainers.image.version` dan
 environment image. Lihat ID image dan container aktif dengan:

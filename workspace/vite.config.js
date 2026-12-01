@@ -23,9 +23,9 @@ export default defineConfig({
     build: {
         rollupOptions: {
             output: {
-                entryFileNames: `assets/[name]-${buildId}-[hash].js`,
-                chunkFileNames: `assets/[name]-${buildId}-[hash].js`,
-                assetFileNames: `assets/[name]-${buildId}-[hash][extname]`,
+                entryFileNames: `assets/[name]-[hash]-${buildId}.js`,
+                chunkFileNames: `assets/[name]-[hash]-${buildId}.js`,
+                assetFileNames: `assets/[name]-[hash]-${buildId}[extname]`,
             },
         },
     },

@@ -7,14 +7,20 @@
 - Sync memvalidasi manifest dan asset pada image, membuat staging copy, lalu
   memverifikasi hasil pada direktori host.
 - Nama bundle Vite menyertakan `APP_BUILD_ID` dan hash konten.
+- `APP_BUILD_ID` menjadi suffix nama asset tepat sebelum ekstensi file.
 - `APP_BUILD_ID` diambil dari `workspace/.env` melalui opsi `--env-file` dan diteruskan ke semua image;
   Docker image menyimpan label OCI dan environment build ID.
+- Compose menolak build jika `APP_BUILD_ID` tidak dimuat, untuk mencegah asset
+  memakai ID timestamp fallback tanpa disengaja.
 - Runbook deployment, requirement Nginx, checklist, dan peta dokumentasi
   diperbarui dengan urutan build, sync, dan recreate runtime.
 
 ## Verifikasi
 
 - Review statis Dockerfile, konfigurasi Vite, Compose tools, dan instruksi rollout.
+- `node --check workspace/vite.config.js` berhasil. Build Vite ke direktori sementara
+  dicoba, tetapi Windows mengembalikan `EPERM` saat Vite menulis file sementara
+  konfigurasi di `workspace/node_modules/.vite-temp`.
 - Validasi Docker Compose/build dan smoke test Nginx belum dijalankan.
 
 ## Risiko tersisa
