@@ -6,9 +6,16 @@ build dan sinkronisasi asset; server tidak menjalankan `npm run build` langsung.
 
 ## Build dan rollout
 
-Simpan `APP_BUILD_ID` pada `workspace/.env`. Compose service sudah memakai file
-tersebut saat runtime. Karena Compose tidak memakai `env_file` untuk interpolasi
-build arg, sertakan `--env-file workspace/.env` pada perintah build.
+Simpan `APP_BUILD_ID` pada `workspace/.env`. Supaya perintah Compose standar
+membaca file yang sama tanpa opsi tambahan dan tanpa menduplikasi ID, buat
+symlink `.env` di root project satu kali pada host Linux:
+
+```bash
+ln -s workspace/.env .env
+```
+
+Jika root `.env` sudah ada, pertahankan isinya dan gunakan
+`docker compose --env-file workspace/.env ...` sebagai alternatif.
 
 Contoh nilai pada `workspace/.env`:
 
@@ -16,18 +23,20 @@ Contoh nilai pada `workspace/.env`:
 APP_BUILD_ID=20261201-01
 ```
 
+Nilai yang diteruskan dapat diperiksa dengan `docker compose config --environment`
+dan filter `APP_BUILD_ID`.
+
 Build dan rollout:
 
 ```bash
-docker compose --env-file workspace/.env build --no-cache
+docker compose build --no-cache
 docker compose -f docker-compose-tools.yml run --rm workspace-assets-sync
-docker compose --env-file workspace/.env up -d --force-recreate
+docker compose up -d --force-recreate
 docker compose -f infra/docker-compose.yml up -d --force-recreate nginx
 ```
 
-Opsi `--env-file workspace/.env` wajib saat build. Jika terlewat, Dockerfile
-akan menghentikan build dengan pesan error, bukan membuat asset menggunakan ID
-timestamp fallback.
+Dockerfile menghentikan build bila `APP_BUILD_ID` kosong, bukan membuat asset
+menggunakan ID timestamp fallback.
 
 Jika release membawa migration, jalankan setelah container aplikasi baru berjalan:
 
@@ -44,16 +53,13 @@ menghapus output lama. Hasil host berada di `data/workspace-app/public-build`.
 
 ## Mount Nginx
 
-Service Nginx pada Compose infra harus bind mount host
-`data/workspace-app/public-build` read-only ke subdirektori `build` pada document
-root Workspace, sehingga URL `/build/...` dilayani dari hasil sync. Jika Compose
-infra berada di direktori `infra/`, host path relatifnya biasanya
-`../data/workspace-app/public-build`. Target container harus disesuaikan dengan
-document root di konfigurasi Nginx. Recreate Nginx setelah sync supaya mount
-mengarah ke direktori hasil build yang baru.
-
-Compose infra tidak berada di repository Workspace ini; pastikan mount tersebut
-diterapkan di konfigurasi deployment Nginx.
+Service Nginx pada `infra/docker-compose.yml` bind mount host
+`../data/workspace-app/public-build` read-only ke
+`/var/www/workspace-app/public/build`, sesuai document root di konfigurasi
+Nginx. Folder `public` lain, termasuk `public/vendor`, disalin dari image
+aplikasi oleh `infra/nginx/Dockerfile`. Setelah sync, recreate Nginx agar mount
+memakai asset release yang baru. Nginx tidak perlu dibuild ulang untuk perubahan
+asset Vite karena konten `public/build` datang dari bind mount.
 
 Asset langsung seperti `/vendor/summernote/...` juga harus ada di Nginx document
 root. Sync `public/build` hanya menyalin bundle Vite; file lain di `public` perlu

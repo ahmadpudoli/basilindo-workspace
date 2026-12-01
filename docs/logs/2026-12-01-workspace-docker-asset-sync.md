@@ -8,7 +8,7 @@
   memverifikasi hasil pada direktori host.
 - Nama bundle Vite menyertakan `APP_BUILD_ID` dan hash konten.
 - `APP_BUILD_ID` menjadi suffix nama asset tepat sebelum ekstensi file.
-- `APP_BUILD_ID` diambil dari `workspace/.env` melalui opsi `--env-file` dan diteruskan ke semua image;
+- `APP_BUILD_ID` diambil dari `workspace/.env` melalui symlink root `.env` dan diteruskan ke semua image, sehingga nilai build ID tidak diduplikasi;
   Docker image menyimpan label OCI dan environment build ID.
 - Compose menolak build jika `APP_BUILD_ID` tidak dimuat, untuk mencegah asset
   memakai ID timestamp fallback tanpa disengaja.

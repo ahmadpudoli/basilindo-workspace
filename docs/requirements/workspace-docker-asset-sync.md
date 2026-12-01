@@ -13,9 +13,9 @@ Workspace yang sedang dideploy dan tersedia untuk Nginx melalui direktori host.
 - `APP_BUILD_ID` deployment diteruskan ke Vite dan menjadi bagian terakhir pada
   nama file asset sebelum ekstensi (`app-<hash>-<APP_BUILD_ID>.js` dan
   `app-<hash>-<APP_BUILD_ID>.css`); hash konten tetap menjadi bagian nama file.
-- Nilai `APP_BUILD_ID` berasal dari `workspace/.env`, diteruskan sebagai build
-  arg ke semua image Workspace menggunakan `docker compose --env-file
-  workspace/.env`, dan dicatat pada label OCI serta environment image agar versi
+- Nilai `APP_BUILD_ID` berasal dari `workspace/.env`, dibaca Compose melalui
+  symlink root `.env` ke file tersebut, diteruskan sebagai build arg ke semua
+  image Workspace, dan dicatat pada label OCI serta environment image agar versi
   aktif dapat diperiksa.
 - Dockerfile menolak build saat `APP_BUILD_ID` kosong, sehingga build tidak
   diam-diam memakai timestamp fallback dan menghasilkan nama asset yang tidak
@@ -29,13 +29,16 @@ Workspace yang sedang dideploy dan tersedia untuk Nginx melalui direktori host.
   `assets`, dan sekurangnya satu file asset di image serta staging copy.
 - Hasil sync berada pada `data/workspace-app/public-build`; manifest dan assets
   divalidasi kembali setelah disalin.
-- Nginx me-mount direktori host itu read-only pada lokasi `public/build` di
-  document root. Konfigurasi Nginx berada pada Compose infra di luar repository
-  Workspace dan harus menunjuk ke host path yang sama.
+- `infra/docker-compose.yml` me-mount `../data/workspace-app/public-build`
+  read-only ke `/var/www/workspace-app/public/build`, sesuai document root
+  Nginx. File public lain, termasuk `public/vendor`, disalin dari image aplikasi
+  melalui `infra/nginx/Dockerfile`.
 - Urutan deployment adalah build image baru, sync asset, recreate runtime
   Workspace, lalu recreate Nginx. Nginx tidak perlu dibuild ulang untuk perubahan
   asset setelah bind mount dipasang.
 - Bila validasi source atau staging gagal, output host lama tidak dihapus.
+- Perubahan asset Vite tidak memerlukan rebuild image Nginx; recreate Nginx
+  setelah sinkronisasi agar mount host melayani bundle yang baru.
 
 ## Prosedur deployment
 

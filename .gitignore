@@ -41,6 +41,7 @@ docs
 !/docs/logs/2026-11-30-integration-dashboard-ui.md
 !/docs/logs/2026-11-30-scheduler-five-minute-interval.md
 !/docs/logs/2026-12-01-workspace-docker-asset-sync.md
+!/docs/logs/2026-12-01-workspace-nginx-asset-mount.md
 !/docs/logs/2026-12-01-odoo-scheduler-log-timestamps.md
 !/docs/logs/2026-12-01-workspace-public-assets-404.md
 !/docs/logs/2026-11-30-workspace-ip-nginx-route.md
