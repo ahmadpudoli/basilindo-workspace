@@ -13,6 +13,7 @@ use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Events\JobQueued;
+use Illuminate\Queue\Events\Looping;
 use App\Modules\Core\Domain\Models\QueueJobLog;
 use App\Modules\Core\Notifications\Services\EmailNotificationDispatcher;
 use App\Modules\ProjectManagement\Domain\Models\Notification;
@@ -74,6 +75,23 @@ class AppServiceProvider extends ServiceProvider
             $view->with('workspaceBranding', app(\App\Modules\Core\Application\Services\WorkspaceBranding::class));
         });
         Paginator::useBootstrapFive();
+        Event::listen(Looping::class, function (Looping $event): void {
+            $groups = array_filter(array_map('trim', explode(',', (string) getenv('WORKSPACE_WORKER_GROUPS'))));
+            if ($groups === []) {
+                $arguments = implode(' ', $_SERVER['argv'] ?? []);
+                if (preg_match('/(?:^|\s)--queue(?:=|\s+)([^\s]+)/', $arguments, $matches)) {
+                    $queues = array_filter(array_map('trim', explode(',', $matches[1])));
+                    foreach ((array) config('workers.groups', []) as $group => $definition) {
+                        if (array_intersect($queues, $definition['queues'] ?? [])) {
+                            $groups[] = (string) $group;
+                        }
+                    }
+                }
+            }
+            foreach (array_unique($groups) as $group) {
+                \App\Modules\Core\Application\Services\SystemDiagnosticsService::recordWorkerHeartbeat($group);
+            }
+        });
         Notification::created(function (Notification $notification): void {
             app(EmailNotificationDispatcher::class)->dispatch($notification);
         });

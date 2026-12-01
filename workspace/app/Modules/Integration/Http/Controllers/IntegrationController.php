@@ -11,32 +11,50 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Core\Models\Company;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Illuminate\Http\JsonResponse;
 use Throwable;
 
 class IntegrationController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         Gate::authorize('view_integration');
         $allowedSorts = ['created_at', 'sync_type', 'status', 'processed_count', 'created_count', 'updated_count', 'failed_count'];
-        $sort = in_array($request->query('sort'), $allowedSorts, true) ? $request->query('sort') : 'created_at';
-        $direction = $request->query('direction') === 'asc' ? 'asc' : 'desc';
-        $perPage = (int) $request->query('per_page', 10);
-        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:120'],
+            'status' => ['nullable', Rule::in(['running', 'completed', 'failed'])],
+            'sync_type' => ['nullable', Rule::in(['initial', 'incremental'])],
+            'sort' => ['nullable', Rule::in($allowedSorts)],
+            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'per_page' => ['nullable', 'integer', Rule::in([10, 25, 50, 100])],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'partial' => ['nullable', Rule::in(['1'])],
+        ]);
+        $sort = $filters['sort'] ?? 'created_at';
+        $direction = $filters['direction'] ?? 'desc';
+        $perPage = (int) ($filters['per_page'] ?? 10);
         $runs = IntegrationSyncRun::query()
-            ->when($request->filled('q'), function ($query) use ($request): void {
-                $term = trim((string) $request->query('q'));
+            ->when(filled($term = trim((string) ($filters['q'] ?? ''))), function ($query) use ($term): void {
                 $query->where(function ($nested) use ($term): void {
                     $nested->where('message', 'ilike', "%{$term}%")->orWhere('source_system', 'ilike', "%{$term}%");
                 });
             })
-            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->query('status')))
-            ->when($request->filled('sync_type'), fn ($query) => $query->where('sync_type', $request->query('sync_type')))
+            ->when(filled($filters['status'] ?? null), fn ($query) => $query->where('status', $filters['status']))
+            ->when(filled($filters['sync_type'] ?? null), fn ($query) => $query->where('sync_type', $filters['sync_type']))
             ->orderBy($sort, $direction)
+            ->orderByDesc('id')
             ->paginate($perPage)
-            ->withQueryString();
-        return view('modules.integration.index', ['runs' => $runs, 'recordCounts' => collect(['res_company', 'res_partner', 'crm_lead', 'project_project'])->mapWithKeys(fn ($type) => [$type => DB::connection('core')->table('integration_reference_records')->where('entity_type', $type)->count()])]);
+            ->appends($request->except('partial'));
+        if ($request->boolean('partial')) {
+            return response()->json(['html' => view('modules.integration._history-table', ['runs' => $runs])->render()]);
+        }
+
+        $recordCounts = collect(['res_company', 'res_partner', 'crm_lead', 'project_project'])
+            ->mapWithKeys(fn ($type) => [$type => DB::connection('core')->table('integration_reference_records')->where('entity_type', $type)->count()]);
+
+        return view('modules.integration.redesign', compact('runs', 'recordCounts'));
     }
 
     public function companyMapping(): View

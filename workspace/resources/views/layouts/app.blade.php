@@ -102,6 +102,7 @@
             'label' => 'Pengaturan', 'icon' => 'settings', 'url' => route('workspace.settings'),
             'items' => [
                 ['label' => 'Ringkasan pengaturan', 'url' => route('workspace.settings')],
+                ...(auth()->user()?->can('view_system_health') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Kesehatan Sistem', 'url' => route('workspace.core.system-health'), 'permission' => 'view_system_health']] : []),
                 ...(auth()->user()?->can('manage_workspace_branding') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Identitas aplikasi', 'url' => route('workspace.settings.branding'), 'permission' => 'manage_workspace_branding']] : []),
                 ...(auth()->user()?->can('manage_workspace_modules') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Modul aktif', 'url' => route('workspace.settings.modules'), 'permission' => 'manage_workspace_modules']] : []),
                 ...(auth()->user()?->can('view_integration') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Integrasi Odoo', 'url' => route('workspace.core.integration'), 'permission' => 'view_integration', 'items' => [

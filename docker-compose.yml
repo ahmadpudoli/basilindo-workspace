@@ -37,16 +37,7 @@ services:
       - ./data/worker-notifications/storage:/var/www/workspace-app/storage
       - ./core:/var/www/core
     restart: always
-    command: [  "php", 
-                "artisan", 
-                "queue:work", 
-                "--queue=notifications", 
-                "--sleep=1", 
-                "--tries=1", 
-                "--timeout=300",
-                "--max-time=3600",
-                "--max-jobs=100"
-    ]
+    command: ["php", "artisan", "workspace:queue-work", "notifications"]
     stop_signal: SIGTERM
     stop_grace_period: 330s
     networks:
@@ -66,16 +57,7 @@ services:
       - ./data/worker-email-notifications/storage:/var/www/workspace-app/storage
       - ./core:/var/www/core
     restart: always
-    command: [  "php", 
-                "artisan", 
-                "queue:work", 
-                "--queue=email", 
-                "--sleep=1", 
-                "--tries=1", 
-                "--timeout=300",
-                "--max-time=3600",
-                "--max-jobs=100"
-    ]
+    command: ["php", "artisan", "workspace:queue-work", "email"]
     stop_signal: SIGTERM
     stop_grace_period: 330s
     networks:
@@ -96,16 +78,7 @@ services:
       - ./data/worker-documents/storage:/var/www/workspace-app/storage
       - ./core:/var/www/core
     restart: always
-    command: [  "php", 
-                "artisan", 
-                "queue:work", 
-                "--queue=email", 
-                "--sleep=1", 
-                "--tries=1", 
-                "--timeout=300",
-                "--max-time=3600",
-                "--max-jobs=100"
-    ]
+    command: ["php", "artisan", "workspace:queue-work", "documents"]
     stop_signal: SIGTERM
     stop_grace_period: 330s
     networks:
@@ -126,16 +99,7 @@ services:
       - ./data/worker-integration/storage:/var/www/workspace-app/storage
       - ./core:/var/www/core
     restart: always
-    command: [  "php", 
-                "artisan", 
-                "queue:work", 
-                "--queue=integration", 
-                "--sleep=1", 
-                "--tries=1", 
-                "--timeout=300",
-                "--max-time=3600",
-                "--max-jobs=100"
-    ]
+    command: ["php", "artisan", "workspace:queue-work", "integration"]
     stop_signal: SIGTERM
     stop_grace_period: 330s
     networks:

@@ -12,6 +12,7 @@ role/permission, serta scope perusahaan yang berlaku lintas modul Workspace.
 - Menu `Modul aktif` dan aksi penyimpanan memerlukan permission `access_settings` dan `manage_workspace_modules`.
 - Menu Integrasi Odoo, Queue & Job, Master penomoran, dan master kategori reimbursement menampilkan permission granular di grup Core & Pengaturan pada Role dan Pengguna.
 - Pengaturan Identitas aplikasi tersedia di Core dan menggunakan permission granular `manage_workspace_branding`.
+- Halaman Kesehatan Sistem tersedia pada Core & Pengaturan dengan permission `view_system_health` dan aksi pemeriksaan dengan `test_system_connections`; pemeriksaan Redis dan MinIO melakukan operasi tulis/baca/hapus sementara.
 - Setiap Parameter HRIS dapat ditandai aktif/nonaktif secara terpisah dari pengarsipan; parameter nonaktif tidak digunakan dalam resolusi bisnis dan filter daftar membedakan status aktif, nonaktif, dan diarsipkan.
 - Permission lama `manage_numbering_rules`, bila masih ada pada role, dikelompokkan pada subgrup Master penomoran di Core & Pengaturan.
 - Permission legacy tersebut harus dipetakan ke grup utama Core & Pengaturan pada form Role dan form Pengguna sebelum katalog subgrup diterapkan.
@@ -32,6 +33,7 @@ role/permission, serta scope perusahaan yang berlaku lintas modul Workspace.
 - User dengan `access_settings` dapat membuka pengaturan tanpa menjadi super admin.
 - User tanpa akses menerima 403 dan tidak melihat modul Pengaturan.
 - User tanpa `manage_workspace_modules` menerima 403 ketika membuka atau menyimpan perubahan di halaman Modul aktif.
+- Admin sistem dapat memeriksa database, Redis, MinIO, seluruh worker group yang memiliki job, dan scheduler; exception dan credential tidak ditampilkan.
 - User dapat memiliki role, direct permission tambahan, dan scope LTN serta Legospay.
 - Filter pengguna menampilkan Role dengan floating label dan tombol Reset/Terapkan sejajar vertikal dengan seluruh kontrol filter.
 - Perubahan scope tersimpan pada shared `company_user` dan dipakai policy modul.

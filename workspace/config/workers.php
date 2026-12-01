@@ -9,6 +9,9 @@ use App\Modules\Integration\Application\Jobs\RunOdooReferenceSync;
 /* Central inventory for queue workers. Add every queued job here. */
 return [
     'max_attempts' => (int) env('QUEUE_WORKER_MAX_ATTEMPTS', 3),
+    'max_time' => (int) env('QUEUE_WORKER_MAX_TIME', 3600),
+    'max_jobs' => (int) env('QUEUE_WORKER_MAX_JOBS', 100),
+    'sleep' => (int) env('QUEUE_WORKER_SLEEP', 1),
     'groups' => [
         'notifications' => [
             'queues' => ['notifications'],

@@ -21,3 +21,5 @@ credential, connection string, nama perusahaan, atau data dokumen.
 
 Readiness memeriksa koneksi S3 dengan `HeadBucket`, bukan upload object probe,
 agar health check tidak membuat object sampah atau mengubah data bisnis.
+Pemeriksaan aktif tulis/baca/hapus MinIO dan Redis hanya dijalankan secara
+eksplisit oleh administrator pada halaman Core → Pengaturan → Kesehatan Sistem.

@@ -5,6 +5,7 @@ use App\Modules\DocumentManagement\Http\Controllers\DocumentDownloadController;
 use App\Modules\DocumentManagement\Http\Controllers\DocumentPreviewController;
 use App\Modules\DocumentManagement\Http\Controllers\BundleDownloadController;
 use App\Modules\Core\Http\Controllers\HealthController;
+use App\Modules\Core\Http\Controllers\SystemHealthController;
 use App\Modules\Core\Http\Controllers\Auth\LoginController;
 use App\Modules\Core\Http\Controllers\WorkspaceController;
 use App\Modules\Core\Http\Controllers\AdministrationController;
@@ -59,6 +60,8 @@ Route::redirect('/admin', '/dashboard');
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [WorkspaceController::class, 'dashboard'])->name('dashboard');
     Route::get('/workspace/settings', [AdministrationController::class, 'settings'])->name('workspace.settings');
+    Route::get('/workspace/core/system-health', [SystemHealthController::class, 'index'])->name('workspace.core.system-health');
+    Route::post('/workspace/core/system-health', [SystemHealthController::class, 'run'])->middleware('throttle:6,1')->name('workspace.core.system-health.run');
     Route::get('/workspace/settings/branding', [WorkspaceBrandingController::class, 'edit'])->name('workspace.settings.branding');
     Route::put('/workspace/settings/branding', [WorkspaceBrandingController::class, 'update'])->name('workspace.settings.branding.update');
     Route::get('/workspace/account/settings/{section?}', [AccountSettingsController::class, 'index'])->where('section', 'summary|password|notifications')->name('workspace.account.settings');

@@ -611,6 +611,13 @@ document.addEventListener('DOMContentLoaded', () => {
             errors.push({ target, message });
         };
 
+        if (type === 'integration-list') {
+            if (value('q').length > 120) addError('q', 'Pencarian maksimal 120 karakter.');
+            if (value('sync_type') && !['initial', 'incremental'].includes(value('sync_type'))) addError('sync_type', 'Pilih jenis sinkronisasi yang tersedia.');
+            if (value('status') && !['running', 'completed', 'failed'].includes(value('status'))) addError('status', 'Pilih status yang tersedia.');
+            if (!['10', '25', '50', '100'].includes(value('per_page'))) addError('per_page', 'Pilih jumlah baris yang tersedia.');
+        }
+
         if (type === 'company') {
             if (!value('name')) addError('name', 'Nama perusahaan wajib diisi.');
             if (!value('code')) addError('code', 'Kode perusahaan wajib diisi.');
@@ -1443,8 +1450,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!link) return;
             event.preventDefault();
             if (reset) {
+                if (!tableRoot.dataset.tableKey || tableRoot.dataset.tableKey === 'integration') {
+                    loadTable(reset.href);
+                    return;
+                }
                 const resetUrl = new URL(window.location.href);
-                const tableKey = tableRoot.dataset.tableKey || 'eligible';
+                const tableKey = tableRoot.dataset.tableKey;
                 const fields = tableKey === 'recorded'
                     ? ['recorded_q', 'recorded_sort', 'recorded_direction', 'recorded_page']
                     : ['eligible_q', 'eligible_sort', 'eligible_direction', 'eligible_page'];

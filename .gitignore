@@ -26,12 +26,17 @@ docs
 /docs/requirements/*
 !/docs/requirements/infra-service-secrets.md
 !/docs/requirements/workspace-ip-nginx-route.md
+!/docs/requirements/system-health-page.md
+!/docs/requirements/integration-dashboard-ui.md
 !/docs/requirements/workspace-ip-nginx-route.md
 !/docs/logs/
 /docs/logs/*
 !/docs/logs/2026-11-30-infra-service-secrets.md
 !/docs/logs/2026-11-30-deployment-migration-note.md
 !/docs/logs/2026-11-30-workspace-ip-nginx-route.md
+!/docs/logs/2026-11-30-system-health-page.md
+!/docs/logs/2026-11-30-integration-dashboard-ui.md
+!/docs/logs/2026-11-30-scheduler-five-minute-interval.md
 !/docs/logs/2026-11-30-workspace-ip-nginx-route.md
 
 # kebutuhan deployment, tidak di push ke git
