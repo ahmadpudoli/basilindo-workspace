@@ -22,6 +22,9 @@ FROM php:8.5.13-fpm
 ARG APP_BUILD_ID
 ARG RENDER_GIT_COMMIT
 
+ENV APP_BUILD_ID=${APP_BUILD_ID}
+LABEL org.opencontainers.image.version=${APP_BUILD_ID}
+
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
     git unzip curl libpq-dev libzip-dev libpng-dev libjpeg-dev libfreetype6-dev libonig-dev libicu-dev \

@@ -1,6 +1,11 @@
 #!/bin/bash
 
 # Entrypoint script untuk Laravel di Render.com
+if [ -z "${APP_BUILD_ID:-}" ] && [ -f bootstrap/build-id ]; then
+    APP_BUILD_ID="$(cat bootstrap/build-id)"
+    export APP_BUILD_ID
+fi
+
 echo "========================================="
 echo "Starting Basilindo Workspace Application"
 echo "========================================="

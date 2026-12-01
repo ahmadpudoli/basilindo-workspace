@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 
+const rawBuildId = process.env.APP_BUILD_ID || 'local';
+const buildId = rawBuildId.replace(/[^A-Za-z0-9_-]/g, '-');
+
 export default defineConfig({
     server: {
         host: '127.0.0.1',
@@ -17,4 +20,13 @@ export default defineConfig({
             refresh: true,
         }),
     ],
+    build: {
+        rollupOptions: {
+            output: {
+                entryFileNames: `assets/[name]-${buildId}-[hash].js`,
+                chunkFileNames: `assets/[name]-${buildId}-[hash].js`,
+                assetFileNames: `assets/[name]-${buildId}-[hash][extname]`,
+            },
+        },
+    },
 });

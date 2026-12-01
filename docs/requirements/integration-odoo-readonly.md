@@ -20,7 +20,10 @@ Fitur ini dimiliki platform Core dan diakses melalui **Pengaturan → Integrasi 
 - riwayat proses dan error tanpa menyimpan credential atau isi sensitif;
 - scheduler dapat diaktifkan melalui `ODOO_SYNC_ENABLED`;
 - command scheduler sinkronisasi Odoo berjalan setiap lima menit; heartbeat kesehatan scheduler tetap berjalan setiap menit;
-- output command pemicu scheduler ditambahkan ke `storage/logs/integration-sync-odoo-scheduler.log` agar pesan dispatch dan kegagalan command dapat diperiksa;
+- output command pemicu scheduler ditambahkan ke file harian
+  `storage/logs/integration-sync-odoo-scheduler-YYYY-MM-DD.log`; setiap baris
+  stdout command diawali timestamp `[YYYY-MM-DD HH:MM:SS]` agar pesan dispatch
+  dan kegagalan command mudah direkonsiliasi;
 - transaksi HRIS tetap menjadi source of truth Workspace.
 
 ## Kebijakan data integrasi

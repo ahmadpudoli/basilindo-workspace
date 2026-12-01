@@ -30,6 +30,9 @@ services:
     build:
       context: .
       dockerfile: workspace/Dockerfile
+      args:
+        APP_BUILD_ID: ${APP_BUILD_ID:-}
+        RENDER_GIT_COMMIT: ${RENDER_GIT_COMMIT:-}
     env_file: ./workspace/.env
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -50,6 +53,9 @@ services:
     build:
       context: .
       dockerfile: workspace/Dockerfile
+      args:
+        APP_BUILD_ID: ${APP_BUILD_ID:-}
+        RENDER_GIT_COMMIT: ${RENDER_GIT_COMMIT:-}
     env_file: ./workspace/.env
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -71,6 +77,9 @@ services:
     build:
       context: .
       dockerfile: workspace/Dockerfile
+      args:
+        APP_BUILD_ID: ${APP_BUILD_ID:-}
+        RENDER_GIT_COMMIT: ${RENDER_GIT_COMMIT:-}
     env_file: ./workspace/.env
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -92,6 +101,9 @@ services:
     build:
       context: .
       dockerfile: workspace/Dockerfile
+      args:
+        APP_BUILD_ID: ${APP_BUILD_ID:-}
+        RENDER_GIT_COMMIT: ${RENDER_GIT_COMMIT:-}
     env_file: ./workspace/.env
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -113,6 +125,9 @@ services:
     build:
       context: .
       dockerfile: workspace/Dockerfile
+      args:
+        APP_BUILD_ID: ${APP_BUILD_ID:-}
+        RENDER_GIT_COMMIT: ${RENDER_GIT_COMMIT:-}
     env_file: ./workspace/.env
     extra_hosts:
       - "host.docker.internal:host-gateway"

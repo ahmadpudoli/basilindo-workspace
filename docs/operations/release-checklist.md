@@ -12,11 +12,17 @@
 
 ## Rollout
 
-1. Deploy image/code immutable.
-2. Jalankan migration yang kompatibel secara backward.
-3. Restart queue worker dengan `queue:restart`.
-4. Jalankan scheduler dan job queue yang diperlukan.
-5. Smoke test `/up`, login, daftar user, CRM, project, upload, dan download.
+1. Tetapkan `APP_BUILD_ID` baru dan build image aplikasi, seluruh worker, serta
+   scheduler.
+2. Jalankan `docker compose -f docker-compose-tools.yml run --rm workspace-assets-sync`;
+   pastikan manifest dan direktori `assets` tersedia pada host.
+3. Recreate `workspace-app`, lalu jalankan migration yang kompatibel secara
+   backward di container baru.
+4. Recreate worker/scheduler setelah migration selesai; recreate Nginx agar
+   membaca asset hasil sync. Nginx harus bind mount direktori host secara
+   read-only.
+5. Smoke test `/up`, asset CSS/JS, login, daftar user, CRM, project, upload, dan
+   download.
 
 ## Rollback
 

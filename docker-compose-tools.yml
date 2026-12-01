@@ -1,0 +1,45 @@
+services:
+  workspace-assets-sync:
+    image: basilindo-workspace-app:latest
+    container_name: basilindo-workspace-assets-sync
+    user: "0:0"
+    entrypoint:
+      - /bin/sh
+      - -c
+    command:
+      - |
+        set -eu
+
+        source=/var/www/workspace-app/public/build
+        staging=/tmp/workspace-public-build
+        export_dir=/export/build
+
+        echo "Memeriksa hasil build Vite Workspace..."
+        test -f "$$source/manifest.json"
+        test -d "$$source/assets"
+        test -n "$$(find "$$source/assets" -type f -print -quit)"
+
+        echo "Menyiapkan salinan sementara..."
+        rm -rf "$$staging"
+        mkdir -p "$$staging" "$$export_dir"
+        tar -cf - -C "$$source" . | tar -xf - -C "$$staging"
+
+        echo "Memverifikasi salinan sementara..."
+        test -f "$$staging/manifest.json"
+        test -d "$$staging/assets"
+        test -n "$$(find "$$staging/assets" -type f -print -quit)"
+
+        echo "Mengganti asset host dengan hasil build image..."
+        find "$$export_dir" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+        tar -cf - -C "$$staging" . | tar -xf - -C "$$export_dir"
+
+        echo "Memverifikasi hasil sinkronisasi..."
+        test -f "$$export_dir/manifest.json"
+        test -d "$$export_dir/assets"
+        test -n "$$(find "$$export_dir/assets" -type f -print -quit)"
+        chmod -R a+rX "$$export_dir"
+
+        echo "Sinkronisasi asset Workspace berhasil."
+        ls -lah "$$export_dir"
+    volumes:
+      - ./data/workspace-app/public-build:/export/build

@@ -1,5 +1,6 @@
 # Feature Checklist
-- [x] Log Laravel pada aplikasi, queue worker, dan scheduler memakai file harian dengan retensi default 30 hari; output rekonsiliasi Odoo scheduler juga dipisah per tanggal. (Requirement: `requirements/daily-container-logs.md`; retensi output Odoo di host dan verifikasi runtime masih perlu disiapkan)
+- [-] `APP_BUILD_ID` di `workspace/.env` diteruskan ke semua image Workspace dan dicatat pada label/environment; service tools memvalidasi dan menyalin asset ke host. Bind mount Compose infra dan verifikasi runtime Nginx masih perlu diterapkan di host. (Requirement: `requirements/workspace-docker-asset-sync.md`)
+- [x] Log Laravel pada aplikasi, queue worker, dan scheduler memakai file harian dengan retensi default 30 hari; output rekonsiliasi Odoo scheduler juga dipisah per tanggal dan dibersihkan sesuai retensi. (Requirement: `requirements/daily-container-logs.md`; verifikasi runtime masih perlu dilakukan)
 - [x] Halaman Integrasi Odoo memakai header dan KPI compact, filter floating label, tabel/pagination global, sorting/filter AJAX dengan validasi server, serta mempertahankan permission dan aksi sync. (Requirement: `requirements/integration-dashboard-ui.md`; verifikasi browser pending)
 - [ ] Core menyediakan halaman Kesehatan Sistem dengan permission terpisah; uji MinIO melakukan upload/baca/hapus objek sementara, Redis/database diuji langsung, serta heartbeat worker/scheduler ditampilkan tanpa credential atau detail exception. (Requirement: `requirements/system-health-page.md`; implementasi selesai, verifikasi runtime pending)
 - [x] Akses HTTP ke `103.126.9.124` diarahkan ke Basilindo Workspace via PHP-FPM; konfigurasi virtual host Odoo tidak berubah dan aset publik berasal dari image Workspace.
@@ -301,7 +302,7 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 
 - [x] CRM minimum memiliki configurable pipeline stage, closing status, board drag-and-drop, dan konteks client/Sales/project untuk HRIS
 - [x] Integration MVP memiliki koneksi Odoo PostgreSQL read-only, external reference, projection, queue sync, scheduler, riwayat sinkronisasi, dan normalisasi upsert CRM/project berbasis company mapping
-- [x] Output command scheduler `integration:sync-odoo` ditambahkan ke file harian ber-retensi; hasil pemrosesan tetap ditelusuri melalui log/status queue job. (Requirement: `requirements/daily-container-logs.md`)
+- [x] Output command scheduler `integration:sync-odoo` memakai file harian ber-retensi dan setiap baris output command diawali timestamp; hasil pemrosesan tetap ditelusuri melalui log/status queue job. (Requirement: `requirements/integration-odoo-readonly.md`)
 - [x] Scheduler sinkronisasi Odoo hanya dispatch job dan queue worker menjalankan service sync dengan proteksi unique lock
 - [x] Jadwal dispatch sinkronisasi Odoo berjalan setiap lima menit; heartbeat scheduler kesehatan tetap setiap menit. (Requirement: `requirements/integration-odoo-readonly.md`)
 - [x] Job asynchronous memiliki queue name eksplisit per domain dan group worker development terdaftar eksplisit di `composer queue-all`
