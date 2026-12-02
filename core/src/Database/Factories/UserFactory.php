@@ -2,8 +2,8 @@
 
 namespace Core\Database\Factories;
 
+use App\Modules\Core\Application\Services\PasswordInput;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /** @extends Factory<\Core\Models\User> */
@@ -15,11 +15,13 @@ class UserFactory extends Factory
 
     public function definition(): array
     {
+        $email = fake()->unique()->safeEmail();
+
         return [
             'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
+            'email' => $email,
             'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+            'password' => PasswordInput::combine($email, static::$password ??= 'password'),
             'remember_token' => Str::random(10),
         ];
     }

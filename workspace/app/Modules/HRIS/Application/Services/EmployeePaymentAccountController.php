@@ -50,7 +50,7 @@ class EmployeePaymentAccountController extends Controller
             'account_number' => ['required', 'string', 'max:80', 'regex:/^[0-9 .-]+$/'],
         ];
         if ($isReplacement) {
-            $rules['password'] = ['required', 'string', 'current_password:web'];
+            $rules['password'] = ['required', 'string', 'current_workspace_password'];
         }
         $data = $request->validate([
             ...$rules,
@@ -94,7 +94,7 @@ class EmployeePaymentAccountController extends Controller
         abort_unless((string) $paymentAccount->employee_id === (string) $employee->getKey(), 404);
 
         $request->validate([
-            'password' => ['required', 'string', 'current_password:web'],
+            'password' => ['required', 'string', 'current_workspace_password'],
         ], [
             'password.required' => 'Masukkan password akun Anda.',
             'password.current_password' => 'Password akun tidak sesuai.',
@@ -115,7 +115,7 @@ class EmployeePaymentAccountController extends Controller
         Gate::authorize('viewPayrollAccount', $employee);
         Gate::authorize('updateReimbursementAccount', $employee);
         $request->validate([
-            'password' => ['required', 'string', 'current_password:web'],
+            'password' => ['required', 'string', 'current_workspace_password'],
         ], [
             'password.required' => 'Masukkan password akun Anda.',
             'password.current_password' => 'Password akun tidak sesuai.',

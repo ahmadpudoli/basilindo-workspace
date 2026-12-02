@@ -8,6 +8,7 @@ use App\Modules\HRIS\Domain\Models\OvertimeRequest;
 use App\Modules\HRIS\Domain\Models\OvertimeRequestEntry;
 use App\Modules\HRIS\Domain\Models\HrisWorkflowApprover;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -64,18 +65,18 @@ class OvertimeController extends Controller
         return $this->form($request, new OvertimeRequest, $requestNumber, $employee);
     }
 
-    public function store(OvertimeRequestForm $request, OvertimeService $service): RedirectResponse
+    public function store(OvertimeRequestForm $request, OvertimeService $service): RedirectResponse|JsonResponse
     {
         Gate::authorize('create', OvertimeRequest::class);
         $employee = Employee::query()->visibleTo($request->user())->where('user_id', $request->user()->getKey())->where('status', 'active')->firstOrFail();
         $data = $request->validated();
         if ($request->input('action') === 'draft') {
             $service->saveDraft($employee, $data, (int) $request->user()->getKey());
-            return redirect()->route('workspace.hris.overtime')->with('status', 'Draft pengajuan lembur berhasil disimpan.');
+            return $this->mutationResponse($request, route('workspace.hris.overtime'), 'Draft pengajuan lembur berhasil disimpan.');
         }
         $data['request_number'] = $request->session()->pull('hris.request_number.overtime', null);
         $service->submit($employee, $data, (int) $request->user()->getKey());
-        return redirect()->route('workspace.hris.overtime')->with('status', 'Pengajuan lembur berhasil dikirim ke Atasan.');
+        return $this->mutationResponse($request, route('workspace.hris.overtime'), 'Pengajuan lembur berhasil dikirim ke Atasan.');
     }
 
     public function show(Request $request, OvertimeRequest $overtimeRequest): View
@@ -136,7 +137,7 @@ class OvertimeController extends Controller
         return $this->form($request, $overtimeRequest, $overtimeRequest->request_number ?: 'Nomor dibuat saat dikirim');
     }
 
-    public function resubmit(OvertimeRequestForm $request, OvertimeRequest $overtimeRequest, OvertimeService $service): RedirectResponse
+    public function resubmit(OvertimeRequestForm $request, OvertimeRequest $overtimeRequest, OvertimeService $service): RedirectResponse|JsonResponse
     {
         Gate::authorize('update', $overtimeRequest);
         $employee = $overtimeRequest->employee()->where('status', 'active')->firstOrFail();
@@ -152,10 +153,10 @@ class OvertimeController extends Controller
             $service->resubmit($overtimeRequest, $employee, $data, (int) $request->user()->getKey());
         }
         if ($wasDraft) {
-            return redirect()->route('workspace.hris.overtime')->with('status', $action === 'draft' ? 'Draft pengajuan lembur berhasil diperbarui.' : 'Pengajuan lembur berhasil dikirim ke Atasan.');
+            return $this->mutationResponse($request, route('workspace.hris.overtime'), $action === 'draft' ? 'Draft pengajuan lembur berhasil diperbarui.' : 'Pengajuan lembur berhasil dikirim ke Atasan.');
         }
-        if ($action === 'draft') return redirect()->route('workspace.hris.overtime.show', $overtimeRequest)->with('status', 'Perubahan revisi lembur berhasil disimpan sebagai draft.');
-        return redirect()->route('workspace.hris.overtime.show', $overtimeRequest)->with('status', 'Revisi lembur berhasil dikirim ulang.');
+        if ($action === 'draft') return $this->mutationResponse($request, route('workspace.hris.overtime.show', $overtimeRequest), 'Perubahan revisi lembur berhasil disimpan sebagai draft.');
+        return $this->mutationResponse($request, route('workspace.hris.overtime.show', $overtimeRequest), 'Revisi lembur berhasil dikirim ulang.');
     }
 
     public function destroy(Request $request, OvertimeRequest $overtimeRequest): RedirectResponse
@@ -173,6 +174,15 @@ class OvertimeController extends Controller
         $opportunities = app(OvertimeWorkReferenceService::class)->availableOpportunities($employee, $request->user(), ignoreCompanyScope: true)->with(['account', 'contact'])->orderBy('name')->get();
         $hrApprovers = HrisWorkflowApprover::query()->with('user')->forWorkflow((int) $employee->company_id, 'leave_sick', 'hr')->get();
         return view('modules.hris-overtime-form', compact('employee', 'requestNumber', 'overtimeRequest', 'projects', 'opportunities', 'hrApprovers'));
+    }
+
+    private function mutationResponse(Request $request, string $redirectUrl, string $message): RedirectResponse|JsonResponse
+    {
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message, 'redirect_url' => $redirectUrl]);
+        }
+
+        return redirect()->to($redirectUrl)->with('status', $message);
     }
 
     private function attachPayrollRecordingStatus(\Illuminate\Support\Collection $requests): void

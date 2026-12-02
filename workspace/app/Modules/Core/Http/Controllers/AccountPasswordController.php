@@ -8,6 +8,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules\Password;
+use App\Modules\Core\Application\Services\PasswordInput;
+use Illuminate\Support\Facades\Hash;
 
 class AccountPasswordController extends Controller
 {
@@ -19,7 +21,7 @@ class AccountPasswordController extends Controller
     public function update(Request $request, AuditLogger $audit): RedirectResponse
     {
         $validated = $request->validate([
-            'current_password' => ['required', 'string', 'current_password:web'],
+            'current_password' => ['required', 'string'],
             'new_password' => ['required', 'string', Password::min(8), 'confirmed', 'different:current_password'],
         ], [
             'current_password.current_password' => 'Password saat ini tidak sesuai.',
@@ -31,7 +33,10 @@ class AccountPasswordController extends Controller
         ]);
 
         $user = $request->user();
-        $user->forceFill(['password' => $validated['new_password']])->save();
+        if (! Hash::check(PasswordInput::combine($user->email, $validated['current_password']), $user->getAuthPassword())) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['current_password' => 'Password saat ini tidak sesuai.']);
+        }
+        $user->forceFill(['password' => PasswordInput::combine($user->email, $validated['new_password'])])->save();
 
         $revokedOtherSessions = false;
         if (config('session.driver') === 'database') {

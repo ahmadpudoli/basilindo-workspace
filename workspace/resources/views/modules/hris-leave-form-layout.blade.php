@@ -9,9 +9,10 @@
 @endif
 <div class="mb-4"><div class="text-uppercase text-secondary small fw-semibold mb-2">Kehadiran</div><h1 class="h3 mb-1">{{ $isRevision ? 'Revisi pengajuan cuti atau sakit' : ($isDraft ? 'Edit draft cuti atau sakit' : 'Ajukan cuti atau sakit') }}</h1><p class="text-secondary mb-0">{{ $isRevision ? 'Perbaiki data sesuai catatan revisi, lalu kirim ulang untuk diproses.' : 'Lengkapi data pengajuan. Tanggal yang beririsan dengan pengajuan aktif akan ditolak.' }}</p></div>
 @if($isRevision)<div class="alert alert-warning workspace-alert mb-3"><strong>Alasan revisi:</strong> {{ $leaveRequest->revision_reason ?: 'Periksa kembali data pengajuan.' }}<br><small>Diminta oleh {{ $leaveRequest->revision_requested_role === 'hr' ? 'HR' : 'atasan' }}</small></div>@endif
-<form method="POST" action="{{ ($isDraft || $isRevision) ? route('workspace.hris.leave-requests.resubmit', $leaveRequest) : route('workspace.hris.leave-requests.store') }}" enctype="multipart/form-data" class="card card-body workspace-leave-form workspace-leave-form-columns" data-leave-form data-client-validation="leave-request" data-confirm="Kirim pengajuan cuti/sakit untuk diproses atasan? Setelah dikirim, draft tidak dapat dihapus lagi." data-confirm-value="submit" data-confirm-action="Kirim pengajuan" data-has-supporting-document="{{ isset($hasSupportingDocument) && $hasSupportingDocument ? '1' : '0' }}" data-remaining-leave="{{ max(0, $quota - $usedLeave) }}" data-holidays='@json($blockedHolidays->map(fn ($holiday) => ['date' => $holiday->holiday_date->toDateString(), 'name' => $holiday->name, 'type' => $holiday->type])->values())' novalidate>
+<form method="POST" action="{{ ($isDraft || $isRevision) ? route('workspace.hris.leave-requests.resubmit', $leaveRequest) : route('workspace.hris.leave-requests.store') }}" enctype="multipart/form-data" class="card card-body workspace-leave-form workspace-leave-form-columns" data-leave-form data-client-validation="leave-request" data-workspace-ajax-mutation data-ajax-loading="Menyimpan pengajuan..." data-confirm="Kirim pengajuan cuti/sakit untuk diproses atasan? Setelah dikirim, draft tidak dapat dihapus lagi." data-confirm-value="submit" data-confirm-action="Kirim pengajuan" data-has-supporting-document="{{ isset($hasSupportingDocument) && $hasSupportingDocument ? '1' : '0' }}" data-remaining-leave="{{ max(0, $quota - $usedLeave) }}" data-holidays='@json($blockedHolidays->map(fn ($holiday) => ['date' => $holiday->holiday_date->toDateString(), 'name' => $holiday->name, 'type' => $holiday->type])->values())' novalidate>
 @csrf
 @if($isDraft || $isRevision) @method('PUT') @endif
+<div class="alert alert-danger d-none mb-0" data-workspace-mutation-error role="alert"></div>
 <div class="workspace-leave-column">
 <section class="workspace-form-section mb-4"><h2 class="h6 mb-3">Informasi pengajuan</h2><div class="workspace-floating-field"><input id="leave-request-number" class="form-control" value="{{ $requestNumber }}" readonly><label for="leave-request-number" class="form-label">Nomor pengajuan</label></div><div class="form-text mt-2">Nomor menggunakan master penomoran perusahaan dan dikunci saat pengajuan dikirim.</div></section>
 <section class="workspace-date-panel">
@@ -32,10 +33,10 @@
 <section class="workspace-leave-section workspace-leave-manager-section"><div class="workspace-leave-section-heading"><h2>Informasi atasan</h2></div><div class="workspace-approval-panel">@if($employee->manager)<strong>{{ $employee->manager->full_name }}</strong><span>{{ $employee->manager->job_title ?? 'Atasan langsung' }} · {{ $employee->manager->employee_number }}</span>@else<span class="text-danger">Atasan langsung belum dikonfigurasi.</span>@endif</div></section>
 <section class="workspace-leave-section workspace-leave-hr-section"><div class="workspace-leave-section-heading"><h2>Informasi HR</h2></div><div class="workspace-approval-panel {{ $hasHrApprover ? '' : 'is-missing' }}">@forelse($hrApprovers as $approver)<div class="workspace-approval-person"><span class="workspace-approval-avatar">{{ strtoupper(substr($approver->user?->name ?? '?', 0, 1)) }}</span><span><strong>{{ $approver->user?->name }}</strong><small>{{ $approver->user?->email }}</small></span></div>@empty<span class="text-danger">Approver HR belum dikonfigurasi untuk perusahaan ini.</span>@endforelse</div></section>
 </div>
-<div class="workspace-leave-actions d-flex justify-content-end gap-2"><a href="{{ route('workspace.hris.leave-requests') }}" class="btn btn-light btn-sm">Batal</a><button class="btn btn-outline-secondary btn-sm" type="submit" name="action" value="draft">Simpan draft</button><button class="btn btn-primary btn-sm" type="submit" name="action" value="submit" @disabled(!$hasHrApprover)>Kirim pengajuan</button></div>
+<div class="workspace-form-actions"><a href="{{ route('workspace.hris.leave-requests') }}" class="btn workspace-form-action workspace-form-action-cancel">Batal</a><button class="btn btn-outline-secondary workspace-form-action" type="submit" name="action" value="draft">Simpan draft</button><button class="btn btn-primary workspace-form-action" type="submit" name="action" value="submit" @disabled(!$hasHrApprover)>Kirim pengajuan</button></div>
 </form>
 @if(($isDraft || $isRevision) && ($hasSupportingDocument ?? false) && ($canPreviewSupportingDocument ?? false))
-<div class="modal fade" id="leave-draft-supporting-document-modal" tabindex="-1" aria-labelledby="leave-draft-supporting-document-title" aria-hidden="true"><div class="modal-dialog modal-xl modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title h5" id="leave-draft-supporting-document-title">Preview dokumen pendukung</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body p-0" style="min-height:70vh">@if($supportingMimeType === 'application/pdf')<iframe src="{{ route('workspace.hris.leave-requests.supporting-document', [$leaveRequest, 'preview' => 1]) }}" title="Dokumen pendukung" style="width:100%;height:70vh;border:0"></iframe>@else
+<div class="modal fade" id="leave-draft-supporting-document-modal" tabindex="-1" aria-labelledby="leave-draft-supporting-document-title" aria-hidden="true"><div class="modal-dialog modal-xl modal-dialog-centered"><div class="modal-content">@include('modules.partials.workspace-modal-header', ['title' => 'Preview dokumen', 'titleId' => 'leave-draft-supporting-document-title', 'kicker' => 'Dokumen pendukung', 'icon' => 'document'])<div class="modal-body p-0" style="min-height:70vh">@if($supportingMimeType === 'application/pdf')<iframe src="{{ route('workspace.hris.leave-requests.supporting-document', [$leaveRequest, 'preview' => 1]) }}" title="Dokumen pendukung" style="width:100%;height:70vh;border:0"></iframe>@else
 @include('modules.partials.image-zoom-viewer', ['src' => route('workspace.hris.leave-requests.supporting-document', [$leaveRequest, 'preview' => 1]), 'title' => 'Dokumen pendukung'])
 @endif</div></div></div></div>
 @endif
@@ -93,6 +94,178 @@ document.addEventListener('DOMContentLoaded', () => {
         element.textContent = message || '';
         element.hidden = !message;
         element.classList.toggle('d-block', Boolean(message));
+    };
+    const selectedDocumentPreview = document.createElement('div');
+    selectedDocumentPreview.className = 'workspace-attachment-selection-preview';
+    selectedDocumentPreview.hidden = true;
+    selectedDocumentPreview.setAttribute('aria-live', 'polite');
+    documentInput.insertAdjacentElement('afterend', selectedDocumentPreview);
+    documentInput.classList.add('claim-native-file-input');
+    documentInput.tabIndex = -1;
+    documentInput.setAttribute('aria-label', 'Pilih dokumen dari perangkat');
+    const attachmentPicker = document.createElement('div');
+    attachmentPicker.className = 'd-flex flex-wrap gap-2 mt-2';
+    const makePickerButton = (label, attribute, icon) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-sm claim-item-file-button';
+        button.setAttribute(attribute, '');
+        button.innerHTML = icon;
+        button.append(document.createTextNode(label));
+        return button;
+    };
+    const chooseFileButton = makePickerButton('Pilih file', 'data-choose-leave-file', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5"/></svg>');
+    const takePhotoButton = makePickerButton('Ambil foto', 'data-capture-leave-photo', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>');
+    attachmentPicker.append(chooseFileButton, takePhotoButton);
+    documentInput.insertAdjacentElement('afterend', attachmentPicker);
+    const cameraModal = document.createElement('div');
+    cameraModal.className = 'modal fade';
+    cameraModal.tabIndex = -1;
+    cameraModal.setAttribute('aria-labelledby', 'leave-camera-title');
+    cameraModal.setAttribute('aria-hidden', 'true');
+    cameraModal.innerHTML = '<div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-6" id="leave-camera-title">Ambil foto dokumen</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body"><video class="claim-camera-video w-100 rounded-3" autoplay playsinline></video><div class="alert alert-warning mt-3 mb-0" hidden></div></div><div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button><button type="button" class="btn btn-primary btn-sm" disabled>Ambil foto</button></div></div></div>';
+    document.body.append(cameraModal);
+    const cameraVideo = cameraModal.querySelector('video');
+    const cameraError = cameraModal.querySelector('.alert');
+    const captureButton = cameraModal.querySelector('.modal-footer .btn-primary');
+    let cameraStream = null;
+    const stopCamera = () => {
+        cameraStream?.getTracks().forEach((track) => track.stop());
+        cameraStream = null;
+        cameraVideo.srcObject = null;
+        captureButton.disabled = true;
+    };
+    cameraModal.addEventListener('hidden.bs.modal', stopCamera);
+    chooseFileButton.addEventListener('click', () => {
+        try {
+            if (typeof documentInput.showPicker === 'function') documentInput.showPicker();
+            else documentInput.click();
+        } catch {
+            documentInput.click();
+        }
+    });
+    takePhotoButton.addEventListener('click', async () => {
+        cameraError.hidden = true;
+        bootstrap.Modal.getOrCreateInstance(cameraModal).show();
+        try {
+            if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+                throw new Error('Perangkat atau browser tidak menyediakan akses kamera. Gunakan tombol Pilih file.');
+            }
+            cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+            cameraVideo.srcObject = cameraStream;
+            await cameraVideo.play();
+            captureButton.disabled = false;
+        } catch (error) {
+            cameraError.hidden = false;
+            cameraError.textContent = error.name === 'NotAllowedError'
+                ? 'Izin kamera ditolak. Izinkan akses kamera pada browser, atau gunakan Pilih file.'
+                : (error.message || 'Kamera tidak dapat diakses. Gunakan Pilih file.');
+        }
+    });
+    captureButton.addEventListener('click', () => {
+        if (!cameraVideo.videoWidth || !cameraStream) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = cameraVideo.videoWidth;
+        canvas.height = cameraVideo.videoHeight;
+        canvas.getContext('2d')?.drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => {
+            if (!blob) {
+                cameraError.hidden = false;
+                cameraError.textContent = 'Foto tidak dapat diproses. Silakan coba lagi.';
+                return;
+            }
+            const transfer = new DataTransfer();
+            transfer.items.add(new File([blob], `dokumen-pendukung-${Date.now()}.jpg`, { type: 'image/jpeg' }));
+            documentInput.files = transfer.files;
+            documentInput.dispatchEvent(new Event('change', { bubbles: true }));
+            bootstrap.Modal.getOrCreateInstance(cameraModal).hide();
+        }, 'image/jpeg', .88);
+    });
+    let selectedDocumentPreviewUrl = null;
+    let compressionNotice = '';
+    const compressionProcessedFiles = new WeakSet();
+    const isImageFile = (file) => file.type.startsWith('image/') || /\.(jpe?g|png)$/i.test(file.name);
+    const compressImageWithoutResizing = async (file) => {
+        if (!isImageFile(file)) return file;
+        try {
+            const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+            const canvas = document.createElement('canvas');
+            canvas.width = bitmap.width;
+            canvas.height = bitmap.height;
+            const context = canvas.getContext('2d');
+            if (!context) {
+                bitmap.close();
+                return file;
+            }
+            context.drawImage(bitmap, 0, 0);
+            bitmap.close();
+            const outputType = file.type === 'image/png' || /\.png$/i.test(file.name) ? 'image/png' : 'image/jpeg';
+            const compressedBlob = await new Promise((resolve) => canvas.toBlob(resolve, outputType, outputType === 'image/jpeg' ? .92 : undefined));
+            if (!compressedBlob || compressedBlob.size >= file.size) return file;
+            return new File([compressedBlob], file.name, { type: outputType, lastModified: file.lastModified });
+        } catch {
+            return file;
+        }
+    };
+    const renderSelectedDocument = () => {
+        if (selectedDocumentPreviewUrl) URL.revokeObjectURL(selectedDocumentPreviewUrl);
+        selectedDocumentPreviewUrl = null;
+        selectedDocumentPreview.replaceChildren();
+        const file = documentInput.files?.[0];
+        selectedDocumentPreview.hidden = !file;
+        if (!file) return;
+
+        if (isImageFile(file)) {
+            selectedDocumentPreviewUrl = URL.createObjectURL(file);
+            const thumbnail = document.createElement('img');
+            thumbnail.className = 'workspace-attachment-selection-thumbnail';
+            thumbnail.src = selectedDocumentPreviewUrl;
+            thumbnail.alt = `Pratinjau ${file.name}`;
+            selectedDocumentPreview.append(thumbnail);
+        } else if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+            const fileIcon = document.createElement('span');
+            fileIcon.className = 'workspace-document-file-icon';
+            fileIcon.textContent = 'PDF';
+            selectedDocumentPreview.append(fileIcon);
+            window.workspaceRenderPdfThumbnail(file).then((thumbnailUrl) => {
+                if (documentInput.files?.[0] !== file) return;
+                const thumbnail = document.createElement('img');
+                thumbnail.className = 'workspace-attachment-selection-thumbnail';
+                thumbnail.src = thumbnailUrl;
+                thumbnail.alt = `Pratinjau ${file.name}`;
+                fileIcon.replaceWith(thumbnail);
+            }).catch(() => {});
+        } else {
+            const fileIcon = document.createElement('span');
+            fileIcon.className = 'workspace-document-file-icon';
+            fileIcon.textContent = 'PDF';
+            selectedDocumentPreview.append(fileIcon);
+        }
+
+        const metadata = document.createElement('div');
+        metadata.className = 'workspace-attachment-selection-metadata';
+        const filename = document.createElement('strong');
+        filename.textContent = file.name;
+        const size = document.createElement('span');
+        size.textContent = `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+        metadata.append(filename, size);
+        if (compressionNotice) {
+            const compressionStatus = document.createElement('span');
+            compressionStatus.textContent = compressionNotice;
+            metadata.append(compressionStatus);
+        }
+
+        const removeButton = document.createElement('button');
+        removeButton.className = 'btn btn-sm btn-outline-danger workspace-attachment-selection-remove';
+        removeButton.type = 'button';
+        removeButton.textContent = 'Hapus file';
+        removeButton.setAttribute('aria-label', `Hapus lampiran ${file.name}`);
+        removeButton.addEventListener('click', () => {
+            documentInput.value = '';
+            renderSelectedDocument();
+            validate();
+        });
+        selectedDocumentPreview.append(metadata, removeButton);
     };
     const selectedType = () => form.querySelector('[data-leave-type]:checked')?.value;
     const dateInputs = () => [...list.querySelectorAll('input[type="date"]')];
@@ -156,6 +329,46 @@ document.addEventListener('DOMContentLoaded', () => {
         return firstInvalid;
     };
 
+    documentInput.addEventListener('change', async () => {
+        const file = documentInput.files?.[0];
+        if (!file) {
+            compressionNotice = '';
+            renderSelectedDocument();
+            validate();
+            return;
+        }
+        if (!isImageFile(file) || compressionProcessedFiles.has(file)) {
+            renderSelectedDocument();
+            validate();
+            return;
+        }
+
+        const isPng = file.type === 'image/png' || /\.png$/i.test(file.name);
+        compressionNotice = isPng
+            ? 'Mengompres PNG secara lossless; resolusi asli dipertahankan.'
+            : 'Mengompres JPEG pada kualitas tinggi 92%; resolusi asli dipertahankan.';
+        renderSelectedDocument();
+        const optimizedFile = await compressImageWithoutResizing(file);
+        if (documentInput.files?.[0] !== file) return;
+        compressionProcessedFiles.add(file);
+        if (optimizedFile !== file) {
+            const transfer = new DataTransfer();
+            transfer.items.add(optimizedFile);
+            documentInput.files = transfer.files;
+            compressionProcessedFiles.add(optimizedFile);
+            const reduction = Math.round((1 - optimizedFile.size / file.size) * 100);
+            compressionNotice = isPng
+                ? `Ukuran dikurangi ${reduction}% dengan kompresi PNG lossless; resolusi asli dipertahankan.`
+                : `Ukuran dikurangi ${reduction}% pada kualitas JPEG 92%; resolusi asli dipertahankan.`;
+            documentInput.dispatchEvent(new Event('change', { bubbles: true }));
+            return;
+        }
+
+        compressionNotice = 'Kompresi dicoba; file asli dipertahankan karena hasil tidak lebih kecil.';
+        renderSelectedDocument();
+        validate();
+    });
+
     addButton.addEventListener('click', () => {
         if (addButton.disabled) return;
         const row = list.querySelector('[data-date-row]').cloneNode(true);
@@ -187,8 +400,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const firstInvalid = validate();
         if (firstInvalid) {
             event.preventDefault();
-            firstInvalid.focus({ preventScroll: true });
-            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const focusTarget = firstInvalid === documentInput ? chooseFileButton : firstInvalid;
+            focusTarget.focus({ preventScroll: true });
+            focusTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
     });
     refresh();

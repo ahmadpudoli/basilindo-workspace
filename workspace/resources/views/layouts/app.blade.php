@@ -243,13 +243,15 @@
                                     <input id="workspacePushToggle" class="form-check-input" type="checkbox" role="switch" data-web-push-toggle aria-label="Aktifkan atau nonaktifkan notifikasi perangkat" disabled>
                                 </label>
                             </div>
+                            <a href="{{ route('workspace.notifications') }}" class="workspace-notification-all workspace-notification-all-top">Lihat semua notifikasi <span aria-hidden="true">&rarr;</span></a>
                             <p class="workspace-notification-push-status" data-web-push-status aria-live="polite">Memeriksa dukungan perangkat...</p>
-                            @forelse($headerNotifications as $headerNotification)
-                                <a href="{{ route('workspace.notifications.show', $headerNotification) }}" class="workspace-notification-item {{ is_null($headerNotification->read_at) ? 'unread' : '' }}"><span class="workspace-notification-dot"></span><span><strong>{{ $headerNotification->title }}</strong><small>{{ $headerNotification->message }}</small><em>{{ $headerNotification->created_at?->diffForHumans() }}</em></span></a>
-                            @empty
-                                <div class="workspace-notification-empty">Belum ada notifikasi.</div>
-                            @endforelse
-                            <a href="{{ route('workspace.notifications') }}" class="workspace-notification-all">Lihat semua notifikasi <span aria-hidden="true">&rarr;</span></a>
+                            <div class="workspace-notification-list">
+                                @forelse($headerNotifications as $headerNotification)
+                                    <a href="{{ route('workspace.notifications.show', $headerNotification) }}" class="workspace-notification-item {{ is_null($headerNotification->read_at) ? 'unread' : '' }}"><span class="workspace-notification-dot"></span><span><strong>{{ $headerNotification->title }}</strong><small>{{ $headerNotification->message }}</small><em>{{ $headerNotification->created_at?->diffForHumans() }}</em></span></a>
+                                @empty
+                                    <div class="workspace-notification-empty">Belum ada notifikasi.</div>
+                                @endforelse
+                            </div>
                         </div>
                     </div>
                     <div class="dropdown">
@@ -346,14 +348,14 @@
     <div class="modal fade workspace-preview-modal" id="workspacePreviewModal" tabindex="-1" aria-labelledby="workspacePreviewTitle" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content workspace-modal-content">
-                <div class="modal-header workspace-modal-header"><div class="workspace-modal-heading"><span class="workspace-modal-icon workspace-modal-icon-document"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg></span><div><span class="workspace-modal-kicker">Dokumen</span><h5 class="modal-title" id="workspacePreviewTitle">Preview dokumen</h5></div></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+                @include('modules.partials.workspace-modal-header', ['title' => 'Preview dokumen', 'titleId' => 'workspacePreviewTitle', 'kicker' => 'Dokumen', 'icon' => 'document', 'titleClass' => ''])
                   <div class="modal-body p-0"><div class="claim-image-viewer workspace-preview-viewer" data-claim-image-viewer><div class="claim-image-zoom-toolbar" data-claim-image-zoom-toolbar hidden><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-out aria-label="Perkecil gambar">−</button><span data-claim-zoom-level aria-live="polite">100%</span><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-in aria-label="Perbesar gambar">+</button><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-reset>Sesuaikan</button></div><div class="workspace-preview-stage" data-workspace-preview-stage><iframe class="claim-attachment-preview-frame" data-workspace-preview-frame title="Preview dokumen" referrerpolicy="no-referrer"></iframe></div></div></div>
                 <div class="modal-footer"><a class="btn btn-outline-primary" data-workspace-preview-fallback target="_blank" rel="noopener">Buka di tab baru</a><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button></div>
             </div>
         </div>
     </div>
     <div class="modal fade" id="workspaceConfirmModal" tabindex="-1" aria-labelledby="workspaceConfirmTitle" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-sm workspace-confirm-dialog"><div class="modal-content workspace-modal-content workspace-confirm-modal"><div class="modal-header workspace-modal-header"><div class="workspace-modal-heading"><span class="workspace-modal-icon workspace-modal-icon-warning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z"/><path d="M12 9v5M12 17h.01"/></svg></span><div><span class="workspace-modal-kicker">Perhatian</span><h5 class="modal-title" id="workspaceConfirmTitle">Konfirmasi tindakan</h5></div></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body workspace-confirm-body"><div data-workspace-confirm-message>Apakah Anda yakin ingin melanjutkan tindakan ini?</div><div class="workspace-confirm-comment-wrap d-none" data-workspace-confirm-comment-wrap><label for="workspaceConfirmComment" class="form-label">Catatan persetujuan <span class="text-secondary fw-normal">(opsional)</span></label><textarea id="workspaceConfirmComment" class="form-control" data-workspace-confirm-comment rows="3" maxlength="2000" placeholder="Tambahkan catatan jika diperlukan..."></textarea></div></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="button" class="btn btn-danger workspace-confirm-submit" data-workspace-confirm-submit>Lanjutkan</button></div></div></div>
+        <div class="modal-dialog modal-dialog-centered modal-sm workspace-confirm-dialog"><div class="modal-content workspace-modal-content workspace-confirm-modal">@include('modules.partials.workspace-modal-header', ['title' => 'Konfirmasi tindakan', 'titleId' => 'workspaceConfirmTitle', 'kicker' => 'Perhatian', 'icon' => 'warning', 'titleClass' => ''])<div class="modal-body workspace-confirm-body"><div data-workspace-confirm-message>Apakah Anda yakin ingin melanjutkan tindakan ini?</div><div class="workspace-confirm-comment-wrap d-none" data-workspace-confirm-comment-wrap><label for="workspaceConfirmComment" class="form-label">Catatan persetujuan <span class="text-secondary fw-normal">(opsional)</span></label><textarea id="workspaceConfirmComment" class="form-control" data-workspace-confirm-comment rows="3" maxlength="2000" placeholder="Tambahkan catatan jika diperlukan..."></textarea></div></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="button" class="btn btn-danger workspace-confirm-submit" data-workspace-confirm-submit>Lanjutkan</button></div></div></div>
     </div>
 
     @stack('scripts')

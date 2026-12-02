@@ -17,6 +17,10 @@ Pengguna yang sedang masuk melihat ringkasan profil dan scope perusahaan, lalu m
 - Pengguna harus memasukkan password saat ini yang valid sebelum password diganti.
 - Password baru minimal 8 karakter, harus dikonfirmasi, dan harus berbeda dari password saat ini.
 - Password disimpan menggunakan hash melalui cast model User; password mentah tidak dicatat.
+- Password masuk dan seluruh jalur pembuatan/perubahan password menggunakan input hash `email_normalized + "_" + password`; Laravel tetap membungkus input tersebut dengan password hash adaptif dan salt acak.
+- Penggantian email melalui administrasi mewajibkan password baru karena email menjadi bagian input hash.
+- Akun dengan hash lama berbasis password saja memerlukan penggantian password sebelum dapat masuk; tidak ada cara aman untuk mengubah hash lama tanpa mengetahui password mentah.
 - Setelah berhasil, session aktif diperbarui, session database lain milik pengguna dicabut, dan aktivitas dicatat tanpa data password.
 - Form menyediakan pesan validasi yang jelas dan mendukung password manager/autofill.
+- Tombol tampil/sembunyikan password memakai komponen global `.workspace-password-wrap` dan `.workspace-password-toggle`, dengan ikon selalu terpusat vertikal terhadap input.
 - Preferensi notifikasi email dapat diubah dan disimpan dari bagian Preferensi Notifikasi pada halaman yang sama.

@@ -3,7 +3,7 @@
 <div class="mb-4"><div class="text-uppercase text-secondary small fw-semibold mb-2">Core · Pengaturan</div><h1 class="h3 mb-1">Identitas aplikasi</h1><p class="text-secondary mb-0">Atur nama brand dan logo yang tampil di seluruh Workspace.</p></div>
 @if(session('status'))<div class="alert alert-success" role="status">{{ session('status') }}</div>@endif
 <div class="workspace-table-card p-4">
-    <form method="POST" action="{{ route('workspace.settings.branding.update') }}" enctype="multipart/form-data" data-client-validation>
+    <form method="POST" action="{{ route('workspace.settings.branding.update') }}" enctype="multipart/form-data" data-client-validation="branding">
         @csrf @method('PUT')
         <div class="row g-4 align-items-start">
             <div class="col-lg-7">

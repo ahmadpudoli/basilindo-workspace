@@ -47,6 +47,12 @@ PWA mengikuti jumlah belum dibaca tanpa memuat ulang halaman.
 - Web Push pada iOS/iPadOS didukung untuk web app yang ditambahkan ke Home Screen
   pada versi yang mendukung Web Push; browser meminta subscription dari tombol
   yang ditekan pengguna.
+- Dropdown notifikasi pada perangkat mobile membatasi tinggi daftar dan
+  menyediakan scroll internal; tautan Lihat semua notifikasi selalu berada di
+  atas daftar agar dapat dijangkau tanpa menggulir seluruh panel.
+- Halaman daftar notifikasi memuat 20 item awal dan menambahkan batch berikutnya
+  saat pengguna menggulir mendekati bawah; filter tetap diterapkan, hasil tetap
+  dibatasi ke pengguna login, dan tombol manual tersedia sebagai fallback.
 
 ## Batasan operasional
 

@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -244,7 +245,7 @@ class LeaveRequestController extends Controller
         return view('modules.hris-leave-form-layout', compact('employee', 'year', 'quota', 'usedLeave', 'sickDays', 'hrApprovers', 'requestNumber', 'collectiveHolidays', 'blockedHolidays'));
     }
 
-    public function store(LeaveRequestForm $request, LeaveRequestService $service): RedirectResponse
+    public function store(LeaveRequestForm $request, LeaveRequestService $service): RedirectResponse|JsonResponse
     {
         Gate::authorize('create', LeaveRequestModel::class);
         $employee = Employee::query()->where('user_id', $request->user()->getKey())->where('status', 'active')->firstOrFail();
@@ -260,9 +261,9 @@ class LeaveRequestController extends Controller
             try {
                 $leaveRequest = $service->saveDraft($employee, $data, (int) $request->user()->getKey());
             } catch (OverlappingLeaveRequest $exception) {
-                return back()->withInput()->withErrors(['dates' => $exception->getMessage()]);
+                return $this->leaveMutationFailure($request, ['dates' => [$exception->getMessage()]], $exception->getMessage());
             }
-            return redirect()->route('workspace.hris.leave-requests.edit', $leaveRequest)->with('status', 'Draft pengajuan cuti/sakit berhasil disimpan.');
+            return $this->leaveMutationSuccess($request, route('workspace.hris.leave-requests.edit', $leaveRequest), 'Draft pengajuan cuti/sakit berhasil disimpan.');
         }
         $data['request_number'] = $request->session()->pull('hris.request_number.leave', null);
         if (! is_string($data['request_number']) || str_starts_with($data['request_number'], 'Nomor dibuat')) unset($data['request_number']);
@@ -273,11 +274,11 @@ class LeaveRequestController extends Controller
             $data['supporting_document_id'] = $key;
         }
         unset($data['supporting_document']);
-        try { $service->submit($employee, $data, $request->user()->getKey()); } catch (OverlappingLeaveRequest $exception) { return back()->withInput()->withErrors(['dates' => $exception->getMessage()]); }
-        return redirect()->route('workspace.hris.leave-requests')->with('status', 'Pengajuan berhasil dikirim.');
+        try { $service->submit($employee, $data, $request->user()->getKey()); } catch (OverlappingLeaveRequest $exception) { return $this->leaveMutationFailure($request, ['dates' => [$exception->getMessage()]], $exception->getMessage()); }
+        return $this->leaveMutationSuccess($request, route('workspace.hris.leave-requests'), 'Pengajuan berhasil dikirim.');
     }
 
-    public function resubmit(LeaveRevisionForm $request, LeaveRequestModel $leaveRequest, LeaveRequestService $service): RedirectResponse
+    public function resubmit(LeaveRevisionForm $request, LeaveRequestModel $leaveRequest, LeaveRequestService $service): RedirectResponse|JsonResponse
     {
         Gate::authorize('update', $leaveRequest);
         $employee = $leaveRequest->employee()->where('user_id', $request->user()->getKey())->where('status', 'active')->firstOrFail();
@@ -297,16 +298,17 @@ class LeaveRequestController extends Controller
                 if ($request->input('action') === 'draft') $leaveRequest = $service->updateDraft($leaveRequest, $employee, $data, (int) $request->user()->getKey());
                 else $service->submitDraft($leaveRequest, $employee, $data, (int) $request->user()->getKey());
             } catch (OverlappingLeaveRequest $exception) {
-                return back()->withInput()->withErrors(['dates' => $exception->getMessage()]);
+                return $this->leaveMutationFailure($request, ['dates' => [$exception->getMessage()]], $exception->getMessage());
             }
             if ($request->input('action') === 'draft') {
-                return redirect()->route('workspace.hris.leave-requests.edit', $leaveRequest)->with('status', 'Draft berhasil diperbarui.');
+                return $this->leaveMutationSuccess($request, route('workspace.hris.leave-requests.edit', $leaveRequest), 'Draft berhasil diperbarui.');
             }
-            return redirect()->route('workspace.hris.leave-requests')->with('status', 'Pengajuan berhasil dikirim.');
+            return $this->leaveMutationSuccess($request, route('workspace.hris.leave-requests'), 'Pengajuan berhasil dikirim.');
         }
         $hasExistingSupportingDocument = filled($leaveRequest->supporting_document_id) && $disk->exists((string) $leaveRequest->supporting_document_id);
         if ($leaveRequest->type === 'sick' && ! $request->hasFile('supporting_document') && ! $hasExistingSupportingDocument) {
-            return back()->withInput()->withErrors(['supporting_document' => 'Surat pendukung wajib tersedia untuk pengajuan sakit.']);
+            $message = 'Surat pendukung wajib tersedia untuk pengajuan sakit.';
+            return $this->leaveMutationFailure($request, ['supporting_document' => [$message]], $message);
         }
         if ($request->hasFile('supporting_document')) {
             $file = $request->file('supporting_document');
@@ -318,9 +320,23 @@ class LeaveRequestController extends Controller
         try {
             $service->resubmit($leaveRequest, $employee, $data, $request->user()->getKey());
         } catch (OverlappingLeaveRequest $exception) {
-            return back()->withInput()->withErrors(['dates' => $exception->getMessage()]);
+            return $this->leaveMutationFailure($request, ['dates' => [$exception->getMessage()]], $exception->getMessage());
         }
-        return redirect()->route('workspace.hris.leave-requests.show', $leaveRequest)->with('status', 'Perubahan pengajuan berhasil dikirim ulang.');
+        return $this->leaveMutationSuccess($request, route('workspace.hris.leave-requests'), 'Pengajuan berhasil dikirim ulang.');
+    }
+
+    private function leaveMutationSuccess(Request $request, string $redirectUrl, string $message): RedirectResponse|JsonResponse
+    {
+        if ($request->expectsJson()) return response()->json(['message' => $message, 'redirect_url' => $redirectUrl]);
+
+        return redirect()->to($redirectUrl)->with('status', $message);
+    }
+
+    private function leaveMutationFailure(Request $request, array $errors, string $message): RedirectResponse|JsonResponse
+    {
+        if ($request->expectsJson()) return response()->json(['message' => $message, 'errors' => $errors], 422);
+
+        return back()->withInput()->withErrors($errors);
     }
 
     public function destroy(Request $request, LeaveRequestModel $leaveRequest): RedirectResponse

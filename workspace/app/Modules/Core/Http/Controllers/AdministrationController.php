@@ -14,7 +14,7 @@ use Core\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Hash;
+use App\Modules\Core\Application\Services\PasswordInput;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -82,7 +82,7 @@ class AdministrationController extends Controller
         if (in_array('super_admin', $data['roles'] ?? [], true)) throw ValidationException::withMessages(['roles' => 'Role super_admin hanya boleh digunakan oleh akun sistem.']);
         $employeeId = $request->validate(['employee_id' => $this->employeeRule()])['employee_id'] ?? null;
         $roles = $data['roles'] ?? []; $companyIds = $data['company_ids'] ?? []; $permissions = $data['permissions'] ?? [];
-        unset($data['roles'], $data['company_ids'], $data['permissions']); $data['password'] = Hash::make($data['password']);
+        unset($data['roles'], $data['company_ids'], $data['permissions']); $data['password'] = PasswordInput::combine($data['email'], $data['password']);
         $user = User::create($data); if ($roles) $user->syncRoles($roles); if ($permissions) $user->syncPermissions($permissions); $user->companies()->sync(array_fill_keys($companyIds, ['scope_role' => 'member'])); $this->syncEmployee($user, $employeeId); $audit->record('user.created', $user, null, ['role_count' => count($roles), 'company_count' => count($companyIds)], null, $this->userSnapshot($user));
         return redirect()->route('workspace.core.users')->with('status', 'Pengguna berhasil dibuat.');
     }
@@ -94,7 +94,7 @@ class AdministrationController extends Controller
         if (! $user->isProtectedSystemAccount() && in_array('super_admin', $data['roles'] ?? [], true)) throw ValidationException::withMessages(['roles' => 'Role super_admin hanya boleh digunakan oleh akun sistem.']);
         $employeeId = $request->validate(['employee_id' => $this->employeeRule($user)])['employee_id'] ?? null;
         $roles = $data['roles'] ?? []; $companyIds = $data['company_ids'] ?? []; $permissions = $data['permissions'] ?? [];
-        unset($data['roles'], $data['company_ids'], $data['permissions']); if (filled($data['password'] ?? null)) $data['password'] = Hash::make($data['password']); else unset($data['password']);
+        unset($data['roles'], $data['company_ids'], $data['permissions']); if (filled($data['password'] ?? null)) $data['password'] = PasswordInput::combine($data['email'], $data['password']); else { unset($data['password']); if (strtolower($data['email']) !== strtolower($user->email)) throw ValidationException::withMessages(['password' => 'Password baru wajib diisi saat email diubah.']); }
         $before = $this->userSnapshot($user); $user->update($data); if (! $user->isProtectedSystemAccount()) { $user->syncRoles($roles); $user->syncPermissions($permissions); $user->companies()->sync(array_fill_keys($companyIds, ['scope_role' => 'member'])); $this->syncEmployee($user, $employeeId); } $user->refresh(); $audit->recordChange('user.updated', $user, $before, $this->userSnapshot($user));
         return redirect()->route('workspace.core.users')->with('status', 'Pengguna berhasil diperbarui.');
     }

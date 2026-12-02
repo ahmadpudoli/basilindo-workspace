@@ -1,4 +1,6 @@
 # Feature Checklist
+- [x] Tombol Tambah rincian pada form lembur tetap satu baris dan memakai style global dengan ikon, treatment visual, serta responsivitas mobile.
+- [x] Form create dan edit draft/revisi lembur mengirim submit melalui AJAX, menampilkan validasi/kegagalan pada form, serta redirect ke daftar atau detail sesuai tindakan; redirect non-AJAX tetap tersedia. (Requirement: `requirements/hris-overtime-form-ajax.md`)
 - [-] Aksi mutasi HTTP memiliki fallback audit tanpa duplikasi, CRUD model bisnis aktif memakai observer atau logger eksplisit, aksi relasi/bulk dicatat, akses dokumen HRIS dan rekening dicatat tanpa isi/nomor rekening, dan snapshot disanitasi; test sanitasi/fallback lulus, sedangkan test integrasi tiap modul dan pemeriksaan data audit pada runtime masih perlu dilakukan. (Requirement: `requirements/audit-trail.md`)
 - [x] Nama asset Vite menempatkan `APP_BUILD_ID` sebagai suffix sebelum ekstensi pada entry, chunk, JavaScript, dan CSS. (Requirement: `requirements/workspace-docker-asset-sync.md`)
 - [x] Halaman detail cuti/sakit membatasi ukuran intrinsik SVG pemohon dan bundle CSS lokal dibangun ulang untuk menampilkan blok identitas karyawan dengan benar. (Requirement: `requirements/hris-module.md`)
@@ -860,3 +862,15 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Ruang tanda tangan dokumen cetak reimbursement membuat nama dan waktu Pemohon, Atasan, Finance, serta approver final sejajar.
 - [x] Kartu tanda tangan cetak memakai baris layout tetap agar garis tanda tangan dan status pengajuan/persetujuan sejajar tepat antar kolom.
 - [x] Baris centang/status pada kartu tanda tangan cetak rata kiri dan berada di tengah vertikal area ruang tanda tangan, dengan garis/nama/waktu tetap sejajar.
+- [x] Login, provisioning akun, seeder, ubah password, dan verifikasi password sensitif menggunakan input hash `email + "_" + password`; perubahan email mewajibkan password baru.
+- [x] Ikon tampil/sembunyikan password pada form ubah password terpusat vertikal menggunakan aturan global komponen password.
+- [x] Kontrol pemilihan file dokumen pendukung memakai style global `.form-control` dengan tombol Browse dan teks file sejajar vertikal.
+- [x] Lampiran baru pengajuan cuti/sakit menampilkan thumbnail gambar atau ikon PDF, ukuran file, dan aksi untuk menghapus pilihan sebelum dikirim.
+- [x] Lampiran cuti/sakit dapat dipilih dari perangkat atau diambil melalui kamera, mengikuti alur lampiran klaim HRIS.
+- [x] Panel dokumen pendukung cuti/sakit menonjolkan field wajib; optimasi gambar berjalan client-side dengan resolusi asli dipertahankan, JPEG kualitas tinggi, dan PNG lossless.
+- [x] Panel dokumen pendukung memiliki jarak vertikal yang cukup dari kartu jenis pengajuan.
+- [x] Submit dan simpan draft cuti/sakit memakai AJAX multipart; submit sukses menuju daftar, draft sukses menuju halaman edit, dan pembatalan tidak mengirim perubahan.
+- [x] Header modal Workspace tersedia sebagai partial global reusable dengan ikon dan kicker; dipakai pada preview dokumen, konfirmasi global, dan preview lampiran cuti/sakit.
+- [x] Footer aksi form cuti/sakit memakai class global; tombol Batal sejajar ukuran/tinggi dengan Simpan draft dan Kirim pengajuan serta kembali ke daftar.
+- [x] Dropdown notifikasi mobile memiliki daftar scroll internal dan tautan Lihat semua notifikasi di bagian atas.
+- [x] Halaman daftar notifikasi menggunakan load more otomatis saat scroll, 20 item per batch, mempertahankan filter dan scope user; pemicu mendukung scroll container mobile dan tombol manual tetap terlihat saat masih ada data.

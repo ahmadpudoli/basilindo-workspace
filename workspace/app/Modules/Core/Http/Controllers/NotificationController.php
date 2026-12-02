@@ -25,9 +25,9 @@ class NotificationController extends Controller
             ->header('Cache-Control', 'no-store, private');
     }
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
-        $perPage = in_array($request->integer('limit'), [10, 25, 50, 100], true) ? $request->integer('limit') : 10;
+        $perPage = in_array($request->integer('limit'), [10, 20, 25, 50, 100], true) ? $request->integer('limit') : 20;
         $read = $request->string('read')->toString();
         $type = $request->string('type')->toString();
         $query = Notification::query()
@@ -39,12 +39,21 @@ class NotificationController extends Controller
             ->when($read === 'unread', fn ($query) => $query->whereNull('read_at'))
             ->when($read === 'read', fn ($query) => $query->whereNotNull('read_at'))
             ->when($type !== '', fn ($query) => $query->where('type', $type))
-            ->latest();
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
 
         $notifications = $query->paginate($perPage)->withQueryString();
         $notifications->getCollection()->transform(fn (Notification $notification): Notification => $this->hydrateHrisIdentity($notification));
 
-        return view('modules.core.notifications', [
+        if ($request->boolean('partial')) {
+            return response()->json([
+                'html' => view('modules.core.partials.notification-items', ['notifications' => $notifications])->render(),
+                'has_more' => $notifications->hasMorePages(),
+                'next_url' => $notifications->nextPageUrl(),
+            ]);
+        }
+
+        return view('modules.core.notifications-load-more', [
             'notifications' => $notifications,
             'perPage' => $perPage,
             'read' => $read,

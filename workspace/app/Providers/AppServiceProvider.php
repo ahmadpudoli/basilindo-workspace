@@ -71,6 +71,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Support\Facades\Auth::provider('email-bound-eloquent', function ($app, array $config) {
+            return new \App\Modules\Core\Infrastructure\EmailBoundUserProvider($app['hash'], $config['model']);
+        });
+        \Illuminate\Support\Facades\Validator::extend('current_workspace_password', function ($attribute, $value) {
+            $user = auth()->user();
+            return $user && app('hash')->check(
+                \App\Modules\Core\Application\Services\PasswordInput::combine($user->email, (string) $value),
+                $user->getAuthPassword(),
+            );
+        }, 'Password akun tidak sesuai.');
         \Illuminate\Support\Facades\View::composer('*', function ($view): void {
             $view->with('workspaceBranding', app(\App\Modules\Core\Application\Services\WorkspaceBranding::class));
         });

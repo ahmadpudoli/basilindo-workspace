@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Core\Models\Company;
 use Core\Models\User;
 use Illuminate\Database\Seeder;
+use App\Modules\Core\Application\Services\PasswordInput;
 
 class DatabaseSeeder extends Seeder
 {
@@ -20,7 +21,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Test User',
                 'email_verified_at' => now(),
-                'password' => env('LOCAL_TEST_PASSWORD', '12345678'),
+                'password' => PasswordInput::combine('test@example.com', env('LOCAL_TEST_PASSWORD', '12345678')),
             ],
         );
 
@@ -32,7 +33,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Administrator',
                 'email_verified_at' => now(),
-                'password' => env('LOCAL_ADMIN_PASSWORD', '12345678'),
+                'password' => PasswordInput::combine('admin@example.com', env('LOCAL_ADMIN_PASSWORD', '12345678')),
                 'is_system_account' => true,
             ],
         );

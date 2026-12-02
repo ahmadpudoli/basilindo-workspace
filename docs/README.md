@@ -48,6 +48,7 @@ Dokumentasi ini menjadi sumber kebenaran proyek selain kode. Agen wajib membaca 
 - [Requirement health dan monitoring](requirements/monitoring-and-health.md)
 - [Requirement halaman Kesehatan Sistem Core](requirements/system-health-page.md)
 - [Requirement modul HRIS](requirements/hris-module.md)
+- [Requirement AJAX form pengajuan lembur](requirements/hris-overtime-form-ajax.md)
 - [Requirement data pembayaran karyawan HRIS](requirements/hris-employee-payment-accounts.md)
 - [Keputusan sumber dan identitas master bank HRIS](decisions/hris-bank-master-source.md)
 - [Requirement reimbursement HRIS](requirements/hris-reimbursement.md)

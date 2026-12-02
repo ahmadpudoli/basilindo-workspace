@@ -63,6 +63,9 @@ audit, dan layout aplikasi yang sudah tersedia.
 
 ### Pengajuan Lembur
 
+- Submit form create dan edit draft/revisi lembur memakai AJAX, dengan redirect sukses ke daftar atau detail sesuai tindakan dan error validasi/koneksi tetap ditampilkan pada form. (Requirement: `hris-overtime-form-ajax.md`)
+- Header bagian rincian lembur menjaga judul/petunjuk dan tombol Tambah rincian dalam satu baris; tombol memakai class global yang konsisten, ikon plus, label satu baris, dan state hover/focus yang jelas termasuk pada layar sempit.
+
 - Layout form pengajuan lembur mengikuti pola form cuti/sakit: satu card utama,
   dua kolom informasi, panel informasi karyawan/atasan, rincian terstruktur, dan
   footer aksi konsisten.
@@ -295,6 +298,27 @@ audit, dan layout aplikasi yang sudah tersedia.
   dengan form create, dengan jenis pengajuan tetap terkunci.
 - Pada revisi pengajuan sakit, lampiran lama tetap digunakan bila file baru
   dikosongkan; file lama ditampilkan sebagai informasi dan dapat dipreview.
+- File baru yang dipilih pada form lampiran menampilkan thumbnail lokal untuk
+  gambar atau ikon PDF, metadata ukuran, dan kontrol untuk menghapus pilihan
+  sebelum disubmit; menghapus pilihan baru tidak menghapus lampiran lama.
+- Pemohon dapat memilih dokumen dari perangkat atau mengambil foto langsung
+  melalui kamera perangkat. Akses kamera memerlukan browser secure context dan
+  menyediakan pesan fallback untuk izin/perangkat yang tidak tersedia.
+- Section dokumen pendukung ditampilkan sebagai panel khusus dengan indikator
+  field wajib yang mengikuti jenis pengajuan.
+- Gambar dikompres di browser sebelum submit tanpa mengubah dimensi/resolusi;
+  JPEG memakai kualitas tinggi 92%, PNG diproses lossless, dan file asli
+  digunakan bila hasil kompresi tidak lebih kecil.
+- Pengiriman pengajuan dan simpan draft memakai AJAX multipart dengan state
+  loading serta error inline; sukses kirim mengarahkan ke daftar, sukses simpan
+  draft mengarahkan ke halaman edit draft. Batal kembali ke daftar dan batal pada
+  dialog konfirmasi tidak mengirim form.
+- Modal preview dokumen pendukung pada draft/revisi memakai header global
+  reusable `modules.partials.workspace-modal-header` dengan ikon dan kicker
+  dokumen; modal global Workspace juga memakai partial yang sama.
+- Footer aksi formulir memakai class global `.workspace-form-actions` dan
+  `.workspace-form-action`; tombol Batal memiliki tampilan netral berbingkai,
+  ukuran dan tinggi sejajar dengan aksi simpan/kirim, serta tujuan kembali ke daftar.
 - Pengajuan cuti ditolak server-side bila belum ada konfigurasi kuota aktif yang
   berlaku untuk tahun tanggal pengajuan.
 - Pesan validasi form tidak ditampilkan sebagai panel global duplikat; error

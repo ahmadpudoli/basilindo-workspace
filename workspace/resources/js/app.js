@@ -175,6 +175,106 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') updateUnreadState();
     });
+
+    const notificationFeed = document.querySelector('[data-notification-feed]');
+    if (notificationFeed) {
+        const notificationItems = notificationFeed.querySelector('[data-notification-items]');
+        const loadMorePanel = notificationFeed.querySelector('[data-notification-load-more]');
+        const loadMoreButton = notificationFeed.querySelector('[data-notification-load-button]');
+        const loadStatus = notificationFeed.querySelector('[data-notification-load-status]');
+        let loadingMore = false;
+        let loadCheckScheduled = false;
+        const isNearViewport = () => {
+            if (!loadMorePanel || loadMorePanel.hidden) return false;
+            const panelRect = loadMorePanel.getBoundingClientRect();
+            const margin = 320;
+            if (panelRect.top <= window.innerHeight + margin && panelRect.bottom >= -margin) return true;
+
+            // Some mobile layouts scroll an inner workspace container instead of the document.
+            let parent = loadMorePanel.parentElement;
+            while (parent && parent !== document.body) {
+                const overflowY = window.getComputedStyle(parent).overflowY;
+                if (/(auto|scroll|overlay)/.test(overflowY) && parent.scrollHeight > parent.clientHeight) {
+                    const rootRect = parent.getBoundingClientRect();
+                    return panelRect.top <= rootRect.bottom + margin && panelRect.bottom >= rootRect.top - margin;
+                }
+                parent = parent.parentElement;
+            }
+            return false;
+        };
+        const checkForMoreNotifications = () => {
+            if (loadCheckScheduled) return;
+            loadCheckScheduled = true;
+            window.requestAnimationFrame(() => {
+                loadCheckScheduled = false;
+                if (notificationFeed.dataset.hasMore === '1' && isNearViewport()) loadMoreNotifications();
+            });
+        };
+        const loadMoreNotifications = async () => {
+            const nextUrl = notificationFeed.dataset.nextUrl;
+            if (loadingMore || notificationFeed.dataset.hasMore !== '1' || !nextUrl) return;
+            loadingMore = true;
+            notificationFeed.setAttribute('aria-busy', 'true');
+            loadMoreButton.disabled = true;
+            loadMoreButton.textContent = 'Memuat...';
+            loadStatus.textContent = 'Memuat notifikasi...';
+            try {
+                const url = new URL(nextUrl, window.location.href);
+                url.searchParams.set('partial', '1');
+                const response = await fetch(url, {
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin',
+                });
+                const payload = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(payload.message || 'Notifikasi berikutnya gagal dimuat.');
+                const template = document.createElement('template');
+                template.innerHTML = payload.html || '';
+                notificationItems.append(template.content);
+                notificationFeed.dataset.nextUrl = payload.next_url || '';
+                notificationFeed.dataset.hasMore = payload.has_more ? '1' : '0';
+                if (payload.has_more) {
+                    loadStatus.textContent = 'Gulir ke bawah atau tekan tombol untuk memuat notifikasi berikutnya.';
+                    loadMoreButton.textContent = 'Muat notifikasi lainnya';
+                } else {
+                    loadStatus.textContent = 'Semua notifikasi sudah ditampilkan.';
+                    loadMoreButton.hidden = true;
+                }
+                if (observer && payload.has_more) observer.unobserve(loadMorePanel);
+                if (payload.has_more) window.setTimeout(checkForMoreNotifications, 80);
+            } catch (error) {
+                loadStatus.textContent = error.message || 'Notifikasi gagal dimuat. Coba lagi.';
+                loadMoreButton.textContent = 'Coba lagi';
+            } finally {
+                loadingMore = false;
+                notificationFeed.removeAttribute('aria-busy');
+                if (!loadMoreButton.hidden) loadMoreButton.disabled = false;
+            }
+        };
+        const observer = 'IntersectionObserver' in window
+            ? new IntersectionObserver((entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) loadMoreNotifications();
+            }, { rootMargin: '240px 0px' })
+            : null;
+        loadMoreButton?.addEventListener('click', loadMoreNotifications);
+        if (loadMorePanel && notificationFeed.dataset.hasMore === '1') {
+            if (observer) observer.observe(loadMorePanel);
+            // Keep a scroll-based fallback even when IntersectionObserver exists: mobile browsers
+            // and nested app scrollers can fail to notify the observer consistently.
+            let scrollParent = loadMorePanel.parentElement;
+            while (scrollParent && scrollParent !== document.body) {
+                const overflowY = window.getComputedStyle(scrollParent).overflowY;
+                if (/(auto|scroll|overlay)/.test(overflowY) && scrollParent.scrollHeight > scrollParent.clientHeight) {
+                    scrollParent.addEventListener('scroll', checkForMoreNotifications, { passive: true });
+                }
+                scrollParent = scrollParent.parentElement;
+            }
+            window.addEventListener('scroll', checkForMoreNotifications, { passive: true });
+            window.addEventListener('resize', checkForMoreNotifications, { passive: true });
+            window.visualViewport?.addEventListener('scroll', checkForMoreNotifications, { passive: true });
+            checkForMoreNotifications();
+        }
+    }
+
     const showWebPushToast = (payload) => {
         if (document.visibilityState !== 'visible' || !document.hasFocus()) return;
 
@@ -1112,8 +1212,67 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('submit', (event) => {
         const form = event.target;
         if (event.defaultPrevented) return;
+        if (form instanceof HTMLFormElement && form.hasAttribute('data-workspace-ajax-mutation')) return;
         const confirmationWasSkipped = form instanceof HTMLFormElement && form.dataset.confirmValue && event.submitter?.value !== form.dataset.confirmValue;
         if (form instanceof HTMLFormElement && form.dataset.confirmHandled !== 'true' && (!form.dataset.confirm || confirmationWasSkipped)) showLoading(formLoadingMessage(form));
+    });
+
+    document.addEventListener('submit', async (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-workspace-ajax-mutation') || event.defaultPrevented) return;
+        if (form.closest('[data-workspace-ajax-table-container]')) return;
+
+        event.preventDefault();
+        const submitter = event.submitter;
+        const formData = new FormData(form);
+        if (submitter?.name && !formData.has(submitter.name)) formData.append(submitter.name, submitter.value);
+        const errorPanel = form.querySelector('[data-workspace-mutation-error]') || (() => {
+            const panel = document.createElement('div');
+            panel.className = 'alert alert-danger d-none mb-0';
+            panel.dataset.workspaceMutationError = '';
+            panel.setAttribute('role', 'alert');
+            form.prepend(panel);
+            return panel;
+        })();
+        const submitControls = [...form.querySelectorAll('button[type="submit"], input[type="submit"]')];
+        const originalDisabled = submitControls.map((control) => control.disabled);
+        let submitSpinner = null;
+        submitControls.forEach((control) => { control.disabled = true; });
+        form.classList.add('is-loading');
+        form.setAttribute('aria-busy', 'true');
+        errorPanel.classList.add('d-none');
+        errorPanel.textContent = '';
+        if (submitter instanceof HTMLButtonElement) {
+            submitSpinner = document.createElement('span');
+            submitSpinner.className = 'spinner-border spinner-border-sm me-2';
+            submitSpinner.setAttribute('aria-hidden', 'true');
+            submitter.prepend(submitSpinner);
+        }
+
+        try {
+            const response = await fetch(new URL(form.getAttribute('action') || window.location.href, window.location.href), {
+                method: (form.getAttribute('method') || 'POST').toUpperCase(),
+                body: formData,
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const messages = payload.errors ? Object.values(payload.errors).flat().join(' ') : '';
+                throw new Error(messages || payload.message || 'Pengajuan tidak dapat disimpan. Periksa koneksi lalu coba lagi.');
+            }
+            if (!payload.redirect_url) throw new Error(payload.message || 'Pengajuan tersimpan, tetapi tujuan halaman tidak tersedia.');
+            window.location.assign(payload.redirect_url);
+        } catch (error) {
+            errorPanel.textContent = error.message || 'Koneksi gagal. Periksa jaringan lalu coba kembali.';
+            errorPanel.classList.remove('d-none');
+            errorPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } finally {
+            form.classList.remove('is-loading');
+            form.removeAttribute('aria-busy');
+            submitControls.forEach((control, index) => { control.disabled = originalDisabled[index]; });
+            submitSpinner?.remove();
+        }
     });
 
     document.addEventListener('click', (event) => {

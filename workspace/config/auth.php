@@ -61,7 +61,7 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'eloquent',
+            'driver' => 'email-bound-eloquent',
             'model' => env('AUTH_MODEL', Core\Models\User::class),
         ],
 
