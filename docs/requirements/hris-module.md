@@ -23,6 +23,7 @@ audit, dan layout aplikasi yang sudah tersedia.
 - Pengajuan cuti/sakit dapat menggunakan tanggal lampau (backdate), sesuai
   kebijakan yang dikonfigurasi.
 - Halaman detail `/workspace/hris/leave-requests/{id}` dan revisi pengajuan hanya dapat diakses pemilik/pemohon yang terkait dengan pengajuan (`requester_user_id`, `created_by`, atau akun karyawan pemilik); akses approver tetap melalui halaman detail approval khusus.
+- Detail cuti/sakit menjaga ikon pemohon tetap berukuran wajar tanpa bergantung pada stylesheet dan menata blok identitas karyawan dengan asset CSS Workspace terbaru.
 - Pengajuan aktif tidak boleh overlap dengan pengajuan aktif lain milik karyawan
   yang sama. Satu tanggal yang beririsan sudah cukup untuk menolak pengajuan.
 - Pengajuan ditolak, dibatalkan, kadaluarsa, atau draft tidak memblokir tanggal.

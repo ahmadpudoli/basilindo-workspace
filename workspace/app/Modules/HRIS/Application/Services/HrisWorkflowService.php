@@ -2,7 +2,6 @@
 
 namespace App\Modules\HRIS\Application\Services;
 
-use App\Modules\Core\Notifications\Jobs\SendWebPushNotification;
 use App\Modules\Core\Notifications\Services\NotificationLinkResolver;
 use App\Modules\HRIS\Domain\Models\ApprovalEvent;
 use App\Modules\HRIS\Domain\Models\Claim;
@@ -22,7 +21,6 @@ class HrisWorkflowService
         $data = $this->enrichRequestData($data);
         $data['url'] = app(NotificationLinkResolver::class)->url($data) ?? url('/dashboard');
         Notification::create(['user_id' => $userId, 'type' => 'hris', 'title' => $title, 'message' => $message, 'data' => $data]);
-        SendWebPushNotification::dispatch($userId, $title, $message, $data);
     }
 
     public function decide(object $request, string $requestType, string $step, string $action, User $actor, ?string $comment = null, ?string $revisionType = null): object

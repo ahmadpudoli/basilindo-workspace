@@ -45,7 +45,7 @@
             <div class="account-settings-content-heading">
                 <div class="account-settings-section-kicker">{{ ['summary' => 'PROFIL', 'password' => 'KEAMANAN', 'notifications' => 'PREFERENSI'][$section] }}</div>
                 <h2 id="account-settings-section-title">{{ ['summary' => 'Ringkasan Akun', 'password' => 'Ubah Password', 'notifications' => 'Preferensi Notifikasi'][$section] }}</h2>
-                <p>{{ ['summary' => 'Informasi profil dan perusahaan yang masuk dalam scope akun Anda.', 'password' => 'Gunakan password saat ini untuk mengatur password baru akun Anda.', 'notifications' => 'Pilih apakah notifikasi Workspace juga dikirim ke email akun Anda.'][$section] }}</p>
+                <p>{{ ['summary' => 'Informasi profil dan perusahaan yang masuk dalam scope akun Anda.', 'password' => 'Gunakan password saat ini untuk mengatur password baru akun Anda.', 'notifications' => 'Atur notifikasi pada perangkat ini dan preferensi email akun Anda.'][$section] }}</p>
             </div>
             <div class="account-settings-content-body">
                 @if($section === 'summary')
@@ -95,6 +95,17 @@
                 @elseif($section === 'password')
                     @include('modules.core.partials.account-password-form')
                 @else
+                    <section class="account-device-notification" aria-labelledby="account-device-notification-title">
+                        <div class="account-device-notification-copy">
+                            <span class="account-preferences-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8 12h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                            <span><strong id="account-device-notification-title">Notifikasi perangkat</strong><small>Aktifkan notifikasi untuk browser atau perangkat ini. Pengaturan ini mengikuti switch di dropdown Notifikasi.</small></span>
+                        </div>
+                        <div class="account-device-notification-control">
+                            <label class="form-check form-switch mb-0" for="accountWebPushToggle"><span class="visually-hidden">Aktifkan notifikasi perangkat ini</span><input id="accountWebPushToggle" class="form-check-input" type="checkbox" role="switch" data-web-push-toggle aria-label="Aktifkan atau nonaktifkan notifikasi perangkat ini" disabled></label>
+                        </div>
+                        <p class="account-device-notification-status" data-web-push-status aria-live="polite">Memeriksa dukungan perangkat...</p>
+                        <p class="account-device-notification-note">Izin notifikasi sistem dikelola melalui pengaturan browser atau perangkat. Preferensi email di bawah ini tidak mengubah pengaturan perangkat.</p>
+                    </section>
                     @include('modules.core.partials.notification-preferences-form')
                 @endif
             </div>

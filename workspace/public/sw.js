@@ -33,7 +33,25 @@ self.addEventListener('push', (event) => {
         data: { url: payload.url || payload.data?.url || defaultNotificationUrl },
     };
     if (payload.tag) options.tag = payload.tag;
-    event.waitUntil(self.registration.showNotification(payload.title || 'Basilindo Workspace', options));
+    event.waitUntil((async () => {
+        await self.registration.showNotification(payload.title || 'Basilindo Workspace', options);
+        const openWindows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        const visibleWindows = openWindows.filter((client) => client.visibilityState === 'visible');
+        const activeWindow = visibleWindows.find((client) => client.focused) || visibleWindows[0];
+        activeWindow?.postMessage({
+            type: 'workspace-web-push',
+            title: payload.title || 'Basilindo Workspace',
+            body: payload.body || '',
+            url: options.data.url,
+        });
+        try {
+            const response = await fetch('/workspace/notifications/unread-state', { credentials: 'include', cache: 'no-store' });
+            if (!response.ok) return;
+            const { unread_count: count } = await response.json();
+            if (count > 0) await self.navigator.setAppBadge?.(count);
+            else await self.navigator.clearAppBadge?.();
+        } catch (_) {}
+    })());
 });
 
 self.addEventListener('notificationclick', (event) => {

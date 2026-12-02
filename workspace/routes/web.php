@@ -76,6 +76,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/workspace/core/numbering-rules', [NumberingRuleController::class, 'store'])->name('workspace.core.numbering-rules.store');
     Route::put('/workspace/core/numbering-rules/{numberingRule}', [NumberingRuleController::class, 'update'])->name('workspace.core.numbering-rules.update');
     Route::get('/workspace/notifications', [NotificationController::class, 'index'])->name('workspace.notifications');
+    Route::get('/workspace/notifications/unread-state', [NotificationController::class, 'unreadState'])->name('workspace.notifications.unread-state');
     Route::get('/workspace/notifications/{notification}', [NotificationController::class, 'show'])->name('workspace.notifications.show');
     Route::post('/workspace/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('workspace.notifications.read-all');
     Route::get('/workspace/settings/notifications', [NotificationController::class, 'emailPreferences'])->name('workspace.notifications.preferences');

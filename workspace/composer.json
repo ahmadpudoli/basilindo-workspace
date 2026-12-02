@@ -62,7 +62,7 @@
         ],
         "queue-all": [
             "Composer\\Config::disableProcessTimeout",
-            "php artisan workspace:queue-work notifications,email,documents,integration"
+            "@php scripts/queue-all.php"
         ],
         "scheduler": [
             "Composer\\Config::disableProcessTimeout",

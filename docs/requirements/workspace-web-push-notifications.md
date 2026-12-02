@@ -1,0 +1,63 @@
+# Requirement: Notifikasi perangkat dan badge Workspace
+
+## Tujuan
+
+Pengguna menerima notifikasi penting melalui notification center sistem ketika
+telah mengaktifkan Web Push, sementara badge notifikasi Workspace dan badge ikon
+PWA mengikuti jumlah belum dibaca tanpa memuat ulang halaman.
+
+## Acceptance criteria
+
+- Setiap record notifikasi aplikasi yang dibuat untuk pengguna dapat memicu satu
+  pengiriman Web Push ke subscription pengguna yang aktif; tidak ada pengiriman
+  ganda khusus HRIS.
+- Service worker menampilkan Web Push melalui notifikasi sistem, termasuk ketika
+  PWA/browser berada di background, dan klik membuka tujuan same-origin yang
+  sudah ditentukan notifikasi.
+- Saat satu halaman Workspace terlihat dan fokus menerima pesan dari service
+  worker, tampilkan toast sementara dengan judul, pesan, dan tautan same-origin.
+  Jangan tampilkan toast di halaman yang berada di background; notifikasi sistem
+  tetap digunakan untuk background delivery.
+- Pengguna mengaktifkan notifikasi melalui tindakan eksplisit. Browser meminta
+  izin hanya setelah interaksi pengguna; tidak ada popup/toast mengambang di
+  halaman untuk notifikasi baru.
+- Tombol notifikasi perangkat menjelaskan bahwa izin diaktifkan per perangkat;
+  subscription yang sudah ada disinkronkan ke server setelah pengguna login.
+- Kontrol aktivasi berada sebagai switch di samping judul dropdown Notifikasi.
+  Switch mengaktifkan atau menghapus subscription Web Push untuk browser/perangkat
+  aktif; status aktif, nonaktif, dan kegagalan ditampilkan di dalam dropdown.
+- Switch perangkat yang sama tersedia pada Pengaturan Akun > Preferensi Notifikasi.
+  Kedua switch selalu menampilkan state subscription browser/perangkat aktif yang
+  sama, dan status izin/perangkat dijelaskan terpisah dari preferensi email.
+- Menonaktifkan switch mencabut subscription aplikasi pada perangkat tersebut.
+  Izin sistem/browser tidak dicabut oleh aplikasi dan tetap dapat dikelola pada
+  pengaturan notifikasi perangkat.
+- Saat halaman Workspace terbuka, badge header dan jumlah belum dibaca pada menu
+  diperbarui berkala tanpa reload. Perubahan jumlah juga memperbarui Badging API
+  bila browser/perangkat mendukungnya.
+- Endpoint unread state hanya mengembalikan jumlah notifikasi milik pengguna
+  yang sedang login dan tidak mengungkap isi notifikasi pengguna lain.
+- Hasil pengiriman Web Push mencatat status accepted/rejected/skipped, user ID,
+  subscription ID, dan HTTP status bila tersedia; log tidak memuat push endpoint,
+  subscription key, VAPID key, atau isi payload. Event ini ditulis ke channel
+  log harian dan failure tanpa respons hanya mencatat kode transport terklasifikasi.
+- Kegagalan/ketiadaan VAPID, permission, subscription, HTTPS, atau dukungan API
+  tidak merusak halaman Workspace; badge header tetap berfungsi selama halaman
+  terbuka.
+- Web Push pada iOS/iPadOS didukung untuk web app yang ditambahkan ke Home Screen
+  pada versi yang mendukung Web Push; browser meminta subscription dari tombol
+  yang ditekan pengguna.
+
+## Batasan operasional
+
+- Web Push membutuhkan origin HTTPS (localhost untuk pengembangan lokal) dan
+  pasangan VAPID yang dikonfigurasi pada environment Workspace.
+- Worker development Windows menyiapkan `OPENSSL_CONF` dari instalasi PHP
+  sebelum proses queue dimulai, agar PHP OpenSSL dapat membuat kunci enkripsi
+  sementara untuk payload Web Push.
+- Worker development Windows memakai CA bundle Laragon melalui `curl.cainfo`
+  dan `openssl.cafile` saat tersedia, agar TLS ke layanan push dapat diverifikasi.
+- Setiap perangkat/browser perlu mengaktifkan izin dan menyimpan subscription
+  masing-masing. iOS/iPadOS memerlukan Workspace dipasang ke Home Screen.
+- Polling badge bekerja saat halaman terbuka; notifikasi perangkat saat aplikasi
+  tertutup bergantung pada Web Push, worker queue, subscription, dan izin OS.

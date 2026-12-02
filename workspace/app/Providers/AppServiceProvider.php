@@ -16,6 +16,7 @@ use Illuminate\Queue\Events\JobQueued;
 use Illuminate\Queue\Events\Looping;
 use App\Modules\Core\Domain\Models\QueueJobLog;
 use App\Modules\Core\Notifications\Services\EmailNotificationDispatcher;
+use App\Modules\Core\Notifications\Jobs\SendWebPushNotification;
 use App\Modules\ProjectManagement\Domain\Models\Notification;
 use Core\Models\Role;
 use Core\Models\Project;
@@ -93,6 +94,14 @@ class AppServiceProvider extends ServiceProvider
         });
         Notification::created(function (Notification $notification): void {
             app(EmailNotificationDispatcher::class)->dispatch($notification);
+            if (filled(config('services.webpush.public_key')) && filled(config('services.webpush.private_key'))) {
+                SendWebPushNotification::dispatch(
+                    (int) $notification->user_id,
+                    (string) $notification->title,
+                    (string) $notification->message,
+                    (array) ($notification->data ?? []),
+                )->afterCommit();
+            }
         });
         Event::listen(JobQueued::class, function (JobQueued $event): void {
             $jobName = is_object($event->job) ? $event->job::class : (string) ($event->job ?: 'Queued job');

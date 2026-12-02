@@ -55,3 +55,13 @@ docker-compose-infra.yml
 /docs/operations/*
 !/docs/operations/workspace-deployment.md
 readme-deployment.txt
+!/docs/logs/2026-12-02-workspace-env-build-id.md
+!/docs/requirements/workspace-web-push-notifications.md
+!/docs/decisions/workspace-web-push-notifications.md
+!/docs/logs/2026-12-02-workspace-web-push-notifications.md
+!/docs/decisions/
+!/docs/decisions/workspace-web-push-notifications.md
+!/docs/logs/2026-12-02-workspace-web-push-notifications.md
+!/docs/decisions/
+/docs/decisions/*
+!/docs/decisions/workspace-web-push-notifications.md

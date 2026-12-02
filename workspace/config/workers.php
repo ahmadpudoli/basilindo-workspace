@@ -16,7 +16,7 @@ return [
         'notifications' => [
             'queues' => ['notifications'],
             'jobs' => [SendWebPushNotification::class],
-            'dispatched_by' => ['App\\Modules\\HRIS\\Application\\Services\\HrisWorkflowService::notify'],
+            'dispatched_by' => ['App\\Providers\\AppServiceProvider notification-created listener'],
         ],
         'email' => [
             'queues' => ['email-notifications'],

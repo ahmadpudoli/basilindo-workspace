@@ -10,11 +10,21 @@ use App\Modules\HRIS\Domain\Models\OvertimeRequest;
 use App\Modules\ProjectManagement\Domain\Models\Notification;
 use App\Modules\Core\Notifications\Services\NotificationLinkResolver;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class NotificationController extends Controller
 {
+    public function unreadState(Request $request): JsonResponse
+    {
+        $userId = $request->user()->getKey();
+        $unreadCount = Notification::query()->where('user_id', $userId)->whereNull('read_at')->count();
+
+        return response()->json(['unread_count' => $unreadCount])
+            ->header('Cache-Control', 'no-store, private');
+    }
+
     public function index(Request $request): View
     {
         $perPage = in_array($request->integer('limit'), [10, 25, 50, 100], true) ? $request->integer('limit') : 10;

@@ -230,16 +230,20 @@
                     <button class="workspace-icon-button" type="button" data-pwa-install aria-label="Pasang aplikasi" title="Pasang aplikasi">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 7v7m-3-3 3 3 3-3M10 18h4"/></svg>
                     </button>
-                    <button class="workspace-icon-button" type="button" data-web-push-enable aria-label="Aktifkan notifikasi perangkat" title="Aktifkan notifikasi perangkat" hidden>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
-                    </button>
                     <div class="dropdown">
                         <button class="workspace-icon-button workspace-notification-button position-relative" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifikasi" title="Notifikasi">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
-                            @if($headerUnreadNotifications > 0)<span class="workspace-notification-count">{{ $headerUnreadNotifications > 99 ? '99+' : $headerUnreadNotifications }}</span>@endif
+                            <span class="workspace-notification-count" data-workspace-unread-badge @if($headerUnreadNotifications === 0) hidden @endif>{{ $headerUnreadNotifications > 99 ? '99+' : $headerUnreadNotifications }}</span>
                         </button>
                         <div class="dropdown-menu dropdown-menu-end workspace-notification-menu">
-                            <div class="workspace-notification-menu-header"><strong>Notifikasi</strong><span>{{ $headerUnreadNotifications }} belum dibaca</span></div>
+                            <div class="workspace-notification-menu-header">
+                                <div class="workspace-notification-menu-heading"><strong>Notifikasi</strong><span data-workspace-unread-label>{{ $headerUnreadNotifications }} belum dibaca</span></div>
+                                <label class="workspace-notification-push-toggle" for="workspacePushToggle">
+                                    <span>Perangkat</span>
+                                    <input id="workspacePushToggle" class="form-check-input" type="checkbox" role="switch" data-web-push-toggle aria-label="Aktifkan atau nonaktifkan notifikasi perangkat" disabled>
+                                </label>
+                            </div>
+                            <p class="workspace-notification-push-status" data-web-push-status aria-live="polite">Memeriksa dukungan perangkat...</p>
                             @forelse($headerNotifications as $headerNotification)
                                 <a href="{{ route('workspace.notifications.show', $headerNotification) }}" class="workspace-notification-item {{ is_null($headerNotification->read_at) ? 'unread' : '' }}"><span class="workspace-notification-dot"></span><span><strong>{{ $headerNotification->title }}</strong><small>{{ $headerNotification->message }}</small><em>{{ $headerNotification->created_at?->diffForHumans() }}</em></span></a>
                             @empty

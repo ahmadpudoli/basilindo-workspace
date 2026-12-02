@@ -150,28 +150,182 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    const pushButton = document.querySelector('[data-web-push-enable]');
+    const pushToggles = [...document.querySelectorAll('[data-web-push-toggle]')];
+    const pushStatuses = [...document.querySelectorAll('[data-web-push-status]')];
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
-    const decodeVapidKey = (value) => Uint8Array.from(atob(`${value.replace(/-/g, '+').replace(/_/g, '/')}${'='.repeat((4 - value.length % 4) % 4)}`), (character) => character.charCodeAt(0));
-    const setupWebPush = async () => {
-        if (!pushButton || !('serviceWorker' in navigator) || !('PushManager' in window) || !window.isSecureContext) return;
+    const unreadBadge = document.querySelector('[data-workspace-unread-badge]');
+    const unreadLabel = document.querySelector('[data-workspace-unread-label]');
+    const updateUnreadState = async () => {
+        if (!unreadBadge) return;
         try {
-            const config = await fetch('/workspace/notifications/push/config', { headers: { Accept: 'application/json' } }).then((response) => response.json());
-            if (!config.enabled) return;
-            pushButton.hidden = false;
-            pushButton.addEventListener('click', async () => {
-                const permission = await Notification.requestPermission();
-                if (permission !== 'granted') return;
-                const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-                let subscription = await registration.pushManager.getSubscription();
-                if (!subscription) subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeVapidKey(config.publicKey) });
-                await fetch('/workspace/notifications/push/subscriptions', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
-                    body: JSON.stringify(subscription.toJSON()),
-                });
-                pushButton.title = 'Notifikasi perangkat aktif';
-            }, { once: true });
+            const response = await fetch('/workspace/notifications/unread-state', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            if (!response.ok) return;
+            const { unread_count: count } = await response.json();
+            unreadBadge.textContent = count > 99 ? '99+' : String(count);
+            unreadBadge.hidden = count < 1;
+            if (unreadLabel) unreadLabel.textContent = `${count} belum dibaca`;
+            if (count > 0 && typeof navigator.setAppBadge === 'function') await navigator.setAppBadge(count);
+            else if (count === 0 && typeof navigator.clearAppBadge === 'function') await navigator.clearAppBadge();
         } catch (_) {}
+    };
+    updateUnreadState();
+    window.setInterval(() => {
+        if (document.visibilityState === 'visible') updateUnreadState();
+    }, 20000);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') updateUnreadState();
+    });
+    const showWebPushToast = (payload) => {
+        if (document.visibilityState !== 'visible' || !document.hasFocus()) return;
+
+        let container = document.querySelector('[data-workspace-push-toast-container]');
+        if (!container) {
+            container = document.createElement('div');
+            container.className = 'workspace-push-toast-container';
+            container.dataset.workspacePushToastContainer = '';
+            container.setAttribute('aria-live', 'polite');
+            container.setAttribute('aria-relevant', 'additions');
+            document.body.append(container);
+        }
+
+        const toast = document.createElement('section');
+        toast.className = 'workspace-push-toast';
+        toast.setAttribute('role', 'status');
+
+        const content = document.createElement('div');
+        content.className = 'workspace-push-toast-content';
+        const title = document.createElement('strong');
+        title.className = 'workspace-push-toast-title';
+        title.textContent = payload.title || 'Basilindo Workspace';
+        const message = document.createElement('p');
+        message.className = 'workspace-push-toast-message';
+        message.textContent = payload.body || 'Anda memiliki notifikasi baru.';
+        content.append(title, message);
+
+        let targetUrl = null;
+        try {
+            const candidate = new URL(payload.url || '/workspace/notifications', window.location.origin);
+            if (candidate.origin === window.location.origin) targetUrl = candidate.href;
+        } catch (_) {}
+        if (targetUrl) {
+            const link = document.createElement('a');
+            link.className = 'workspace-push-toast-link';
+            link.href = targetUrl;
+            link.textContent = 'Buka notifikasi';
+            content.append(link);
+        }
+
+        const close = document.createElement('button');
+        close.className = 'workspace-push-toast-close';
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Tutup notifikasi');
+        close.textContent = '×';
+        close.addEventListener('click', () => toast.remove(), { once: true });
+        toast.append(content, close);
+        container.append(toast);
+        window.setTimeout(() => toast.remove(), 7000);
+    };
+    navigator.serviceWorker?.addEventListener('message', (event) => {
+        if (event.data?.type !== 'workspace-web-push') return;
+        showWebPushToast(event.data);
+        updateUnreadState();
+    });
+    const decodeVapidKey = (value) => Uint8Array.from(atob(`${value.replace(/-/g, '+').replace(/_/g, '/')}${'='.repeat((4 - value.length % 4) % 4)}`), (character) => character.charCodeAt(0));
+    const setPushStatus = (message, isError = false) => {
+        pushStatuses.forEach((status) => {
+            status.textContent = message;
+            status.classList.toggle('is-error', isError);
+            status.hidden = !message;
+        });
+    };
+    const setPushToggles = (checked, disabled = false) => pushToggles.forEach((toggle) => {
+        toggle.checked = checked;
+        toggle.disabled = disabled;
+    });
+    const sendSubscription = async (method, subscription) => {
+        const response = await fetch('/workspace/notifications/push/subscriptions', {
+            method,
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
+            body: JSON.stringify({ endpoint: subscription.endpoint, ...(method === 'POST' ? subscription.toJSON() : {}) }),
+        });
+        if (!response.ok) throw new Error('Pengaturan notifikasi perangkat gagal disimpan.');
+    };
+    const setupWebPush = async () => {
+        if (!pushToggles.length) return;
+        if (!window.isSecureContext) {
+            setPushStatus('Notifikasi perangkat memerlukan HTTPS atau localhost.');
+            return;
+        }
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+            setPushStatus('Browser ini belum mendukung notifikasi perangkat.');
+            return;
+        }
+        try {
+            const response = await fetch('/workspace/notifications/push/config', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            if (!response.ok) throw new Error('Status konfigurasi notifikasi tidak dapat dimuat.');
+            const config = await response.json();
+            if (!config.enabled) {
+                setPushStatus('Notifikasi perangkat belum dikonfigurasi di server.');
+                return;
+            }
+
+            const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+            const getSubscription = () => registration.pushManager.getSubscription();
+            let subscription = await getSubscription();
+            let pushActive = Boolean(subscription);
+            if (subscription) {
+                await sendSubscription('POST', subscription);
+                setPushToggles(true);
+                setPushStatus('Aktif pada perangkat ini.');
+            } else if (Notification.permission === 'denied') {
+                setPushStatus('Izin diblokir browser. Ubah izin notifikasi pada pengaturan situs.');
+            } else {
+                setPushStatus('Nonaktif pada perangkat ini.');
+            }
+
+            setPushToggles(Boolean(subscription));
+            pushToggles.forEach((pushToggle) => pushToggle.addEventListener('change', async () => {
+                const enable = pushToggle.checked;
+                setPushToggles(enable, true);
+                try {
+                    if (enable) {
+                        const permission = Notification.permission === 'granted'
+                            ? 'granted'
+                            : await Notification.requestPermission();
+                        if (permission !== 'granted') {
+                            setPushToggles(false);
+                            setPushStatus(permission === 'denied'
+                                ? 'Izin diblokir browser. Ubah izin notifikasi pada pengaturan situs.'
+                                : 'Izin notifikasi belum diberikan.');
+                            return;
+                        }
+                        subscription = await getSubscription();
+                        if (!subscription) subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeVapidKey(config.publicKey) });
+                        await sendSubscription('POST', subscription);
+                        pushActive = true;
+                        setPushStatus('Aktif pada perangkat ini.');
+                    } else {
+                        subscription = await getSubscription();
+                        if (subscription) {
+                            await sendSubscription('DELETE', subscription);
+                            await subscription.unsubscribe();
+                        }
+                        pushActive = false;
+                        setPushStatus('Nonaktif pada perangkat ini. Izin browser tetap dikelola di pengaturan Android.');
+                    }
+                } catch (_) {
+                    setPushToggles(!enable);
+                    setPushStatus(enable
+                        ? 'Tidak dapat mengaktifkan notifikasi. Periksa koneksi dan izin browser.'
+                        : 'Tidak dapat menonaktifkan notifikasi. Coba lagi.', true);
+                } finally {
+                    setPushToggles(pushActive);
+                }
+            }));
+        } catch (_) {
+            setPushStatus('Status notifikasi perangkat tidak dapat dimuat. Coba buka kembali menu ini.', true);
+        }
     };
     setupWebPush();
 

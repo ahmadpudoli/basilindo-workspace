@@ -6,16 +6,11 @@ build dan sinkronisasi asset; server tidak menjalankan `npm run build` langsung.
 
 ## Build dan rollout
 
-Simpan `APP_BUILD_ID` pada `workspace/.env`. Supaya perintah Compose standar
-membaca file yang sama tanpa opsi tambahan dan tanpa menduplikasi ID, buat
-symlink `.env` di root project satu kali pada host Linux:
-
-```bash
-ln -s workspace/.env .env
-```
-
-Jika root `.env` sudah ada, pertahankan isinya dan gunakan
-`docker compose --env-file workspace/.env ...` sebagai alternatif.
+Simpan `APP_BUILD_ID` pada `workspace/.env`. Semua perintah Compose yang
+memerlukan interpolasi environment (terutama build) harus menunjuk langsung ke
+file tersebut dengan `--env-file workspace/.env`. Compose `env_file` pada
+service hanya mengatur environment container dan tidak memasok build arg.
+Symlink `.env` di root tidak diperlukan.
 
 Contoh nilai pada `workspace/.env`:
 
@@ -23,17 +18,26 @@ Contoh nilai pada `workspace/.env`:
 APP_BUILD_ID=20261201-01
 ```
 
-Nilai yang diteruskan dapat diperiksa dengan `docker compose config --environment`
-dan filter `APP_BUILD_ID`.
+Nilai yang diteruskan dapat diperiksa dengan:
+
+```bash
+docker compose --env-file workspace/.env config --environment | grep '^APP_BUILD_ID='
+```
 
 Build dan rollout:
 
 ```bash
-docker compose build --no-cache
+docker compose --env-file workspace/.env build --no-cache
 docker compose -f docker-compose-tools.yml run --rm workspace-assets-sync
-docker compose up -d --force-recreate
+docker compose --env-file workspace/.env up -d --force-recreate
 docker compose -f infra/docker-compose.yml up -d --force-recreate nginx
 ```
+
+Perintah sync memakai image `basilindo-workspace-app:latest` yang baru dibangun,
+lalu menyalin `public/build` ke direktori host yang di-mount Nginx. Jalankan sync
+pada setiap build baru sebelum recreate aplikasi dan Nginx. Tanpa langkah sync,
+Nginx tetap menyajikan file release sebelumnya dan URL bundle baru dapat
+menghasilkan 404.
 
 Dockerfile menghentikan build bila `APP_BUILD_ID` kosong, bukan membuat asset
 menggunakan ID timestamp fallback.

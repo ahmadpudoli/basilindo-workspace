@@ -13,10 +13,10 @@ Workspace yang sedang dideploy dan tersedia untuk Nginx melalui direktori host.
 - `APP_BUILD_ID` deployment diteruskan ke Vite dan menjadi bagian terakhir pada
   nama file asset sebelum ekstensi (`app-<hash>-<APP_BUILD_ID>.js` dan
   `app-<hash>-<APP_BUILD_ID>.css`); hash konten tetap menjadi bagian nama file.
-- Nilai `APP_BUILD_ID` berasal dari `workspace/.env`, dibaca Compose melalui
-  symlink root `.env` ke file tersebut, diteruskan sebagai build arg ke semua
-  image Workspace, dan dicatat pada label OCI serta environment image agar versi
-  aktif dapat diperiksa.
+- Nilai `APP_BUILD_ID` berasal dari `workspace/.env` dan perintah Docker Compose
+  membacanya secara langsung melalui opsi `--env-file workspace/.env`; symlink
+  `.env` di root tidak diperlukan. Nilai diteruskan sebagai build arg ke semua
+  image Workspace, serta dicatat pada label OCI dan environment image.
 - Dockerfile menolak build saat `APP_BUILD_ID` kosong, sehingga build tidak
   diam-diam memakai timestamp fallback dan menghasilkan nama asset yang tidak
   sesuai dengan ID deployment.
