@@ -8,6 +8,7 @@ use App\Modules\HRIS\Domain\Models\HrisHoliday;
 use App\Modules\HRIS\Domain\Models\HrisSetting;
 use Core\Models\Company;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
@@ -15,35 +16,61 @@ use Illuminate\View\View;
 
 class HrisHolidayController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         Gate::authorize('viewAny', HrisHoliday::class);
         $activeYear = (int) HrisSetting::resolve(null, 'hris.active_year', now()->year);
-        $year = $request->integer('year') ?: $activeYear;
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:120'],
+            'year' => ['nullable', 'integer', 'between:2000,2100'],
+        ]);
+        $year = filled($filters['year'] ?? null) ? (int) $filters['year'] : $activeYear;
         $type = in_array($request->string('type')->toString(), ['national', 'company', 'collective_leave'], true) ? $request->string('type')->toString() : null;
         $status = $request->string('status')->toString() === 'archived' ? 'archived' : 'active';
         $perPage = in_array($request->integer('limit'), [10, 25, 50, 100], true) ? $request->integer('limit') : 10;
         $sort = in_array($request->string('sort')->toString(), ['holiday_date', 'name', 'type', 'created_at'], true) ? $request->string('sort')->toString() : 'holiday_date';
         $direction = $request->string('direction')->toString() === 'desc' ? 'desc' : 'asc';
+        $searchKeyword = trim((string) ($filters['q'] ?? ''));
         $holidays = HrisHoliday::query()->visibleTo($request->user())
             ->when($status === 'active', fn ($query) => $query->where('is_active', true)->whereNull('deleted_at'))
             ->when($status === 'archived', fn ($query) => $query->withTrashed()->where(function ($archived): void { $archived->where('is_active', false)->orWhereNotNull('deleted_at'); }))
             ->whereYear('holiday_date', $year)
             ->when($type, fn ($query) => $query->where('type', $type))
-            ->when($request->filled('q'), fn ($query) => $query->where('name', 'ilike', '%'.$request->string('q')->toString().'%'))
+            ->when($searchKeyword !== '', fn ($query) => $query->where('name', 'ilike', '%'.$searchKeyword.'%'))
             ->orderBy($sort, $direction)->paginate($perPage)->withQueryString();
         HrisHoliday::loadCompanies($holidays->getCollection());
 
-        return view('modules.hris-holidays', [
+        $viewData = [
             'holidays' => $holidays,
             'companies' => Company::query()->operationalFor($request->user())->orderBy('name')->get(['id', 'name', 'code']),
+            'activeYear' => $activeYear,
             'year' => $year,
             'type' => $type,
             'status' => $status,
             'perPage' => $perPage,
             'sort' => $sort,
             'direction' => $direction,
-        ]);
+        ];
+
+        if ($request->boolean('partial')) {
+            $page = view('modules.hris-holidays-ajax', $viewData)->render();
+            $document = new \DOMDocument('1.0', 'UTF-8');
+            $previous = libxml_use_internal_errors(true);
+            $document->loadHTML('<?xml encoding="UTF-8">'.$page);
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+            $table = (new \DOMXPath($document))->query('//*[@data-table-owner="hris-holidays"]')->item(0);
+            $html = '';
+            if ($table !== null) {
+                foreach ($table->childNodes as $child) {
+                    $html .= $document->saveHTML($child);
+                }
+            }
+
+            return response()->json(['html' => $html]);
+        }
+
+        return view('modules.hris-holidays-ajax', $viewData);
     }
 
     public function create(Request $request): View
