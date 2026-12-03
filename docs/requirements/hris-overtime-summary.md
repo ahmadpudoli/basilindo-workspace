@@ -14,6 +14,7 @@ Memudahkan peninjauan pengajuan lembur pada cakupan perusahaan yang diizinkan, d
 - Pada mobile, panel dapat diciutkan/dibuka melalui kontrol ringkasan dan terbuka secara default; di desktop panel tetap tampil tanpa kontrol tambahan.
 - Filter mendukung pencarian server-side berdasarkan nama karyawan, NIP/nomor karyawan, dan nomor pengajuan.
 - Filter perusahaan dan status mendukung pilihan berganda melalui dropdown dan hanya menawarkan pilihan yang berada dalam scope akses pengguna.
+- Pada mobile, dropdown perusahaan/status tetap tampil utuh di luar batas panel Filter yang diciutkan/dibuka, tanpa terpotong oleh radius atau overflow panel.
 - Filter riwayat approval menyediakan “Disetujui oleh saya” dan “Ditolak oleh saya”, masing-masing hanya menampilkan pengajuan lembur yang memiliki event `approve` atau `reject` oleh pengguna login pada tahap atasan atau HR; filter ini dapat dipakai bersama filter tanggal, perusahaan, status, kata kunci, sorting, dan pagination.
 - Periode mulai default ke 1 Januari tahun berjalan dan periode akhir default ke hari ini; filter tanggal, perusahaan, status, kata kunci, dan pagination bekerja bersama.
 - Tabel menampilkan karyawan/NIP, nomor pengajuan, perusahaan, realisasi (jumlah rincian dan rentang tanggal), jam, durasi, status, dan aksi dengan lebar kolom proporsional serta scroll horizontal pada layar kecil. Rentang filter tanggal mengevaluasi tanggal realisasi rincian lembur.
@@ -26,6 +27,6 @@ Memudahkan peninjauan pengajuan lembur pada cakupan perusahaan yang diizinkan, d
 - State filter, tampilan tab, sorting, dan pagination dipertahankan melalui query string; detail pada grup hanya memuat karyawan dari hasil filter dan scope terotorisasi.
 - Filter, Reset, sorting, pagination, dan perubahan jumlah baris memperbarui tabel melalui AJAX tanpa reload penuh. State filter dan halaman dipertahankan pada query string/browser history, request lama dibatalkan saat ada request baru, dan tabel menampilkan loading serta error state.
 - KPI mengikuti filter yang diterapkan dan diperbarui bersama tabel pada respons AJAX. Endpoint GET biasa tetap merender halaman penuh sebagai fallback.
-- KPI menampilkan jumlah pengajuan Total, Masih diproses, Disetujui, dan Ditolak. KPI Disetujui dan Ditolak juga menampilkan akumulasi durasi dalam periode filter; angka proses berwarna kuning, angka disetujui hijau, dan angka ditolak merah.
+- KPI menampilkan jumlah pengajuan Total, Masih diproses, Disetujui, dan Ditolak. Semua KPI menampilkan akumulasi durasi rincian lembur dalam periode filter; angka proses berwarna kuning, angka disetujui hijau, dan angka ditolak merah.
 - Pada tab “Rekap per karyawan”, jika parameter tanggal tidak diberikan, periode default adalah tanggal 1 bulan berjalan sampai hari ini. Periode pada URL atau filter yang dipilih pengguna tetap dipakai.
 

@@ -6,12 +6,16 @@ Menyajikan ikhtisar pengajuan biaya karyawan yang mudah dibaca pada desktop dan 
 
 ## Acceptance criteria
 
+- Pada halaman `view=summary`, pencarian, semua filter, Reset, sorting, dan pagination memuat ulang data tabel melalui AJAX tanpa reload halaman; query string/browser history dipertahankan dan GET biasa tetap menjadi fallback.
+- Response AJAX ringkasan memperbarui isi tabel dan KPI yang dihitung dari hasil filter yang sama, menampilkan loading/error pada area tabel, serta membatalkan request lama.
+- Panel filter ringkasan menggunakan class global `.workspace-list-filter-form--claim-summary` dengan grid responsif berbasis field semantik; pada desktop lebar Kata kunci diberi ruang lebih besar, sedangkan rentang tanggal dan nominal tetap cukup lebar dan tombol aksi berada di dalam panel.
+- Reset pada ringkasan mengembalikan semua field, termasuk tanggal periode dan multiselect, ke nilai default dan tetap mempertahankan tab Reimbursement/Cash Advance.
 - Route ringkasan Reimbursement dan Cash Advance hanya menampilkan tipe yang dipilih.
 - Ringkasan hanya mengambil klaim dari perusahaan yang dapat diakses pengguna; `super_admin` dapat melihat seluruh perusahaan sesuai hak aksesnya.
 - Klaim berstatus `draft` tidak muncul di daftar, metrik, opsi status, atau hasil filter ringkasan.
 - Filter Status pengajuan dan Status pembayaran terpisah. Status pengajuan mengikuti tipe workflow; status pembayaran hanya untuk Reimbursement, bernilai `null` sebelum approval lengkap, otomatis `pending_payment` setelah disetujui, dan menjadi `paid` setelah Finance mencatat pembayaran.
 - Status `pending_payment` dan `paid` tidak menjadi nilai `status` pengajuan; status pengajuan Reimbursement tetap `approved` setelah dibayar. Cash Advance tidak menggunakan status pembayaran Reimbursement.
-- Ikhtisar menampilkan jumlah pengajuan, jumlah nominal yang dikelompokkan per mata uang (tanpa menjumlahkan mata uang berbeda), jumlah dalam proses, serta jumlah disetujui (atau selesai untuk Cash Advance).
+- KPI menampilkan total pengajuan beserta nilainya, jumlah dan nilai pengajuan dalam proses, jumlah dan nilai yang disetujui (atau selesai untuk Cash Advance), serta jumlah dan nilai pengajuan ditolak. Nilai dikelompokkan per mata uang tanpa menjumlahkan mata uang berbeda; status proses berwarna kuning, disetujui hijau, dan ditolak merah. Tidak ada kartu Total nominal terpisah.
 - Tabel pengajuan menampilkan identitas karyawan, nomor pengajuan, perusahaan, tanggal, tujuan, kategori, referensi project jika ada, nominal, Status pengajuan, Status pembayaran, dan tautan detail yang diotorisasi.
 - Daftar dan metrik mengikuti periode, perusahaan, kedua status, kategori, kata kunci, rentang nominal, serta pagination yang dipilih; filter dipertahankan di query string.
 - Ringkasan Reimbursement dan Cash Advance menyediakan filter riwayat “Disetujui oleh saya”/“Ditolak oleh saya” berdasarkan event approval (`approve`/`reject`) oleh pengguna login; filter berlaku pada daftar, metrik, dan pagination bersama filter lainnya.

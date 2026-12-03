@@ -27,7 +27,7 @@ berjenjang sesuai scope perusahaan dan proses pembayaran terpisah oleh Finance.
 - Panel KPI reimbursement mobile memakai komponen global `workspace-mobile-kpi-panel`, dapat diciutkan/dibuka dan tertutup secara default; desktop menampilkan panel tanpa kontrol tambahan.
 - Panel KPI tab Reimbursement memakai bingkai collapsible, header, dan padding mobile yang sama dengan KPI ringkasan reimbursement.
 - Panel KPI memakai tinggi compact dan filter daftar pada desktop lebar menjaga label floating serta seluruh kontrol tetap terlihat di dalam panel.
-- Semua panel filter HRIS memakai class global `workspace-list-filter-form`; padding 12px vertikal dan 16px horizontal diterapkan pada baris konten secara konsisten agar label floating tidak terpotong dan gutter Bootstrap tidak menggandakan jarak.
+- Semua panel filter HRIS memakai class global `workspace-list-filter-form`; padding 17px vertikal dan 16px horizontal diterapkan pada baris konten secara konsisten agar label floating tidak terpotong dan gutter Bootstrap tidak menggandakan jarak.
 - Daftar claim pribadi Semua dan Reimbursement menyediakan pencarian server-side berdasarkan nama karyawan dan nomor pengajuan; keyword bekerja bersama filter lain dan dipertahankan melalui pagination.
 - Pemohon dapat membuka detail klaim miliknya sendiri meskipun perusahaan klaim tidak termasuk scope perusahaan yang diberikan lewat role; akses data pengguna lain tetap mengikuti policy dan scope yang berlaku.
 - Halaman ringkasan reimbursement/cash advance tetap menjadi laporan berbasis scope perusahaan dan terpisah dari daftar kerja pribadi.

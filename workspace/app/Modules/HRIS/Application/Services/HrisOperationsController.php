@@ -258,9 +258,16 @@ class HrisOperationsController extends Controller
             $items = $itemsQuery->paginate($perPage)->withQueryString();
         }
         $metricsQuery = clone $filteredQuery;
+        $periodEntries = fn ($query) => $query
+            ->whereDate('work_date', '>=', $periodFrom)
+            ->whereDate('work_date', '<=', $periodTo)
+            ->whereIn('overtime_request_id', (clone $metricsQuery)->select('id'));
+        $pendingStatuses = ['pending_manager', 'pending_hr'];
         $metrics = [
             'total' => (clone $metricsQuery)->count(),
-            'pending' => (clone $metricsQuery)->whereIn('status', ['pending_manager', 'pending_hr'])->count(),
+            'total_minutes' => (int) $periodEntries(OvertimeRequestEntry::query())->sum('duration_minutes'),
+            'pending' => (clone $metricsQuery)->whereIn('status', $pendingStatuses)->count(),
+            'pending_minutes' => (int) $periodEntries(OvertimeRequestEntry::query()->whereIn('overtime_request_id', (clone $metricsQuery)->whereIn('status', $pendingStatuses)->select('id')))->sum('duration_minutes'),
             'approved' => (clone $metricsQuery)->where('status', 'approved')->count(),
             'approved_minutes' => (int) OvertimeRequestEntry::query()
                 ->whereDate('work_date', '>=', $periodFrom)
@@ -461,11 +468,23 @@ class HrisOperationsController extends Controller
         }
         $summaryMetrics = null;
         if ($summaryView) {
+            $inProgressStatuses = ['submitted', 'pending_manager', 'pending_finance', 'pending_final', 'needs_revision'];
+            $completedStatuses = [$type === 'reimbursement' ? 'approved' : 'completed'];
+            $amountsForStatuses = fn (array $statuses) => (clone $filteredClaims)
+                ->whereIn('status', $statuses)
+                ->selectRaw('currency, SUM(amount) as total')
+                ->groupBy('currency')
+                ->orderBy('currency')
+                ->get();
             $summaryMetrics = [
                 'count' => (clone $filteredClaims)->count(),
-                'amounts' => (clone $filteredClaims)->selectRaw('currency, SUM(amount) as total')->groupBy('currency')->orderBy('currency')->get(),
-                'in_progress' => (clone $filteredClaims)->whereIn('status', ['submitted', 'pending_manager', 'pending_finance', 'pending_final', 'needs_revision'])->count(),
-                'completed' => (clone $filteredClaims)->where('status', $type === 'reimbursement' ? 'approved' : 'completed')->count(),
+                'total_amounts' => (clone $filteredClaims)->selectRaw('currency, SUM(amount) as total')->groupBy('currency')->orderBy('currency')->get(),
+                'in_progress' => (clone $filteredClaims)->whereIn('status', $inProgressStatuses)->count(),
+                'in_progress_amounts' => $amountsForStatuses($inProgressStatuses),
+                'completed' => (clone $filteredClaims)->whereIn('status', $completedStatuses)->count(),
+                'completed_amounts' => $amountsForStatuses($completedStatuses),
+                'rejected' => (clone $filteredClaims)->where('status', 'rejected')->count(),
+                'rejected_amounts' => $amountsForStatuses(['rejected']),
             ];
         }
         $items = $filteredClaims
@@ -475,8 +494,11 @@ class HrisOperationsController extends Controller
             ->appends(['from' => $periodFrom, 'to' => $periodTo, 'limit' => $perPage, 'sort' => $sort, 'direction' => $direction])
             ->withQueryString();
         $viewData = compact('items', 'activeTabType', 'selectedStatuses', 'statusOptions', 'selectedPaymentStatuses', 'paymentStatusOptions', 'selectedTypes', 'typeOptions', 'selectedCategories', 'categoryOptions', 'periodFrom', 'periodTo', 'defaultPeriodFrom', 'defaultPeriodTo', 'perPage', 'sort', 'direction', 'summaryView', 'summaryMetrics', 'claimListMetrics', 'summaryCompanies', 'selectedCompanyIds', 'searchKeyword', 'minimumAmount', 'maximumAmount', 'decisionByMe');
-        if ($request->boolean('partial') && ! $summaryView) {
-            $payload = ['html' => view('modules.partials.hris-claims-table', $viewData)->render()];
+        if ($request->boolean('partial')) {
+            $payload = ['html' => view($summaryView ? 'modules.partials.hris-claim-summary-list' : 'modules.partials.hris-claims-table', $viewData)->render()];
+            if ($summaryView) {
+                $payload['summary_kpi_html'] = view('modules.partials.hris-claim-summary-kpis', $viewData)->render();
+            }
             if ($claimListMetrics !== null) {
                 $payload['kpi_html'] = view('modules.partials.hris-claims-list-kpis', compact('claimListMetrics'))->render();
             }

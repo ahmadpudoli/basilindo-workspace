@@ -5,8 +5,8 @@
         <p>Ringkasan mengikuti filter tanggal, perusahaan, status, dan kata kunci yang dipilih.</p>
     </div>
     <div class="overtime-summary-metrics">
-        <div class="overtime-summary-metric"><span>Total pengajuan</span><strong>{{ number_format($metrics['total'], 0, ',', '.') }}</strong></div>
-        <div class="overtime-summary-metric is-pending"><span>Masih diproses</span><strong>{{ number_format($metrics['pending'], 0, ',', '.') }}</strong></div>
+        <div class="overtime-summary-metric"><span>Total pengajuan</span><strong>{{ number_format($metrics['total'], 0, ',', '.') }}</strong><small>Durasi total {{ intdiv($metrics['total_minutes'], 60) }}j {{ $metrics['total_minutes'] % 60 }}m</small></div>
+        <div class="overtime-summary-metric is-pending"><span>Masih diproses</span><strong>{{ number_format($metrics['pending'], 0, ',', '.') }}</strong><small>Durasi diproses {{ intdiv($metrics['pending_minutes'], 60) }}j {{ $metrics['pending_minutes'] % 60 }}m</small></div>
         <div class="overtime-summary-metric is-approved"><span>Pengajuan disetujui</span><strong>{{ number_format($metrics['approved'], 0, ',', '.') }}</strong><small>Durasi disetujui {{ intdiv($metrics['approved_minutes'], 60) }}j {{ $metrics['approved_minutes'] % 60 }}m</small></div>
         <div class="overtime-summary-metric is-rejected"><span>Pengajuan ditolak</span><strong>{{ number_format($metrics['rejected'], 0, ',', '.') }}</strong><small>Durasi ditolak {{ intdiv($metrics['rejected_minutes'], 60) }}j {{ $metrics['rejected_minutes'] % 60 }}m</small></div>
     </div>

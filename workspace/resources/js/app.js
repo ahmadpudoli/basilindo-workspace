@@ -1892,6 +1892,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     const kpiContainer = document.querySelector('#claim-list-reimbursement-kpis');
                     if (kpiContainer) kpiContainer.innerHTML = payload.kpi_html;
                 }
+                if (tableRoot.dataset.tableKey === 'hris-claim-summary') {
+                    if (typeof payload.summary_kpi_html !== 'string') throw new Error('Ringkasan KPI klaim tidak dapat dimuat.');
+                    const parsed = new DOMParser().parseFromString(payload.html, 'text/html');
+                    const refreshedTable = parsed.querySelector('.claim-summary-table-container');
+                    if (!refreshedTable) throw new Error('Tabel ringkasan klaim tidak dapat dimuat.');
+                    payload.html = refreshedTable.innerHTML;
+                    const kpiContainer = document.querySelector('#claim-summary-kpis');
+                    if (kpiContainer) kpiContainer.innerHTML = payload.summary_kpi_html;
+                }
                 if (tableRoot.dataset.tableKey === 'leave-summary' && typeof payload.kpi_html === 'string') {
                     const parsed = new DOMParser().parseFromString(payload.kpi_html, 'text/html');
                     const refreshedKpi = parsed.querySelector('.leave-summary-kpi-panel');
@@ -2014,7 +2023,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!link) return;
             event.preventDefault();
             if (reset) {
-                if (['leave-requests', 'leave-summary', 'hris-overtime', 'hris-overtime-summary', 'hris-holidays', 'hris-claims', 'hris-approvals'].includes(tableRoot.dataset.tableKey)) {
+                if (['leave-requests', 'leave-summary', 'hris-overtime', 'hris-overtime-summary', 'hris-holidays', 'hris-claims', 'hris-claim-summary', 'hris-approvals'].includes(tableRoot.dataset.tableKey)) {
                     loadTable(reset.href);
                     return;
                 }

@@ -274,6 +274,7 @@ html[data-theme="dark"] .theme-icon-dark { display: block; }
     .workspace-leave-kpi::after { display: none; }
     .workspace-leave-date-row input { max-width: none; }
     .workspace-mobile-panel { background: var(--workspace-surface); border: 1px solid var(--workspace-border); border-radius: 14px; margin-bottom: 10px !important; margin-top: 0 !important; overflow: hidden; }
+    .workspace-mobile-panel:has(> form.workspace-list-filter-form .workspace-dropdown-menu.show) { overflow: visible; position: relative; z-index: 1065; }
     .workspace-content > [data-mobile-panel] { box-sizing: border-box; margin-left: 12px !important; margin-right: 12px !important; width: calc(100% - 24px); }
     .workspace-content > [data-mobile-panel] + [data-mobile-panel] { margin-top: 12px !important; }
     .workspace-mobile-panel-toggle { align-items: center; background: var(--workspace-surface); border: 0; color: var(--workspace-ink); display: flex; font-size: .88rem; font-weight: 700; justify-content: space-between; padding: 14px 16px; text-align: left; width: 100%; }
@@ -470,6 +471,86 @@ h1, h2, h3, h4, h5, h6 { color: var(--workspace-ink); letter-spacing: -.02em; }
 .workspace-content form.workspace-list-filter-form--compact > .row { padding-bottom: 13px !important; padding-top: 13px !important; }
 .workspace-content form.workspace-list-filter-form--compact > .row > [class*="col-"] { margin-top: 0 !important; }
 .workspace-content form.workspace-list-filter-form--contained { padding: 13px 16px !important; }
+.workspace-content form.workspace-list-filter-form--claim-summary { container-type: inline-size; }
+.workspace-content form.workspace-list-filter-form--claim-summary > .row { --bs-gutter-x: 0 !important; --bs-gutter-y: 0 !important; display: grid !important; gap: .65rem .75rem; grid-template-columns: repeat(14, minmax(0, 1fr)) !important; margin: 0 !important; }
+.workspace-content form.workspace-list-filter-form--claim-summary > .row > [class*="col-"] { flex: none !important; max-width: none !important; min-width: 0 !important; padding: 0 !important; width: auto !important; }
+.workspace-content form.workspace-list-filter-form--claim-summary .workspace-floating-field .form-control, .workspace-content form.workspace-list-filter-form--claim-summary .workspace-floating-field .form-select { min-width: 0; }
+.workspace-content form.workspace-list-filter-form--claim-summary .workspace-filter-actions { display: flex; gap: 0; justify-content: flex-start; width: 100%; }
+.workspace-content form.workspace-list-filter-form--claim-summary .workspace-filter-actions .btn { flex: 1 1 auto; min-width: 0; }
+.workspace-content form.workspace-list-filter-form--claim-summary .workspace-filter-actions .btn:first-child { border-radius: .45rem 0 0 .45rem; }
+.workspace-content form.workspace-list-filter-form--claim-summary .workspace-filter-actions .btn:last-child { border-radius: 0 .45rem .45rem 0; margin-left: -1px; }
+@container (min-width: 901px) {
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-has-payment-filter > .row { grid-template-columns: repeat(14, minmax(0, 1fr)) !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-cash-advance-summary > .row { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-has-payment-filter > .row > .claim-summary-filter-keyword { grid-column: 1 / span 3 !important; grid-row: 1 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-has-payment-filter > .row > .claim-summary-filter-company { grid-column: 4 / span 2 !important; grid-row: 1 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-has-payment-filter > .row > .claim-summary-filter-decision { grid-column: 6 / span 2 !important; grid-row: 1 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-has-payment-filter > .row > .claim-summary-filter-status { grid-column: 8 / span 2 !important; grid-row: 1 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-has-payment-filter > .row > .claim-summary-filter-payment { grid-column: 10 / span 2 !important; grid-row: 1 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-has-payment-filter > .row > .claim-summary-filter-category { grid-column: 12 / span 3 !important; grid-row: 1 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-from { grid-column: 1 / span 2 !important; grid-row: 2 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-to { grid-column: 3 / span 2 !important; grid-row: 2 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-min { grid-column: 5 / span 2 !important; grid-row: 2 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-max { grid-column: 7 / span 2 !important; grid-row: 2 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-limit { grid-column: 9 / span 2 !important; grid-row: 2 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-has-payment-filter > .row > .claim-summary-filter-actions { grid-column: 11 / span 4 !important; grid-row: 2 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-cash-advance-summary > .row > .claim-summary-filter-category { grid-column: 11 / span 2 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-cash-advance-summary > .row > .claim-summary-filter-from { grid-column: 1 / span 2 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-cash-advance-summary > .row > .claim-summary-filter-to { grid-column: 3 / span 2 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-cash-advance-summary > .row > .claim-summary-filter-min { grid-column: 5 / span 2 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-cash-advance-summary > .row > .claim-summary-filter-max { grid-column: 7 / span 2 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-cash-advance-summary > .row > .claim-summary-filter-limit { grid-column: 9 / span 2 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-cash-advance-summary > .row > .claim-summary-filter-actions { grid-column: 11 / span 2 !important; }
+}
+@container (max-width: 900px) {
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-keyword { grid-column: 1 / -1 !important; grid-row: 1 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-company { grid-column: 1 / span 6 !important; grid-row: 2 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-decision { grid-column: 7 / span 6 !important; grid-row: 2 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-status { grid-column: 1 / span 6 !important; grid-row: 3 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-payment { grid-column: 7 / span 3 !important; grid-row: 3 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-category { grid-column: 10 / span 3 !important; grid-row: 3 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-from { grid-column: 1 / span 2 !important; grid-row: 4 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-to { grid-column: 3 / span 2 !important; grid-row: 4 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-min { grid-column: 5 / span 2 !important; grid-row: 4 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-max { grid-column: 7 / span 2 !important; grid-row: 4 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-limit { grid-column: 9 / span 2 !important; grid-row: 4 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-actions { grid-column: 11 / span 2 !important; grid-row: 4 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-error { grid-column: 1 / -1 !important; grid-row: 5 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-cash-advance-summary > .row > .claim-summary-filter-category { grid-column: 7 / span 6 !important; grid-row: 3 !important; }
+}
+@container (max-width: 640px) {
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-company { grid-column: 1 / span 3 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-decision { grid-column: 4 / span 3 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-status { grid-column: 1 / span 3 !important; grid-row: 3 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-payment { grid-column: 4 / span 3 !important; grid-row: 3 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-category { grid-column: 1 / -1 !important; grid-row: 4 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-from { grid-column: 1 / span 3 !important; grid-row: 5 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-to { grid-column: 4 / span 3 !important; grid-row: 5 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-min { grid-column: 1 / span 3 !important; grid-row: 6 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-max { grid-column: 4 / span 3 !important; grid-row: 6 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-limit { grid-column: 1 / span 2 !important; grid-row: 7 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-actions { grid-column: 3 / span 4 !important; grid-row: 7 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-error { grid-row: 8 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary.workspace-claim-cash-advance-summary > .row > .claim-summary-filter-category { grid-column: 4 / span 3 !important; grid-row: 3 !important; }
+}
+@container (max-width: 480px) {
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > [class*="col-"] { grid-column: 1 / -1 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-keyword { grid-row: 1 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-company { grid-row: 2 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-decision { grid-row: 3 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-status { grid-row: 4 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-payment { grid-row: 5 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-category { grid-row: 6 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-from { grid-row: 7 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-to { grid-row: 8 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-min { grid-row: 9 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-max { grid-row: 10 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-limit { grid-row: 11 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-actions { grid-row: 12 !important; }
+    .workspace-content form.workspace-list-filter-form--claim-summary > .row > .claim-summary-filter-error { grid-row: 13 !important; }
+}
 @media (min-width: 1400px) {
     .workspace-claim-list-filter:not(.workspace-claim-summary-filter) > .row { --bs-gutter-x: 0; --bs-gutter-y: 0; column-gap: .5rem; display: grid; grid-template-columns: minmax(220px, 1.2fr) minmax(190px, 1.1fr) minmax(160px, .95fr) minmax(190px, 1.1fr) minmax(180px, 1fr) minmax(180px, 1fr) minmax(90px, .6fr); margin: 0 !important; row-gap: .5rem; }
     .workspace-claim-list-filter:not(.workspace-claim-summary-filter) > .row::before, .workspace-claim-list-filter:not(.workspace-claim-summary-filter) > .row::after { display: none; }
@@ -1971,6 +2052,9 @@ html[data-theme="dark"] .workspace-audit-sidebar .workspace-audit-panel { backgr
 .workspace-overtime-summary-panel .workspace-overtime-summary-card.is-approved strong { color: #178052; }
 .workspace-overtime-summary-panel .workspace-overtime-summary-card.is-pending strong, .workspace-overtime-summary-panel .workspace-overtime-summary-card.is-draft strong { color: #a36a0a; }
 .workspace-overtime-summary-panel .workspace-overtime-summary-card.is-rejected strong { color: #bb4650; }
+.workspace-overtime-summary-panel .workspace-overtime-summary-card.is-pending .workspace-claim-kpi-values { color: #a36a0a; }
+.workspace-overtime-summary-panel .workspace-overtime-summary-card.is-approved .workspace-claim-kpi-values { color: #178052; }
+.workspace-overtime-summary-panel .workspace-overtime-summary-card.is-rejected .workspace-claim-kpi-values { color: #bb4650; }
 .workspace-overtime-summary-panel--four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .workspace-overtime-summary-panel--four .workspace-claim-summary-amount { font-size: .82rem; overflow-wrap: anywhere; }
 @media (max-width: 991.98px) {

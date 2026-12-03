@@ -7,7 +7,7 @@
                 <th scope="col">Pengajuan</th>
                 <th scope="col">Tujuan / Referensi</th>
                 <th scope="col">Kategori</th>
-                <th scope="col"><a class="workspace-sort-link" href="{{ request()->fullUrlWithQuery(['sort' => 'amount', 'direction' => $sort === 'amount' && $direction === 'asc' ? 'desc' : 'asc']) }}">Nominal {!! $sort === 'amount' ? ($direction === 'asc' ? '↑' : '↓') : '' !!}</a></th>
+                <th scope="col"><a class="workspace-sort-link" data-workspace-ajax-sort href="{{ request()->fullUrlWithQuery(['sort' => 'amount', 'direction' => $sort === 'amount' && $direction === 'asc' ? 'desc' : 'asc', 'page' => 1]) }}">Nominal {!! $sort === 'amount' ? ($direction === 'asc' ? '↑' : '↓') : '' !!}</a></th>
                 <th scope="col">Status pengajuan</th>
                 <th scope="col">Status pembayaran</th>
                 <th scope="col" class="text-end">Aksi</th>
