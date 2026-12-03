@@ -378,7 +378,7 @@ h1, h2, h3, h4, h5, h6 { color: var(--workspace-ink); letter-spacing: -.02em; }
 .workspace-content > h1, .workspace-content > .h1, .workspace-content > .h3 { font-weight: 750; }
 .card { background: var(--workspace-surface); border-color: var(--workspace-border) !important; border-radius: var(--workspace-radius) !important; box-shadow: 0 3px 12px rgba(16,24,40,.045) !important; overflow: hidden; }
 .workspace-content .workspace-company-form { overflow: visible; }
-.workspace-content form:has(.workspace-dropdown-menu) { overflow: visible; }
+.workspace-content form.workspace-list-filter-form:has(.workspace-dropdown-menu) { overflow: visible !important; position: relative; z-index: 20; }
 .card-header, .card-footer { background: var(--workspace-surface) !important; border-color: var(--workspace-border); }
 .card-header { font-weight: 700; padding: 16px 20px; }
 .card-body { padding: 20px; }
@@ -497,6 +497,17 @@ h1, h2, h3, h4, h5, h6 { color: var(--workspace-ink); letter-spacing: -.02em; }
     .workspace-claim-list-filter:not(.workspace-claim-list-has-payment-filter) > .row > :nth-child(7) { grid-column: span 2; }
     .workspace-claim-list-filter:not(.workspace-claim-summary-filter) > .row > [class*="col-"]:has(.workspace-filter-actions) { grid-column: span 4; justify-self: stretch; width: auto; }
     .workspace-claim-list-filter:not(.workspace-claim-summary-filter) .workspace-filter-actions { justify-content: flex-start; }
+}
+@media (min-width: 1200px) {
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > .claim-list-filter-keyword { grid-column: 1 / span 4; grid-row: 1; }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > .claim-list-filter-status { grid-column: 5 / span 2; grid-row: 1; }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > [class*="col-"]:has(input[name="payment_statuses[]"]) { grid-column: 7 / span 3; grid-row: 1; }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > [class*="col-"]:has(input[name="categories[]"]) { grid-column: 10 / span 3; grid-row: 1; }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > [class*="col-"]:has(input[name="from"]) { grid-column: 1 / span 3; grid-row: 2; }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > [class*="col-"]:has(input[name="to"]) { grid-column: 4 / span 3; grid-row: 2; }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > [class*="col-"]:has(select[name="limit"]) { grid-column: 7 / span 2; grid-row: 2; }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > [class*="col-"]:has(.workspace-filter-actions) { grid-column: 9 / span 4; grid-row: 2; }
 }
 .workspace-company-filter-form .workspace-filter-actions .btn:first-child { flex: 0 0 55px; }
 .workspace-company-filter-form .workspace-filter-actions .btn:last-child { flex: 1 1 auto; }

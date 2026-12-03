@@ -9,6 +9,13 @@ berjenjang sesuai scope perusahaan dan proses pembayaran terpisah oleh Finance.
 
 ## Acceptance criteria daftar klaim
 
+- Daftar kerja klaim pribadi menjalankan pencarian, filter, Reset, sorting, perubahan jumlah baris, dan pagination melalui AJAX tanpa reload halaman; request `partial=1` menjaga scope pemohon dan hanya mengembalikan isi tabel beserta pagination untuk tab aktif.
+- Pada tab Reimbursement, KPI dihitung ulang dari filter server-side yang sama dan diperbarui bersama respons tabel AJAX tanpa reload halaman.
+- Pencarian/filter baru dijalankan setelah `Terapkan` atau Enter. Reset segera memuat data melalui AJAX serta mengembalikan field ke default, termasuk tab aktif, periode bulan berjalan, jumlah baris 10, sorting, dan label multiselect.
+- Filter Jenis pengajuan hanya tampil pada tab Semua; tab Reimbursement dan Cash Advance sudah membatasi jenisnya sehingga filter tersebut disembunyikan, sementara nilai tab dipertahankan saat Terapkan, Reset, dan pagination.
+- Menu dropdown pencarian kategori/status pada panel filter harus tampil utuh di atas kartu tabel, tanpa terpotong oleh overflow panel.
+- Pada tab Reimbursement pada desktop lebar, Nama / nomor mendapat kolom lebih lebar; Periode dari berada di baris kedua dengan lebar yang sama seperti Periode sampai.
+- Loading dan error ditampilkan di area tabel selama request; query string dan riwayat browser tetap mengikuti filter dan halaman aktif, dengan GET penuh sebagai fallback.
 - Daftar kerja `/workspace/hris/claims` dan tab Semua/Reimbursement/Cash Advance hanya menampilkan klaim milik pengguna login (requester atau karyawan yang terhubung ke akun); draft yang dibuat pengguna sendiri juga tetap terlihat. Hak akses scope perusahaan tidak memperluas daftar pribadi ini.
 - Tabel daftar pribadi membagi lebar kolom untuk delapan kolomnya, memberi ruang minimum terpisah pada Status pengajuan dan Status pembayaran, serta membungkus badge status panjang agar tidak memasuki kolom tetangga; layar sempit memakai scroll horizontal.
 - Tabel ringkasan perusahaan memberi lebar minimum yang cukup pada Status pengajuan dan Status pembayaran agar label panjang tidak terpotong per suku kata; lebar kolom lain tetap dijaga dan tabel dapat digeser horizontal pada layar sempit.

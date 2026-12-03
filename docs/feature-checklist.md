@@ -861,6 +861,11 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Upload lampiran reimbursement memakai handler dinamis untuk panel yang ditambahkan bersama rincian biaya baru dan mengirim indeks rincian yang sesuai.
 - [x] Bukti reimbursement baru memakai prefix MinIO `hris/claim-reimbursement/` dan sementara `temp/claim-reimbursement/`; cleanup tetap mencakup prefix sementara lama, sedangkan object permanen lama tetap dapat dibaca.
 - [x] Menu aksi baris draft klaim menampilkan Edit draft dan Hapus draft dengan pemeriksaan authorization yang sama seperti endpoint.
+- [x] Daftar kerja klaim pribadi menjalankan pencarian/filter saat Terapkan atau Enter, Reset default, sorting, jumlah baris, dan pagination melalui AJAX tanpa reload penuh; loading/error tampil di kartu tabel dan state query/history tetap tersinkron.
+- [x] Filter Jenis pengajuan hanya tampil pada tab Semua; tab Reimbursement dan Cash Advance mempertahankan jenis aktif lewat hidden field saat Terapkan dan Reset.
+- [x] Menu dropdown filter klaim tampil utuh di atas kartu tabel dan tidak terpotong oleh overflow panel.
+- [x] Filter tab Reimbursement pada desktop lebar memberi ruang lebih pada Nama/nomor dan menata kedua tanggal periode selebar sama di baris kedua.
+- [x] KPI tab Reimbursement dihitung ulang dengan filter server-side yang sama dan diperbarui melalui respons AJAX tabel.
 - [x] Memilih Hapus draft menutup dropdown aksi sebelum popup konfirmasi tampil.
 - [x] Detail persetujuan reimbursement menampilkan satu tombol Preview per rincian, tab Lampiran sesuai bukti yang tersedia, dan indikator loading setiap kali tab dipilih.
 - [x] Popup bukti pada detail persetujuan memakai layout dan kontrol preview yang sama dengan popup detail reimbursement.

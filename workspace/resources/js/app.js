@@ -1550,10 +1550,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('[data-workspace-ajax-table]').forEach((tableRoot) => {
         const filter = tableRoot.querySelector('[data-workspace-ajax-filter]') || (tableRoot.matches('[data-workspace-ajax-filter]') ? tableRoot : null);
-        const container = tableRoot.querySelector('[data-workspace-ajax-table-container]') || document.querySelector(`[data-workspace-ajax-table-container][data-table-owner="${tableRoot.dataset.tableKey || ''}"]`) || (tableRoot.dataset.tableKey === 'leave-requests' ? document.querySelector('.workspace-leave-request-table')?.closest('.card') : null);
+        const container = tableRoot.querySelector('[data-workspace-ajax-table-container]') || document.querySelector(`[data-workspace-ajax-table-container][data-table-owner="${tableRoot.dataset.tableKey || ''}"]`) || (tableRoot.dataset.tableKey === 'leave-requests' ? document.querySelector('.workspace-leave-request-table')?.closest('.card') : null) || (tableRoot.dataset.tableKey === 'hris-claims' ? document.querySelector('.workspace-claim-list-filter + .card') : null);
         const error = tableRoot.querySelector('[data-workspace-ajax-error]');
         let loadingStatus = tableRoot.querySelector('[data-workspace-ajax-loading]');
         if (!filter || !container) return;
+        if (tableRoot.dataset.tableKey === 'hris-claims') {
+            container.dataset.workspaceAjaxTableContainer = '';
+            container.dataset.tableOwner = 'hris-claims';
+            container.classList.add('workspace-table-card');
+            container.querySelector('table')?.classList.add('workspace-data-table');
+        }
         if (!loadingStatus) {
             loadingStatus = document.createElement('div');
             loadingStatus.className = 'workspace-ajax-table-loading-overlay';
@@ -1733,6 +1739,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const loadTable = async (target, updateHistory = true) => {
             const url = new URL(target, window.location.origin);
+            if (tableRoot.dataset.tableKey === 'hris-claims') {
+                ['from', 'to', 'limit', 'sort', 'direction'].forEach((name) => {
+                    const field = filter.elements.namedItem(name);
+                    if (!url.searchParams.has(name) && field?.value) url.searchParams.set(name, field.value);
+                });
+            }
             const displayUrl = new URL(url);
             displayUrl.searchParams.delete('partial');
             displayUrl.searchParams.delete('table');
@@ -1755,6 +1767,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const payload = await response.json();
                 if (requestController !== currentRequest) return;
                 if (!response.ok || typeof payload.html !== 'string') throw new Error(payload.message || 'Daftar tidak dapat dimuat.');
+                if (tableRoot.dataset.tableKey === 'hris-claims' && typeof payload.kpi_html === 'string') {
+                    const kpiContainer = document.querySelector('#claim-list-reimbursement-kpis');
+                    if (kpiContainer) kpiContainer.innerHTML = payload.kpi_html;
+                }
                 if ((tableRoot.dataset.tableKey || '') === 'leave-requests') {
                     const parsed = new DOMParser().parseFromString(payload.html, 'text/html');
                     const refreshedTable = parsed.querySelector('[data-workspace-ajax-table-container][data-table-owner="leave-requests"]') || parsed.querySelector('.workspace-leave-request-table')?.closest('.card');
@@ -1771,6 +1787,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (loadingStatus) container.append(loadingStatus);
                 filter.querySelectorAll('[name]').forEach((field) => {
                     const values = displayUrl.searchParams.getAll(field.name);
+                    if (tableRoot.dataset.tableKey === 'hris-claims' && field.name === 'types[]' && values.length === 0) {
+                        values.push(...displayUrl.searchParams.getAll('type'));
+                    }
                     if (field.type === 'checkbox' || field.type === 'radio') field.checked = values.includes(field.value);
                     else if (field instanceof HTMLSelectElement && field.multiple) [...field.options].forEach((option) => { option.selected = values.includes(option.value); });
                     else if (field.type !== 'file') field.value = values[0] || '';
@@ -1863,7 +1882,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!link) return;
             event.preventDefault();
             if (reset) {
-                if (['leave-requests', 'hris-overtime'].includes(tableRoot.dataset.tableKey)) {
+                if (['leave-requests', 'hris-overtime', 'hris-claims'].includes(tableRoot.dataset.tableKey)) {
                     loadTable(reset.href);
                     return;
                 }
@@ -1903,6 +1922,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tableRoot.dataset.tableKey === 'hris-overtime') {
             document.addEventListener('click', (event) => {
                 const tableLink = event.target.closest('[data-workspace-ajax-table-container][data-table-owner="hris-overtime"] .pagination a[href], [data-workspace-ajax-table-container][data-table-owner="hris-overtime"] .workspace-sort-link');
+                if (!tableLink) return;
+                event.preventDefault();
+                loadTable(tableLink.href);
+            });
+        }
+        if (tableRoot.dataset.tableKey === 'hris-claims') {
+            document.addEventListener('click', (event) => {
+                const tableLink = event.target.closest('[data-workspace-ajax-table-container][data-table-owner="hris-claims"] .pagination a[href], [data-workspace-ajax-table-container][data-table-owner="hris-claims"] .workspace-sort-link');
                 if (!tableLink) return;
                 event.preventDefault();
                 loadTable(tableLink.href);

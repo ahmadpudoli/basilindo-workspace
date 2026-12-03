@@ -258,7 +258,7 @@ class HrisOperationsController extends Controller
     public function overtimeCreate(Request $request): View { Gate::authorize('create', OvertimeRequest::class); $requestNumber = OvertimeRequest::generateRequestNumber(); $request->session()->put('hris.request_number.overtime', $requestNumber); return view('modules.hris-overtime-form', ['employees' => Employee::query()->visibleTo($request->user())->where('status', 'active')->orderBy('full_name')->get(), 'requestNumber' => $requestNumber]); }
     public function overtimeStore(OvertimeRequestForm $request, OvertimeService $service): RedirectResponse { Gate::authorize('create', OvertimeRequest::class); $employee = Employee::query()->visibleTo($request->user())->findOrFail($request->validated('employee_id')); $data = $request->validated(); $data['request_number'] = $request->session()->pull('hris.request_number.overtime', null); $service->submit($employee, $data, $request->user()->id); return redirect()->route('workspace.hris.overtime')->with('status', 'Pengajuan lembur berhasil dikirim.'); }
 
-    public function claims(Request $request): View
+    public function claims(Request $request): View|JsonResponse
     {
         $type = in_array($request->string('type')->toString(), ['reimbursement', 'cash_advance'], true) ? $request->string('type')->toString() : null;
         $summaryView = $request->string('view')->toString() === 'summary';
@@ -305,8 +305,10 @@ class HrisOperationsController extends Controller
             [$year, $month, $day] = array_map('intval', explode('-', $value));
             return checkdate($month, $day, $year);
         };
-        $periodFrom = $isValidDate($request->query('from')) ? $request->query('from') : now()->startOfMonth()->toDateString();
-        $periodTo = $isValidDate($request->query('to')) ? $request->query('to') : now()->toDateString();
+        $defaultPeriodFrom = now()->startOfMonth()->toDateString();
+        $defaultPeriodTo = now()->toDateString();
+        $periodFrom = $isValidDate($request->query('from')) ? $request->query('from') : $defaultPeriodFrom;
+        $periodTo = $isValidDate($request->query('to')) ? $request->query('to') : $defaultPeriodTo;
         if ($periodFrom > $periodTo) [$periodFrom, $periodTo] = [$periodTo, $periodFrom];
         $perPage = in_array($request->integer('limit'), [10, 25, 50, 100], true) ? $request->integer('limit') : 10;
         $sort = in_array($request->string('sort')->toString(), ['type', 'amount', 'status', 'created_at'], true) ? $request->string('sort')->toString() : 'created_at';
@@ -426,8 +428,17 @@ class HrisOperationsController extends Controller
             ->with(['employee.company', 'employee.paymentAccounts' => fn ($accounts) => $accounts->where('account_type', 'reimbursement')->where('is_current', true), 'project'])
             ->orderBy($sort, $direction)
             ->paginate($perPage)
+            ->appends(['from' => $periodFrom, 'to' => $periodTo, 'limit' => $perPage, 'sort' => $sort, 'direction' => $direction])
             ->withQueryString();
-        return view('modules.hris-claims-enhanced', compact('items', 'activeTabType', 'selectedStatuses', 'statusOptions', 'selectedPaymentStatuses', 'paymentStatusOptions', 'selectedTypes', 'typeOptions', 'selectedCategories', 'categoryOptions', 'periodFrom', 'periodTo', 'perPage', 'sort', 'direction', 'summaryView', 'summaryMetrics', 'claimListMetrics', 'summaryCompanies', 'selectedCompanyIds', 'searchKeyword', 'minimumAmount', 'maximumAmount', 'decisionByMe'));
+        $viewData = compact('items', 'activeTabType', 'selectedStatuses', 'statusOptions', 'selectedPaymentStatuses', 'paymentStatusOptions', 'selectedTypes', 'typeOptions', 'selectedCategories', 'categoryOptions', 'periodFrom', 'periodTo', 'defaultPeriodFrom', 'defaultPeriodTo', 'perPage', 'sort', 'direction', 'summaryView', 'summaryMetrics', 'claimListMetrics', 'summaryCompanies', 'selectedCompanyIds', 'searchKeyword', 'minimumAmount', 'maximumAmount', 'decisionByMe');
+        if ($request->boolean('partial') && ! $summaryView) {
+            $payload = ['html' => view('modules.partials.hris-claims-table', $viewData)->render()];
+            if ($claimListMetrics !== null) {
+                $payload['kpi_html'] = view('modules.partials.hris-claims-list-kpis', compact('claimListMetrics'))->render();
+            }
+            return response()->json($payload);
+        }
+        return view('modules.hris-claims-enhanced', $viewData);
     }
     public function claimCreate(Request $request): View
     {
