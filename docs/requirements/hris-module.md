@@ -404,6 +404,17 @@ memiliki tanggal berlaku, antara lain:
 - `hris.approval_workflow`;
 - `hris.overtime_rounding` dan `hris.overtime_maximum`.
 
+### Daftar Lembur
+
+- Daftar lembur memakai pencarian/filter, sorting server-side, dan pagination AJAX
+  tanpa reload penuh, mengikuti standard daftar Workspace.
+- Field pencarian/filter baru diterapkan saat pengguna menekan Terapkan atau Enter;
+  Reset mengembalikan nilai dan label seluruh field visual ke default (termasuk
+  date picker dan multiselect) serta memuat data melalui AJAX.
+- Request partial mempertahankan policy/scope pemilik, mengembalikan tabel dan
+  ringkasan yang mengikuti filter, mempertahankan query string/history, dan memiliki
+  loading/error state. GET biasa tetap menjadi fallback halaman penuh.
+
 ## Dokumen karyawan dan kontrak
 
 Dokumen kontrak kerja, addendum, surat pengangkatan, identitas, dan dokumen

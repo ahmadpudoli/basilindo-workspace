@@ -1279,8 +1279,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const link = event.target.closest('a[href]');
         if (!link || event.defaultPrevented) return;
         const leaveTableCard = link.closest('.card')?.querySelector('.workspace-leave-request-table');
-        const isAjaxTableLink = (link.matches('.workspace-sort-link, [data-workspace-ajax-sort]') && leaveTableCard)
-            || (link.closest('.pagination') && leaveTableCard)
+        const ajaxTableContainer = link.closest('[data-workspace-ajax-table-container]');
+        const isAjaxTableLink = (link.matches('.workspace-sort-link, [data-workspace-ajax-sort]') && (leaveTableCard || ajaxTableContainer))
+            || (link.closest('.pagination') && (leaveTableCard || ajaxTableContainer))
             || (link.hasAttribute('data-workspace-ajax-reset') && link.closest('[data-workspace-ajax-filter]'));
         if (isAjaxTableLink) return;
         const isFileDownload = link.hasAttribute('download')
@@ -1566,6 +1567,54 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         let requestController;
         const clientMode = tableRoot.hasAttribute('data-workspace-client-table');
+        const syncOvertimeSortHeaders = (target = window.location.href) => {
+            if (tableRoot.dataset.tableKey !== 'hris-overtime') return;
+            const url = new URL(target, window.location.origin);
+            container.classList.add('workspace-table-card', 'workspace-table-card--overtime');
+            const legacyCard = container.querySelector(':scope > .card');
+            legacyCard?.classList.remove('card', 'border-0', 'shadow-sm');
+            const table = container.querySelector('table');
+            table?.classList.add('workspace-data-table');
+            container.querySelectorAll('[data-overtime-index-toggle]').forEach((toggle) => {
+                const menu = document.getElementById(toggle.dataset.menuId);
+                toggle.dataset.workspaceTableActionToggle = '';
+                toggle.classList.remove('overtime-action-toggle');
+                toggle.classList.add('workspace-table-action-toggle');
+                toggle.removeAttribute('data-overtime-index-toggle');
+                if (menu) {
+                    menu.classList.remove('overtime-action-menu');
+                    menu.classList.add('workspace-table-action-menu');
+                    menu.querySelector('.overtime-action-menu-heading')?.remove();
+                    menu.querySelectorAll('small').forEach((description) => description.remove());
+                }
+                toggle.querySelector('svg')?.setAttribute('aria-hidden', 'true');
+            });
+            const sortableColumns = new Map([
+                ['Nomor', 'request_number'],
+                ['Realisasi', 'work_date'],
+                ['Total durasi', 'duration_minutes'],
+                ['Status', 'status'],
+            ]);
+            container.querySelectorAll('thead th').forEach((header) => {
+                const column = sortableColumns.get(header.textContent.trim());
+                if (!column) return;
+                const active = url.searchParams.get('sort') === column;
+                const direction = active && url.searchParams.get('direction') === 'asc' ? 'desc' : 'asc';
+                const sortUrl = new URL(url);
+                sortUrl.searchParams.set('sort', column);
+                sortUrl.searchParams.set('direction', direction);
+                sortUrl.searchParams.set('page', '1');
+                const link = document.createElement('a');
+                link.className = `workspace-sort-link${active ? ' active' : ''}`;
+                link.href = `${sortUrl.pathname}${sortUrl.search}`;
+                link.textContent = header.textContent.trim();
+                const indicator = document.createElement('span');
+                indicator.setAttribute('aria-hidden', 'true');
+                indicator.textContent = active ? (url.searchParams.get('direction') === 'asc' ? ' ↑' : ' ↓') : ' ↕';
+                link.append(indicator);
+                header.replaceChildren(link);
+            });
+        };
         const syncClientFilter = (url) => {
             if (!clientMode) return;
             filter.querySelectorAll('[name]').forEach((field) => {
@@ -1712,6 +1761,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (!refreshedTable) throw new Error('Tabel pengajuan tidak dapat dimuat.');
                     payload.html = refreshedTable.innerHTML;
                 }
+                if (tableRoot.dataset.tableKey === 'hris-overtime' && typeof payload.summary_html === 'string') {
+                    const summaryPanel = document.querySelector('#overtime-summary-panel');
+                    if (summaryPanel) summaryPanel.innerHTML = payload.summary_html;
+                }
                 updatePayrollMetrics(payload);
                 loadingStatus?.remove();
                 container.innerHTML = payload.html;
@@ -1721,6 +1774,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (field.type === 'checkbox' || field.type === 'radio') field.checked = values.includes(field.value);
                     else if (field instanceof HTMLSelectElement && field.multiple) [...field.options].forEach((option) => { option.selected = values.includes(option.value); });
                     else if (field.type !== 'file') field.value = values[0] || '';
+                    if (field.hasAttribute('data-workspace-date-value')) field.dispatchEvent(new Event('change', { bubbles: true }));
                 });
                 filter.querySelectorAll('[data-searchable-dropdown]').forEach((wrapper) => {
                     const selectedItems = [...wrapper.querySelectorAll('[data-dropdown-item]:checked')];
@@ -1731,7 +1785,14 @@ document.addEventListener('DOMContentLoaded', () => {
                         label.title = labels.join(', ');
                     }
                 });
+                if (tableRoot.dataset.tableKey === 'hris-overtime') {
+                    const sortField = filter.querySelector('[name="sort"]');
+                    const directionField = filter.querySelector('[name="direction"]');
+                    if (sortField) sortField.value = displayUrl.searchParams.get('sort') || 'created_at';
+                    if (directionField) directionField.value = displayUrl.searchParams.get('direction') || 'desc';
+                }
                 if (clientMode) renderClientTable(displayUrl);
+                syncOvertimeSortHeaders(displayUrl);
                 if (updateHistory) window.history.pushState({}, '', displayUrl.pathname + displayUrl.search);
             } catch (loadError) {
                 if (loadError.name !== 'AbortError' && error) {
@@ -1748,6 +1809,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         };
+
+        syncOvertimeSortHeaders(window.location.href);
 
         filter.addEventListener('submit', (event) => {
             if (clientMode) {
@@ -1800,7 +1863,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!link) return;
             event.preventDefault();
             if (reset) {
-                if (tableRoot.dataset.tableKey === 'leave-requests') {
+                if (['leave-requests', 'hris-overtime'].includes(tableRoot.dataset.tableKey)) {
                     loadTable(reset.href);
                     return;
                 }
@@ -1835,6 +1898,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     event.preventDefault();
                     loadTable(sortLink.href);
                 }
+            });
+        }
+        if (tableRoot.dataset.tableKey === 'hris-overtime') {
+            document.addEventListener('click', (event) => {
+                const tableLink = event.target.closest('[data-workspace-ajax-table-container][data-table-owner="hris-overtime"] .pagination a[href], [data-workspace-ajax-table-container][data-table-owner="hris-overtime"] .workspace-sort-link');
+                if (!tableLink) return;
+                event.preventDefault();
+                loadTable(tableLink.href);
             });
         }
         tableRoot.addEventListener('submit', async (event) => {

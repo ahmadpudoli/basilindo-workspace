@@ -13,6 +13,7 @@ Pagination Workspace menggunakan Bootstrap 5 sebagai fondasi UI, dengan warna da
 - menggunakan multi-select searchable untuk filter relasi ketika satu record dapat terkait dengan beberapa pilihan, lalu memproses semua nilai terpilih pada query server-side;
 - mengatur sorting dan filter pada query sebelum `paginate()`, lalu meneruskan seluruh parameter dengan `withQueryString()`;
 - selalu memakai filter, sorting, reset, pagination, dan perubahan jumlah baris berbasis AJAX tanpa reload penuh. Request partial memakai `partial=1` dan header `X-Requested-With`; controller mengembalikan JSON `{ "html": "..." }` yang berisi tabel serta pagination terbaru;
+- hanya mengirim pencarian/filter ketika pengguna menekan `Terapkan` atau Enter; perubahan nilai field tidak otomatis mengambil data, sedangkan `Reset` segera menghapus filter melalui AJAX dan mengembalikan seluruh kontrol visual ke nilai default (teks, tanggal/date picker, select, checkbox, serta label multiselect);
 - memakai handler tabel bersama di `workspace/resources/js/app.js` melalui atribut `data-workspace-ajax-table`, `data-workspace-ajax-filter`, `data-workspace-ajax-table-container`, `data-workspace-ajax-sort`, `data-workspace-ajax-reset`, dan `data-workspace-ajax-error`. State filter dan sorting tetap di query string/history; back/forward browser memuat ulang tabel sesuai URL;
 - mendukung loading, error, empty state, pembatalan request lama, dan fallback halaman GET penuh;
 - menampilkan ringkasan rentang data dan jumlah total;

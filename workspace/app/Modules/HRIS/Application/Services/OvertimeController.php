@@ -15,22 +15,30 @@ use Illuminate\View\View;
 
 class OvertimeController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         Gate::authorize('viewAny', OvertimeRequest::class);
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:120'],
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:date_from'],
+        ]);
         $perPage = in_array($request->integer('limit'), [10, 25, 50, 100], true) ? $request->integer('limit') : 10;
         $sort = in_array($request->string('sort')->toString(), ['request_number', 'work_date', 'duration_minutes', 'status', 'created_at'], true) ? $request->string('sort')->toString() : 'created_at';
         $direction = $request->string('direction')->toString() === 'asc' ? 'asc' : 'desc';
         $allowedStatuses = ['draft', 'pending_manager', 'pending_hr', 'needs_revision', 'approved', 'rejected'];
         $status = collect($request->input('status', []))->when(is_string($request->input('status')), fn ($values) => collect([$request->input('status')]))->filter(fn ($value) => in_array($value, $allowedStatuses, true))->values()->all();
-        $dateFrom = $request->input('date_from') ?: now()->startOfMonth()->toDateString();
-        $dateTo = $request->input('date_to') ?: now()->toDateString();
+        $defaultDateFrom = now()->startOfMonth()->toDateString();
+        $defaultDateTo = now()->toDateString();
+        $dateFrom = $validated['date_from'] ?? $defaultDateFrom;
+        $dateTo = $validated['date_to'] ?? $defaultDateTo;
+        $searchKeyword = trim((string) ($validated['q'] ?? ''));
         $userId = $request->user()->getKey();
         $itemsQuery = OvertimeRequest::query()
             ->where(fn ($owner) => $owner->where('requester_user_id', $userId)->orWhereHas('employee', fn ($employee) => $employee->where('user_id', $userId)))
             ->where(fn ($query) => $query->where('status', '!=', 'draft')->orWhere('created_by', $userId))
             ->with(['employee.organizationUnit', 'entries.payrollRecords.period'])
-            ->when($request->filled('q'), fn ($query) => $query->where(fn ($nested) => $nested->where('request_number', 'ilike', '%'.trim($request->q).'%')->orWhereHas('employee', fn ($employee) => $employee->where('full_name', 'ilike', '%'.trim($request->q).'%'))))
+            ->when($searchKeyword !== '', fn ($query) => $query->where(fn ($nested) => $nested->where('request_number', 'ilike', '%'.$searchKeyword.'%')->orWhereHas('employee', fn ($employee) => $employee->where('full_name', 'ilike', '%'.$searchKeyword.'%'))))
             ->when($status !== [], fn ($query) => $query->whereIn('status', $status))
             ->whereHas('entries', fn ($entries) => $entries->whereDate('work_date', '>=', $dateFrom)->whereDate('work_date', '<=', $dateTo));
         $summaryByStatus = (clone $itemsQuery)
@@ -54,7 +62,34 @@ class OvertimeController extends Controller
             ->when($sort !== 'work_date', fn ($query) => $query->orderBy($sort, $direction))
             ->paginate($perPage)->withQueryString();
         $this->attachPayrollRecordingStatus($items->getCollection());
-        return view('modules.hris-overtime-index', compact('items', 'perPage', 'sort', 'direction', 'status', 'dateFrom', 'dateTo', 'summary'));
+        $viewData = compact('items', 'perPage', 'sort', 'direction', 'status', 'dateFrom', 'dateTo', 'defaultDateFrom', 'defaultDateTo', 'summary', 'searchKeyword');
+        if ($request->boolean('partial')) {
+            $renderedPage = view('modules.hris-overtime-index', $viewData)->render();
+            $previousLibxmlState = libxml_use_internal_errors(true);
+            $document = new \DOMDocument('1.0', 'UTF-8');
+            $document->loadHTML($renderedPage, LIBXML_NONET);
+            libxml_clear_errors();
+            libxml_use_internal_errors($previousLibxmlState);
+            $xpath = new \DOMXPath($document);
+            $tableContainer = $xpath->query('//*[@data-table-owner="hris-overtime"]')->item(0);
+            $summaryPanel = $xpath->query('//*[@id="overtime-summary-panel"]')->item(0);
+            if (! $tableContainer || ! $summaryPanel) {
+                return response()->json(['message' => 'Daftar lembur tidak dapat disiapkan.'], 500);
+            }
+            $renderChildren = static function ($node) use ($document): string {
+                if (! $node) return '';
+                $html = '';
+                foreach ($node->childNodes as $child) $html .= $document->saveHTML($child);
+                return $html;
+            };
+
+            return response()->json([
+                'html' => $renderChildren($tableContainer),
+                'summary_html' => $renderChildren($summaryPanel),
+            ]);
+        }
+
+        return view('modules.hris-overtime-index', $viewData);
     }
 
     public function create(Request $request): View

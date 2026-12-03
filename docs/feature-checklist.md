@@ -1,4 +1,6 @@
 # Feature Checklist
+- [x] Tombol Reset pada tabel AJAX mengembalikan nilai dan label visual seluruh kontrol filter ke default, termasuk date picker dan multiselect. (Requirement: `requirements/workspace-ui-pagination.md`)
+- [x] Daftar Pengajuan Lembur mengikuti standar AJAX Workspace untuk pencarian/filter saat Terapkan/Enter, reset, sorting, pagination, query string/history, loading tabel, error, dan GET fallback. (Requirement: `requirements/hris-module.md`; verifikasi browser masih perlu dilakukan)
 - [x] Panel Ringkasan Cuti & Sakit pada tampilan mobile mengikuti container/header collapsible global yang sama dengan panel Ringkasan Lembur. (Requirement: `requirements/hris-module.md`)
 - [x] Panel Ringkasan Lembur pada tampilan mobile menggunakan tampilan container/header yang sama dengan panel Filter. (Requirement: `requirements/workspace-ui-pagination.md`)
 - [x] Label navigasi pagination berbahasa Indonesia dan tombol halaman memiliki area sentuh yang nyaman pada tampilan mobile. (Requirement: `requirements/workspace-ui-pagination.md`)
