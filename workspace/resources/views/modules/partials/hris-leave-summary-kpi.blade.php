@@ -12,13 +12,18 @@
                 <span>Total pengajuan</span>
                 <strong>{{ number_format($metrics['total'], 0, ',', '.') }}</strong>
             </div>
-            <div class="workspace-overtime-summary-card leave-summary-kpi-metric">
+            <div class="workspace-overtime-summary-card leave-summary-kpi-metric is-pending leave-summary-kpi-metric--pending">
                 <span>Masih diproses</span>
                 <strong>{{ number_format($metrics['pending'], 0, ',', '.') }}</strong>
             </div>
-            <div class="workspace-overtime-summary-card leave-summary-kpi-metric">
-                <span>Hari disetujui</span>
-                <strong>{{ number_format($metrics['approved_days'], 0, ',', '.') }}</strong>
+            <div class="workspace-overtime-summary-card leave-summary-kpi-metric is-rejected leave-summary-kpi-metric--rejected">
+                <span>Pengajuan ditolak</span>
+                <strong>{{ number_format($metrics['rejected'], 0, ',', '.') }}</strong>
+            </div>
+            <div class="workspace-overtime-summary-card leave-summary-kpi-metric is-approved leave-summary-kpi-metric--approved">
+                <span>Pengajuan disetujui</span>
+                <strong>{{ number_format($metrics['approved'], 0, ',', '.') }}</strong>
+                <small>{{ number_format($metrics['approved_days'], 0, ',', '.') }} hari disetujui</small>
             </div>
         </div>
 </section>

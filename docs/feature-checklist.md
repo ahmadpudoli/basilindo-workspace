@@ -795,6 +795,12 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Highlight baris terpilih pada tabel rincian tercatat memakai warna merah muda; checkbox baris berada paling kanan setelah tombol batal.
 - [ ] Tambahkan dan jalankan test authorization scope, pencocokan rentang `hr_approved_at`, tumpang tindih periode, dan deduplikasi pencatatan lembur payroll.
 - [x] Ringkasan cuti dan sakit memiliki filter keputusan “Disetujui oleh saya”/“Ditolak oleh saya” berdasarkan event approval pengguna login.
+- [x] Pencarian, filter, Reset, dan pagination Ringkasan Cuti & Sakit memperbarui tabel dan KPI melalui AJAX tanpa reload penuh, dengan loading pada kartu tabel, error state, query history, dan GET fallback.
+- [x] KPI Ringkasan Cuti & Sakit menghitung jumlah pengajuan ditolak sesuai filter dan memperbarui nilainya bersama tabel melalui AJAX.
+- [x] KPI Ringkasan Cuti & Sakit menampilkan jumlah pengajuan disetujui beserta jumlah hari disetujuinya dalam aksen hijau dan memakai layout dua kolom seimbang pada mobile.
+- [x] Nilai KPI pengajuan yang masih diproses memakai warna warning/kuning.
+- [x] Pagination mobile berada di tengah dengan tombol global halaman pertama, sebelumnya, hingga empat nomor halaman sekitar, berikutnya, dan halaman terakhir, beserta state warna yang terbaca.
+- [x] Semua tabel, termasuk footer khusus monitor queue, menerapkan dekorasi dan alignment pagination mobile global pada render awal dan setelah pembaruan AJAX.
 - [x] KPI Ringkasan Cuti & Sakit memakai style global, tinggi compact, ornamen lingkaran kanan, dan collapsible default tertutup pada mobile.
 - [x] KPI daftar lembur memakai satu panel ringkasan compact tanpa kartu bersarang, pemisah tipis, dan aksen warna status yang lembut serta responsif
 - [x] Panel KPI lembur dapat diciutkan pada mobile, terbuka secara default, dan tetap statis di desktop

@@ -7,10 +7,13 @@ Menyediakan ringkasan pengajuan cuti dan sakit dalam scope perusahaan yang mudah
 ## Acceptance criteria
 
 - Pencarian kata kunci server-side mencari nama karyawan, NIP/nomor karyawan, dan nomor pengajuan serta mempertahankan kata kunci melalui query string dan pagination.
+- Pencarian dan perubahan filter hanya mengambil data setelah tombol Terapkan diklik; Reset mengembalikan filter ke nilai default dan memperbarui tabel melalui AJAX tanpa reload halaman.
+- Pagination dan perubahan jumlah baris memperbarui tabel melalui AJAX; loading tampil pada kartu tabel sampai respons selesai, error ditampilkan di panel filter, dan state filter/page tetap di query string serta mendukung back/forward browser.
+- KPI Ringkasan Cuti & Sakit diperbarui dalam respons yang sama dengan tabel berdasarkan filter yang diterapkan; kata kunci tetap hanya menyaring daftar sesuai definisi metrik saat ini.
 - Tabel menampilkan nama/NIP, nomor pengajuan, jenis, tanggal pengajuan, jumlah hari, status, dan aksi.
 - Lebar kolom ditetapkan proporsional; tanggal dapat membungkus, status tetap terbaca, dan tabel dapat digulir horizontal pada layar kecil tanpa isi kolom saling menimpa.
 - Kolom Aksi hanya menampilkan tombol dropdown compact berikon tiga titik vertikal. Menu menyediakan detail dan pratinjau dokumen bila tersedia, menggunakan pola posisi viewport agar tidak terpotong tabel, dan mempertahankan authorization yang berlaku.
-- Metrik Total pengajuan, Masih diproses, dan Hari disetujui disajikan dalam satu panel ringkasan modern berwarna dengan pemisah, bukan kartu terpisah.
+- Metrik Total pengajuan, Masih diproses, Pengajuan ditolak, dan Pengajuan disetujui disajikan dalam satu panel ringkasan modern berwarna dengan pemisah, bukan kartu terpisah; metrik dalam proses memakai warna warning/kuning, disetujui menampilkan jumlah pengajuan dan keterangan jumlah hari dengan warna hijau, sedangkan metrik ditolak memakai warna merah. Layout KPI mobile menggunakan dua kolom yang seimbang.
 - KPI Ringkasan Cuti & Sakit memakai panel global `workspace-overtime-summary-panel` dan `workspace-overtime-summary-card`, termasuk latar, aksen lingkaran kanan, serta padding vertikal compact. Toggle collapsible memakai class global `.workspace-mobile-panel` sehingga border dan latarnya sama dengan panel Filter data.
 - Pada mobile, panel KPI dapat dibuka/tutup dan dimulai dalam keadaan collapsed; pada desktop panel tampil tanpa toggle.
 - Scope data ringkasan tetap dibatasi berdasarkan permission dan perusahaan yang dapat diakses pengguna.

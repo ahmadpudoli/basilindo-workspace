@@ -80,7 +80,124 @@ if (savedTheme === 'dark' || savedTheme === 'light') {
     document.documentElement.dataset.theme = savedTheme;
 }
 
+const decorateMobilePagination = (scope = document) => {
+    const paginations = [];
+    if (scope.matches?.('nav .d-sm-none .pagination')) paginations.push(scope);
+    paginations.push(...scope.querySelectorAll('nav .d-sm-none .pagination'));
+    paginations.forEach((pagination) => {
+            if (pagination.dataset.workspacePaginationDecorated === 'true') return;
+            pagination.classList.add('workspace-pagination-mobile');
+            const navigation = pagination.closest('nav');
+            const desktopPagination = navigation?.querySelector('.d-sm-flex .pagination');
+            const pageEntries = [...(desktopPagination?.querySelectorAll(':scope > .page-item') || [])]
+                .map((item) => ({
+                    item,
+                    page: Number(item.querySelector('.page-link')?.textContent.trim()),
+                    href: item.querySelector('.page-link')?.getAttribute('href'),
+                    active: item.classList.contains('active'),
+                }))
+                .filter((entry) => Number.isInteger(entry.page));
+            const currentPage = pageEntries.find((entry) => entry.active)?.page || 1;
+            const items = pagination.querySelectorAll(':scope > .page-item');
+            const previous = items.item(0);
+            const next = items.item(items.length - 1);
+            previous?.classList.add('workspace-pagination-mobile-nav', 'workspace-pagination-mobile-nav--previous');
+            next?.classList.add('workspace-pagination-mobile-nav', 'workspace-pagination-mobile-nav--next');
+            const decorateIconControl = (item, label, icon) => {
+                const control = item?.querySelector('.page-link');
+                if (!control) return null;
+                control.setAttribute('aria-label', label);
+                const iconElement = document.createElement('span');
+                iconElement.className = 'workspace-pagination-mobile-icon';
+                iconElement.setAttribute('aria-hidden', 'true');
+                iconElement.textContent = icon;
+                control.replaceChildren(iconElement);
+                return item;
+            };
+            decorateIconControl(previous, 'Sebelumnya', '‹');
+            decorateIconControl(next, 'Berikutnya', '›');
+
+            const createBoundaryControl = (page, kind, label, icon, disabled) => {
+                if (!page) return null;
+                const item = document.createElement('li');
+                item.className = `page-item workspace-pagination-mobile-nav workspace-pagination-mobile-nav--${kind}${disabled ? ' disabled' : ''}`;
+                if (disabled) item.setAttribute('aria-disabled', 'true');
+                const control = disabled ? document.createElement('span') : document.createElement('a');
+                control.className = 'page-link';
+                control.setAttribute('aria-label', label);
+                if (!disabled && page.href) control.href = page.href;
+                const iconElement = document.createElement('span');
+                iconElement.className = 'workspace-pagination-mobile-icon';
+                iconElement.setAttribute('aria-hidden', 'true');
+                iconElement.textContent = icon;
+                control.append(iconElement);
+                item.append(control);
+                return item;
+            };
+            const firstPage = pageEntries[0];
+            const lastPage = pageEntries.at(-1);
+            const firstControl = createBoundaryControl(firstPage, 'first', 'Halaman pertama', '«', currentPage === firstPage?.page);
+            const lastControl = createBoundaryControl(lastPage, 'last', 'Halaman terakhir', '»', currentPage === lastPage?.page);
+            if (firstControl && previous) pagination.insertBefore(firstControl, previous);
+
+            const firstPageNumber = firstPage?.page || 1;
+            const lastPageNumber = lastPage?.page || currentPage;
+            const visiblePageCount = Math.min(4, lastPageNumber - firstPageNumber + 1);
+            const visiblePageStart = Math.min(
+                Math.max(firstPageNumber, currentPage - 1),
+                lastPageNumber - visiblePageCount + 1,
+            );
+            const linkedEntry = pageEntries.find((entry) => entry.href);
+            const linkedUrl = linkedEntry ? new URL(linkedEntry.href, window.location.origin) : null;
+            const pageParameter = linkedUrl
+                ? [...linkedUrl.searchParams.keys()].find((key) => pageEntries.some((entry) => entry.href
+                    && new URL(entry.href, window.location.origin).searchParams.get(key) === String(entry.page))) || 'page'
+                : 'page';
+            const visiblePages = Array.from({ length: visiblePageCount }, (_, index) => {
+                const page = visiblePageStart + index;
+                const entry = pageEntries.find((candidate) => candidate.page === page);
+                let href = entry?.href || null;
+                if (!entry && linkedUrl) {
+                    const url = new URL(linkedUrl);
+                    url.searchParams.set(pageParameter, String(page));
+                    href = url.href;
+                }
+                return { page, active: page === currentPage, href };
+            });
+            visiblePages.forEach((entry) => {
+                const pageItem = document.createElement('li');
+                pageItem.className = `page-item workspace-pagination-mobile-page${entry.active ? ' active' : ''}`;
+                if (entry.active) {
+                    pageItem.setAttribute('aria-current', 'page');
+                    const activePage = document.createElement('span');
+                    activePage.className = 'page-link';
+                    activePage.setAttribute('aria-label', `Halaman ${entry.page} dari ${lastPageNumber}`);
+                    activePage.textContent = String(entry.page);
+                    pageItem.append(activePage);
+                } else if (entry.href) {
+                    const pageLink = document.createElement('a');
+                    pageLink.className = 'page-link';
+                    pageLink.href = entry.href;
+                    pageLink.setAttribute('aria-label', `Halaman ${entry.page} dari ${lastPageNumber}`);
+                    pageLink.textContent = String(entry.page);
+                    pageItem.append(pageLink);
+                }
+                if (pageItem.firstElementChild) pagination.insertBefore(pageItem, next);
+            });
+            if (lastControl && next) pagination.insertBefore(lastControl, next.nextSibling);
+            pagination.dataset.workspacePaginationDecorated = 'true';
+    });
+};
+
 document.addEventListener('DOMContentLoaded', () => {
+    decorateMobilePagination();
+    const workspacePaginationObserver = new MutationObserver((records) => {
+        records.forEach(({ addedNodes }) => addedNodes.forEach((node) => {
+            if (node instanceof Element) decorateMobilePagination(node);
+        }));
+    });
+    workspacePaginationObserver.observe(document.body, { childList: true, subtree: true });
+
     const mobileSidebar = document.querySelector('#workspaceSidebar');
     const mobileSidebarClose = mobileSidebar?.querySelector('[data-workspace-sidebar-close]');
     mobileSidebarClose?.addEventListener('click', (event) => {
@@ -1775,6 +1892,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     const kpiContainer = document.querySelector('#claim-list-reimbursement-kpis');
                     if (kpiContainer) kpiContainer.innerHTML = payload.kpi_html;
                 }
+                if (tableRoot.dataset.tableKey === 'leave-summary' && typeof payload.kpi_html === 'string') {
+                    const parsed = new DOMParser().parseFromString(payload.kpi_html, 'text/html');
+                    const refreshedKpi = parsed.querySelector('.leave-summary-kpi-panel');
+                    const currentKpi = document.querySelector('.leave-summary-kpi-panel');
+                    if (refreshedKpi && currentKpi) currentKpi.innerHTML = refreshedKpi.innerHTML;
+                }
                 if ((tableRoot.dataset.tableKey || '') === 'leave-requests') {
                     const parsed = new DOMParser().parseFromString(payload.html, 'text/html');
                     const refreshedTable = parsed.querySelector('[data-workspace-ajax-table-container][data-table-owner="leave-requests"]') || parsed.querySelector('.workspace-leave-request-table')?.closest('.card');
@@ -1788,6 +1911,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 updatePayrollMetrics(payload);
                 loadingStatus?.remove();
                 container.innerHTML = payload.html;
+                decorateMobilePagination(container);
                 if (loadingStatus) container.append(loadingStatus);
                 filter.querySelectorAll('[name]').forEach((field) => {
                     const values = displayUrl.searchParams.getAll(field.name);
@@ -1886,7 +2010,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!link) return;
             event.preventDefault();
             if (reset) {
-                if (['leave-requests', 'hris-overtime', 'hris-claims', 'hris-approvals'].includes(tableRoot.dataset.tableKey)) {
+                if (['leave-requests', 'leave-summary', 'hris-overtime', 'hris-claims', 'hris-approvals'].includes(tableRoot.dataset.tableKey)) {
                     loadTable(reset.href);
                     return;
                 }
@@ -1942,6 +2066,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tableRoot.dataset.tableKey === 'hris-approvals') {
             document.addEventListener('click', (event) => {
                 const tableLink = event.target.closest('[data-workspace-ajax-table-container][data-table-owner="hris-approvals"] .pagination a[href], [data-workspace-ajax-table-container][data-table-owner="hris-approvals"] .workspace-sort-link');
+                if (!tableLink) return;
+                event.preventDefault();
+                loadTable(tableLink.href);
+            });
+        }
+        if (tableRoot.dataset.tableKey === 'leave-summary') {
+            document.addEventListener('click', (event) => {
+                const tableLink = event.target.closest('[data-workspace-ajax-table-container][data-table-owner="leave-summary"] .pagination a[href], [data-workspace-ajax-table-container][data-table-owner="leave-summary"] .workspace-sort-link');
                 if (!tableLink) return;
                 event.preventDefault();
                 loadTable(tableLink.href);

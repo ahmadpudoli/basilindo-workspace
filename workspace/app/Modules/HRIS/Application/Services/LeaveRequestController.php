@@ -147,7 +147,7 @@ class LeaveRequestController extends Controller
         }, 200, $headers);
     }
 
-    public function summary(Request $request): View
+    public function summary(Request $request): View|JsonResponse
     {
         abort_unless($request->user()->hasRole('super_admin') || $request->user()->can('view_hris_leave_summary'), 403);
 
@@ -199,10 +199,35 @@ class LeaveRequestController extends Controller
         $metrics = [
             'total' => (clone $metricsQuery)->count(),
             'pending' => (clone $metricsQuery)->whereIn('status', ['pending_manager', 'pending_hr'])->count(),
+            'rejected' => (clone $metricsQuery)->where('status', 'rejected')->count(),
+            'approved' => $decisionByMe === 'rejected' || ($selectedStatuses !== [] && ! in_array('approved', $selectedStatuses, true)) ? 0 : (clone $metricsQuery)->where('status', 'approved')->count(),
             'approved_days' => $decisionByMe === 'rejected' || ($selectedStatuses !== [] && ! in_array('approved', $selectedStatuses, true)) ? 0 : (int) LeaveRequestDate::query()->whereHas('leaveRequest', fn ($q) => $q->when($companyScope !== null, fn ($nested) => $nested->whereIn('company_id', $companyScope))->where('status', 'approved')->when($selectedTypes !== [], fn ($nested) => $nested->whereIn('type', $selectedTypes))->when($myDecisionAction !== null, fn ($nested) => $nested->whereHas('approvalEvents', fn ($events) => $events->where('actor_id', $approverId)->where('action', $myDecisionAction))))->when($year !== null, fn ($q) => $q->whereYear('leave_date', $year))->count(),
         ];
 
-        return view('modules.hris-leave-summary', compact('requests', 'typeOptions', 'statusOptions', 'selectedTypes', 'selectedStatuses', 'decisionByMe', 'year', 'perPage', 'sort', 'direction', 'metrics', 'searchKeyword'));
+        $viewData = compact('requests', 'typeOptions', 'statusOptions', 'selectedTypes', 'selectedStatuses', 'decisionByMe', 'year', 'perPage', 'sort', 'direction', 'metrics', 'searchKeyword');
+        if ($request->boolean('partial')) {
+            $page = view('modules.hris-leave-summary', $viewData)->render();
+            $document = new \DOMDocument('1.0', 'UTF-8');
+            $previous = libxml_use_internal_errors(true);
+            $document->loadHTML('<?xml encoding="UTF-8">'.$page);
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+            $xpath = new \DOMXPath($document);
+            $container = $xpath->query('//*[@data-table-owner="leave-summary"]')->item(0);
+            $html = '';
+            if ($container !== null) {
+                foreach ($container->childNodes as $child) {
+                    $html .= $document->saveHTML($child);
+                }
+            }
+
+            return response()->json([
+                'html' => $html,
+                'kpi_html' => view('modules.partials.hris-leave-summary-kpi', ['metrics' => $metrics, 'year' => $year])->render(),
+            ]);
+        }
+
+        return view('modules.hris-leave-summary', $viewData);
     }
 
     public function edit(Request $request, LeaveRequestModel $leaveRequest): View

@@ -4,6 +4,8 @@ Pagination Workspace menggunakan Bootstrap 5 sebagai fondasi UI, dengan warna da
 
 - panel ringkasan yang dapat dilipat pada tampilan mobile memakai container, header, border, dan radius global `.workspace-mobile-panel`, konsisten dengan panel filter;
 - menerjemahkan navigasi halaman sebelumnya/berikutnya ke Bahasa Indonesia dan menjaga tombol pagination tetap mudah disentuh pada layar kecil;
+- pada layar kecil, grup pagination memakai class global `.workspace-pagination-mobile` dan berada di tengah footer dengan jarak konsisten serta urutan tombol halaman pertama, sebelumnya, hingga empat nomor halaman di sekitar halaman aktif, berikutnya, dan halaman terakhir. Tombol navigasi memakai ikon saja; tombol compact memiliki kontras jelas untuk normal, aktif, hover, dan disabled;
+- class dan style mobile ini diterapkan konsisten ke semua paginator tabel, termasuk footer khusus seperti monitor queue, pada render awal maupun ketika fragment pagination baru dimasukkan melalui AJAX;
 
 - menggunakan pilihan jumlah baris standar `10`, `25`, `50`, dan `100`; default standar adalah `10` kecuali requirement fitur menetapkan default lain secara eksplisit;
 

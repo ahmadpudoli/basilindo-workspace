@@ -903,10 +903,35 @@ td.workspace-table-actions { display: table-cell; text-align: right; vertical-al
 @media (max-width: 576px) { .card-footer:has(.workspace-pagination-summary) { align-items: flex-start; flex-direction: column; } .card-footer:has(.workspace-pagination-summary) .pagination { justify-content: flex-start; } }
 @media (max-width: 576px) { .workspace-list-pagination { align-items: flex-start; flex-direction: column; } .workspace-list-pagination .pagination { justify-content: flex-start; } }
 @media (max-width: 576px) {
+    nav:has(.workspace-pagination-mobile) { width: 100%; }
+    nav:has(.workspace-pagination-mobile) > .d-sm-none { flex: 0 0 100%; width: 100%; }
+    .workspace-pagination-mobile { justify-content: center !important; width: 100%; }
     .workspace-list-pagination .pagination,
     .card-footer:has(.workspace-pagination-summary) .pagination { justify-content: space-between; width: 100%; }
+    .workspace-list-pagination nav,
+    .card-footer:has(.workspace-pagination-summary) nav,
+    .workspace-list-pagination nav .d-sm-none,
+    .card-footer:has(.workspace-pagination-summary) nav .d-sm-none { width: 100%; }
+    .workspace-list-pagination .workspace-pagination-mobile,
+    .card-footer:has(.workspace-pagination-summary) .workspace-pagination-mobile { justify-content: center; }
     .workspace-list-pagination .page-link,
     .card-footer:has(.workspace-pagination-summary) .page-link { min-height: 36px; min-width: 40px; }
+    .workspace-pagination-mobile-nav { flex: 0 0 auto; min-width: 0; }
+    .workspace-pagination-mobile-nav .page-link,
+    .workspace-pagination-mobile-page .page-link { align-items: center; background: linear-gradient(145deg, #fff, #f3f8ff); border: 1px solid #d8e5f3; border-radius: 9px !important; box-shadow: 0 3px 9px rgba(34, 86, 145, .09); color: #31516f; display: flex; font-size: .72rem; font-weight: 700; justify-content: center; min-height: 32px; min-width: 32px; padding: .3rem .5rem; transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+    .workspace-list-pagination .workspace-pagination-mobile-nav .page-link,
+    .card-footer:has(.workspace-pagination-summary) .workspace-pagination-mobile-nav .page-link,
+    .workspace-list-pagination .workspace-pagination-mobile-page .page-link,
+    .card-footer:has(.workspace-pagination-summary) .workspace-pagination-mobile-page .page-link { min-height: 32px; min-width: 32px; }
+    .workspace-pagination-mobile-nav--previous .page-link,
+    .workspace-pagination-mobile-nav--next .page-link { font-size: 0; width: 32px; }
+    .workspace-pagination-mobile-nav--previous .page-link::before { content: "←"; font-size: .95rem; line-height: 1; }
+    .workspace-pagination-mobile-nav--next .page-link { background: linear-gradient(135deg, #0878c9, #465bd2); border-color: transparent; box-shadow: 0 5px 14px rgba(20, 102, 194, .24); color: #fff; }
+    .workspace-pagination-mobile-nav--next .page-link::after { content: "→"; font-size: .95rem; line-height: 1; }
+    .workspace-pagination-mobile-page.active .page-link { background: linear-gradient(135deg, #0878c9, #465bd2); border-color: transparent; box-shadow: 0 4px 11px rgba(20, 102, 194, .2); color: #fff; }
+    .workspace-pagination-mobile-nav:not(.disabled) .page-link:hover { border-color: #8cc4ef; box-shadow: 0 7px 17px rgba(34, 86, 145, .16); transform: translateY(-1px); }
+    .workspace-pagination-mobile-nav--next:not(.disabled) .page-link:hover { background: linear-gradient(135deg, #0869b0, #3949bd); border-color: transparent; }
+    .workspace-pagination-mobile-nav.disabled .page-link { background: #f4f6f8; border-color: #e5e9ef; box-shadow: none; color: #98a2b3; cursor: not-allowed; opacity: .78; }
 }
 @media (max-width: 768px) { .workspace-company-search-field, .workspace-company-filter-form > .form-select, .workspace-company-filter-form > .btn { flex-basis: 100%; width: 100%; } }
 .dropdown-menu { border-color: var(--workspace-border); box-shadow: 0 12px 30px rgba(16,24,40,.1); }
@@ -2810,3 +2835,23 @@ html[data-theme="dark"] .payroll-audit-reason { border-color: #5b4c33; backgroun
 html[data-theme="dark"] .payroll-audit-empty { border-color: #46556b; background: linear-gradient(145deg, #263447, #29283a); }
 html[data-theme="dark"] .payroll-audit-empty strong { color: #e1eaf5; }
 @media (max-width: 575.98px) { .payroll-audit-dialog, .payroll-audit-modal { max-height: calc(100vh - 1rem); } .payroll-audit-header { padding: .8rem .9rem; } .payroll-audit-modal .modal-body { padding: .75rem; } .payroll-audit-event { gap: .45rem; padding: .55rem; } .payroll-audit-event-heading { flex-direction: column-reverse; gap: .2rem; } }
+
+/* Final mobile paginator rules: keep the shared controls compact even inside module-specific footers. */
+@media (max-width: 576px) {
+    nav:has(.workspace-pagination-mobile) { width: 100%; }
+    nav:has(.workspace-pagination-mobile) > .d-sm-none { flex: 0 0 100%; width: 100%; }
+    .workspace-pagination-mobile { align-items: center; display: flex; flex-flow: row nowrap; gap: 6px; justify-content: center !important; padding: 0; width: 100%; }
+    .workspace-pagination-mobile .workspace-pagination-mobile-nav,
+    .workspace-pagination-mobile .workspace-pagination-mobile-page { flex: 0 0 28px; margin: 0; }
+    .workspace-pagination-mobile .workspace-pagination-mobile-nav .page-link,
+    .workspace-pagination-mobile .workspace-pagination-mobile-page .page-link { align-items: center; background: #fff; border: 1px solid #cbd5e1; border-radius: 7px !important; box-shadow: 0 1px 3px rgba(15, 23, 42, .08); box-sizing: border-box !important; color: #334155; display: flex; flex: 0 0 28px; font-size: .7rem !important; font-weight: 650; height: 28px; justify-content: center; line-height: 1; margin: 0; max-width: 28px; min-height: 28px !important; min-width: 28px !important; overflow: hidden; padding: 0 !important; transition: background .16s ease, border-color .16s ease, box-shadow .16s ease, color .16s ease; width: 28px !important; }
+    .workspace-pagination-mobile .workspace-pagination-mobile-nav--previous .page-link::before,
+    .workspace-pagination-mobile .workspace-pagination-mobile-nav--next .page-link::after { content: none; }
+    .workspace-pagination-mobile .workspace-pagination-mobile-icon { display: inline-block; font-size: .86rem; font-weight: 700; line-height: 1; }
+    .workspace-pagination-mobile .workspace-pagination-mobile-nav--next:not(.disabled) .page-link,
+    .workspace-pagination-mobile .workspace-pagination-mobile-nav--last:not(.disabled) .page-link,
+    .workspace-pagination-mobile .workspace-pagination-mobile-page.active .page-link { background: #176fca; border-color: #176fca; box-shadow: 0 2px 6px rgba(23, 111, 202, .22); color: #fff; }
+    .workspace-pagination-mobile .workspace-pagination-mobile-nav:not(.disabled) .page-link:hover,
+    .workspace-pagination-mobile .workspace-pagination-mobile-page:not(.active) .page-link:hover { background: #eaf3fc; border-color: #7fb0e2; box-shadow: 0 2px 6px rgba(23, 111, 202, .12); color: #145da7; }
+    .workspace-pagination-mobile .workspace-pagination-mobile-nav.disabled .page-link { background: #eef1f5 !important; border-color: #d9dee7 !important; box-shadow: none !important; color: #a4adba !important; cursor: not-allowed; }
+}
