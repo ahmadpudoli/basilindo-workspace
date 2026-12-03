@@ -33,6 +33,7 @@ audit, dan layout aplikasi yang sudah tersedia.
   global atau beberapa perusahaan sekaligus melalui assignment multi-company.
 - Daftar Hari Libur menyediakan filter kata kunci, tahun, jenis, status, dan jumlah baris standar 10/25/50/100; pencarian, filter, sorting, reset, dan pagination memperbarui tabel melalui AJAX tanpa reload penuh serta mempertahankan state pada URL/history.
 - Reset daftar Hari Libur mengembalikan tahun aktif, status Aktif, 10 baris, dan sorting tanggal menaik; tabel menampilkan loading/error state dan tetap memiliki GET fallback.
+- Panel filter Hari Libur memakai class global `.workspace-list-filter-form--compact`, dengan lebar kata kunci dan area tombol yang proporsional, tombol tetap di dalam panel, serta padding vertikal global yang konsisten.
 - Hari libur aktif tidak dapat dipilih pada pengajuan cuti maupun sakit;
   cuti bersama mengurangi kuota cuti tahunan efektif dan daftar cuti bersama
   tahun berjalan ditampilkan pada form pengajuan.

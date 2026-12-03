@@ -18,7 +18,7 @@
     <a href="{{ route('workspace.crm.create', $resource) }}" class="btn btn-primary">Tambah {{ $label }}</a>
 </div>
 
-<form method="GET" class="card border-0 shadow-sm mb-4">
+<form method="GET" class="card border-0 shadow-sm mb-4 workspace-list-filter-form">
     <div class="card-body">
         <div class="row g-3">
             <div class="col-12 col-lg-4">

@@ -30,7 +30,7 @@
         @endforeach
     </div>
 
-    <form method="GET" action="{{ route('workspace.core.queue-jobs') }}" class="queue-filter-panel">
+    <form method="GET" action="{{ route('workspace.core.queue-jobs') }}" class="workspace-list-filter-form workspace-list-filter-form--contained queue-filter-panel">
         <input type="hidden" name="sort" value="{{ $sort }}"><input type="hidden" name="direction" value="{{ $direction }}">
         <div class="queue-filter-title"><div><span class="queue-filter-kicker">PENCARIAN</span><strong>Filter log</strong></div><span class="queue-result-count">{{ number_format($totalCount) }} hasil</span></div>
         <div class="queue-filter-fields">

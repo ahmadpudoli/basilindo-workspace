@@ -9,7 +9,7 @@
     </div>
 </div>
 
-<form method="GET" class="card border-0 shadow-sm mb-3 workspace-audit-filter-card" data-filter-panel>
+<form method="GET" class="card border-0 shadow-sm mb-3 workspace-list-filter-form workspace-audit-filter-card" data-filter-panel>
     <div class="card-body">
         <div class="workspace-audit-filter-heading">
             <div><span class="workspace-form-kicker">Penyaringan</span><strong class="d-block">Cari aktivitas</strong></div>

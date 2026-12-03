@@ -40,3 +40,8 @@ Pagination Workspace menggunakan Bootstrap 5 sebagai fondasi UI, dengan warna da
 - menyediakan state loading, empty state, dan error state yang layak.
 
 `pos-laravel-admin` menjadi referensi pola pagination Bootstrap, sedangkan warna aktif, border, radius, dan ukuran diselaraskan dengan token visual Workspace.
+# Spacing panel filter daftar
+
+- Seluruh panel filter pada halaman daftar memakai class global `.workspace-list-filter-form` dan style yang didefinisikan di `workspace/resources/css/app.css`.
+- Padding atas dan bawah panel filter global adalah 17 px (bertambah 5 px dari 12 px sebelumnya); modifier compact mempertahankan tambahan 5 px dari nilai compact sebelumnya.
+- Filter dengan tata letak khusus tetap memakai class global dan modifier `.workspace-list-filter-form--contained` agar padding konten internalnya konsisten.

@@ -10,7 +10,7 @@
         <form method="POST" action="{{ route('workspace.notifications.read-all') }}">@csrf<button class="btn btn-outline-primary" type="submit">Tandai semua dibaca</button></form>
     </div>
 
-    <form method="GET" class="card border-0 shadow-sm mb-3">
+    <form method="GET" class="card border-0 shadow-sm mb-3 workspace-list-filter-form">
         <div class="card-body">
             <div class="row g-3 align-items-end">
                 <div class="col-lg-5"><label class="form-label" for="notification-search">Pencarian</label><input id="notification-search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari judul atau pesan"></div>
