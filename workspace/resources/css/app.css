@@ -509,6 +509,17 @@ h1, h2, h3, h4, h5, h6 { color: var(--workspace-ink); letter-spacing: -.02em; }
     .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > [class*="col-"]:has(select[name="limit"]) { grid-column: 7 / span 2; grid-row: 2; }
     .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > [class*="col-"]:has(.workspace-filter-actions) { grid-column: 9 / span 4; grid-row: 2; }
 }
+@media (min-width: 1200px) {
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row { grid-template-columns: repeat(24, minmax(0, 1fr)); }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > .claim-list-filter-keyword { grid-column: 1 / span 8; grid-row: 1; }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > .claim-list-filter-status { grid-column: 9 / span 4; grid-row: 1; }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > [class*="col-"]:has(input[name="payment_statuses[]"]) { grid-column: 13 / span 6; grid-row: 1; }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > [class*="col-"]:has(input[name="categories[]"]) { grid-column: 19 / span 6; grid-row: 1; }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > [class*="col-"]:has(input[name="from"]) { grid-column: 1 / span 4; grid-row: 2; }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > [class*="col-"]:has(input[name="to"]) { grid-column: 5 / span 4; grid-row: 2; }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > [class*="col-"]:has(select[name="limit"]) { grid-column: 9 / span 3; grid-row: 2; }
+    .workspace-claim-list-filter:has(> .row > input[name="type"][value="reimbursement"]) > .row > [class*="col-"]:has(.workspace-filter-actions) { grid-column: 12 / span 8; grid-row: 2; }
+}
 .workspace-company-filter-form .workspace-filter-actions .btn:first-child { flex: 0 0 55px; }
 .workspace-company-filter-form .workspace-filter-actions .btn:last-child { flex: 1 1 auto; }
 .workspace-company-filter-row { display: grid; gap: 8px; grid-template-columns: minmax(280px, 3fr) minmax(120px, 1.3fr) minmax(120px, 1.3fr) minmax(180px, 2fr) minmax(100px, 1fr) minmax(100px, 1fr) minmax(150px, 1.35fr); margin-left: 0; margin-right: 0; }

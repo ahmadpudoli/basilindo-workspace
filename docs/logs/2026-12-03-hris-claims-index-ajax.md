@@ -14,8 +14,10 @@
   Cash Advance memakai tab aktif sebagai filter jenis dan mempertahankannya saat Reset/Terapkan.
 - Overflow panel filter dan stacking context diperbaiki agar dropdown multiselect
   tetap terbuka penuh di atas kartu tabel.
-- Grid tab Reimbursement pada desktop lebar memberi Nama/nomor ruang empat kolom,
-  lalu meletakkan Periode dari dan Periode sampai sejajar dengan lebar yang sama di baris kedua.
+- Grid tab Reimbursement pada desktop lebar memberi Nama/nomor ruang lebih besar,
+  lalu meletakkan Periode dari dan Periode sampai dengan ukuran ringkas yang sama
+  serta pilihan jumlah baris secara proporsional di baris kedua.
+- Lebar kedua tanggal dan pilihan jumlah baris diringkas lagi secara proporsional.
 - Respons AJAX tab Reimbursement menyertakan partial KPI yang dihitung dari query
   filter aktif; browser memperbarui isi KPI tanpa mengganti panel collapsible.
 - Loading dan error ditampilkan pada kartu tabel, sementara query string serta
