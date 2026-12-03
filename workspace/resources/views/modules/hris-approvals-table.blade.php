@@ -7,15 +7,25 @@
         <p class="text-secondary mb-0">Semua pengajuan yang membutuhkan tindakan Anda ditampilkan dalam satu tabel.</p>
     </div>
 
-    <form method="GET" class="card border-0 shadow-sm mb-3 workspace-list-filter-form"><div class="row g-3 align-items-end"><div class="col-lg-4"><label class="form-label">Pencarian</label><input name="q" value="{{ $search }}" class="form-control" placeholder="Cari nama atau NIP pemohon"></div><div class="col-lg-2"><label class="form-label">Jenis</label><select name="type" class="form-select"><option value="">Semua jenis</option><option value="leave" @selected($typeFilter === 'leave')>Cuti & sakit</option><option value="overtime" @selected($typeFilter === 'overtime')>Lembur</option><option value="claim" @selected($typeFilter === 'claim')>Claim</option></select></div><div class="col-lg-2"><label class="form-label">Tahap</label><select name="step" class="form-select"><option value="">Semua tahap</option><option value="manager" @selected($stepFilter === 'manager')>Atasan</option><option value="hr" @selected($stepFilter === 'hr')>HR</option></select></div><div class="col-lg-2"><label class="form-label">Baris</label><select name="limit" class="form-select"><option value="10" @selected($perPage === 10)>10</option><option value="25" @selected($perPage === 25)>25</option><option value="50" @selected($perPage === 50)>50</option><option value="100" @selected($perPage === 100)>100</option></select></div><div class="col-lg-2"><div class="workspace-filter-actions"><a href="{{ route('workspace.hris.approvals') }}" class="btn btn-outline-secondary">Reset</a><button class="btn btn-primary" type="submit">Terapkan</button></div></div></div></form>
+    <form method="GET" action="{{ route('workspace.hris.approvals') }}" data-workspace-ajax-filter data-workspace-ajax-table data-table-key="hris-approvals" data-table-label="persetujuan HRIS" class="card border-0 shadow-sm mb-3 workspace-list-filter-form">
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-4"><label class="form-label" for="hris-approvals-search">Pencarian</label><input id="hris-approvals-search" name="q" value="{{ $search }}" maxlength="120" class="form-control" placeholder="Cari nama atau NIP pemohon"></div>
+            <div class="col-lg-2"><label class="form-label" for="hris-approvals-type">Jenis</label><select id="hris-approvals-type" name="type" class="form-select"><option value="">Semua jenis</option><option value="leave" @selected($typeFilter === 'leave')>Cuti &amp; sakit</option><option value="overtime" @selected($typeFilter === 'overtime')>Lembur</option><option value="claim" @selected($typeFilter === 'claim')>Claim</option></select></div>
+            <div class="col-lg-2"><label class="form-label" for="hris-approvals-step">Tahap</label><select id="hris-approvals-step" name="step" class="form-select"><option value="">Semua tahap</option><option value="manager" @selected($stepFilter === 'manager')>Atasan</option><option value="hr" @selected($stepFilter === 'hr')>HR</option></select></div>
+            <div class="col-lg-2"><label class="form-label" for="hris-approvals-limit">Baris</label><select id="hris-approvals-limit" name="limit" class="form-select"><option value="10" @selected($perPage === 10)>10</option><option value="25" @selected($perPage === 25)>25</option><option value="50" @selected($perPage === 50)>50</option><option value="100" @selected($perPage === 100)>100</option></select></div>
+            <div class="col-lg-2"><div class="workspace-filter-actions"><a href="{{ route('workspace.hris.approvals', ['limit' => 10, 'sort' => 'created_at', 'direction' => 'desc']) }}" data-workspace-ajax-reset class="btn btn-outline-secondary">Reset</a><button class="btn btn-primary" type="submit">Terapkan</button></div></div>
+            <div class="col-12"><div class="alert alert-danger d-none mb-0" data-workspace-ajax-error role="alert"></div></div>
+        </div>
+        <input type="hidden" name="sort" value="{{ $sort }}"><input type="hidden" name="direction" value="{{ $direction }}">
+    </form>
 
-    <div class="card border-0 shadow-sm">
+    <div class="card border-0 shadow-sm workspace-table-card" data-workspace-ajax-table-container data-table-owner="hris-approvals">
         <div class="card-header d-flex justify-content-between align-items-center">
             <div><strong>Antrian persetujuan</strong><div class="small text-secondary">Tolak dan minta revisi memerlukan alasan.</div></div>
             <span class="badge rounded-pill text-bg-light">{{ $approvalRows->total() }} pengajuan</span>
         </div>
         <div class="table-responsive">
-            <table class="table align-middle mb-0">
+            <table class="table align-middle mb-0 workspace-data-table workspace-data-table--approvals">
                 <thead>
                     <tr>
                         <th><a class="workspace-sort-link {{ $sort === 'type' ? 'active' : '' }}" href="{{ request()->fullUrlWithQuery(['sort' => 'type', 'direction' => $sort === 'type' && $direction === 'asc' ? 'desc' : 'asc', 'page' => null]) }}">Jenis <span aria-hidden="true">{{ $sort === 'type' ? ($direction === 'asc' ? '↑' : '↓') : '↕' }}</span></a></th>

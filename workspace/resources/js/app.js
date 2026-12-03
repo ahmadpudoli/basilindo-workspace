@@ -1560,6 +1560,10 @@ document.addEventListener('DOMContentLoaded', () => {
             container.classList.add('workspace-table-card');
             container.querySelector('table')?.classList.add('workspace-data-table');
         }
+        if (tableRoot.dataset.tableKey === 'hris-approvals') {
+            container.classList.add('workspace-table-card');
+            container.querySelector('table')?.classList.add('workspace-data-table');
+        }
         if (!loadingStatus) {
             loadingStatus = document.createElement('div');
             loadingStatus.className = 'workspace-ajax-table-loading-overlay';
@@ -1882,7 +1886,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!link) return;
             event.preventDefault();
             if (reset) {
-                if (['leave-requests', 'hris-overtime', 'hris-claims'].includes(tableRoot.dataset.tableKey)) {
+                if (['leave-requests', 'hris-overtime', 'hris-claims', 'hris-approvals'].includes(tableRoot.dataset.tableKey)) {
                     loadTable(reset.href);
                     return;
                 }
@@ -1930,6 +1934,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tableRoot.dataset.tableKey === 'hris-claims') {
             document.addEventListener('click', (event) => {
                 const tableLink = event.target.closest('[data-workspace-ajax-table-container][data-table-owner="hris-claims"] .pagination a[href], [data-workspace-ajax-table-container][data-table-owner="hris-claims"] .workspace-sort-link');
+                if (!tableLink) return;
+                event.preventDefault();
+                loadTable(tableLink.href);
+            });
+        }
+        if (tableRoot.dataset.tableKey === 'hris-approvals') {
+            document.addEventListener('click', (event) => {
+                const tableLink = event.target.closest('[data-workspace-ajax-table-container][data-table-owner="hris-approvals"] .pagination a[href], [data-workspace-ajax-table-container][data-table-owner="hris-approvals"] .workspace-sort-link');
                 if (!tableLink) return;
                 event.preventDefault();
                 loadTable(tableLink.href);

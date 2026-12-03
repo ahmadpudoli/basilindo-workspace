@@ -376,6 +376,8 @@ audit, dan layout aplikasi yang sudah tersedia.
   approval khusus untuk cuti, sakit, lembur, reimbursement, dan cash advance.
 - Permission `view_hris_approvals` menjadi permission granular untuk menu inbox
   approval; data approval manager dibatasi pada bawahan langsung user.
+- Tabel inbox approval menerapkan class tabel global sejak render HTML pertama, membagi lebar keenam kolom secara eksplisit, dan menyediakan ruang yang cukup untuk seluruh tombol aksi tanpa overflow horizontal pada desktop lebar.
+- Pencarian, filter jenis/tahap, Reset, sorting, pilihan jumlah baris, dan pagination inbox Persetujuan HRIS memperbarui tabel melalui AJAX tanpa reload penuh. Request `partial=1` hanya mengembalikan isi kartu tabel, state query string dan browser history tetap sinkron, loading/error tampil selama request, serta GET penuh tetap tersedia sebagai fallback.
 - Panel filter inbox Persetujuan HRIS memakai `.workspace-list-filter-form` langsung pada elemen form, tanpa pembungkus `.card-body` bersarang. Padding vertikal global row filter adalah 6px di atas dan 10px di bawah.
 - Dashboard HRIS menampilkan early warning daftar approval yang menunggu jika
   user memiliki `view_hris_approvals`; setiap item mengikuti scope inbox dan

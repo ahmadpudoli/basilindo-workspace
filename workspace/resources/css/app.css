@@ -602,6 +602,14 @@ td.workspace-table-actions { display: table-cell; text-align: right; vertical-al
 .workspace-table-action-menu form .dropdown-item { width: 100%; }
 @media (prefers-reduced-motion: reduce) { .workspace-table-action-menu, .workspace-table-action-menu .dropdown-item, .workspace-table-action-menu .workspace-table-action-icon svg, .workspace-table-action-toggle { animation: none; transition: none; } }
 .workspace-data-table--employees { --workspace-table-min-width: 980px; }
+.workspace-data-table--approvals { --workspace-table-min-width: 1320px; }
+.workspace-data-table--approvals th:nth-child(1), .workspace-data-table--approvals td:nth-child(1) { width: 10%; }
+.workspace-data-table--approvals th:nth-child(2), .workspace-data-table--approvals td:nth-child(2) { width: 16%; }
+.workspace-data-table--approvals th:nth-child(3), .workspace-data-table--approvals td:nth-child(3) { width: 19%; }
+.workspace-data-table--approvals th:nth-child(4), .workspace-data-table--approvals td:nth-child(4) { width: 11%; }
+.workspace-data-table--approvals th:nth-child(5), .workspace-data-table--approvals td:nth-child(5) { width: 16%; }
+.workspace-data-table--approvals th:nth-child(6), .workspace-data-table--approvals td:nth-child(6) { width: 28%; }
+.workspace-data-table--approvals td:nth-child(6) { white-space: nowrap; }
 .workspace-data-table--claims { --workspace-table-min-width: 1240px; }
 .workspace-data-table--claims th:nth-child(1), .workspace-data-table--claims td:nth-child(1) { min-width: 125px; width: 125px; }
 .workspace-data-table--claims th:nth-child(2), .workspace-data-table--claims td:nth-child(2) { min-width: 160px; width: 160px; }

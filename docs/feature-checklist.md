@@ -645,6 +645,8 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Aksi Setujui pada approval HRIS menggunakan modal konfirmasi sebelum submit
 - [x] Popup konfirmasi Setujui menyediakan catatan persetujuan opsional
 - [x] Approval inbox HRIS memiliki filter, sorting, dan pagination dengan state query string
+- [x] Pencarian, filter, Reset, sorting, dan pagination inbox Persetujuan HRIS memperbarui tabel melalui AJAX tanpa reload penuh, dengan loading/error, query history, dan GET fallback.
+- [x] Tabel inbox approval memakai style dan modifier lebar kolom sejak render awal; kolom Aksi cukup untuk seluruh tombol tanpa membuat tabel melebar di desktop.
 - [x] Panel filter inbox Persetujuan HRIS memakai style global `.workspace-list-filter-form` tanpa padding `.card-body` bersarang yang menggandakan ruang vertikal.
 - [x] Header Workspace memiliki dropdown notifikasi unread, halaman daftar, detail, dan link target
 - [x] Detail notifikasi memiliki kartu informasi modern dan tombol kembali yang konsisten

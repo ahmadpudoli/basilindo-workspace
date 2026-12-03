@@ -27,10 +27,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class HrisOperationsController extends Controller
 {
-    public function approvals(Request $request): View
+    public function approvals(Request $request): View|JsonResponse
     {
         abort_unless($request->user()->hasRole('super_admin') || $request->user()->can('view_hris_approvals'), 403);
-        $search = trim($request->string('q')->toString());
+        $searchInput = $request->validate(['q' => ['nullable', 'string', 'max:120']]);
+        $search = trim((string) ($searchInput['q'] ?? ''));
         $typeFilter = in_array($request->string('type')->toString(), ['leave', 'overtime', 'claim'], true) ? $request->string('type')->toString() : '';
         $stepFilter = in_array($request->string('step')->toString(), ['manager', 'hr', 'finance', 'final'], true) ? $request->string('step')->toString() : '';
         $perPage = in_array($request->integer('limit'), [10, 25, 50, 100], true) ? $request->integer('limit') : 10;
@@ -82,7 +83,21 @@ class HrisOperationsController extends Controller
         $page = LengthAwarePaginator::resolveCurrentPage('page');
         $approvalRows = new LengthAwarePaginator($approvalRows->forPage($page, $perPage)->values(), $approvalRows->count(), $perPage, $page, ['path' => $request->url(), 'query' => $request->query()]);
 
-        return view('modules.hris-approvals-table', compact('approvalRows', 'search', 'typeFilter', 'stepFilter', 'perPage', 'sort', 'direction'));
+        $viewData = compact('approvalRows', 'search', 'typeFilter', 'stepFilter', 'perPage', 'sort', 'direction');
+        if ($request->boolean('partial')) {
+            $rendered = view('modules.hris-approvals-table', $viewData)->render();
+            $document = new \DOMDocument('1.0', 'UTF-8');
+            $previous = libxml_use_internal_errors(true);
+            $document->loadHTML('<?xml encoding="utf-8" ?>'.$rendered);
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+            $table = (new \DOMXPath($document))->query('//*[@data-workspace-ajax-table-container="" or @data-table-owner="hris-approvals"]')->item(0);
+            abort_if(! $table, 500, 'Tabel approval tidak dapat dirender.');
+            $html = '';
+            foreach ($table->childNodes as $child) $html .= $document->saveHTML($child);
+            return response()->json(['html' => $html]);
+        }
+        return view('modules.hris-approvals-table', $viewData);
     }
 
     public function approvalDetail(Request $request, string $type, string $id, string $step): View
