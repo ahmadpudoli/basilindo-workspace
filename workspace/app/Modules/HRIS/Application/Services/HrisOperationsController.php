@@ -183,7 +183,7 @@ class HrisOperationsController extends Controller
         return view('modules.hris-overtime', compact('items', 'summaryView'));
     }
 
-    public function overtimeSummary(Request $request): View
+    public function overtimeSummary(Request $request): View|JsonResponse
     {
         abort_unless($request->user()->hasRole('super_admin') || $request->user()->can('view_hris_overtime_summary'), 403);
         $companyScope = $request->user()->hasRole('super_admin') ? null : $request->user()->companies()->pluck('companies.id');
@@ -261,14 +261,43 @@ class HrisOperationsController extends Controller
         $metrics = [
             'total' => (clone $metricsQuery)->count(),
             'pending' => (clone $metricsQuery)->whereIn('status', ['pending_manager', 'pending_hr'])->count(),
+            'approved' => (clone $metricsQuery)->where('status', 'approved')->count(),
             'approved_minutes' => (int) OvertimeRequestEntry::query()
                 ->whereDate('work_date', '>=', $periodFrom)
                 ->whereDate('work_date', '<=', $periodTo)
                 ->whereIn('overtime_request_id', (clone $metricsQuery)->where('status', 'approved')->select('id'))
                 ->sum('duration_minutes'),
+            'rejected' => (clone $metricsQuery)->where('status', 'rejected')->count(),
+            'rejected_minutes' => (int) OvertimeRequestEntry::query()
+                ->whereDate('work_date', '>=', $periodFrom)
+                ->whereDate('work_date', '<=', $periodTo)
+                ->whereIn('overtime_request_id', (clone $metricsQuery)->where('status', 'rejected')->select('id'))
+                ->sum('duration_minutes'),
         ];
 
-        return view('modules.hris-overtime-summary', compact('items', 'metrics', 'companies', 'statusOptions', 'selectedCompanyIds', 'selectedStatuses', 'approvalByMe', 'searchKeyword', 'periodFrom', 'periodTo', 'perPage', 'sort', 'direction', 'viewMode'));
+        $viewData = compact('items', 'metrics', 'companies', 'statusOptions', 'selectedCompanyIds', 'selectedStatuses', 'approvalByMe', 'searchKeyword', 'periodFrom', 'periodTo', 'perPage', 'sort', 'direction', 'viewMode');
+        if ($request->boolean('partial')) {
+            $page = view('modules.hris-overtime-summary', $viewData)->render();
+            $document = new \DOMDocument('1.0', 'UTF-8');
+            $previous = libxml_use_internal_errors(true);
+            $document->loadHTML('<?xml encoding="UTF-8">'.$page);
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+            $table = (new \DOMXPath($document))->query('//*[@data-table-owner="hris-overtime-summary"]')->item(0);
+            $html = '';
+            if ($table !== null) {
+                foreach ($table->childNodes as $child) {
+                    $html .= $document->saveHTML($child);
+                }
+            }
+
+            return response()->json([
+                'html' => $html,
+                'summary_html' => view('modules.partials.hris-overtime-summary-overview', $viewData)->render(),
+            ]);
+        }
+
+        return view('modules.hris-overtime-summary', $viewData);
     }
     public function overtimeCreate(Request $request): View { Gate::authorize('create', OvertimeRequest::class); $requestNumber = OvertimeRequest::generateRequestNumber(); $request->session()->put('hris.request_number.overtime', $requestNumber); return view('modules.hris-overtime-form', ['employees' => Employee::query()->visibleTo($request->user())->where('status', 'active')->orderBy('full_name')->get(), 'requestNumber' => $requestNumber]); }
     public function overtimeStore(OvertimeRequestForm $request, OvertimeService $service): RedirectResponse { Gate::authorize('create', OvertimeRequest::class); $employee = Employee::query()->visibleTo($request->user())->findOrFail($request->validated('employee_id')); $data = $request->validated(); $data['request_number'] = $request->session()->pull('hris.request_number.overtime', null); $service->submit($employee, $data, $request->user()->id); return redirect()->route('workspace.hris.overtime')->with('status', 'Pengajuan lembur berhasil dikirim.'); }

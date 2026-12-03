@@ -24,5 +24,8 @@ Memudahkan peninjauan pengajuan lembur pada cakupan perusahaan yang diizinkan, d
 - Rekap per karyawan mengelompokkan pengajuan berdasarkan karyawan pada filter periode dan filter lain yang sama, dengan pagination serta sorting server-side.
 - Baris rekap menampilkan jumlah pengajuan, jumlah yang disetujui, dan total durasi rincian tanggal kerja dalam periode dari pengajuan berstatus `approved`; setiap baris dapat diperluas untuk meninjau detail pengajuan dan rincian tanggal kerja/status.
 - State filter, tampilan tab, sorting, dan pagination dipertahankan melalui query string; detail pada grup hanya memuat karyawan dari hasil filter dan scope terotorisasi.
+- Filter, Reset, sorting, pagination, dan perubahan jumlah baris memperbarui tabel melalui AJAX tanpa reload penuh. State filter dan halaman dipertahankan pada query string/browser history, request lama dibatalkan saat ada request baru, dan tabel menampilkan loading serta error state.
+- KPI mengikuti filter yang diterapkan dan diperbarui bersama tabel pada respons AJAX. Endpoint GET biasa tetap merender halaman penuh sebagai fallback.
+- KPI menampilkan jumlah pengajuan Total, Masih diproses, Disetujui, dan Ditolak. KPI Disetujui dan Ditolak juga menampilkan akumulasi durasi dalam periode filter; angka proses berwarna kuning, angka disetujui hijau, dan angka ditolak merah.
 - Pada tab “Rekap per karyawan”, jika parameter tanggal tidak diberikan, periode default adalah tanggal 1 bulan berjalan sampai hari ini. Periode pada URL atau filter yang dipilih pengguna tetap dipakai.
 

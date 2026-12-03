@@ -1908,6 +1908,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     const summaryPanel = document.querySelector('#overtime-summary-panel');
                     if (summaryPanel) summaryPanel.innerHTML = payload.summary_html;
                 }
+                if (tableRoot.dataset.tableKey === 'hris-overtime-summary' && typeof payload.summary_html === 'string') {
+                    const summaryPanel = document.querySelector('#overtime-summary-panel');
+                    if (summaryPanel) summaryPanel.innerHTML = payload.summary_html;
+                }
                 updatePayrollMetrics(payload);
                 loadingStatus?.remove();
                 container.innerHTML = payload.html;
@@ -2010,7 +2014,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!link) return;
             event.preventDefault();
             if (reset) {
-                if (['leave-requests', 'leave-summary', 'hris-overtime', 'hris-claims', 'hris-approvals'].includes(tableRoot.dataset.tableKey)) {
+                if (['leave-requests', 'leave-summary', 'hris-overtime', 'hris-overtime-summary', 'hris-claims', 'hris-approvals'].includes(tableRoot.dataset.tableKey)) {
                     loadTable(reset.href);
                     return;
                 }
@@ -2050,6 +2054,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tableRoot.dataset.tableKey === 'hris-overtime') {
             document.addEventListener('click', (event) => {
                 const tableLink = event.target.closest('[data-workspace-ajax-table-container][data-table-owner="hris-overtime"] .pagination a[href], [data-workspace-ajax-table-container][data-table-owner="hris-overtime"] .workspace-sort-link');
+                if (!tableLink) return;
+                event.preventDefault();
+                loadTable(tableLink.href);
+            });
+        }
+        if (tableRoot.dataset.tableKey === 'hris-overtime-summary') {
+            document.addEventListener('click', (event) => {
+                const tableLink = event.target.closest('[data-workspace-ajax-table-container][data-table-owner="hris-overtime-summary"] .pagination a[href], [data-workspace-ajax-table-container][data-table-owner="hris-overtime-summary"] .workspace-sort-link');
                 if (!tableLink) return;
                 event.preventDefault();
                 loadTable(tableLink.href);

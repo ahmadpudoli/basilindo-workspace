@@ -1,4 +1,5 @@
 # Feature Checklist
+- [x] Ringkasan Lembur memperbarui filter, sorting, pagination, dan KPI melalui AJAX tanpa reload penuh, menampilkan status pengajuan disetujui/ditolak dengan durasinya, warna KPI status, mempertahankan query string/history, serta tetap mendukung GET fallback. (Requirement: `requirements/hris-overtime-summary.md`; filter/reset dan empat KPI diverifikasi di browser, dataset lokal hanya berisi 6 pengajuan sehingga tautan halaman kedua tidak tersedia)
 - [x] Tombol Reset pada tabel AJAX mengembalikan nilai dan label visual seluruh kontrol filter ke default, termasuk date picker dan multiselect. (Requirement: `requirements/workspace-ui-pagination.md`)
 - [x] Daftar Pengajuan Lembur mengikuti standar AJAX Workspace untuk pencarian/filter saat Terapkan/Enter, reset, sorting, pagination, query string/history, loading tabel, error, dan GET fallback. (Requirement: `requirements/hris-module.md`; verifikasi browser masih perlu dilakukan)
 - [x] Panel Ringkasan Cuti & Sakit pada tampilan mobile mengikuti container/header collapsible global yang sama dengan panel Ringkasan Lembur. (Requirement: `requirements/hris-module.md`)
