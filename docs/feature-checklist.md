@@ -1,4 +1,8 @@
 # Feature Checklist
+- [x] Panel Ringkasan Cuti & Sakit pada tampilan mobile mengikuti container/header collapsible global yang sama dengan panel Ringkasan Lembur. (Requirement: `requirements/hris-module.md`)
+- [x] Panel Ringkasan Lembur pada tampilan mobile menggunakan tampilan container/header yang sama dengan panel Filter. (Requirement: `requirements/workspace-ui-pagination.md`)
+- [x] Label navigasi pagination berbahasa Indonesia dan tombol halaman memiliki area sentuh yang nyaman pada tampilan mobile. (Requirement: `requirements/workspace-ui-pagination.md`)
+- [x] Daftar Cuti & Sakit memperbarui pencarian, filter, sorting, dan pagination melalui AJAX tanpa reload penuh serta mempertahankan query string dan fallback GET biasa. (Requirement: `requirements/hris-module.md`; verifikasi browser masih perlu dilakukan)
 - [x] Tombol Tambah rincian pada form lembur tetap satu baris dan memakai style global dengan ikon, treatment visual, serta responsivitas mobile.
 - [x] Form create dan edit draft/revisi lembur mengirim submit melalui AJAX, menampilkan validasi/kegagalan pada form, serta redirect ke daftar atau detail sesuai tindakan; redirect non-AJAX tetap tersedia. (Requirement: `requirements/hris-overtime-form-ajax.md`)
 - [-] Aksi mutasi HTTP memiliki fallback audit tanpa duplikasi, CRUD model bisnis aktif memakai observer atau logger eksplisit, aksi relasi/bulk dicatat, akses dokumen HRIS dan rekening dicatat tanpa isi/nomor rekening, dan snapshot disanitasi; test sanitasi/fallback lulus, sedangkan test integrasi tiap modul dan pemeriksaan data audit pada runtime masih perlu dilakukan. (Requirement: `requirements/audit-trail.md`)

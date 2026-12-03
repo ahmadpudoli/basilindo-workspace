@@ -530,6 +530,9 @@ td.workspace-table-actions { display: table-cell; text-align: right; vertical-al
 .workspace-code { background: var(--workspace-soft); border: 1px solid var(--workspace-border); border-radius: 6px; color: var(--workspace-ink); font-family: 'Cascadia Code', 'Fira Code', Consolas, 'Liberation Mono', monospace; font-size: .82rem; padding: .2rem .45rem; }
 [data-company-index].is-loading { cursor: progress; opacity: .62; pointer-events: none; transition: opacity .16s ease; }
 [data-workspace-ajax-table].is-loading { cursor: progress; opacity: .62; pointer-events: none; transition: opacity .16s ease; }
+.workspace-ajax-table-loading-host { position: relative; }
+.workspace-ajax-table-loading-overlay { align-items: center; background: rgba(255, 255, 255, .78); backdrop-filter: blur(1px); display: flex; gap: .65rem; inset: 0; justify-content: center; min-height: 120px; position: absolute; z-index: 5; }
+.workspace-ajax-table-loading-overlay[hidden] { display: none !important; }
 [data-company-index] .pagination { margin-bottom: 0; }
 .workspace-sort-link { align-items: center; color: #667085; display: inline-flex; font-size: .72rem; font-weight: 750; gap: 5px; letter-spacing: .05em; text-decoration: none; text-transform: uppercase; }
 .workspace-sort-link span { color: #b4c0ce; font-size: .78rem; line-height: 1; }
@@ -868,6 +871,12 @@ td.workspace-table-actions { display: table-cell; text-align: right; vertical-al
 .card-footer:has(.workspace-pagination-summary) .page-item:last-child .page-link { padding-left: .7rem; padding-right: .7rem; }
 @media (max-width: 576px) { .card-footer:has(.workspace-pagination-summary) { align-items: flex-start; flex-direction: column; } .card-footer:has(.workspace-pagination-summary) .pagination { justify-content: flex-start; } }
 @media (max-width: 576px) { .workspace-list-pagination { align-items: flex-start; flex-direction: column; } .workspace-list-pagination .pagination { justify-content: flex-start; } }
+@media (max-width: 576px) {
+    .workspace-list-pagination .pagination,
+    .card-footer:has(.workspace-pagination-summary) .pagination { justify-content: space-between; width: 100%; }
+    .workspace-list-pagination .page-link,
+    .card-footer:has(.workspace-pagination-summary) .page-link { min-height: 36px; min-width: 40px; }
+}
 @media (max-width: 768px) { .workspace-company-search-field, .workspace-company-filter-form > .form-select, .workspace-company-filter-form > .btn { flex-basis: 100%; width: 100%; } }
 .dropdown-menu { border-color: var(--workspace-border); box-shadow: 0 12px 30px rgba(16,24,40,.1); }
 form#overtime-form:has(input[name="overtime_type"][value="external_project"]:checked) #overtime-reference-field { display: block !important; }

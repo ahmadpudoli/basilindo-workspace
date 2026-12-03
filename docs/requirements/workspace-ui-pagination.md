@@ -2,6 +2,9 @@
 
 Pagination Workspace menggunakan Bootstrap 5 sebagai fondasi UI, dengan warna dan spacing Basilindo Workspace. Setiap daftar server-side wajib:
 
+- panel ringkasan yang dapat dilipat pada tampilan mobile memakai container, header, border, dan radius global `.workspace-mobile-panel`, konsisten dengan panel filter;
+- menerjemahkan navigasi halaman sebelumnya/berikutnya ke Bahasa Indonesia dan menjaga tombol pagination tetap mudah disentuh pada layar kecil;
+
 - menggunakan pilihan jumlah baris standar `10`, `25`, `50`, dan `100`; default standar adalah `10` kecuali requirement fitur menetapkan default lain secara eksplisit;
 
 - menggunakan `paginate()` dan query yang sama untuk search, sorting, dan pagination;

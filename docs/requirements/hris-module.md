@@ -413,7 +413,19 @@ tetap menggunakan private MinIO/S3, dengan object key berprefix
 menyimpan checksum, MIME, ukuran, nama file asli, periode berlaku, serta akun
 pengunggah.
 
-### Acceptance criteria
+### Daftar Cuti & Sakit
+
+- Panel Ringkasan Cuti & Sakit pada layar mobile memakai container dan header
+  collapsible global `.workspace-mobile-panel`, konsisten dengan Ringkasan Lembur.
+- Daftar Cuti & Sakit memperbarui hasil pencarian, filter, sorting, dan pagination
+  melalui AJAX tanpa reload penuh; URL dan tombol back/forward mempertahankan state.
+- Perubahan nilai filter tidak mengirim request sampai pengguna menekan Terapkan
+  atau Enter; Reset menghapus filter melalui AJAX.
+- Request AJAX memakai query server-side dan authorization scope yang sama dengan
+  halaman biasa, mengembalikan JSON berisi HTML tabel, serta menyediakan loading
+  dan error state. GET tanpa parameter partial tetap merender halaman penuh.
+
+### Acceptance criteria dokumen karyawan
 
 - Pengguna berpermission dokumen HRIS hanya melihat dokumen karyawan dalam
   scope perusahaan yang dimilikinya.

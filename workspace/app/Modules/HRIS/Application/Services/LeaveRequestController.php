@@ -24,7 +24,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LeaveRequestController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         Gate::authorize('viewAny', LeaveRequestModel::class);
         $user = $request->user();
@@ -66,6 +66,18 @@ class LeaveRequestController extends Controller
             $query->orderBy($sort, $direction);
         }
         $requests = $query->paginate($perPage)->withQueryString();
+        if ($request->boolean('partial')) {
+            $metricYear = $year ?? $activeYear;
+            $baseQuota = $collectiveDays = $quota = $usedLeave = $remainingLeave = $sickDays = 0;
+            $collectiveHolidays = $usedLeaveRequests = $sickRequests = collect();
+            $canCreate = $user->hasRole('super_admin') || $user->can('create_leave_request');
+            $viewData = compact('requests', 'type', 'status', 'year', 'month', 'activeYear', 'metricYear', 'perPage', 'sort', 'direction', 'baseQuota', 'collectiveHolidays', 'collectiveDays', 'quota', 'usedLeaveRequests', 'usedLeave', 'remainingLeave', 'sickRequests', 'sickDays', 'canViewAll', 'canCreate', 'summaryView', 'searchKeyword');
+            $page = view('modules.hris-leave-requests-enhanced', $viewData)->render();
+            $start = strpos($page, '<div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0 workspace-leave-request-table">');
+            $end = strpos($page, '<div class="modal fade" id="leave-kpi-modal"', $start === false ? 0 : $start);
+
+            return response()->json(['html' => $start !== false && $end !== false ? trim(substr($page, $start, $end - $start)) : '']);
+        }
         $employee = Employee::query()->where('user_id', $user->getKey())->first();
         $metricYear = $year ?? $activeYear;
         $metricEmployees = $canViewAll
@@ -89,7 +101,8 @@ class LeaveRequestController extends Controller
         $sickDays = (int) $sickRequests->sum(fn (LeaveRequestModel $leaveRequest): int => $leaveRequest->dates->count());
         $canCreate = $user->hasRole('super_admin') || $user->can('create_leave_request');
         $remainingLeave = max(0, $quota - $usedLeave);
-        return view('modules.hris-leave-requests-enhanced', compact('requests', 'type', 'status', 'year', 'month', 'activeYear', 'metricYear', 'perPage', 'sort', 'direction', 'baseQuota', 'collectiveHolidays', 'collectiveDays', 'quota', 'usedLeaveRequests', 'usedLeave', 'remainingLeave', 'sickRequests', 'sickDays', 'canViewAll', 'canCreate', 'summaryView', 'searchKeyword'));
+        $viewData = compact('requests', 'type', 'status', 'year', 'month', 'activeYear', 'metricYear', 'perPage', 'sort', 'direction', 'baseQuota', 'collectiveHolidays', 'collectiveDays', 'quota', 'usedLeaveRequests', 'usedLeave', 'remainingLeave', 'sickRequests', 'sickDays', 'canViewAll', 'canCreate', 'summaryView', 'searchKeyword');
+        return view('modules.hris-leave-requests-enhanced', $viewData);
     }
 
     public function show(Request $request, LeaveRequestModel $leaveRequest, AuditLogger $audit): View

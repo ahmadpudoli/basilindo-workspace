@@ -1278,6 +1278,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click', (event) => {
         const link = event.target.closest('a[href]');
         if (!link || event.defaultPrevented) return;
+        const leaveTableCard = link.closest('.card')?.querySelector('.workspace-leave-request-table');
+        const isAjaxTableLink = (link.matches('.workspace-sort-link, [data-workspace-ajax-sort]') && leaveTableCard)
+            || (link.closest('.pagination') && leaveTableCard)
+            || (link.hasAttribute('data-workspace-ajax-reset') && link.closest('[data-workspace-ajax-filter]'));
+        if (isAjaxTableLink) return;
         const isFileDownload = link.hasAttribute('download')
             || link.closest('.workspace-supporting-document-actions')
             || new URL(link.href).searchParams.get('download') === '1';
@@ -1543,11 +1548,22 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('scroll', placeWorkspaceTableAction, true);
 
     document.querySelectorAll('[data-workspace-ajax-table]').forEach((tableRoot) => {
-        const filter = tableRoot.querySelector('[data-workspace-ajax-filter]');
-        const container = tableRoot.querySelector('[data-workspace-ajax-table-container]');
+        const filter = tableRoot.querySelector('[data-workspace-ajax-filter]') || (tableRoot.matches('[data-workspace-ajax-filter]') ? tableRoot : null);
+        const container = tableRoot.querySelector('[data-workspace-ajax-table-container]') || document.querySelector(`[data-workspace-ajax-table-container][data-table-owner="${tableRoot.dataset.tableKey || ''}"]`) || (tableRoot.dataset.tableKey === 'leave-requests' ? document.querySelector('.workspace-leave-request-table')?.closest('.card') : null);
         const error = tableRoot.querySelector('[data-workspace-ajax-error]');
-        const loadingStatus = tableRoot.querySelector('[data-workspace-ajax-loading]');
+        let loadingStatus = tableRoot.querySelector('[data-workspace-ajax-loading]');
         if (!filter || !container) return;
+        if (!loadingStatus) {
+            loadingStatus = document.createElement('div');
+            loadingStatus.className = 'workspace-ajax-table-loading-overlay';
+            loadingStatus.dataset.workspaceAjaxLoading = '';
+            loadingStatus.setAttribute('role', 'status');
+            loadingStatus.setAttribute('aria-live', 'polite');
+            loadingStatus.hidden = true;
+            loadingStatus.innerHTML = '<span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span><span>Memuat data tabel…</span>';
+            container.classList.add('workspace-ajax-table-loading-host');
+            container.append(loadingStatus);
+        }
         let requestController;
         const clientMode = tableRoot.hasAttribute('data-workspace-client-table');
         const syncClientFilter = (url) => {
@@ -1679,6 +1695,8 @@ document.addEventListener('DOMContentLoaded', () => {
             closeWorkspaceTableAction();
             tableRoot.classList.add('is-loading');
             tableRoot.setAttribute('aria-busy', 'true');
+            container.classList.add('is-loading');
+            container.setAttribute('aria-busy', 'true');
             if (loadingStatus) loadingStatus.hidden = false;
             error?.classList.add('d-none');
             error?.classList.remove('alert-success');
@@ -1688,13 +1706,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 const payload = await response.json();
                 if (requestController !== currentRequest) return;
                 if (!response.ok || typeof payload.html !== 'string') throw new Error(payload.message || 'Daftar tidak dapat dimuat.');
+                if ((tableRoot.dataset.tableKey || '') === 'leave-requests') {
+                    const parsed = new DOMParser().parseFromString(payload.html, 'text/html');
+                    const refreshedTable = parsed.querySelector('[data-workspace-ajax-table-container][data-table-owner="leave-requests"]') || parsed.querySelector('.workspace-leave-request-table')?.closest('.card');
+                    if (!refreshedTable) throw new Error('Tabel pengajuan tidak dapat dimuat.');
+                    payload.html = refreshedTable.innerHTML;
+                }
                 updatePayrollMetrics(payload);
+                loadingStatus?.remove();
                 container.innerHTML = payload.html;
+                if (loadingStatus) container.append(loadingStatus);
                 filter.querySelectorAll('[name]').forEach((field) => {
                     const values = displayUrl.searchParams.getAll(field.name);
                     if (field.type === 'checkbox' || field.type === 'radio') field.checked = values.includes(field.value);
                     else if (field instanceof HTMLSelectElement && field.multiple) [...field.options].forEach((option) => { option.selected = values.includes(option.value); });
                     else if (field.type !== 'file') field.value = values[0] || '';
+                });
+                filter.querySelectorAll('[data-searchable-dropdown]').forEach((wrapper) => {
+                    const selectedItems = [...wrapper.querySelectorAll('[data-dropdown-item]:checked')];
+                    const labels = selectedItems.map((item) => item.dataset.dropdownValue || item.closest('[data-dropdown-option]')?.querySelector('span')?.textContent.trim() || item.value);
+                    const label = wrapper.querySelector('[data-dropdown-label]');
+                    if (label) {
+                        label.textContent = labels.length ? labels.join(', ') : (wrapper.dataset.dropdownEmptyLabel || 'Pilih dari daftar');
+                        label.title = labels.join(', ');
+                    }
                 });
                 if (clientMode) renderClientTable(displayUrl);
                 if (updateHistory) window.history.pushState({}, '', displayUrl.pathname + displayUrl.search);
@@ -1707,6 +1742,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (requestController === currentRequest) {
                     tableRoot.classList.remove('is-loading');
                     tableRoot.removeAttribute('aria-busy');
+                    container.classList.remove('is-loading');
+                    container.removeAttribute('aria-busy');
                     if (loadingStatus) loadingStatus.hidden = true;
                 }
             }
@@ -1748,7 +1785,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         tableRoot.addEventListener('click', (event) => {
             const reset = event.target.closest('[data-workspace-ajax-reset]');
-            const sort = event.target.closest('[data-workspace-ajax-sort]');
+            const sort = event.target.closest('[data-workspace-ajax-sort], .workspace-sort-link');
             const clientPage = event.target.closest('[data-payroll-client-page]');
             if (clientMode && (reset || sort || clientPage)) {
                 event.preventDefault();
@@ -1763,6 +1800,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!link) return;
             event.preventDefault();
             if (reset) {
+                if (tableRoot.dataset.tableKey === 'leave-requests') {
+                    loadTable(reset.href);
+                    return;
+                }
                 if (!tableRoot.dataset.tableKey || tableRoot.dataset.tableKey === 'integration') {
                     loadTable(reset.href);
                     return;
@@ -1783,6 +1824,19 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             loadTable(link.href);
         });
+        if (tableRoot.dataset.tableKey === 'leave-requests') {
+            document.addEventListener('click', (event) => {
+                const page = event.target.closest('.card .pagination a[href]');
+                const sortLink = event.target.closest('.workspace-sort-link');
+                if (page && page.closest('.card')?.querySelector('.workspace-leave-request-table')) {
+                    event.preventDefault();
+                    loadTable(page.href);
+                } else if (sortLink && document.querySelector('.workspace-leave-request-table')) {
+                    event.preventDefault();
+                    loadTable(sortLink.href);
+                }
+            });
+        }
         tableRoot.addEventListener('submit', async (event) => {
             const form = event.target;
             if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-workspace-ajax-mutation') || event.defaultPrevented) return;
