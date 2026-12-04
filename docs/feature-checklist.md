@@ -1,4 +1,6 @@
 # Feature Checklist
+- [x] Setelah login, URL intended untuk endpoint JSON notifikasi/push dibuang dan pengguna diarahkan ke dashboard, sementara intended halaman biasa tetap dipertahankan. (Requirement: `requirements/account-provisioning-and-application-access.md`; test feature redirect)
+  - [-] Pengumuman admin Core memiliki tiga filter sasaran independen (pengguna/role, dashboard/modul, perusahaan), editor Summernote dengan sanitasi HTML, jadwal tayang lokal pada kolom `timestamp`, prioritas, arsip, state baca/sembunyikan per user, kartu aktif dan riwayat compact dengan aksi AJAX, dashboard dan modul, permission, serta UI Pengaturan. (Requirement: `requirements/workspace-announcements.md`; migration timestamp dan kolom sasaran telah diterapkan di DB development; test dan verifikasi browser masih perlu dilakukan)
 - [x] Utilitas CLI di `docs/test/hash-password.php` membuat hash password sesuai kombinasi email ternormalisasi dan password Workspace, menggunakan konfigurasi hasher Laravel serta petunjuk penggunaan.
 - [x] Utilitas CLI di `docs/test/hash-password.php` membuat hash password sesuai kombinasi email ternormalisasi dan password Workspace, menggunakan konfigurasi hasher Laravel serta petunjuk penggunaan.
 - [x] Ringkasan Reimbursement/Cash Advance memakai pencarian, filter, reset, sorting, pagination, KPI count/nilai per status, loading/error, URL/history berbasis AJAX; layout filter desktop dan responsif menggunakan modifier global dengan lebar field yang proporsional. (Requirement: `requirements/hris-claim-summary-dashboard.md`; GET fallback tetap tersedia)
@@ -16,10 +18,11 @@
 - [x] Nama asset Vite menempatkan `APP_BUILD_ID` sebagai suffix sebelum ekstensi pada entry, chunk, JavaScript, dan CSS. (Requirement: `requirements/workspace-docker-asset-sync.md`)
 - [x] Halaman detail cuti/sakit membatasi ukuran intrinsik SVG pemohon dan bundle CSS lokal dibangun ulang untuk menampilkan blok identitas karyawan dengan benar. (Requirement: `requirements/hris-module.md`)
 - [ ] Setiap notifikasi aplikasi dapat dikirim sebagai Web Push ke perangkat yang berlangganan; switch di dropdown Notifikasi dan Pengaturan Akun mengelola subscription perangkat yang sama, halaman aktif menampilkan toast saat menerima push, service worker menampilkan notifikasi sistem, badge header diperbarui tanpa reload, PWA memperbarui app badge saat didukung, hasil delivery dicatat aman ke log harian, dan worker Windows menginisialisasi OpenSSL config sebelum queue start. (Requirement: `requirements/workspace-web-push-notifications.md`; verifikasi browser, izin, worker, dan perangkat masih perlu dilakukan)
+- [x] Sender Web Push menetapkan CA bundle secara langsung pada Guzzle untuk PHP Windows web/queue process dan mempertahankan verifikasi TLS, menghindari ketergantungan pada php.ini proses web.
 - [-] `APP_BUILD_ID` dibaca langsung dari `workspace/.env` melalui `docker compose --env-file workspace/.env`, menjadi suffix nama asset sebelum ekstensi, dan dicatat pada label/environment semua image Workspace; service tools wajib menyalin asset ke host sebelum Nginx me-mount hasil sync read-only. Asset statis `public/vendor` ikut dalam image Nginx. Verifikasi runtime di host masih perlu dilakukan. (Requirement: `requirements/workspace-docker-asset-sync.md`)
 - [x] Log Laravel pada aplikasi, queue worker, dan scheduler memakai file harian dengan retensi default 30 hari; output rekonsiliasi Odoo scheduler juga dipisah per tanggal dan dibersihkan sesuai retensi. (Requirement: `requirements/daily-container-logs.md`; verifikasi runtime masih perlu dilakukan)
 - [x] Halaman Integrasi Odoo memakai header dan KPI compact, filter floating label, tabel/pagination global, sorting/filter AJAX dengan validasi server, serta mempertahankan permission dan aksi sync. (Requirement: `requirements/integration-dashboard-ui.md`; verifikasi browser pending)
-- [ ] Core menyediakan halaman Kesehatan Sistem dengan permission terpisah; uji MinIO melakukan upload/baca/hapus objek sementara, Redis/database diuji langsung, serta heartbeat worker/scheduler ditampilkan tanpa credential atau detail exception. (Requirement: `requirements/system-health-page.md`; implementasi selesai, verifikasi runtime pending)
+- [-] Core menyediakan halaman Kesehatan Sistem berpermission, diagnostik DB/Redis/MinIO/worker/scheduler, aksi Web Push uji ke `admin@basilindo.co.id` dengan hasil di dalam panelnya, panel/tombol bergradien berikon dengan Uji Semua Koneksi terpusat di bawah Uji Web Push, serta kedua aksi memakai AJAX tanpa reload dengan loading/error. Verifikasi browser/runtime dan penerimaan perangkat masih pending. (Requirement: `requirements/system-health-page.md`)
 - [x] Akses HTTP ke `103.126.9.124` diarahkan ke Basilindo Workspace via PHP-FPM; konfigurasi virtual host Odoo tidak berubah dan aset publik berasal dari image Workspace.
 - [x] Catatan deployment memuat perintah migrasi Laravel di container aplikasi, pemeriksaan status, dan larangan reset database production.
 - [x] Catatan deployment memuat perintah migrasi Laravel di container aplikasi, pemeriksaan status, dan larangan reset database production.
@@ -509,6 +512,21 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [!] Dependency audit Composer: `maatwebsite/excel` 3.x/PhpSpreadsheet 1.30.0 masih memiliki advisory; upgrade major ke Excel 4.x memerlukan regression test import/export
 
 ## Modul Pengaturan Workspace
+
+- [x] Sidebar Pengaturan menempatkan Kesehatan Sistem, Identitas aplikasi, Modul aktif, dan Audit trail di Pengaturan Sistem yang selalu berada paling akhir; Pengguna & Struktur serta grup Pengumuman, Integrasi Odoo, Queue & Job, dan Pengaturan HRIS tetap terpisah.
+- [x] Halaman daftar Pengumuman memakai tombol ukuran `sm`, panel filter `.workspace-list-filter-form` dengan padding global, dan tombol Reset/Terapkan `.workspace-filter-actions`.
+- [x] Header Pengumuman tidak menampilkan tombol Kembali; tombol Buat Pengumuman berukuran `sm` dengan ikon tambah, sudut membulat, dan bayangan ringan.
+- [x] Form buat/ubah Pengumuman memiliki dua kolom konten dan sasaran/jadwal di layar lebar, lalu bertumpuk di layar kecil.
+- [x] Area ketik Summernote pada form Pengumuman diatur agar tinggi keseluruhan editornya mendekati referensi visual.
+- [x] Dropdown target multiselect Pengumuman terbuka di bawah field dan tidak terpotong oleh kartu form.
+- [x] Popup aksi tabel Pengumuman memakai item compact berikon dan aksen visual global.
+- [-] Summernote Pengumuman menyediakan palet warna teks/highlight; sanitizer menormalisasi markup warna Summernote ke span dengan properti warna CSS aman. Perlu verifikasi browser. (Requirement: `requirements/workspace-announcements.md`)
+- [-] Input tanggal dan tanggal-waktu menggunakan picker global berbahasa Indonesia (`id-ID`) serta tetap mengirim nilai ISO ke Laravel; verifikasi tampilan lintas browser dan reset/filter AJAX masih perlu dilakukan. (Requirement: `requirements/workspace-date-locale.md`)
+- [x] Dropdown target multiselect Pengumuman terbuka ke atas dan tidak terpotong oleh kartu form.
+- [x] Pilihan sasaran perusahaan, role, dan modul menampilkan kontrol lanjutan yang sesuai; tombol form berukuran `sm` dan tombol Simpan tetap beraksen.
+- [x] Permission lihat, buat, ubah, dan hapus Pengumuman dikelompokkan pada submodul Pengumuman untuk assignment role dan permission tambahan pengguna.
+- [x] Item sidebar yang ditandai memakai ikon SVG kontekstual yang berbeda untuk setiap menu dan submenu.
+- [x] Ringkasan pengaturan, Queue & Job, Pengaturan HRIS, Role & permission, Pengaturan Sistem, dan Identitas aplikasi memakai ikon yang berbeda dan kontekstual.
 
 - [x] Modul Pengaturan hanya terlihat untuk `super_admin` atau permission `access_settings`
 - [x] Pengaturan modul aktif global dengan dashboard/launcher filtering

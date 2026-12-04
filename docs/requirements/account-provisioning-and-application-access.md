@@ -34,6 +34,8 @@ Login lokal membuat session Workspace. Jika adapter SSO diaktifkan, SSO hanya me
 
 ## Acceptance criteria
 
+- Setelah login, URL intended hanya digunakan untuk tujuan halaman. Endpoint JSON seperti status unread notifikasi tidak boleh menjadi halaman tujuan; fallback login adalah dashboard.
+
 - Admin dapat membuat user dari `/admin/users/create` dan user tersimpan di Core.
 - User yang sama dapat digunakan CRM, Project Management, dan Document Management tanpa duplikasi identitas.
 - Role dan company scope menentukan data serta menu yang dapat diakses.

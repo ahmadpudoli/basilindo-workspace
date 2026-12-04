@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="light">
+<html lang="{{ app()->getLocale() === 'id' ? 'id-ID' : str_replace('_', '-', app()->getLocale()) }}" data-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -102,14 +102,14 @@
             'label' => 'Pengaturan', 'icon' => 'settings', 'url' => route('workspace.settings'),
             'items' => [
                 ['label' => 'Ringkasan pengaturan', 'url' => route('workspace.settings')],
-                ...(auth()->user()?->can('view_system_health') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Kesehatan Sistem', 'url' => route('workspace.core.system-health'), 'permission' => 'view_system_health']] : []),
-                ...(auth()->user()?->can('manage_workspace_branding') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Identitas aplikasi', 'url' => route('workspace.settings.branding'), 'permission' => 'manage_workspace_branding']] : []),
-                ...(auth()->user()?->can('manage_workspace_modules') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Modul aktif', 'url' => route('workspace.settings.modules'), 'permission' => 'manage_workspace_modules']] : []),
+                ...(auth()->user()?->can('view_announcements') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Pengumuman', 'items' => [
+                    ['label' => 'Kelola pengumuman', 'url' => route('workspace.settings.announcements'), 'permission' => 'view_announcements'],
+                ]]] : []),
                 ...(auth()->user()?->can('view_integration') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Integrasi Odoo', 'url' => route('workspace.core.integration'), 'permission' => 'view_integration', 'items' => [
                     ['label' => 'Sinkronisasi Odoo', 'url' => route('workspace.core.integration'), 'permission' => 'view_integration'],
                     ['label' => 'Mapping Perusahaan', 'url' => route('workspace.core.integration.company-mapping'), 'permission' => 'manage_integration'],
                 ]]] : []),
-                ...((auth()->user()?->hasAnyPermission(['view_queue_jobs', 'view_email_queue']) || auth()->user()?->hasRole('super_admin')) ? [['label' => 'Queue & Job', 'icon' => 'settings', 'items' => [
+                ...((auth()->user()?->hasAnyPermission(['view_queue_jobs', 'view_email_queue']) || auth()->user()?->hasRole('super_admin')) ? [['label' => 'Queue & Job', 'icon' => 'queue', 'items' => [
                     ...(auth()->user()?->can('view_queue_jobs') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Log eksekusi job', 'url' => route('workspace.core.queue-jobs'), 'permission' => 'view_queue_jobs']] : []),
                     ...(auth()->user()?->can('view_email_queue') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Antrean email', 'url' => route('workspace.core.email-queue'), 'permission' => 'view_email_queue']] : []),
                 ]]] : []),
@@ -122,11 +122,22 @@
                     ] : []),
                     ['label' => 'Kategori biaya reimbursement', 'url' => route('workspace.settings.hris.expense-categories'), 'permission' => 'view_hris_expense_categories'],
                 ]]] : []),
-                ...(auth()->user()?->can('view_any_user') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Pengguna & akses', 'url' => route('workspace.core.users')]] : []),
-                ...(auth()->user()?->can('view_any_role') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Role & permission', 'url' => route('workspace.core.roles')]] : []),
-                ...(auth()->user()?->can('view_any_organization_unit') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Struktur organisasi', 'url' => route('workspace.core.organization-units')]] : []),
-                ...(auth()->user()?->hasAnyPermission(['view_numbering_rules', 'create_numbering_rules', 'update_numbering_rules']) || auth()->user()?->hasRole('super_admin') ? [['label' => 'Master penomoran', 'url' => route('workspace.core.numbering-rules')]] : []),
-                ...(auth()->user()?->can('view_audit_trail') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Audit trail', 'url' => route('workspace.core.audit-log')]] : []),
+                ...((auth()->user()?->can('view_any_user') || auth()->user()?->hasRole('super_admin')
+                    || auth()->user()?->can('view_any_role') || auth()->user()?->can('view_any_organization_unit')
+                    || auth()->user()?->hasAnyPermission(['view_numbering_rules', 'create_numbering_rules', 'update_numbering_rules'])) ? [['label' => 'Pengguna & Struktur', 'icon' => 'users', 'items' => [
+                    ...(auth()->user()?->can('view_any_user') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Pengguna & akses', 'url' => route('workspace.core.users')]] : []),
+                    ...(auth()->user()?->can('view_any_role') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Role & permission', 'url' => route('workspace.core.roles')]] : []),
+                    ...(auth()->user()?->can('view_any_organization_unit') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Struktur organisasi', 'url' => route('workspace.core.organization-units')]] : []),
+                    ...(auth()->user()?->hasAnyPermission(['view_numbering_rules', 'create_numbering_rules', 'update_numbering_rules']) || auth()->user()?->hasRole('super_admin') ? [['label' => 'Master penomoran', 'url' => route('workspace.core.numbering-rules')]] : []),
+                ]]] : []),
+                ...((auth()->user()?->can('view_system_health') || auth()->user()?->hasRole('super_admin')
+                    || auth()->user()?->can('manage_workspace_branding') || auth()->user()?->can('manage_workspace_modules')
+                    || auth()->user()?->can('view_audit_trail')) ? [['label' => 'Pengaturan Sistem', 'icon' => 'settings', 'items' => [
+                    ...(auth()->user()?->can('view_system_health') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Kesehatan Sistem', 'url' => route('workspace.core.system-health'), 'permission' => 'view_system_health']] : []),
+                    ...(auth()->user()?->can('manage_workspace_branding') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Identitas aplikasi', 'url' => route('workspace.settings.branding'), 'permission' => 'manage_workspace_branding']] : []),
+                    ...(auth()->user()?->can('manage_workspace_modules') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Modul aktif', 'url' => route('workspace.settings.modules'), 'permission' => 'manage_workspace_modules']] : []),
+                    ...(auth()->user()?->can('view_audit_trail') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Audit trail', 'url' => route('workspace.core.audit-log'), 'permission' => 'view_audit_trail']] : []),
+                ]]] : []),
             ],
         ];
         $canModulePermission = fn (?string $permission): bool => blank($permission)
@@ -168,11 +179,15 @@
         $activeModuleDefinition = $activeModule ? $moduleDefinitions[$activeModule] : null;
         $navigationIcons = [
             'Ringkasan' => 'dashboard', 'Perusahaan' => 'company', 'Vendor' => 'vendor', 'Pengguna & akses' => 'users',
+            'Pengumuman' => 'announcement', 'Kelola pengumuman' => 'announcement-manage', 'Integrasi Odoo' => 'integration',
+            'Mapping Perusahaan' => 'company-map', 'Log eksekusi job' => 'job-log', 'Antrean email' => 'email-queue',
+            'Parameter HRIS' => 'sliders', 'Workflow Approval' => 'workflow', 'Struktur organisasi' => 'org-chart',
+            'Master penomoran' => 'numbering', 'Kesehatan Sistem' => 'health', 'Audit trail' => 'audit',
             'Account' => 'account', 'Contact' => 'contact', 'Lead' => 'lead', 'Opportunity' => 'opportunity', 'Pipeline Sales' => 'pipeline', 'Aktivitas' => 'activity',
               'Project' => 'project', 'Ticket' => 'ticket', 'Board ticket' => 'board', 'Timeline' => 'timeline', 'Epic' => 'epic', 'Integration' => 'integration', 'Dashboard' => 'dashboard', 'Sinkronisasi Odoo' => 'sync',
             'Catatan' => 'note', 'Komentar' => 'comment', 'Notifikasi' => 'notification', 'Kontribusi pengguna' => 'users',
-            'Leaderboard' => 'leaderboard', 'Status & prioritas' => 'settings', 'Ringkasan pengaturan' => 'settings', 'Identitas aplikasi' => 'settings', 'Modul aktif' => 'toggle', 'Role & permission' => 'settings', 'Kategori biaya reimbursement' => 'document', 'Dokumen' => 'document', 'Upload dokumen' => 'upload', 'Hari Libur' => 'calendar',
-            'Tipe dokumen' => 'document-type', 'Verifikasi' => 'verification', 'Bundel' => 'bundle', 'Karyawan' => 'users', 'Daftar Karyawan' => 'users', 'Biodata' => 'users', 'Cuti & sakit' => 'calendar', 'Cuti & Sakit' => 'calendar', 'Lembur' => 'calendar', 'Reimbursement & cash advance' => 'document', 'Reimbursement & Cash Advance' => 'document', 'Pengaturan HRIS' => 'settings', 'Semua modul' => 'grid',
+            'Leaderboard' => 'leaderboard', 'Status & prioritas' => 'settings', 'Ringkasan pengaturan' => 'dashboard', 'Identitas aplikasi' => 'identity', 'Modul aktif' => 'toggle', 'Role & permission' => 'permissions', 'Kategori biaya reimbursement' => 'document', 'Dokumen' => 'document', 'Upload dokumen' => 'upload', 'Hari Libur' => 'calendar',
+            'Tipe dokumen' => 'document-type', 'Verifikasi' => 'verification', 'Bundel' => 'bundle', 'Karyawan' => 'users', 'Daftar Karyawan' => 'users', 'Biodata' => 'users', 'Cuti & sakit' => 'calendar', 'Cuti & Sakit' => 'calendar', 'Lembur' => 'calendar', 'Reimbursement & cash advance' => 'document', 'Reimbursement & Cash Advance' => 'document', 'Pengaturan HRIS' => 'hris', 'Semua modul' => 'grid',
         ];
         $userName = auth()->user()?->name ?: auth()->user()?->email;
         $userInitial = $userName ? mb_strtoupper(mb_substr($userName, 0, 1)) : 'B';
@@ -323,6 +338,9 @@
                     @endif
                     @if (session('error'))
                         <div class="alert alert-danger workspace-alert" role="alert">{{ session('error') }}</div>
+                    @endif
+                    @if (!request()->routeIs('dashboard', 'workspace.announcements.history', 'workspace.settings.announcements', 'workspace.settings.announcements.create', 'workspace.settings.announcements.edit'))
+                        @include('modules.core.announcements-cards', ['announcements' => $workspaceAnnouncements ?? collect(), 'context' => $workspaceAnnouncementContext ?? null])
                     @endif
                     @yield('content')
                 </div>

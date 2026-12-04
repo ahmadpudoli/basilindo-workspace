@@ -84,6 +84,16 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Facades\View::composer('*', function ($view): void {
             $view->with('workspaceBranding', app(\App\Modules\Core\Application\Services\WorkspaceBranding::class));
         });
+        \Illuminate\Support\Facades\View::composer('layouts.app', function ($view): void {
+            $user = auth()->user();
+            $visibility = app(\App\Modules\Core\Application\Services\AnnouncementVisibility::class);
+            $context = $visibility->moduleForCurrentRoute();
+            $announcements = $user
+                ? $visibility->visibleTo($user, $context)
+                : collect();
+            $view->with('workspaceAnnouncements', $announcements);
+            $view->with('workspaceAnnouncementContext', $context);
+        });
         Paginator::useBootstrapFive();
         Event::listen(Looping::class, function (Looping $event): void {
             $groups = array_filter(array_map('trim', explode(',', (string) getenv('WORKSPACE_WORKER_GROUPS'))));

@@ -40,6 +40,7 @@ return [
         'public_key' => env('WEBPUSH_VAPID_PUBLIC_KEY'),
         'private_key' => env('WEBPUSH_VAPID_PRIVATE_KEY'),
         'ttl' => env('WEBPUSH_TTL', 300),
+        'ca_bundle' => env('WEBPUSH_CA_BUNDLE'),
     ],
 
 ];

@@ -18,6 +18,7 @@ berubah atau dihapus. Jenis internal tidak menyimpan relasi pekerjaan.
 - `parent_company_id`: hierarki Group Basilindo dan anak perusahaan.
 - `users`: akun aplikasi; email bukan identifier lintas IdP; dimiliki `core`.
 - `company_user`: keanggotaan user dan role/scope; satu user dapat memiliki banyak perusahaan/pihak. Hak akses dokumen dibatasi berdasarkan company ID yang terhubung pada user; dimiliki `core`.
+- `announcements`: informasi admin dengan audience global atau satu kategori perusahaan/role/modul, prioritas, masa tayang, dan isi rich text tersanitasi. `announcement_targets` menyimpan satu atau beberapa target pada kategori terpilih; kolom target tunggal lama dibackfill dan dipertahankan untuk kompatibilitas. `announcement_user_states` menyimpan status baca/sembunyikan per pengguna.
 - `projects`: proyek yang dijalankan oleh anak perusahaan internal; dimiliki `core`, sedangkan ticket/dokumen adalah extension domain aplikasi.
 - `project_parties`: relasi project dengan perusahaan client/vendor/partner. Vendor adalah role perusahaan, bukan master entity terpisah. Model/tabel vendor lama dipertahankan sementara hanya untuk kompatibilitas migrasi.
 - `document_parties`: pihak yang menerbitkan, menerima, membayar, atau menerima pembayaran dokumen.

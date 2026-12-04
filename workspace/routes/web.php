@@ -44,6 +44,7 @@ use App\Modules\HRIS\Application\Services\HrisSettingsController;
 use App\Modules\HRIS\Application\Services\HrisExpenseCategoryController;
 use App\Modules\HRIS\Application\Services\HrisHolidayController;
 use App\Modules\Core\Notifications\Http\Controllers\WebPushController;
+use App\Modules\Core\Http\Controllers\AnnouncementController;
 
 Route::get('health/ready', [HealthController::class, 'ready'])->name('health.ready');
 Route::get('/workspace-branding/logo', [WorkspaceBrandingController::class, 'logo'])->name('workspace.branding.logo');
@@ -62,6 +63,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/settings', [AdministrationController::class, 'settings'])->name('workspace.settings');
     Route::get('/workspace/core/system-health', [SystemHealthController::class, 'index'])->name('workspace.core.system-health');
     Route::post('/workspace/core/system-health', [SystemHealthController::class, 'run'])->middleware('throttle:6,1')->name('workspace.core.system-health.run');
+    Route::post('/workspace/core/system-health/web-push-test', [SystemHealthController::class, 'sendWebPushTest'])->middleware('throttle:3,1')->name('workspace.core.system-health.web-push-test');
     Route::get('/workspace/settings/branding', [WorkspaceBrandingController::class, 'edit'])->name('workspace.settings.branding');
     Route::put('/workspace/settings/branding', [WorkspaceBrandingController::class, 'update'])->name('workspace.settings.branding.update');
     Route::get('/workspace/account/settings/{section?}', [AccountSettingsController::class, 'index'])->where('section', 'summary|password|notifications')->name('workspace.account.settings');
@@ -76,6 +78,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/workspace/core/numbering-rules', [NumberingRuleController::class, 'store'])->name('workspace.core.numbering-rules.store');
     Route::put('/workspace/core/numbering-rules/{numberingRule}', [NumberingRuleController::class, 'update'])->name('workspace.core.numbering-rules.update');
     Route::get('/workspace/notifications', [NotificationController::class, 'index'])->name('workspace.notifications');
+    Route::get('/workspace/announcements/history', [AnnouncementController::class, 'history'])->name('workspace.announcements.history');
     Route::get('/workspace/notifications/unread-state', [NotificationController::class, 'unreadState'])->name('workspace.notifications.unread-state');
     Route::get('/workspace/notifications/{notification}', [NotificationController::class, 'show'])->name('workspace.notifications.show');
     Route::post('/workspace/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('workspace.notifications.read-all');
@@ -85,6 +88,13 @@ Route::middleware('auth')->group(function () {
     Route::put('/workspace/settings/password', [AccountPasswordController::class, 'update'])->middleware('throttle:6,1')->name('workspace.account.password.update');
     Route::get('/workspace/settings/modules', [AdministrationController::class, 'settingsModules'])->name('workspace.settings.modules');
     Route::put('/workspace/settings/modules', [AdministrationController::class, 'settingsModulesUpdate'])->name('workspace.settings.modules.update');
+    Route::get('/workspace/settings/announcements', [AnnouncementController::class, 'index'])->name('workspace.settings.announcements');
+    Route::get('/workspace/settings/announcements/create', [AnnouncementController::class, 'create'])->name('workspace.settings.announcements.create');
+    Route::post('/workspace/settings/announcements', [AnnouncementController::class, 'store'])->name('workspace.settings.announcements.store');
+    Route::get('/workspace/settings/announcements/{announcement}/edit', [AnnouncementController::class, 'edit'])->name('workspace.settings.announcements.edit');
+    Route::put('/workspace/settings/announcements/{announcement}', [AnnouncementController::class, 'update'])->name('workspace.settings.announcements.update');
+    Route::patch('/workspace/settings/announcements/{announcement}/archive', [AnnouncementController::class, 'archive'])->name('workspace.settings.announcements.archive');
+    Route::post('/workspace/announcements/{announcement}/state/{context?}', [AnnouncementController::class, 'state'])->whereIn('context', ['core', 'company', 'crm', 'project-management', 'documents', 'hris'])->name('workspace.announcements.state');
     Route::get('/workspace/company', CompanyDashboardController::class)->name('workspace.company');
     Route::get('/workspace/core/integration', [IntegrationController::class, 'index'])->name('workspace.core.integration');
     Route::get('/workspace/core/integration/company-mapping', [IntegrationController::class, 'companyMapping'])->name('workspace.core.integration.company-mapping')->middleware('can:manage_integration');

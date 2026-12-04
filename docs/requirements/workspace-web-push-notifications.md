@@ -61,8 +61,7 @@ PWA mengikuti jumlah belum dibaca tanpa memuat ulang halaman.
 - Worker development Windows menyiapkan `OPENSSL_CONF` dari instalasi PHP
   sebelum proses queue dimulai, agar PHP OpenSSL dapat membuat kunci enkripsi
   sementara untuk payload Web Push.
-- Worker development Windows memakai CA bundle Laragon melalui `curl.cainfo`
-  dan `openssl.cafile` saat tersedia, agar TLS ke layanan push dapat diverifikasi.
+- Sender Web Push memakai CA bundle terkonfigurasi (`WEBPUSH_CA_BUNDLE`), CA pada PHP ini, atau CA bundle Laragon yang terdeteksi pada Windows melalui opsi verifikasi TLS Guzzle. Worker development juga mengatur `curl.cainfo` dan `openssl.cafile`; verifikasi TLS selalu aktif.
 - Setiap perangkat/browser perlu mengaktifkan izin dan menyimpan subscription
   masing-masing. iOS/iPadOS memerlukan Workspace dipasang ke Home Screen.
 - Polling badge bekerja saat halaman terbuka; notifikasi perangkat saat aplikasi

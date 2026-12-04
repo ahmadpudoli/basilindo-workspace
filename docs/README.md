@@ -18,6 +18,7 @@ Dokumentasi ini menjadi sumber kebenaran proyek selain kode. Agen wajib membaca 
 - [Keputusan baseline runtime PHP 8.5](decisions/php-runtime-85.md)
 - [Keputusan instalasi PWA Workspace](decisions/workspace-pwa-install.md)
 - [Keputusan notifikasi perangkat Workspace](decisions/workspace-web-push-notifications.md)
+- [Keputusan pengumuman Workspace](decisions/workspace-announcements.md)
 - [Keputusan rendering PDF pada dokumen cetak reimbursement](decisions/hris-claim-print-pdf-rendering.md)
 - [Requirement provisioning akun dan akses aplikasi](requirements/account-provisioning-and-application-access.md)
 - [Requirement ubah password akun Workspace](requirements/account-password-change.md)
@@ -32,6 +33,8 @@ Dokumentasi ini menjadi sumber kebenaran proyek selain kode. Agen wajib membaca 
 - `panduan-provisioning-akun.docx` adalah artefak versi sebelumnya dan perlu diregenerasi sebelum dibagikan.
 - [Requirement shared core](requirements/shared-core-architecture.md)
 - [Requirement modul Pengaturan Workspace](requirements/workspace-settings.md)
+- [Requirement pengumuman Workspace](requirements/workspace-announcements.md)
+- [Requirement locale tanggal dan waktu Workspace](requirements/workspace-date-locale.md)
 - [Requirement identitas aplikasi Workspace](requirements/workspace-branding-settings.md)
 - [Requirement company visibility scope](requirements/company-visibility-scope.md)
 - [Requirement company detail dan brand asset](requirements/company-detail-and-brand-assets.md)

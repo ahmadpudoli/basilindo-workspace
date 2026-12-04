@@ -20,6 +20,54 @@
     @case('timeline')
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
         @break
+    @case('queue')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12v4H4zM4 11h12v4H4zM4 17h8v3H4z"/><circle cx="19" cy="17" r="3"/><path d="M19 15v2l1 1"/></svg>
+        @break
+    @case('hris')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 5h4M19 3v4M17 12h4M17 16h4M17 20h4"/></svg>
+        @break
+    @case('permissions')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><circle cx="12" cy="11" r="2"/><path d="M12 13v3"/></svg>
+        @break
+    @case('identity')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 16a4 4 0 0 1 7 0M15 10h3M15 14h3"/></svg>
+        @break
+    @case('announcement')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14V9a2 2 0 0 1 2-2h3l9-4v17l-9-4H6a2 2 0 0 1-2-2Z"/><path d="m8 16 1.5 5h4L11 17M21 9a4 4 0 0 1 0 5"/></svg>
+        @break
+    @case('announcement-manage')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17H6zM9 2h6v4H9zM9 11h6M9 15h3"/><path d="m14 16 1.5 1.5L19 14"/></svg>
+        @break
+    @case('integration')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V4M16 7V4M7 8h10v5a5 5 0 0 1-10 0V8ZM12 18v3M8 21h8M4 10v4M20 10v4"/></svg>
+        @break
+    @case('company-map')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V8l6-4 6 4v12M15 12h6v8M6 11h1M10 11h1M6 15h1M10 15h1M2 20h20"/><path d="m16 8 2-2 2 2M18 6v6"/></svg>
+        @break
+    @case('job-log')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h12v16H4V8zM8 4v4H4M9 13h8M9 17h5"/><path d="m6 12 1 1 2-2"/></svg>
+        @break
+    @case('email-queue')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6M8 21h8M12 18v3"/></svg>
+        @break
+    @case('sliders')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>
+        @break
+    @case('workflow')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/><path d="M6.5 9v4a3 3 0 0 0 3 3H14M12 13l2 3-2 3"/></svg>
+        @break
+    @case('org-chart')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/></svg>
+        @break
+    @case('numbering')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16M9 4 7 20M17 4l-2 16"/></svg>
+        @break
+    @case('health')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/><path d="M3 4v16M21 4v16"/></svg>
+        @break
+    @case('audit')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v17h14V4h-3M9 3h6v4H9zM8 12h8M8 16h5"/><path d="m15 16 1.5 1.5L20 14"/></svg>
+        @break
     @case('notification')
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
         @break

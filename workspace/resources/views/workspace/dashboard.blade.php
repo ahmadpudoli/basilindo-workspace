@@ -10,7 +10,9 @@
         <h1 class="h3 mb-1">Pilih modul</h1>
         <p class="text-secondary mb-0">Satu login untuk seluruh pekerjaan Anda.</p>
     </div>
+    <a href="{{ route('workspace.announcements.history') }}" class="btn btn-sm btn-outline-primary">Riwayat pengumuman</a>
 </div>
+@include('modules.core.announcements-cards', ['announcements' => $workspaceAnnouncements ?? collect(), 'context' => null])
 <div class="row g-3 workspace-dashboard-module-grid">
     @foreach ($modules as $module)
         @php($moduleClass = str_replace('_', '-', $module['key']))

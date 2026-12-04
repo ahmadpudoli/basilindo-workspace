@@ -29,12 +29,14 @@ docs/test
 /docs/requirements/*
 !/docs/requirements/infra-service-secrets.md
 !/docs/requirements/workspace-ip-nginx-route.md
+!/docs/requirements/workspace-announcements.md
 !/docs/requirements/system-health-page.md
 !/docs/requirements/integration-dashboard-ui.md
 !/docs/requirements/workspace-docker-asset-sync.md
 !/docs/requirements/workspace-ip-nginx-route.md
 !/docs/logs/
 /docs/logs/*
+!/docs/logs/2026-12-04-workspace-announcements.md
 !/docs/test/
 !/docs/test/**
 !/docs/logs/2026-12-03-password-hash-test-utility.md
@@ -70,6 +72,16 @@ readme-deployment.txt
 !/docs/logs/2026-12-03-hris-overtime-summary-ajax.md
 !/docs/logs/2026-12-03-hris-holidays-ajax.md
 !/docs/logs/2026-12-03-hris-claim-summary-ajax.md
+!/docs/logs/2026-12-04-settings-sidebar-groups.md
+!/docs/logs/2026-12-04-settings-system-last.md
+!/docs/logs/2026-12-04-announcements-list-global-filter-style.md
+!/docs/logs/2026-12-04-announcements-header-action.md
+!/docs/logs/2026-12-04-settings-sidebar-contextual-icons.md
+!/docs/logs/2026-12-04-settings-sidebar-remaining-icons.md
+!/docs/logs/2026-12-04-announcements-form-two-columns.md
+!/docs/logs/2026-12-04-announcement-permission-subgroup.md
+!/docs/logs/2026-12-04-announcements-form-target-and-buttons.md
+!/docs/logs/2026-12-04-announcements-multiselect-summernote.md
 !/docs/logs/2026-12-03-hris-claim-summary-ajax.md
 !/docs/decisions/
 !/docs/decisions/workspace-web-push-notifications.md
@@ -77,3 +89,4 @@ readme-deployment.txt
 !/docs/decisions/
 /docs/decisions/*
 !/docs/decisions/workspace-web-push-notifications.md
+!/docs/decisions/workspace-announcements.md

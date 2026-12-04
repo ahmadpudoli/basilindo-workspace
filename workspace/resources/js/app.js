@@ -24,6 +24,200 @@ const validateUploadInput = (input) => {
     input.classList.toggle('is-invalid', oversized);
     return !oversized;
 };
+
+const workspaceDateLocale = 'id-ID';
+const workspaceDateFormatters = {
+    date: new Intl.DateTimeFormat(workspaceDateLocale, { day: 'numeric', month: 'long', year: 'numeric' }),
+    time: new Intl.DateTimeFormat(workspaceDateLocale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
+    month: new Intl.DateTimeFormat(workspaceDateLocale, { month: 'long' }),
+    weekday: new Intl.DateTimeFormat(workspaceDateLocale, { weekday: 'short' }),
+};
+const workspaceDateParts = (value) => {
+    const [date = '', time = '00:00'] = value.split('T');
+    const [year, month, day] = date.split('-').map(Number);
+    const [hour = 0, minute = 0] = time.split(':').map(Number);
+    return { year: year || new Date().getFullYear(), month: (month || 1) - 1, day: day || 1, hour, minute, date, time };
+};
+const workspaceDateInputValue = (parts, withTime) => `${parts.year}-${String(parts.month + 1).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}${withTime ? `T${String(parts.hour).padStart(2, '0')}:${String(parts.minute).padStart(2, '0')}` : ''}`;
+const workspaceDateToLocal = (parts) => new Date(parts.year, parts.month, parts.day, parts.hour || 0, parts.minute || 0);
+const workspaceDateDisplay = (value, withTime) => {
+    if (!value) return '';
+    const parts = workspaceDateParts(value);
+    const date = workspaceDateToLocal(parts);
+    if (!withTime) return workspaceDateFormatters.date.format(date);
+    const timeParts = Object.fromEntries(workspaceDateFormatters.time.formatToParts(date).map(({ type, value: part }) => [type, part]));
+    return `${workspaceDateFormatters.date.format(date)} ${timeParts.hour}:${timeParts.minute}`;
+};
+const initializeWorkspaceDateInputs = (scope = document) => {
+    const inputs = [];
+    if (scope instanceof HTMLInputElement && ['date', 'datetime-local'].includes(scope.type)) inputs.push(scope);
+    inputs.push(...(scope.querySelectorAll?.('input[type="date"], input[type="datetime-local"]') || []));
+    inputs.forEach((source) => {
+        if (source.dataset.workspaceDateEnhanced) return;
+        source.dataset.workspaceDateEnhanced = 'true';
+        const withTime = source.type === 'datetime-local';
+        const wasRequired = source.required;
+        const wasInvalid = source.classList.contains('is-invalid');
+        const originalId = source.id;
+        source.type = 'hidden';
+        source.required = false;
+        source.removeAttribute('id');
+        source.classList.remove('form-control', 'is-invalid');
+        source.classList.add('workspace-date-source');
+
+        const field = document.createElement('div');
+        field.className = 'workspace-localized-date-field';
+        const visible = document.createElement('input');
+        visible.type = 'text';
+        visible.className = 'form-control workspace-localized-date-input';
+        visible.placeholder = ' ';
+        visible.autocomplete = 'off';
+        visible.setAttribute('role', 'combobox');
+        visible.setAttribute('aria-haspopup', 'dialog');
+        visible.setAttribute('aria-expanded', 'false');
+        visible.setAttribute('aria-readonly', 'true');
+        if (originalId) visible.id = originalId;
+        if (wasRequired || source.hasAttribute('data-required')) visible.required = true;
+        visible.setAttribute('aria-label', withTime ? 'Pilih tanggal dan waktu' : 'Pilih tanggal');
+        if (wasInvalid) visible.classList.add('is-invalid');
+        visible.value = workspaceDateDisplay(source.value, withTime);
+        let serverInvalid = wasInvalid;
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'workspace-localized-date-trigger';
+        trigger.setAttribute('aria-label', withTime ? 'Buka kalender tanggal dan waktu' : 'Buka kalender');
+        trigger.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9h17M7.5 12.5h2M12 12.5h2M7.5 16.5h2"/></svg>';
+        field.append(visible, trigger);
+        source.before(field);
+        const label = field.parentElement?.querySelector('label[for="' + CSS.escape(originalId || '') + '"]');
+        if (label) label.htmlFor = visible.id;
+
+        const feedback = field.parentElement?.querySelector('.invalid-feedback');
+        const syncValidity = () => {
+            const outOfRange = Boolean(source.value && ((source.min && source.value < source.min) || (source.max && source.value > source.max)));
+            const invalid = (visible.required && !source.value) || outOfRange || serverInvalid;
+            visible.setCustomValidity(outOfRange ? 'Tanggal dan waktu harus berada dalam rentang yang diizinkan.' : invalid ? 'Pilih tanggal dan waktu yang valid.' : '');
+            visible.classList.toggle('is-invalid', invalid);
+            if (feedback && !source.classList.contains('is-invalid')) feedback.classList.toggle('d-block', invalid);
+        };
+        const updateFromSource = () => {
+            serverInvalid = false;
+            visible.value = workspaceDateDisplay(source.value, withTime);
+            syncValidity();
+        };
+        source.addEventListener('change', updateFromSource);
+        source.form?.addEventListener('reset', () => window.setTimeout(updateFromSource, 0));
+
+        let panel;
+        let viewYear;
+        let viewMonth;
+        const close = () => {
+            panel?.remove();
+            panel = null;
+            visible.setAttribute('aria-expanded', 'false');
+        };
+        const open = () => {
+            close();
+            const now = new Date();
+            const selected = workspaceDateParts(source.value || workspaceDateInputValue({ year: now.getFullYear(), month: now.getMonth(), day: now.getDate(), hour: now.getHours(), minute: now.getMinutes() }, withTime));
+            viewYear = selected.year;
+            viewMonth = selected.month;
+            panel = document.createElement('div');
+            panel.className = 'workspace-localized-date-popover';
+            panel.setAttribute('role', 'dialog');
+            panel.setAttribute('aria-label', withTime ? 'Pilih tanggal dan waktu' : 'Pilih tanggal');
+            panel.addEventListener('click', (event) => event.stopPropagation());
+            const render = () => {
+                const firstDay = new Date(viewYear, viewMonth, 1);
+                const offset = (firstDay.getDay() + 6) % 7;
+                const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+                const current = workspaceDateParts(source.value || workspaceDateInputValue(selected, withTime));
+                panel.replaceChildren();
+                const header = document.createElement('div');
+                header.className = 'workspace-localized-date-header';
+                const previous = document.createElement('button');
+                previous.type = 'button'; previous.className = 'workspace-localized-date-nav'; previous.textContent = '‹'; previous.setAttribute('aria-label', 'Bulan sebelumnya');
+                previous.addEventListener('click', () => { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } render(); });
+                const title = document.createElement('strong');
+                title.textContent = `${workspaceDateFormatters.month.format(new Date(viewYear, viewMonth, 1))} ${viewYear}`;
+                const next = document.createElement('button');
+                next.type = 'button'; next.className = 'workspace-localized-date-nav'; next.textContent = '›'; next.setAttribute('aria-label', 'Bulan berikutnya');
+                next.addEventListener('click', () => { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } render(); });
+                header.append(previous, title, next);
+                const grid = document.createElement('div'); grid.className = 'workspace-localized-date-grid';
+                const monday = new Date(2024, 0, 1);
+                for (let index = 0; index < 7; index++) {
+                    const weekday = document.createElement('span'); weekday.className = 'workspace-localized-date-weekday';
+                    weekday.textContent = workspaceDateFormatters.weekday.format(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + index));
+                    grid.append(weekday);
+                }
+                for (let index = 0; index < 42; index++) {
+                    const day = index - offset + 1;
+                    const cellDate = new Date(viewYear, viewMonth, day);
+                    const cell = document.createElement('button'); cell.type = 'button'; cell.className = 'workspace-localized-date-day';
+                    if (cellDate.getMonth() !== viewMonth) cell.classList.add('is-outside');
+                    if (cellDate.getFullYear() === current.year && cellDate.getMonth() === current.month && cellDate.getDate() === current.day) cell.classList.add('is-selected');
+                    const value = `${cellDate.getFullYear()}-${String(cellDate.getMonth() + 1).padStart(2, '0')}-${String(cellDate.getDate()).padStart(2, '0')}`;
+                    const candidate = `${value}${withTime ? `T${String(selected.hour).padStart(2, '0')}:${String(selected.minute).padStart(2, '0')}` : ''}`;
+                    cell.disabled = Boolean((source.min && candidate < source.min) || (source.max && candidate > source.max));
+                    cell.textContent = String(cellDate.getDate());
+                    cell.setAttribute('aria-label', workspaceDateFormatters.date.format(cellDate));
+                    cell.addEventListener('click', () => {
+                        const chosen = { year: cellDate.getFullYear(), month: cellDate.getMonth(), day: cellDate.getDate(), hour: selected.hour, minute: selected.minute };
+                        source.value = workspaceDateInputValue(chosen, withTime);
+                        source.dispatchEvent(new Event('input', { bubbles: true }));
+                        source.dispatchEvent(new Event('change', { bubbles: true }));
+                        close();
+                        visible.focus();
+                    });
+                    grid.append(cell);
+                }
+                panel.append(header, grid);
+                if (withTime) {
+                    const time = document.createElement('div'); time.className = 'workspace-localized-date-time';
+                    const label = document.createElement('span'); label.textContent = 'Waktu';
+                    const hour = document.createElement('select'); hour.setAttribute('aria-label', 'Jam');
+                    for (let value = 0; value < 24; value++) { const option = new Option(String(value).padStart(2, '0'), String(value).padStart(2, '0')); option.selected = value === selected.hour; hour.add(option); }
+                    const separator = document.createElement('span'); separator.textContent = ':';
+                    const minute = document.createElement('select'); minute.setAttribute('aria-label', 'Menit');
+                    for (let value = 0; value < 60; value++) { const option = new Option(String(value).padStart(2, '0'), String(value).padStart(2, '0')); option.selected = value === selected.minute; minute.add(option); }
+                    const applyTime = () => {
+                        selected.hour = Number(hour.value);
+                        selected.minute = Number(minute.value);
+                        source.value = workspaceDateInputValue(selected, true);
+                        source.dispatchEvent(new Event('input', { bubbles: true }));
+                        source.dispatchEvent(new Event('change', { bubbles: true }));
+                    };
+                    hour.addEventListener('change', applyTime);
+                    minute.addEventListener('change', applyTime);
+                    time.append(label, hour, separator, minute); panel.append(time);
+                }
+                if (!source.required) {
+                    const clear = document.createElement('button'); clear.type = 'button'; clear.className = 'workspace-localized-date-clear'; clear.textContent = 'Hapus tanggal';
+                    clear.addEventListener('click', () => { source.value = ''; source.dispatchEvent(new Event('input', { bubbles: true })); source.dispatchEvent(new Event('change', { bubbles: true })); close(); visible.focus(); });
+                    panel.append(clear);
+                }
+                const rect = visible.getBoundingClientRect();
+                panel.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - Math.min(340, window.innerWidth - 16) - 8))}px`;
+                panel.style.top = `${Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 420))}px`;
+            };
+            render(); document.body.append(panel); visible.setAttribute('aria-expanded', 'true');
+            panel.querySelector('.workspace-localized-date-day.is-selected:not(:disabled)')?.focus();
+        };
+        visible.addEventListener('click', open);
+        visible.addEventListener('beforeinput', (event) => event.preventDefault());
+        visible.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); return; }
+            if (!['Tab', 'Escape', 'Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) event.preventDefault();
+        });
+        trigger.addEventListener('click', open);
+        document.addEventListener('click', (event) => { if (panel && !panel.contains(event.target) && !field.contains(event.target)) close(); });
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && panel) { close(); visible.focus(); } });
+        source.form?.addEventListener('submit', () => syncValidity(), true);
+        syncValidity();
+    });
+};
 document.addEventListener('change', (event) => {
     if (event.target instanceof HTMLInputElement && event.target.type === 'file') validateUploadInput(event.target);
 });
@@ -190,10 +384,59 @@ const decorateMobilePagination = (scope = document) => {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+    initializeWorkspaceDateInputs();
     decorateMobilePagination();
+    document.querySelectorAll('[data-workspace-system-health-ajax]').forEach((form) => {
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const page = form.closest('.workspace-system-health-page');
+            const kind = form.dataset.workspaceSystemHealthAjax;
+            const target = page?.querySelector(kind === 'push' ? '[data-system-health-push-result]' : '[data-system-health-report]');
+            const feedback = page?.querySelector('[data-system-health-feedback]');
+            const button = form.querySelector('button[type="submit"]');
+            if (!target || !button || button.disabled) return;
+
+            const originalButtonHtml = button.innerHTML;
+            button.disabled = true;
+            button.setAttribute('aria-busy', 'true');
+            button.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span>Memproses...</span>';
+            form.setAttribute('aria-busy', 'true');
+            feedback?.replaceChildren();
+
+            try {
+                const response = await fetch(new URL(form.action, window.location.href), {
+                    method: 'POST',
+                    body: new FormData(form),
+                    credentials: 'same-origin',
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                });
+                const payload = await response.json();
+                if (!response.ok) throw new Error(response.status === 429 ? 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.' : 'Pengujian gagal diproses. Periksa koneksi lalu coba lagi.');
+                if (typeof payload.html !== 'string') throw new Error('Respons server tidak lengkap. Coba lagi.');
+                target.innerHTML = payload.html;
+                target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } catch (error) {
+                if (feedback) {
+                    const alert = document.createElement('div');
+                    alert.className = 'alert alert-danger workspace-system-health-result';
+                    alert.setAttribute('role', 'alert');
+                    alert.textContent = error.message || 'Pengujian gagal diproses. Periksa koneksi lalu coba lagi.';
+                    feedback.replaceChildren(alert);
+                }
+            } finally {
+                button.innerHTML = originalButtonHtml;
+                button.disabled = false;
+                button.removeAttribute('aria-busy');
+                form.removeAttribute('aria-busy');
+            }
+        });
+    });
     const workspacePaginationObserver = new MutationObserver((records) => {
         records.forEach(({ addedNodes }) => addedNodes.forEach((node) => {
-            if (node instanceof Element) decorateMobilePagination(node);
+            if (node instanceof Element) {
+                decorateMobilePagination(node);
+                initializeWorkspaceDateInputs(node);
+            }
         }));
     });
     workspacePaginationObserver.observe(document.body, { childList: true, subtree: true });
@@ -820,7 +1063,8 @@ document.addEventListener('DOMContentLoaded', () => {
         input.addEventListener('change', renderFile);
     });
 
-    const richTextEditors = document.querySelectorAll('.workspace-richtext-editor');
+    const richTextEditors = document.querySelectorAll('.workspace-richtext-editor:not(.workspace-announcement-richtext-editor)');
+    const announcementEditors = document.querySelectorAll('.workspace-announcement-richtext-editor');
     if (window.jQuery?.fn?.summernote) {
         window.jQuery(richTextEditors).summernote({
             height: 60,
@@ -831,6 +1075,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 ['para', ['ul', 'ol', 'paragraph']],
                 ['insert', ['link', 'table']],
                 ['view', ['undo', 'redo', 'codeview']],
+            ],
+        });
+        window.jQuery(announcementEditors).summernote({
+            height: 130,
+            placeholder: 'Tulis isi pengumuman... Gunakan format seperlunya.',
+            dialogsInBody: true,
+            toolbar: [
+                ['style', ['bold', 'italic', 'underline', 'clear']],
+                ['color', ['color']],
+                ['para', ['ul', 'ol', 'paragraph']],
+                ['insert', ['link']],
+                ['history', ['undo', 'redo']],
             ],
         });
     }
@@ -1617,6 +1873,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!activeWorkspaceTableAction) return;
         const { menu, toggle, placeholder } = activeWorkspaceTableAction;
         menu.classList.remove('show');
+        menu.hidden = true;
         menu.style.removeProperty('left');
         menu.style.removeProperty('top');
         menu.style.removeProperty('visibility');
@@ -1639,13 +1896,15 @@ document.addEventListener('DOMContentLoaded', () => {
         menu.style.visibility = 'visible';
     };
     document.addEventListener('click', (event) => {
-        const toggle = event.target.closest('[data-workspace-table-action-toggle]');
+        const toggle = event.target.closest('[data-workspace-table-action-toggle], .workspace-table-action-toggle');
         if (toggle) {
             event.preventDefault();
             if (activeWorkspaceTableAction?.toggle === toggle) { closeWorkspaceTableAction(); return; }
             closeWorkspaceTableAction();
-            const menu = document.getElementById(toggle.dataset.menuId);
+            const menu = (toggle.dataset.menuId ? document.getElementById(toggle.dataset.menuId) : null)
+                || toggle.closest('.workspace-table-action')?.querySelector('.workspace-table-action-menu');
             if (!menu) return;
+            menu.hidden = false;
             const placeholder = document.createComment('workspace-table-action-menu');
             menu.before(placeholder);
             document.body.append(menu);
@@ -1660,6 +1919,19 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (!toggle) closeWorkspaceTableAction();
+    });
+    document.querySelectorAll('.workspace-table-action-menu').forEach((menu) => {
+        menu.querySelectorAll(':scope > a, :scope > form > button').forEach((item) => {
+            item.classList.add('dropdown-item');
+            const label = item.textContent.trim().toLowerCase();
+            const icon = item.querySelector('.workspace-table-action-icon');
+            if (/arsip|hapus|delete|archive/.test(label)) {
+                item.classList.add('text-danger');
+                icon?.classList.add('is-danger');
+            } else if (/ubah|edit/.test(label)) {
+                icon?.classList.add('is-edit');
+            }
+        });
     });
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeWorkspaceTableAction(true); });
     window.addEventListener('resize', placeWorkspaceTableAction);
@@ -1989,6 +2261,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const pageParam = tableRoot.dataset.pageParam || 'page';
             url.searchParams.set(pageParam, '1');
+            loadTable(url);
+        });
+        filter.addEventListener('change', (event) => {
+            if (clientMode || !['per_page', 'limit'].includes(event.target.name)) return;
+            const url = new URL(window.location.href);
+            url.searchParams.set(event.target.name, event.target.value || '10');
+            url.searchParams.set(tableRoot.dataset.pageParam || 'page', '1');
             loadTable(url);
         });
         if (clientMode) {
@@ -2405,4 +2684,140 @@ document.addEventListener('DOMContentLoaded', () => {
             setSidebarState(window.localStorage.getItem(sidebarStorageKey) === '1', false);
         });
     }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const page = document.querySelector('[data-announcement-history]');
+    if (!page) return;
+
+    let requestController = null;
+    const filter = () => page.querySelector('[data-announcement-history-filter]');
+    const setFeedback = (message, type = 'success') => {
+        const status = page.querySelector('[data-announcement-history-status]');
+        const error = page.querySelector('[data-announcement-history-error]');
+        if (error) {
+            error.classList.add('d-none');
+            error.textContent = '';
+        }
+        if (status) {
+            status.classList.remove('d-none', 'alert-success', 'alert-danger');
+            status.classList.add(type === 'error' ? 'alert-danger' : 'alert-success');
+            status.textContent = message;
+        }
+    };
+    const setError = (message) => {
+        const error = page.querySelector('[data-announcement-history-error]');
+        const status = page.querySelector('[data-announcement-history-status]');
+        status?.classList.add('d-none');
+        if (error) {
+            error.textContent = message;
+            error.classList.remove('d-none');
+        }
+    };
+    const setLoading = (loading, message = 'Memuat riwayat...') => {
+        page.classList.toggle('is-loading', loading);
+        if (loading) page.setAttribute('aria-busy', 'true');
+        else page.removeAttribute('aria-busy');
+        const indicator = page.querySelector('[data-announcement-history-loading]');
+        const label = page.querySelector('[data-announcement-history-loading-label]');
+        if (indicator) indicator.classList.toggle('d-none', !loading);
+        if (label && loading) label.textContent = message;
+    };
+    const cleanUrl = (value) => {
+        const url = new URL(value, window.location.href);
+        url.searchParams.delete('partial');
+        return url;
+    };
+    const loadHistory = async (target, { push = false, message = '' } = {}) => {
+        const displayUrl = cleanUrl(target);
+        const requestUrl = new URL(displayUrl);
+        requestUrl.searchParams.set('partial', '1');
+        requestController?.abort();
+        requestController = new AbortController();
+        setLoading(true, 'Memuat riwayat...');
+        try {
+            const response = await fetch(requestUrl, {
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+                signal: requestController.signal,
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok || !payload.html) throw new Error(payload.message || 'Riwayat pengumuman gagal dimuat.');
+            const parsed = new DOMParser().parseFromString(payload.html, 'text/html');
+            const updatedPage = parsed.querySelector('[data-announcement-history]');
+            if (!updatedPage) throw new Error('Tampilan riwayat yang diterima tidak lengkap.');
+            page.innerHTML = updatedPage.innerHTML;
+            if (push) window.history.pushState({}, '', `${displayUrl.pathname}${displayUrl.search}${displayUrl.hash}`);
+            const requestedPerPage = displayUrl.searchParams.get('per_page');
+            const perPageSelect = filter()?.elements.namedItem('per_page');
+            if (requestedPerPage && perPageSelect) perPageSelect.value = requestedPerPage;
+            if (message) setFeedback(message);
+        } catch (error) {
+            if (error.name !== 'AbortError') setError(error.message || 'Koneksi gagal. Silakan coba kembali.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    page.addEventListener('submit', async (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        if (form.matches('[data-announcement-history-filter]')) {
+            event.preventDefault();
+            const url = cleanUrl(form.getAttribute('action') || window.location.href);
+            const selected = new FormData(form).get('per_page');
+            if (selected) url.searchParams.set('per_page', selected);
+            url.searchParams.delete('page');
+            loadHistory(url.href, { push: true });
+            return;
+        }
+        if (!form.matches('.workspace-announcement-history-restore-form')) return;
+
+        event.preventDefault();
+        requestController?.abort();
+        requestController = new AbortController();
+        const button = form.querySelector('button[type="submit"]');
+        const originalButtonHtml = button?.innerHTML;
+        if (button) {
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span>Memproses...</span>';
+        }
+        setLoading(true, 'Memproses pengumuman...');
+        try {
+            const response = await fetch(new URL(form.getAttribute('action') || window.location.href, window.location.href), {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+                signal: requestController.signal,
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const messages = payload.errors ? Object.values(payload.errors).flat().join(' ') : '';
+                throw new Error(messages || payload.message || 'Pengumuman gagal ditampilkan kembali.');
+            }
+            await loadHistory(window.location.href, { message: payload.message || 'Pengumuman ditampilkan kembali.' });
+        } catch (error) {
+            if (error.name !== 'AbortError') setError(error.message || 'Koneksi gagal. Silakan coba kembali.');
+        } finally {
+            if (button && button.isConnected) {
+                button.disabled = false;
+                button.innerHTML = originalButtonHtml;
+            }
+            setLoading(false);
+        }
+    });
+
+    page.addEventListener('click', (event) => {
+        const link = event.target.closest('.workspace-announcement-history-list .pagination a[href]');
+        if (!link || link.origin !== window.location.origin) return;
+        event.preventDefault();
+        loadHistory(link.href, { push: true });
+    });
+
+    window.addEventListener('popstate', () => {
+        if (window.location.pathname === new URL(filter().action, window.location.origin).pathname) {
+            loadHistory(window.location.href);
+        }
+    });
 });

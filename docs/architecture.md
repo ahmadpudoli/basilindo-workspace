@@ -26,6 +26,7 @@ Browser
 - **Queue worker**: OCR, checksum, preview, matching berat, dan bundling berjalan asynchronous.
 - **Worker registry**: `workspace/config/workers.php` adalah inventaris pusat worker group, queue, dan job. Scheduler tetap terdaftar di `workspace/routes/console.php`. Job domain tetap berada di modul pemiliknya.
 - **Email notifications**: Core Notifications menyiapkan outbox email dari notifikasi aplikasi. Worker `email` hanya mengirim outbox; log status khusus berada di `core_email_notification_logs`.
+- **Announcements**: Core menyimpan pengumuman, beberapa target dalam satu kategori melalui `announcement_targets`, dan status baca per user. Isi rich text Summernote disanitasi oleh server; admin mengelola pengumuman dari Pengaturan.
 - **Web Push notifications**: listener notifikasi Core mengantrekan Web Push setelah record notifikasi tersimpan; worker `notifications` mengirim ke subscription perangkat. Service worker menampilkan notification center sistem, sedangkan badge unread di halaman diperbarui melalui endpoint privat saat halaman aktif.
 - **Application payload encryption**: service bersama `Core\Application\Services\PayloadCipher` memakai key global dari `config/encryption.php`; IV acak disimpan bersama ciphertext. Transport SMTP tetap di `config/mail.php`, sedangkan pemetaan template email berada di `config/notifications.php`.
 

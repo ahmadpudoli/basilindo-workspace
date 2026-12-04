@@ -37,6 +37,19 @@ class LoginController extends Controller
         $request->session()->regenerate();
         $audit->record('auth.login_succeeded', $request->user());
 
+        $intendedUrl = $request->session()->get('url.intended');
+        $intendedPath = is_string($intendedUrl) ? parse_url($intendedUrl, PHP_URL_PATH) : null;
+        $nonPagePaths = [
+            parse_url(route('workspace.notifications.unread-state'), PHP_URL_PATH),
+            parse_url(route('workspace.push.config'), PHP_URL_PATH),
+        ];
+
+        if (is_string($intendedPath) && in_array($intendedPath, $nonPagePaths, true)) {
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('dashboard');
+        }
+
         return redirect()->intended(route('dashboard'));
     }
 
