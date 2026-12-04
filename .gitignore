@@ -22,6 +22,7 @@
 
 .playwright-mcp
 docs
+docs/test
 !/docs/
 /docs/*
 !/docs/requirements/
@@ -34,6 +35,9 @@ docs
 !/docs/requirements/workspace-ip-nginx-route.md
 !/docs/logs/
 /docs/logs/*
+!/docs/test/
+!/docs/test/**
+!/docs/logs/2026-12-03-password-hash-test-utility.md
 !/docs/logs/2026-11-30-infra-service-secrets.md
 !/docs/logs/2026-11-30-deployment-migration-note.md
 !/docs/logs/2026-11-30-workspace-ip-nginx-route.md
@@ -51,6 +55,7 @@ docs
 docker-compose-infra.yml
 /data
 /infra
+/docs/test
 !/docs/operations/
 /docs/operations/*
 !/docs/operations/workspace-deployment.md
