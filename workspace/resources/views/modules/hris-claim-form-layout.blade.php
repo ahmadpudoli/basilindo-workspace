@@ -79,7 +79,7 @@
 </div>
 <aside class="claim-finance-reminder" role="note" aria-label="Pengingat bukti reimbursement"><span class="claim-finance-reminder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 2.8 20h18.4L12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v5m0 2.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><strong>Penting</strong><span>Bukti reimbursement, seperti nota, kuitansi, struk, dan bukti lainnya, harap disimpan dan diserahkan kepada Finance pada akhir bulan pengajuan.</span></span></aside>
 </div>
-<div class="workspace-leave-actions d-flex justify-content-end gap-2"><a href="{{ route('workspace.hris.claims') }}" class="btn btn-light btn-sm">Batal</a>@if($isRevision)<button class="btn btn-outline-secondary btn-sm" type="submit" name="action" value="draft">Simpan perubahan</button>@else<button class="btn btn-outline-secondary btn-sm" type="submit" name="action" value="draft">Simpan draft</button>@endif<button class="btn btn-primary btn-sm" type="submit" name="action" value="submit">{{ $isRevision ? 'Kirim revisi' : 'Kirim pengajuan' }}</button></div>
+<div class="card-footer workspace-submit-actions"><a href="{{ route('workspace.hris.claims') }}" class="btn btn-sm workspace-submit-action workspace-submit-action--cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Batal</span></a><button class="btn btn-sm workspace-submit-action workspace-submit-action--draft" type="submit" name="action" value="draft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V5a1 1 0 0 1 1-1Z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg><span>{{ $isRevision ? 'Simpan perubahan' : 'Simpan draft' }}</span></button><button class="btn btn-sm workspace-submit-action workspace-submit-action--primary" type="submit" name="action" value="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4 18-7Z"/></svg><span>{{ $isRevision ? 'Kirim revisi' : 'Kirim pengajuan' }}</span></button></div>
 </form>
 <div class="modal fade" id="claim-camera-modal" tabindex="-1" aria-labelledby="claim-camera-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-6" id="claim-camera-title">Ambil foto lampiran</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body"><video class="claim-camera-video w-100 rounded-3" data-claim-camera-video autoplay playsinline></video><div class="alert alert-warning mt-3 mb-0" data-claim-camera-error hidden></div></div><div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button><button type="button" class="btn btn-primary btn-sm" data-take-claim-photo disabled>Ambil foto</button></div></div></div></div>
 <div class="modal fade" id="claim-attachment-preview-modal" tabindex="-1" aria-labelledby="claim-attachment-preview-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-xl claim-verification-modal"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-6" id="claim-attachment-preview-title">Preview Bukti Nota</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body"><div class="claim-verification-grid"><section class="claim-verification-details"><h3 class="h6 mb-3">Rincian biaya</h3><dl class="claim-verification-list" data-claim-preview-details></dl></section><section class="claim-verification-document"><h3 class="h6 mb-3">Dokumen bukti</h3><div class="claim-image-viewer" data-claim-image-viewer><div class="claim-image-zoom-toolbar" data-claim-image-zoom-toolbar hidden><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-out aria-label="Perkecil gambar">−</button><span data-claim-zoom-level aria-live="polite">100%</span><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-in aria-label="Perbesar gambar">+</button><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-reset>Sesuaikan</button></div><iframe class="claim-attachment-preview-frame" data-claim-preview-frame title="Preview Bukti Nota" referrerpolicy="no-referrer"></iframe></div></section></div></div></div></div></div>
@@ -418,7 +418,16 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const response = await fetch(new URL(form.getAttribute('action') || window.location.href, window.location.href), { method: (form.getAttribute('method') || 'POST').toUpperCase(), body: new FormData(form), credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
             const payload = await response.json().catch(() => ({}));
-            if (response.ok && payload.redirect) { window.location.assign(payload.redirect); return; }
+            if (response.ok && payload.redirect_url) {
+                if (typeof payload.message === 'string') {
+                    const destination = new URL(payload.redirect_url, window.location.href);
+                    try {
+                        window.sessionStorage.setItem('workspace.claim-mutation-feedback', JSON.stringify({ path: destination.pathname, message: payload.message }));
+                    } catch (_) {}
+                }
+                window.location.assign(payload.redirect_url);
+                return;
+            }
             const errors = payload.errors || {};
             const messages = Object.values(errors).flat();
             if (errorBox) {
@@ -980,6 +989,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const info = panel?.querySelector('[data-claim-attachment-name]'); if (info) { info.textContent = 'Bukti nota wajib · PDF atau gambar, maksimal 5 MB. Maksimal 3 file per rincian, maksimal 5 MB per file.'; info.classList.remove('text-danger'); }
             if (claimItem) claimItem.dataset.hasExistingAttachment = String(countProofs(claimItem) > 0);
         }
+    });
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('add-claim-item')?.addEventListener('click', () => {
+        const row = document.querySelector('#claim-items .claim-item:last-child');
+        if (row) window.workspaceInitializeDateInputs?.(row);
     });
 });
 </script>

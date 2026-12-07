@@ -10,6 +10,12 @@ audit, dan layout aplikasi yang sudah tersedia.
 
 ## Keputusan requirement
 
+- Notifikasi hasil aksi pada level halaman di seluruh modul Workspace menggunakan style `.workspace-feedback` dan, jika halaman memiliki judul utama, tampil tepat di bawah blok judul. Notifikasi inline dalam form, tabel, dan dialog tetap pada konteksnya.
+- Footer aksi form pengajuan yang berisi Batal, Simpan draft/perubahan, dan Kirim pengajuan/revisi memakai komponen global `.workspace-submit-actions` dan `.workspace-submit-action`, dengan ikon kontekstual, ukuran seragam, state hover/focus/disabled, dan layout responsif. Seluruh form cuti/sakit, lembur, dan reimbursement/cash advance termasuk create, edit draft, dan revisi menggunakan komponen ini.
+- Tombol Tambah tanggal di form cuti/sakit dapat menggandakan field tanggal yang telah diubah date picker global menjadi input tampilan dan sumber tersembunyi; setiap baris baru diinisialisasi ulang dan tetap dapat divalidasi serta membuka kalender.
+- Respons JSON sukses AJAX pengajuan cuti/sakit dan lembur hanya mengirim pesan pada payload untuk handoff global; session flash hanya dipakai submit biasa agar pesan tidak berulang setelah redirect.
+- Form edit draft/revisi cuti/sakit menampilkan aksi preview/unduh hanya jika objek dokumen benar-benar tersedia pada private storage. Jika record masih memiliki referensi tetapi objeknya hilang, form memberi peringatan dan menyediakan unggah ulang; jika belum ada dokumen, form menyatakan belum ada file tersimpan. Dokumen yang tidak ada tidak boleh disamarkan seolah dapat dibuka.
+
 - Dashboard `/workspace/hris` memakai satu Blade utama dengan susunan visual dasar yang sama bagi semua pengguna. KPI pengajuan pribadi ditampilkan untuk setiap pengguna HRIS dan hanya menghitung pengajuan milik akun tersebut; KPI tenaga kerja, tabel karyawan, CTA, dan panel approval mengikuti permission. Tidak memilih dashboard berbeda berdasarkan akses daftar karyawan.
 - Panel Early Warning Approval pada dashboard HRIS hanya ditampilkan kepada pengguna yang berhak melihat approval dan ketika terdapat pengajuan yang menunggu persetujuan pengguna tersebut; panel disembunyikan saat kosong.
 - Judul notifikasi HRIS untuk approval, penolakan, permintaan revisi, dan tindakan yang menunggu harus menyebut tahap/role terkait (Atasan, HR, Finance, atau Approver final); notifikasi lama dengan metadata tahap menampilkan judul yang sama jelasnya.
@@ -67,6 +73,10 @@ audit, dan layout aplikasi yang sudah tersedia.
 ### Pengajuan Lembur
 
 - Submit form create dan edit draft/revisi lembur memakai AJAX, dengan redirect sukses ke daftar atau detail sesuai tindakan dan error validasi/koneksi tetap ditampilkan pada form. (Requirement: `hris-overtime-form-ajax.md`)
+
+### Pengajuan Cuti & Sakit
+
+- Simpan draft/revisi melalui AJAX menampilkan notifikasi sukses setelah redirect, termasuk bila redirect kembali ke halaman edit; error validasi atau koneksi tetap tampil pada form dengan live announcement yang aksesibel di mobile.
 - Header bagian rincian lembur menjaga judul/petunjuk dan tombol Tambah rincian dalam satu baris; tombol memakai class global yang konsisten, ikon plus, label satu baris, dan state hover/focus yang jelas termasuk pada layar sempit.
 
 - Layout form pengajuan lembur mengikuti pola form cuti/sakit: satu card utama,

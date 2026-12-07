@@ -26,6 +26,7 @@ Dokumentasi ini menjadi sumber kebenaran proyek selain kode. Agen wajib membaca 
 - [Requirement notifikasi perangkat dan badge Workspace](requirements/workspace-web-push-notifications.md)
 - [Requirement Basilindo Workspace modular monolith](requirements/workspace-modular-monolith.md)
 - [Requirement zoom gambar pada modal preview Workspace](requirements/workspace-image-preview.md)
+- [Requirement tampilan mobile popup dokumen](requirements/workspace-document-preview-mobile.md)
 - [Batas unggah file Workspace](requirements/workspace-file-upload-limits.md)
 - [Requirement projection application access](requirements/application-access-projection.md)
 - [Panduan provisioning akun (Markdown)](panduan-provisioning-akun.md)
@@ -76,6 +77,9 @@ Dokumentasi ini menjadi sumber kebenaran proyek selain kode. Agen wajib membaca 
 - [Requirement tautan detail pengajuan pada notifikasi](requirements/notification-request-links.md)
 - [Requirement PWA Workspace](requirements/workspace-pwa.md)
 - [Requirement navigasi mobile Workspace](requirements/workspace-mobile-navigation.md)
+- [Requirement utilitas navbar pada menu akun](requirements/workspace-account-menu-utilities.md)
+- [Requirement loading navigasi global Workspace](requirements/workspace-global-navigation-loading.md)
+- [Requirement posisi notifikasi hasil aksi Workspace](requirements/workspace-global-feedback-position.md)
 - [Requirement migrasi fitur legacy ke Workspace](requirements/legacy-feature-migration-to-workspace.md)
 - [Release checklist dan rollback](operations/release-checklist.md)
 - CI baseline: `.github/workflows/workspace-ci.yml`

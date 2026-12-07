@@ -535,7 +535,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!action || !draft || action.dataset.draftActions) return;
         action.dataset.draftActions = 'true';
         const actionContainer = action.querySelector('div') || action;
-        actionContainer.insertAdjacentHTML('beforeend', `<a href="${draft.edit}" class="btn btn-sm btn-outline-primary">Edit draft</a><form method="POST" action="${draft.delete}" class="d-inline" data-confirm="Hapus draft reimbursement ini? Draft tidak dapat dipulihkan."><input type="hidden" name="_token" value="{{ csrf_token() }}"><input type="hidden" name="_method" value="DELETE"><button class="btn btn-sm btn-outline-danger">Hapus draft</button></form>`);
+        actionContainer.insertAdjacentHTML('beforeend', `<a href="${draft.edit}" class="btn btn-sm btn-outline-primary">Edit draft</a><form method="POST" action="${draft.delete}" class="d-inline" data-workspace-ajax-mutation data-claim-draft-delete data-confirm="Hapus draft reimbursement ini? Draft tidak dapat dipulihkan."><input type="hidden" name="_token" value="{{ csrf_token() }}"><input type="hidden" name="_method" value="DELETE"><button class="btn btn-sm btn-outline-danger">Hapus draft</button></form>`);
     });
     @if(! $summaryView)
     document.querySelectorAll('.card:not(.claim-summary-table-container) table tbody tr').forEach((row, index) => {

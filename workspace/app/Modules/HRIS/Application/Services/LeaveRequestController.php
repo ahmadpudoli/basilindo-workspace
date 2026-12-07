@@ -245,11 +245,13 @@ class LeaveRequestController extends Controller
             $sickDays = (int) LeaveRequestDate::query()->whereYear('leave_date', $year)->whereHas('leaveRequest', fn ($q) => $q->where('employee_id', $employee->getKey())->where('type', 'sick')->where('status', 'approved'))->count();
             $hrApprovers = HrisWorkflowApprover::query()->with('user')->forWorkflow((int) $employee->company_id, 'leave_sick', 'hr')->get();
             $disk = Storage::disk(config('filesystems.default', 's3'));
-            $hasSupportingDocument = filled($leaveRequest->supporting_document_id) && $disk->exists((string) $leaveRequest->supporting_document_id);
+            $hasSupportingDocumentReference = filled($leaveRequest->supporting_document_id);
+            $hasSupportingDocument = $hasSupportingDocumentReference && $disk->exists((string) $leaveRequest->supporting_document_id);
+            $supportingDocumentMissing = $hasSupportingDocumentReference && !$hasSupportingDocument;
             $supportingMimeType = $hasSupportingDocument ? ($disk->mimeType((string) $leaveRequest->supporting_document_id) ?: 'application/octet-stream') : null;
             $canPreviewSupportingDocument = $supportingMimeType === 'application/pdf' || str_starts_with((string) $supportingMimeType, 'image/');
             $requestNumber = 'Nomor dibuat saat dikirim';
-            return view('modules.hris-leave-form-layout', compact('employee', 'year', 'quota', 'usedLeave', 'sickDays', 'hrApprovers', 'requestNumber', 'collectiveHolidays', 'blockedHolidays', 'leaveRequest', 'hasSupportingDocument', 'supportingMimeType', 'canPreviewSupportingDocument'));
+            return view('modules.hris-leave-form-layout', compact('employee', 'year', 'quota', 'usedLeave', 'sickDays', 'hrApprovers', 'requestNumber', 'collectiveHolidays', 'blockedHolidays', 'leaveRequest', 'hasSupportingDocument', 'hasSupportingDocumentReference', 'supportingDocumentMissing', 'supportingMimeType', 'canPreviewSupportingDocument'));
         }
         $year = $leaveRequest->dates->first()?->leave_date?->year ?? now()->year;
         $baseQuota = (int) HrisSetting::resolveForYear($employee->company_id, 'hris.annual_leave_quota', $year, 12);
@@ -259,12 +261,14 @@ class LeaveRequestController extends Controller
         $sickDays = (int) LeaveRequestDate::query()->whereYear('leave_date', $year)->whereHas('leaveRequest', fn ($q) => $q->where('employee_id', $employee->getKey())->where('type', 'sick')->where('status', 'approved'))->count();
         $hrApprovers = HrisWorkflowApprover::query()->with('user')->forWorkflow((int) $employee->company_id, 'leave_sick', 'hr')->get();
         $disk = Storage::disk(config('filesystems.default', 's3'));
-        $hasSupportingDocument = filled($leaveRequest->supporting_document_id) && $disk->exists((string) $leaveRequest->supporting_document_id);
+        $hasSupportingDocumentReference = filled($leaveRequest->supporting_document_id);
+        $hasSupportingDocument = $hasSupportingDocumentReference && $disk->exists((string) $leaveRequest->supporting_document_id);
+        $supportingDocumentMissing = $hasSupportingDocumentReference && !$hasSupportingDocument;
         $supportingMimeType = $hasSupportingDocument ? ($disk->mimeType((string) $leaveRequest->supporting_document_id) ?: 'application/octet-stream') : null;
         $canPreviewSupportingDocument = $supportingMimeType === 'application/pdf' || str_starts_with((string) $supportingMimeType, 'image/');
         $blockedHolidays = HrisHoliday::query()->where('is_active', true)->forCompany((int) $employee->company_id)->whereYear('holiday_date', $year)->orderBy('holiday_date')->get(['holiday_date', 'name', 'type']);
         $requestNumber = $leaveRequest->request_number ?: 'Nomor dibuat saat dikirim';
-        return view('modules.hris-leave-form-layout', compact('employee', 'year', 'quota', 'usedLeave', 'sickDays', 'hrApprovers', 'requestNumber', 'collectiveHolidays', 'blockedHolidays', 'leaveRequest', 'hasSupportingDocument', 'supportingMimeType', 'canPreviewSupportingDocument'));
+        return view('modules.hris-leave-form-layout', compact('employee', 'year', 'quota', 'usedLeave', 'sickDays', 'hrApprovers', 'requestNumber', 'collectiveHolidays', 'blockedHolidays', 'leaveRequest', 'hasSupportingDocument', 'hasSupportingDocumentReference', 'supportingDocumentMissing', 'supportingMimeType', 'canPreviewSupportingDocument'));
     }
 
     public function create(Request $request): View
@@ -365,7 +369,9 @@ class LeaveRequestController extends Controller
 
     private function leaveMutationSuccess(Request $request, string $redirectUrl, string $message): RedirectResponse|JsonResponse
     {
-        if ($request->expectsJson()) return response()->json(['message' => $message, 'redirect_url' => $redirectUrl]);
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message, 'redirect_url' => $redirectUrl]);
+        }
 
         return redirect()->to($redirectUrl)->with('status', $message);
     }

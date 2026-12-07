@@ -1,6 +1,78 @@
 import './bootstrap';
 import * as bootstrap from 'bootstrap';
 
+const claimMutationFeedbackKey = 'workspace.claim-mutation-feedback';
+const workspaceMutationFeedbackKey = 'workspace.mutation-feedback';
+const placeWorkspaceFeedbackBelowPageTitle = () => {
+    const content = document.querySelector('.workspace-content');
+    if (!content) return;
+
+    const title = content.querySelector('h1');
+    if (!title) return;
+
+    let titleBlock = title.closest('.workspace-page-header');
+    if (!titleBlock) {
+        let candidate = title;
+        while (candidate.parentElement && candidate.parentElement !== content) {
+            candidate = candidate.parentElement;
+            const display = window.getComputedStyle(candidate).display;
+            if (display === 'flex' || display === 'grid') {
+                titleBlock = candidate;
+                break;
+            }
+        }
+
+        if (!titleBlock) {
+            titleBlock = title;
+            while (titleBlock.parentElement && titleBlock.parentElement !== content) {
+                titleBlock = titleBlock.parentElement;
+            }
+        }
+    }
+    if (!titleBlock) return;
+
+    let insertionPoint = titleBlock;
+    content.querySelectorAll('.workspace-alert, :scope > .alert').forEach((alert) => {
+        if (alert.hidden || alert.classList.contains('d-none') || titleBlock.contains(alert)) return;
+        if (alert.matches('.workspace-system-health-result, [data-workspace-ajax-error], [data-claim-ajax-errors]')) return;
+        alert.classList.add('workspace-feedback');
+        insertionPoint.insertAdjacentElement('afterend', alert);
+        insertionPoint = alert;
+    });
+};
+const showWorkspaceFeedback = (message, type = 'success') => {
+    const content = document.querySelector('.workspace-content');
+    if (!content) return;
+
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type} workspace-alert`;
+    alert.setAttribute('role', type === 'danger' ? 'alert' : 'status');
+    alert.setAttribute('aria-live', type === 'danger' ? 'assertive' : 'polite');
+    alert.textContent = message;
+    content.append(alert);
+    placeWorkspaceFeedbackBelowPageTitle();
+};
+placeWorkspaceFeedbackBelowPageTitle();
+
+try {
+    const pendingFeedback = JSON.parse(window.sessionStorage.getItem(workspaceMutationFeedbackKey) || window.sessionStorage.getItem(claimMutationFeedbackKey) || 'null');
+    window.sessionStorage.removeItem(workspaceMutationFeedbackKey);
+    window.sessionStorage.removeItem(claimMutationFeedbackKey);
+    if (pendingFeedback?.path === window.location.pathname && typeof pendingFeedback.message === 'string') {
+        const content = document.querySelector('.workspace-content');
+        if (content) {
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success workspace-alert';
+            alert.setAttribute('role', 'status');
+            alert.setAttribute('aria-live', 'polite');
+            alert.textContent = pendingFeedback.message;
+            alert.classList.add('workspace-feedback');
+            content.append(alert);
+            placeWorkspaceFeedbackBelowPageTitle();
+        }
+    }
+} catch (_) {}
+
 const DEFAULT_UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 const uploadError = (input) => {
     let feedback = input.closest('.claim-attachment-field')?.querySelector('[data-workspace-upload-error]')
@@ -48,7 +120,31 @@ const workspaceDateDisplay = (value, withTime) => {
     const timeParts = Object.fromEntries(workspaceDateFormatters.time.formatToParts(date).map(({ type, value: part }) => [type, part]));
     return `${workspaceDateFormatters.date.format(date)} ${timeParts.hour}:${timeParts.minute}`;
 };
+const workspaceInitializedDateFields = new WeakSet();
 const initializeWorkspaceDateInputs = (scope = document) => {
+    const clonedFields = [];
+    if (scope instanceof Element && scope.matches('.workspace-localized-date-field')) clonedFields.push(scope);
+    clonedFields.push(...(scope.querySelectorAll?.('.workspace-localized-date-field') || []));
+    clonedFields.forEach((field) => {
+        if (workspaceInitializedDateFields.has(field)) return;
+        const source = field.nextElementSibling?.matches('.workspace-date-source[data-workspace-date-enhanced]')
+            ? field.nextElementSibling
+            : null;
+        const visible = field.querySelector('.workspace-localized-date-input');
+        if (!source || !visible) return;
+
+        source.type = source.dataset.workspaceDateOriginalType || 'date';
+        source.required = visible.required;
+        source.id = visible.id;
+        source.classList.remove('workspace-date-source');
+        source.classList.add('form-control');
+        source.classList.toggle('is-invalid', visible.classList.contains('is-invalid'));
+        delete source.dataset.workspaceDateEnhanced;
+        delete source.dataset.workspaceDateOriginalType;
+        field.before(source);
+        field.remove();
+    });
+
     const inputs = [];
     if (scope instanceof HTMLInputElement && ['date', 'datetime-local'].includes(scope.type)) inputs.push(scope);
     inputs.push(...(scope.querySelectorAll?.('input[type="date"], input[type="datetime-local"]') || []));
@@ -56,6 +152,7 @@ const initializeWorkspaceDateInputs = (scope = document) => {
         if (source.dataset.workspaceDateEnhanced) return;
         source.dataset.workspaceDateEnhanced = 'true';
         const withTime = source.type === 'datetime-local';
+        source.dataset.workspaceDateOriginalType = source.type;
         const wasRequired = source.required;
         const wasInvalid = source.classList.contains('is-invalid');
         const originalId = source.id;
@@ -90,6 +187,7 @@ const initializeWorkspaceDateInputs = (scope = document) => {
         trigger.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9h17M7.5 12.5h2M12 12.5h2M7.5 16.5h2"/></svg>';
         field.append(visible, trigger);
         source.before(field);
+        workspaceInitializedDateFields.add(field);
         const label = field.parentElement?.querySelector('label[for="' + CSS.escape(originalId || '') + '"]');
         if (label) label.htmlFor = visible.id;
 
@@ -218,6 +316,7 @@ const initializeWorkspaceDateInputs = (scope = document) => {
         syncValidity();
     });
 };
+window.workspaceInitializeDateInputs = initializeWorkspaceDateInputs;
 document.addEventListener('change', (event) => {
     if (event.target instanceof HTMLInputElement && event.target.type === 'file') validateUploadInput(event.target);
 });
@@ -448,10 +547,10 @@ document.addEventListener('DOMContentLoaded', () => {
         bootstrap.Offcanvas.getOrCreateInstance(mobileSidebar).hide();
     });
 
-    const installButton = document.querySelector('[data-pwa-install]');
+    const installButtons = [...document.querySelectorAll('[data-pwa-install]')];
     const installHelp = document.querySelector('#workspacePwaInstallHelp');
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    if (installButton && isStandalone) installButton.hidden = true;
+    if (isStandalone) installButtons.forEach((button) => { button.hidden = true; });
 
     const showInstallHelp = () => {
         if (!installHelp) {
@@ -472,7 +571,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    if (installButton) {
+    installButtons.forEach((installButton) => {
         installButton.addEventListener('click', async () => {
             if (!deferredInstallPrompt) {
                 showInstallHelp();
@@ -484,19 +583,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 deferredInstallPrompt = null;
                 await installPrompt.prompt();
                 const choice = await installPrompt.userChoice;
-                if (choice.outcome === 'accepted') installButton.hidden = true;
+                if (choice.outcome === 'accepted') installButtons.forEach((button) => { button.hidden = true; });
             } catch (_) {
                 showInstallHelp();
             }
         });
-    }
+    });
 
     installHelp?.querySelectorAll('[data-pwa-help-close]').forEach((button) => button.addEventListener('click', () => installHelp.close()));
     installHelp?.addEventListener('click', (event) => {
         if (event.target === installHelp) installHelp.close();
     });
 
-    if (installButton && 'serviceWorker' in navigator && window.isSecureContext) {
+    if (installButtons.length && 'serviceWorker' in navigator && window.isSecureContext) {
         navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
     }
 
@@ -838,6 +937,8 @@ document.addEventListener('DOMContentLoaded', () => {
             hidden.name = fieldName;
             hidden.value = input.value || '';
             hidden.dataset.workspaceDateValue = 'true';
+            hidden.tabIndex = -1;
+            hidden.setAttribute('aria-hidden', 'true');
 
             const dateRow = input.closest('[data-date-row]');
             const dateControl = dateRow ? document.createElement('div') : input.parentElement;
@@ -1215,6 +1316,8 @@ document.addEventListener('DOMContentLoaded', () => {
         loadingOverlay?.setAttribute('aria-hidden', 'true');
     };
     window.addEventListener('workspace:hide-loading', hideLoading);
+    window.addEventListener('beforeunload', () => showLoading('Memuat halaman...'));
+    window.addEventListener('pageshow', hideLoading);
 
     const validateWorkspaceForm = (form) => {
         const type = form.dataset.clientValidation;
@@ -1604,6 +1707,7 @@ document.addEventListener('DOMContentLoaded', () => {
             panel.className = 'alert alert-danger d-none mb-0';
             panel.dataset.workspaceMutationError = '';
             panel.setAttribute('role', 'alert');
+            panel.setAttribute('aria-live', 'assertive');
             form.prepend(panel);
             return panel;
         })();
@@ -1635,6 +1739,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(messages || payload.message || 'Pengajuan tidak dapat disimpan. Periksa koneksi lalu coba lagi.');
             }
             if (!payload.redirect_url) throw new Error(payload.message || 'Pengajuan tersimpan, tetapi tujuan halaman tidak tersedia.');
+            if (typeof payload.message === 'string' && payload.message) {
+                try {
+                    const destination = new URL(payload.redirect_url, window.location.href);
+                    window.sessionStorage.setItem(workspaceMutationFeedbackKey, JSON.stringify({ path: destination.pathname, message: payload.message }));
+                } catch (_) {}
+            }
+            showLoading('Data tersimpan. Memuat halaman...');
             window.location.assign(payload.redirect_url);
         } catch (error) {
             errorPanel.textContent = error.message || 'Koneksi gagal. Periksa jaringan lalu coba kembali.';
@@ -2409,6 +2520,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     const validationMessages = payload.errors ? Object.values(payload.errors).flat().join(' ') : '';
                     throw new Error(validationMessages || payload.message || 'Perubahan tidak dapat disimpan.');
                 }
+                if (payload.redirect_url) {
+                    if (typeof payload.message === 'string' && payload.message) {
+                        try {
+                            const destination = new URL(payload.redirect_url, window.location.href);
+                            window.sessionStorage.setItem(workspaceMutationFeedbackKey, JSON.stringify({ path: destination.pathname, message: payload.message }));
+                        } catch (_) {}
+                    }
+                    showLoading('Memuat halaman...');
+                    window.location.assign(payload.redirect_url);
+                    return;
+                }
                 updatePayrollMetrics(payload);
                 const statusNotice = document.querySelector('[data-payroll-ajax-status]');
                 if (statusNotice) {
@@ -2423,6 +2545,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.history.pushState({}, '', refreshUrl.pathname + refreshUrl.search);
                 window.dispatchEvent(new CustomEvent('workspace:ajax-table-refresh', { detail: { url: refreshUrl.href } }));
             } catch (mutationError) {
+                if (form.hasAttribute('data-claim-draft-delete')) {
+                    showWorkspaceFeedback(mutationError.message || 'Draft reimbursement gagal dihapus.', 'danger');
+                    return;
+                }
                 if (error) {
                     error.textContent = mutationError.message || 'Koneksi gagal. Periksa jaringan lalu coba kembali.';
                     error.classList.remove('d-none');

@@ -28,12 +28,12 @@
 </div>
 <div class="workspace-leave-column">
 <section class="workspace-form-section workspace-leave-section workspace-leave-type-section"><div class="workspace-leave-section-heading"><div><h2>Jenis pengajuan <span class="text-danger">*</span></h2><p>Pilih jenis pengajuan yang akan diproses.</p></div></div><div class="workspace-leave-type-grid"><label class="workspace-choice-card workspace-choice-card-leave"><input type="radio" name="type" value="leave" @checked(old('type', 'leave') === 'leave') data-leave-type aria-label="Cuti"><span class="workspace-choice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9h17M8 13h3M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="workspace-choice-content"><strong>Cuti</strong><small>Menggunakan kuota cuti tahunan.</small></span><span class="workspace-choice-check" aria-hidden="true">✓</span></label><label class="workspace-choice-card workspace-choice-card-sick"><input type="radio" name="type" value="sick" @checked(old('type') === 'sick') data-leave-type aria-label="Sakit"><span class="workspace-choice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M9 4.5h6a2 2 0 0 1 2 2v1h1.5A2.5 2.5 0 0 1 21 10v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10a2.5 2.5 0 0 1 2.5-2.5H7v-1a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M9.5 13.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="workspace-choice-content"><strong>Sakit</strong><small>Tidak mengurangi kuota, wajib melampirkan surat.</small></span><span class="workspace-choice-check" aria-hidden="true">✓</span></label></div></section>
-<section class="workspace-leave-section workspace-leave-document-section"><div class="workspace-leave-section-heading"><h2>Dokumen pendukung <span class="text-danger {{ old('type', ($isDraft || $isRevision) ? $leaveRequest->type : 'leave') === 'sick' && !($hasSupportingDocument ?? false) ? '' : 'd-none' }}" data-supporting-required>*</span></h2></div>@if(($isDraft || $isRevision) && ($hasSupportingDocument ?? false))<div class="workspace-approval-panel workspace-supporting-document-compact mb-2"><div class="workspace-supporting-document-meta"><strong>Dokumen tersimpan</strong><span>{{ $supportingMimeType ?: 'Dokumen pendukung' }}</span></div><div class="workspace-supporting-document-actions">@if($canPreviewSupportingDocument)<button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#leave-draft-supporting-document-modal">Tampilkan</button>@endif<a href="{{ route('workspace.hris.leave-requests.supporting-document', $leaveRequest) }}" class="btn btn-sm btn-outline-secondary">Unduh</a></div></div>@endif<input type="file" name="supporting_document" class="form-control" accept=".pdf,.jpg,.jpeg,.png" data-supporting-document aria-describedby="supporting-document-error"><div class="form-text">{{ (($isDraft || $isRevision) && ($hasSupportingDocument ?? false)) ? 'Opsional. Upload file baru jika ingin mengganti dokumen sebelumnya.' : 'Wajib untuk sakit. PDF/JPG/PNG, maksimal 5 MB.' }}</div><div class="invalid-feedback d-block" id="supporting-document-error" data-document-error hidden></div></section>
+<section class="workspace-leave-section workspace-leave-document-section"><div class="workspace-leave-section-heading"><h2>Dokumen pendukung <span class="text-danger {{ old('type', ($isDraft || $isRevision) ? $leaveRequest->type : 'leave') === 'sick' && !($hasSupportingDocument ?? false) ? '' : 'd-none' }}" data-supporting-required>*</span></h2></div>@if(($isDraft || $isRevision) && ($hasSupportingDocument ?? false))<div class="workspace-approval-panel workspace-supporting-document-compact mb-2"><div class="workspace-supporting-document-meta"><strong>Dokumen tersimpan</strong><span>{{ $supportingMimeType ?: 'Dokumen pendukung' }}</span></div><div class="workspace-supporting-document-actions">@if($canPreviewSupportingDocument)<button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#leave-draft-supporting-document-modal">Tampilkan</button>@endif<a href="{{ route('workspace.hris.leave-requests.supporting-document', $leaveRequest) }}" class="btn btn-sm btn-outline-secondary">Unduh</a></div></div>@elseif(($isDraft || $isRevision) && ($supportingDocumentMissing ?? false))<div class="alert alert-warning py-2 px-3 mb-2" role="status">File dokumen pendukung tidak ditemukan di penyimpanan, sehingga belum dapat ditampilkan atau diunduh. Unggah ulang file di bawah ini untuk melampirkannya kembali.</div>@elseif(($isDraft || $isRevision))<div class="alert alert-info py-2 px-3 mb-2" role="status">Belum ada dokumen pendukung tersimpan pada pengajuan ini. Unggah file di bawah ini agar dapat dilihat setelah tersimpan.</div>@endif<input type="file" name="supporting_document" class="form-control" accept=".pdf,.jpg,.jpeg,.png" data-supporting-document aria-describedby="supporting-document-error"><div class="form-text">{{ (($isDraft || $isRevision) && ($hasSupportingDocument ?? false)) ? 'Opsional. Upload file baru jika ingin mengganti dokumen sebelumnya.' : 'Wajib untuk sakit. PDF/JPG/PNG, maksimal 5 MB.' }}</div><div class="invalid-feedback d-block" id="supporting-document-error" data-document-error hidden></div></section>
 <section class="workspace-leave-section workspace-leave-employee-section"><div class="workspace-leave-section-heading"><h2>Informasi karyawan</h2></div><div class="workspace-employee-summary"><div><span>Nama</span><strong>{{ $employee->full_name }}</strong></div><div><span>NIP</span><strong>{{ $employee->employee_number }}</strong></div><div><span>Jabatan</span><strong>{{ $employee->job_title ?? 'Belum diatur' }}</strong></div><div><span>Perusahaan</span><strong>{{ $employee->company?->name ?? '-' }}</strong></div></div></section>
 <section class="workspace-leave-section workspace-leave-manager-section"><div class="workspace-leave-section-heading"><h2>Informasi atasan</h2></div><div class="workspace-approval-panel">@if($employee->manager)<strong>{{ $employee->manager->full_name }}</strong><span>{{ $employee->manager->job_title ?? 'Atasan langsung' }} · {{ $employee->manager->employee_number }}</span>@else<span class="text-danger">Atasan langsung belum dikonfigurasi.</span>@endif</div></section>
 <section class="workspace-leave-section workspace-leave-hr-section"><div class="workspace-leave-section-heading"><h2>Informasi HR</h2></div><div class="workspace-approval-panel {{ $hasHrApprover ? '' : 'is-missing' }}">@forelse($hrApprovers as $approver)<div class="workspace-approval-person"><span class="workspace-approval-avatar">{{ strtoupper(substr($approver->user?->name ?? '?', 0, 1)) }}</span><span><strong>{{ $approver->user?->name }}</strong><small>{{ $approver->user?->email }}</small></span></div>@empty<span class="text-danger">Approver HR belum dikonfigurasi untuk perusahaan ini.</span>@endforelse</div></section>
 </div>
-<div class="workspace-form-actions"><a href="{{ route('workspace.hris.leave-requests') }}" class="btn workspace-form-action workspace-form-action-cancel">Batal</a><button class="btn btn-outline-secondary workspace-form-action" type="submit" name="action" value="draft">Simpan draft</button><button class="btn btn-primary workspace-form-action" type="submit" name="action" value="submit" @disabled(!$hasHrApprover)>Kirim pengajuan</button></div>
+<div class="card-footer workspace-submit-actions"><a href="{{ route('workspace.hris.leave-requests') }}" class="btn btn-sm workspace-submit-action workspace-submit-action--cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Batal</span></a><button class="btn btn-sm workspace-submit-action workspace-submit-action--draft" type="submit" name="action" value="draft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V5a1 1 0 0 1 1-1Z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg><span>{{ $isRevision ? 'Simpan perubahan' : 'Simpan draft' }}</span></button><button class="btn btn-sm workspace-submit-action workspace-submit-action--primary" type="submit" name="action" value="submit" @disabled(!$hasHrApprover)><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4 18-7Z"/></svg><span>{{ $isRevision ? 'Kirim revisi' : 'Kirim pengajuan' }}</span></button></div>
 </form>
 @if(($isDraft || $isRevision) && ($hasSupportingDocument ?? false) && ($canPreviewSupportingDocument ?? false))
 <div class="modal fade" id="leave-draft-supporting-document-modal" tabindex="-1" aria-labelledby="leave-draft-supporting-document-title" aria-hidden="true"><div class="modal-dialog modal-xl modal-dialog-centered"><div class="modal-content">@include('modules.partials.workspace-modal-header', ['title' => 'Preview dokumen', 'titleId' => 'leave-draft-supporting-document-title', 'kicker' => 'Dokumen pendukung', 'icon' => 'document'])<div class="modal-body p-0" style="min-height:70vh">@if($supportingMimeType === 'application/pdf')<iframe src="{{ route('workspace.hris.leave-requests.supporting-document', [$leaveRequest, 'preview' => 1]) }}" title="Dokumen pendukung" style="width:100%;height:70vh;border:0"></iframe>@else
@@ -89,6 +89,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const setError = (input, message) => {
         input?.classList.toggle('is-invalid', Boolean(message));
         input?.setAttribute('aria-invalid', message ? 'true' : 'false');
+        if (input?.matches('[name="dates[]"]')) {
+            const visibleDate = input.previousElementSibling?.querySelector('.workspace-localized-date-input');
+            visibleDate?.classList.toggle('is-invalid', Boolean(message));
+            visibleDate?.setAttribute('aria-invalid', message ? 'true' : 'false');
+        }
     };
     const setMessage = (element, message) => {
         element.textContent = message || '';
@@ -268,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedDocumentPreview.append(metadata, removeButton);
     };
     const selectedType = () => form.querySelector('[data-leave-type]:checked')?.value;
-    const dateInputs = () => [...list.querySelectorAll('input[type="date"]')];
+    const dateInputs = () => [...list.querySelectorAll('input[name="dates[]"]')];
 
     const refresh = () => {
         dateInputs().forEach((input, index) => {
@@ -276,6 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
             row.querySelector('.workspace-leave-date-index').textContent = index + 1;
             row.querySelector('[data-remove-leave-date]').disabled = list.children.length === 1;
             input.setAttribute('aria-label', `Tanggal pengajuan ${index + 1}`);
+            row.querySelector('.workspace-localized-date-input')?.setAttribute('aria-label', `Tanggal pengajuan ${index + 1}`);
         });
         const sick = selectedType() === 'sick';
         form.querySelector('[data-supporting-required]').classList.toggle('d-none', !sick);
@@ -372,9 +378,19 @@ document.addEventListener('DOMContentLoaded', () => {
     addButton.addEventListener('click', () => {
         if (addButton.disabled) return;
         const row = list.querySelector('[data-date-row]').cloneNode(true);
-        row.querySelector('input[type="date"]').value = '';
-        row.querySelector('input[type="date"]').classList.remove('is-invalid');
+        const dateSource = row.querySelector('input[name="dates[]"]') || row.querySelector('input[type="date"]');
+        if (!dateSource) return;
+        dateSource.value = '';
+        dateSource.classList.remove('is-invalid');
+        dateSource.removeAttribute('aria-invalid');
+        const visibleDate = row.querySelector('.workspace-localized-date-input');
+        if (visibleDate) {
+            visibleDate.value = '';
+            visibleDate.classList.remove('is-invalid');
+            visibleDate.removeAttribute('aria-invalid');
+        }
         list.append(row);
+        window.workspaceInitializeDateInputs?.(row);
         refresh();
     });
     list.addEventListener('click', (event) => {
@@ -395,6 +411,9 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (event.target.matches('input[type="date"], [name="reason"], [data-supporting-document]')) validate();
+    });
+    form.addEventListener('change', (event) => {
+        if (event.target.matches('[name="dates[]"]')) validate();
     });
     form.addEventListener('submit', (event) => {
         const firstInvalid = validate();

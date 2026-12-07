@@ -106,8 +106,8 @@ class OvertimeController extends Controller
         $employee = Employee::query()->visibleTo($request->user())->where('user_id', $request->user()->getKey())->where('status', 'active')->firstOrFail();
         $data = $request->validated();
         if ($request->input('action') === 'draft') {
-            $service->saveDraft($employee, $data, (int) $request->user()->getKey());
-            return $this->mutationResponse($request, route('workspace.hris.overtime'), 'Draft pengajuan lembur berhasil disimpan.');
+            $overtimeRequest = $service->saveDraft($employee, $data, (int) $request->user()->getKey());
+            return $this->mutationResponse($request, route('workspace.hris.overtime.edit', $overtimeRequest), 'Draft pengajuan lembur berhasil disimpan.');
         }
         $data['request_number'] = $request->session()->pull('hris.request_number.overtime', null);
         $service->submit($employee, $data, (int) $request->user()->getKey());
@@ -188,7 +188,10 @@ class OvertimeController extends Controller
             $service->resubmit($overtimeRequest, $employee, $data, (int) $request->user()->getKey());
         }
         if ($wasDraft) {
-            return $this->mutationResponse($request, route('workspace.hris.overtime'), $action === 'draft' ? 'Draft pengajuan lembur berhasil diperbarui.' : 'Pengajuan lembur berhasil dikirim ke Atasan.');
+            $redirectUrl = $action === 'draft'
+                ? route('workspace.hris.overtime.edit', $overtimeRequest)
+                : route('workspace.hris.overtime');
+            return $this->mutationResponse($request, $redirectUrl, $action === 'draft' ? 'Draft pengajuan lembur berhasil diperbarui.' : 'Pengajuan lembur berhasil dikirim ke Atasan.');
         }
         if ($action === 'draft') return $this->mutationResponse($request, route('workspace.hris.overtime.show', $overtimeRequest), 'Perubahan revisi lembur berhasil disimpan sebagai draft.');
         return $this->mutationResponse($request, route('workspace.hris.overtime.show', $overtimeRequest), 'Revisi lembur berhasil dikirim ulang.');

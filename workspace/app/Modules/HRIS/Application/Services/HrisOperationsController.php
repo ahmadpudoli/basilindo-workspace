@@ -532,15 +532,17 @@ class HrisOperationsController extends Controller
             $claim = $service->saveDraft($employee, $data, (int) $request->user()->getKey());
             $message = 'Draft pengajuan reimbursement berhasil disimpan.';
             if ($request->expectsJson()) {
-                $request->session()->flash('status', $message);
-                return response()->json(['message' => $message, 'redirect' => route('workspace.hris.claims.edit', $claim)]);
+                return response()->json(['message' => $message, 'redirect_url' => route('workspace.hris.claims.edit', $claim)]);
             }
             return redirect()->route('workspace.hris.claims.edit', $claim)->with('status', $message);
         }
         $data['request_number'] = $request->session()->pull('hris.request_number.claim', null);
         $service->submit($employee, $data, $request->user()->id);
-        if ($request->expectsJson()) return response()->json(['message' => 'Pengajuan claim berhasil dikirim.', 'redirect' => route('workspace.hris.claims')]);
-        return redirect()->route('workspace.hris.claims')->with('status', 'Pengajuan claim berhasil dikirim.');
+        $message = $this->claimSubmissionMessage((string) ($data['type'] ?? 'reimbursement'));
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message, 'redirect_url' => route('workspace.hris.claims')]);
+        }
+        return redirect()->route('workspace.hris.claims')->with('status', $message);
     }
 
     public function claimEdit(Request $request, Claim $claim): View
@@ -709,37 +711,46 @@ class HrisOperationsController extends Controller
                 $service->saveRevisionDraft($claim, $employee, $data, (int) $request->user()->getKey());
                 $message = 'Perubahan revisi berhasil disimpan. Anda dapat melanjutkan dan mengirimnya nanti.';
                 if ($request->expectsJson()) {
-                    $request->session()->flash('status', $message);
-                    return response()->json(['message' => $message, 'redirect' => route('workspace.hris.claims.edit', $claim)]);
+                    return response()->json(['message' => $message, 'redirect_url' => route('workspace.hris.claims.edit', $claim)]);
                 }
                 return redirect()->route('workspace.hris.claims.edit', $claim)->with('status', $message);
             }
             abort_unless($request->input('action') === 'submit', 422, 'Aksi revisi tidak valid.');
             $service->resubmit($claim, $employee, $data, (int) $request->user()->getKey());
-            if ($request->expectsJson()) return response()->json(['message' => 'Revisi pengajuan claim berhasil dikirim untuk pemeriksaan ulang.', 'redirect' => route('workspace.hris.claims')]);
-            return redirect()->route('workspace.hris.claims')->with('status', 'Revisi pengajuan claim berhasil dikirim untuk pemeriksaan ulang.');
+            $message = $this->claimSubmissionMessage((string) $claim->type, true);
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message, 'redirect_url' => route('workspace.hris.claims')]);
+            }
+            return redirect()->route('workspace.hris.claims')->with('status', $message);
         }
         if ($request->input('action') === 'draft') {
             $updatedClaim = $service->updateDraft($claim, $employee, $data, (int) $request->user()->getKey());
             $message = 'Draft berhasil diperbarui.';
             if ($request->expectsJson()) {
-                $request->session()->flash('status', $message);
-                return response()->json(['message' => $message, 'redirect' => route('workspace.hris.claims.edit', $updatedClaim)]);
+                return response()->json(['message' => $message, 'redirect_url' => route('workspace.hris.claims.edit', $updatedClaim)]);
             }
             return redirect()->route('workspace.hris.claims.edit', $updatedClaim)->with('status', $message);
         }
 
         $service->submitDraft($claim, $employee, $data, (int) $request->user()->getKey());
-        if ($request->expectsJson()) return response()->json(['message' => 'Pengajuan claim berhasil dikirim.', 'redirect' => route('workspace.hris.claims')]);
-        return redirect()->route('workspace.hris.claims')->with('status', 'Pengajuan claim berhasil dikirim.');
+        $message = $this->claimSubmissionMessage((string) ($data['type'] ?? $claim->type));
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message, 'redirect_url' => route('workspace.hris.claims')]);
+        }
+        return redirect()->route('workspace.hris.claims')->with('status', $message);
     }
 
-    public function claimDestroy(Request $request, Claim $claim): RedirectResponse
+    public function claimDestroy(Request $request, Claim $claim): RedirectResponse|JsonResponse
     {
         Gate::authorize('update', $claim);
         abort_unless($claim->status === 'draft', 404);
         $claim->delete();
-        return redirect()->route('workspace.hris.claims')->with('status', 'Draft pengajuan reimbursement berhasil dihapus.');
+        $message = 'Draft pengajuan reimbursement berhasil dihapus.';
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message, 'redirect_url' => route('workspace.hris.claims')]);
+        }
+
+        return redirect()->route('workspace.hris.claims')->with('status', $message);
     }
 
     public function claimExpenseAttachment(Request $request, Claim $claim, ClaimExpenseItem $item, AuditLogger $audit): StreamedResponse
@@ -1025,6 +1036,15 @@ class HrisOperationsController extends Controller
         $request->validate(['accountability_document_id' => ['required', 'string', 'max:100']]);
         $claim->update(['accountability_document_id' => $request->string('accountability_document_id')->toString(), 'status' => 'pending_finance_accountability']);
         return back()->with('status', 'Laporan pertanggungjawaban berhasil dikirim.');
+    }
+
+    private function claimSubmissionMessage(string $type, bool $revision = false): string
+    {
+        $label = $type === 'cash_advance' ? 'Cash Advance' : 'Reimbursement';
+
+        return $revision
+            ? "Revisi pengajuan {$label} berhasil dikirim untuk pemeriksaan ulang."
+            : "Pengajuan {$label} berhasil dikirim.";
     }
 
     private function claimReferenceDetails($projects, $opportunities): array

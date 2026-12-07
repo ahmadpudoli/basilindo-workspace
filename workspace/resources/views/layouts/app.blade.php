@@ -238,11 +238,11 @@
                             <a class="workspace-module-all" href="{{ route('dashboard') }}">Lihat semua modul <span aria-hidden="true">&rarr;</span></a>
                         </div>
                     </div>
-                    <button class="workspace-icon-button" type="button" data-workspace-theme-toggle aria-label="Ubah tema" title="Ubah tema">
+                    <button class="workspace-icon-button workspace-desktop-utility" type="button" data-workspace-theme-toggle aria-label="Ubah tema" title="Ubah tema">
                         <svg class="theme-icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
                         <svg class="theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>
                     </button>
-                    <button class="workspace-icon-button" type="button" data-pwa-install aria-label="Pasang aplikasi" title="Pasang aplikasi">
+                    <button class="workspace-icon-button workspace-desktop-utility" type="button" data-pwa-install aria-label="Pasang aplikasi" title="Pasang aplikasi">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 7v7m-3-3 3 3 3-3M10 18h4"/></svg>
                     </button>
                     <div class="dropdown">
@@ -277,6 +277,8 @@
                         <ul class="dropdown-menu dropdown-menu-end workspace-account-menu">
                             <li><h6 class="dropdown-header">Akun aktif</h6></li>
                             <li><span class="dropdown-item-text small text-secondary">{{ auth()->user()?->email }}</span></li>
+                            <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" data-workspace-theme-toggle><svg class="theme-icon-light" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41m0-13.14-1.41 1.41M6.34 17.66l-1.41 1.41"/></svg><svg class="theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg><span>Ubah tema</span></button></li>
+                            <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" data-pwa-install><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 7v7m-3-3 3 3 3-3M10 18h4"/></svg><span>Pasang aplikasi</span></button></li>
                             <li><a class="dropdown-item" href="{{ route('workspace.account.settings', ['section' => 'summary']) }}">Pengaturan Akun</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><form method="POST" action="{{ route('logout') }}">@csrf<button class="dropdown-item text-danger" type="submit">Keluar</button></form></li>
@@ -333,7 +335,7 @@
 
             <main class="workspace-main @if(!empty($wide)) workspace-main-wide @endif">
                 <div class="workspace-content">
-                    @if (session('status') && !request()->routeIs('workspace.account.settings', 'workspace.settings.branding', 'workspace.hris.claims.create', 'workspace.hris.claims.edit', 'workspace.hris.payroll.periods.show'))
+                    @if (session('status') && !request()->routeIs('workspace.account.settings', 'workspace.settings.branding', 'workspace.hris.payroll.periods.show'))
                         <div class="alert alert-success workspace-alert" role="alert">{{ session('status') }}</div>
                     @endif
                     @if (session('error'))

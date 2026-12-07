@@ -21,6 +21,7 @@ berjenjang sesuai scope perusahaan dan proses pembayaran terpisah oleh Finance.
 - Tabel ringkasan perusahaan memberi lebar minimum yang cukup pada Status pengajuan dan Status pembayaran agar label panjang tidak terpotong per suku kata; lebar kolom lain tetap dijaga dan tabel dapat digeser horizontal pada layar sempit.
 - Baris berstatus Draft pada daftar pribadi menampilkan aksi Edit draft dan Hapus draft di dalam menu aksi baris; backend tetap membatasi kedua aksi pada draft yang boleh diubah pemohon.
 - Saat aksi Hapus draft dipilih, menu dropdown ditutup sebelum dialog konfirmasi global ditampilkan agar tidak tertinggal di belakang popup.
+- Setelah draft klaim berhasil dihapus dari daftar, aksi AJAX mengarahkan kembali ke daftar dan menampilkan satu notifikasi sukses global di bawah header; jika gagal, pesan error ditampilkan.
 - Tab Reimbursement menampilkan panel KPI compact satu panel seperti daftar lembur: total pengajuan, disetujui beserta nominalnya, dalam proses, ditolak, dan draft. Agregasi mengikuti filter daftar aktif serta scope data pemohon; cash advance tidak masuk hitungan.
 - `status` hanya menyimpan status pengajuan/approval. `payment_status` terpisah dan bernilai `null` sebelum approval selesai; setelah status pengajuan menjadi `approved`, status pembayaran otomatis menjadi `pending_payment`, lalu berubah menjadi `paid` setelah Finance mencatat pembayaran. Pengajuan tetap `approved` setelah dibayar; tidak ada transisi reimbursement ke `completed`.
 - Daftar dan ringkasan menyediakan kolom Status pengajuan dan Status pembayaran, serta filter mandiri untuk keduanya. Status pembayaran hanya berlaku untuk Reimbursement; opsi `Belum ada` menyaring nilai `null`.
@@ -165,7 +166,9 @@ nominal dibayar, referensi pembayaran, dan bukti pembayaran.
 ## Acceptance criteria
 
 - User dapat membuat reimbursement dengan minimal satu rincian biaya.
+- Submit reimbursement/Cash Advance dan penyimpanan draft lewat AJAX memakai kontrak `redirect_url` yang sama pada controller serta handler form; pesan sukses dibawa satu kali ke halaman tujuan dan dirender di browser, sedangkan validasi/gagal jaringan menampilkan pesan error pada form.
 - Tanggal nota wajib diisi pada setiap rincian dan divalidasi di browser serta server.
+- Picker tanggal nota dan kegiatan harus bisa dibuka pada setiap rincian, termasuk rincian yang ditambahkan secara dinamis dan diklon dari form yang sudah di-enhance, pada browser desktop dan mobile; setiap clone diinisialisasi ulang dengan picker kalender kustom dan handler-nya.
 - Setiap rincian meminta minimal satu dan maksimal tiga bukti nota; mobile menyediakan aksi pilih file dan ambil foto.
 - Area bukti tiap rincian menampilkan panel Lampiran-1 dan tombol “Tambah lampiran” untuk menambah panel hingga Lampiran-3; tombol pilih file dan kamera pada setiap panel harus mengarah ke panel tersebut dan menampilkan file yang dipilih di panel yang sama, dengan batas total tiga file per rincian.
 - Handler pemilihan lampiran harus tetap aktif pada rincian biaya yang ditambahkan secara dinamis setelah form dimuat; unggahan pada panel tambahan di rincian kedua dan seterusnya harus tersimpan dengan indeks rincian yang tepat dan menampilkan thumbnail/nama file pada panel tujuan.
