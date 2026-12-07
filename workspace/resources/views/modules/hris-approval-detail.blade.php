@@ -199,7 +199,7 @@
         <div class="modal fade" id="approval-claim-receipt-modal" tabindex="-1" aria-labelledby="approval-claim-receipt-title" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-xl claim-verification-modal">
                 <div class="modal-content">
-                    <div class="modal-header"><h2 class="modal-title fs-6" id="approval-claim-receipt-title">Preview Bukti Nota</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+                    @include('modules.partials.workspace-modal-header', ['title' => 'Preview Bukti Nota', 'titleId' => 'approval-claim-receipt-title', 'number' => $model->request_number, 'icon' => 'document', 'titleClass' => 'h6'])
                     <div class="modal-body"><div class="claim-verification-grid">
                         <section class="claim-verification-details"><h3 class="h6 mb-3">Rincian biaya</h3><dl class="claim-verification-list" data-approval-claim-item-fields></dl></section>
                         <section class="claim-verification-document"><div class="claim-image-viewer" data-claim-image-viewer><ul class="nav nav-tabs mb-3" data-approval-claim-tabs role="tablist" aria-label="Lampiran bukti"></ul><div class="claim-image-zoom-toolbar" data-claim-image-zoom-toolbar hidden><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-out aria-label="Perkecil gambar">−</button><span data-claim-zoom-level aria-live="polite">100%</span><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-in aria-label="Perbesar gambar">+</button><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-reset>Sesuaikan</button></div><div class="claim-preview-frame-container" data-approval-claim-panel aria-busy="false"><iframe class="claim-attachment-preview-frame" data-approval-claim-frame title="Preview Bukti Nota" referrerpolicy="no-referrer"></iframe><div class="claim-preview-loading" data-approval-claim-loading role="status" aria-live="polite" hidden><span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span>Memuat lampiran…</span></div><div class="claim-preview-load-error" data-approval-claim-error role="alert" hidden>Lampiran membutuhkan waktu terlalu lama untuk dimuat. Pilih tab lagi untuk mencoba kembali.</div></div></div></section>
@@ -272,10 +272,7 @@
         <div class="modal fade" id="approval-supporting-document-modal" tabindex="-1" aria-labelledby="approval-supporting-document-title" aria-hidden="true">
             <div class="modal-dialog modal-xl modal-dialog-centered">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="approval-supporting-document-title">Dokumen pendukung · {{ $model->request_number }}</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                    </div>
+                    @include('modules.partials.workspace-modal-header', ['title' => 'Dokumen pendukung', 'titleId' => 'approval-supporting-document-title', 'number' => $model->request_number, 'icon' => 'document', 'titleClass' => 'h6'])
                     <div class="modal-body p-0" style="min-height: 70vh">
                         @if ($supportingMimeType === 'application/pdf')
                             <iframe src="{{ route('workspace.hris.supporting-document', ['type' => $type, 'id' => $model->getKey(), 'step' => $step, 'preview' => 1]) }}" title="Dokumen pendukung" style="width: 100%; height: 70vh; border: 0"></iframe>

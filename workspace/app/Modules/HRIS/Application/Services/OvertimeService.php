@@ -67,7 +67,10 @@ class OvertimeService
             $minutes = (int) $normalized->sum('duration_minutes');
             $maximum = HrisSetting::resolve($employee->company_id, 'hris.overtime_maximum_minutes');
             if ($maximum !== null && $minutes > (int) $maximum) throw ValidationException::withMessages(['entries' => "Total durasi lembur setelah pembulatan tidak boleh melebihi {$maximum} menit."]);
-            if (! $draft && ! $revisionDraft) app(OvertimeDurationLimitService::class)->assertWithinLimits($employee, $normalized, $request);
+            if (! $draft && ! $revisionDraft) {
+                app(OvertimeScheduleConflictService::class)->assertNoConflicts($employee, $normalized, $request);
+                app(OvertimeDurationLimitService::class)->assertWithinLimits($employee, $normalized, $request);
+            }
             $first = $normalized->first();
             $revisionRequestedBy = (int) ($request->revision_requested_by ?: 0);
             $revisionRequestedRole = $request->revision_requested_role;

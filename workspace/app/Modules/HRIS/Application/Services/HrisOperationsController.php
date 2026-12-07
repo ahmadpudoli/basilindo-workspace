@@ -22,8 +22,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class HrisOperationsController extends Controller
 {
@@ -962,7 +964,7 @@ class HrisOperationsController extends Controller
         abort_unless($request->user()->hasRole('super_admin') || $request->user()->can('process_hris_payment'), 403);
     }
 
-    public function approve(Request $request, string $type, string $id, string $step): RedirectResponse
+    public function approve(Request $request, string $type, string $id, string $step): RedirectResponse|JsonResponse
     {
         abort_unless($request->user()->hasRole('super_admin') || $request->user()->can('approve_hris_request'), 403);
         $model = match ($type) { 'leave' => LeaveRequest::findOrFail($id), 'overtime' => OvertimeRequest::findOrFail($id), 'claim' => Claim::findOrFail($id), default => abort(404) };
@@ -972,13 +974,77 @@ class HrisOperationsController extends Controller
             $managerUserId = $model->employee?->manager?->user_id;
             abort_unless($request->user()->hasRole('super_admin') || (int) $managerUserId === (int) $request->user()->getKey(), 403);
         }
-        $request->validate([
-            'action' => ['required', 'in:approve,reject,request_revision'],
-            'comment' => ['nullable', 'string', 'max:2000', 'required_if:action,request_revision,reject'],
-            'revision_type' => ['nullable', 'in:substantive,administrative', 'required_if:action,request_revision'],
-        ], ['comment.required_if' => 'Alasan penolakan atau revisi wajib diisi.', 'revision_type.required_if' => 'Jenis revisi wajib dipilih.']);
-        app(HrisWorkflowService::class)->decide($model, $type, $step, $action, $request->user(), $request->input('comment'), $request->input('revision_type'));
-        return redirect()->route('workspace.hris.approvals')->with('status', 'Keputusan workflow berhasil disimpan.');
+        try {
+            $request->validate([
+                'action' => ['required', 'in:approve,reject,request_revision'],
+                'comment' => ['nullable', 'string', 'max:2000', 'required_if:action,request_revision,reject'],
+                'revision_type' => ['nullable', 'in:substantive,administrative', 'required_if:action,request_revision'],
+            ], [
+                'comment.required_if' => $action === 'reject' ? 'Alasan penolakan wajib diisi.' : 'Catatan revisi wajib diisi.',
+                'revision_type.required_if' => 'Jenis revisi wajib dipilih.',
+            ]);
+            $decidedRequest = app(HrisWorkflowService::class)->decide($model, $type, $step, $action, $request->user(), $request->input('comment'), $request->input('revision_type'));
+        } catch (ValidationException $exception) {
+            $message = collect($exception->errors())->flatten()->first() ?? 'Keputusan tidak dapat disimpan. Periksa kembali data dan tahap persetujuan.';
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message, 'errors' => $exception->errors()], 422);
+            }
+
+            return redirect()->route('workspace.hris.approvals', $request->query())->with('error', $message);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Keputusan tidak berhasil disimpan karena terjadi kendala. Silakan coba lagi atau hubungi administrator.'], 500);
+            }
+
+            return redirect()->route('workspace.hris.approvals', $request->query())->with('error', 'Keputusan tidak berhasil disimpan karena terjadi kendala. Silakan coba lagi atau hubungi administrator.');
+        }
+
+        $message = $this->workflowDecisionMessage($decidedRequest, $type, $step, $action, $request->input('revision_type'));
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message, 'redirect_url' => route('workspace.hris.approvals', $request->query())]);
+        }
+
+        return redirect()->route('workspace.hris.approvals', $request->query())->with('status', $message);
+    }
+
+    private function workflowDecisionMessage(object $request, string $type, string $step, string $action, ?string $revisionType): string
+    {
+        $requestLabel = match ($type) {
+            'leave' => $request->type === 'sick' ? 'Pengajuan sakit' : 'Pengajuan cuti',
+            'overtime' => 'Pengajuan lembur',
+            'claim' => $request->type === 'cash_advance' ? 'Pengajuan cash advance' : 'Pengajuan reimbursement',
+            default => 'Pengajuan HRIS',
+        };
+        if (filled($request->request_number ?? null)) $requestLabel .= ' '.$request->request_number;
+
+        $stepLabel = match ($step) {
+            'manager' => 'Atasan',
+            'hr' => 'HR',
+            'finance' => 'Finance',
+            'final' => 'Approver final',
+            default => ucfirst($step),
+        };
+
+        if ($action === 'request_revision') {
+            $revisionLabel = $revisionType === 'administrative' ? 'administrasi' : 'substansi';
+            return "{$requestLabel} dikembalikan oleh {$stepLabel} untuk revisi {$revisionLabel}. Pengajuan menunggu perbaikan dari pemohon.";
+        }
+
+        if ($action === 'reject') {
+            return "{$requestLabel} ditolak oleh {$stepLabel}.";
+        }
+
+        return match ($request->status) {
+            'pending_hr' => "{$requestLabel} disetujui oleh {$stepLabel} dan diteruskan ke tahap persetujuan HR.",
+            'pending_finance' => "{$requestLabel} disetujui oleh {$stepLabel} dan diteruskan ke tahap persetujuan Finance.",
+            'pending_final' => "{$requestLabel} disetujui oleh {$stepLabel} dan diteruskan ke persetujuan akhir oleh Approver final.",
+            'awaiting_accountability' => "{$requestLabel} disetujui oleh {$stepLabel} dan kini menunggu pertanggungjawaban.",
+            'approved' => "{$requestLabel} disetujui oleh {$stepLabel} sebagai persetujuan akhir.",
+            default => "{$requestLabel} disetujui oleh {$stepLabel}.",
+        };
     }
 
     public function supportingDocument(Request $request, string $type, string $id, string $step, AuditLogger $audit): StreamedResponse

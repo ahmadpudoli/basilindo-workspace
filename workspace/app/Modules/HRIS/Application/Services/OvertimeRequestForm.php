@@ -30,7 +30,7 @@ class OvertimeRequestForm extends FormRequest
     public function rules(): array
     {
         return [
-            'action' => ['nullable', 'in:draft,submit'],
+            'action' => [$this->expectsJson() ? 'required' : 'nullable', 'in:draft,submit'],
             'request_number' => ['nullable', 'string', 'max:100'],
             'employee_id' => ['nullable', 'string', 'size:26'],
             'overtime_type' => ['required', 'in:internal,external_project'],
@@ -70,6 +70,8 @@ class OvertimeRequestForm extends FormRequest
     public function messages(): array
     {
         return [
+            'action.required' => 'Pilih Simpan draft atau Kirim pengajuan.',
+            'action.in' => 'Aksi pengajuan tidak valid. Silakan pilih Simpan draft atau Kirim pengajuan.',
             'overtime_type.required' => 'Jenis lembur wajib dipilih.',
             'overtime_type.in' => 'Jenis lembur tidak valid.',
             'work_reference_type.required_if' => 'Referensi pekerjaan wajib dipilih untuk lembur external/project.',

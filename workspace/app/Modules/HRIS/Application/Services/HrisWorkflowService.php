@@ -58,7 +58,8 @@ class HrisWorkflowService
                     $requestLabel = $this->requestLabel($requestType, $request);
                     $actorName = $actor->name ?: $actor->email;
                     $stepLabel = $this->stepLabel($step);
-                    $this->notify((int) $requesterUserId, "Revisi diminta oleh {$stepLabel}: {$requestLabel}", "{$requestLabel} diminta revisi oleh {$actorName} sebagai {$stepLabel}. Catatan: {$comment}", ['request_type' => $requestType, 'request_id' => $request->getKey(), 'status' => 'needs_revision', 'action' => 'request_revision', 'actor_id' => $actor->getKey(), 'actor_name' => $actorName, 'step' => $step]);
+                    $revisionLabel = $revisionType === 'administrative' ? 'administrasi' : 'substansi';
+                    $this->notify((int) $requesterUserId, "Revisi {$revisionLabel} diminta oleh {$stepLabel}: {$requestLabel}", "{$requestLabel} dikembalikan oleh {$actorName} sebagai {$stepLabel} untuk revisi {$revisionLabel}. Pengajuan menunggu perbaikan dari Anda. Catatan: {$comment}", ['request_type' => $requestType, 'request_id' => $request->getKey(), 'status' => 'needs_revision', 'action' => 'request_revision', 'revision_type' => $revisionType, 'actor_id' => $actor->getKey(), 'actor_name' => $actorName, 'step' => $step]);
                 }
                 return $request;
             }
@@ -85,7 +86,18 @@ class HrisWorkflowService
             $actorName = $actor->name ?: $actor->email;
             $stepLabel = $this->stepLabel($step);
             $decisionLabel = $action === 'approve' ? 'disetujui' : 'ditolak';
-            $decisionMessage = "{$requestLabel} {$decisionLabel} oleh {$actorName} sebagai {$stepLabel}.";
+            if ($action === 'reject') {
+                $decisionMessage = "{$requestLabel} ditolak oleh {$actorName} sebagai {$stepLabel}.";
+            } else {
+                $decisionMessage = match ($request->status) {
+                    'pending_hr' => "{$requestLabel} disetujui oleh {$actorName} sebagai {$stepLabel} dan diteruskan ke tahap persetujuan HR.",
+                    'pending_finance' => "{$requestLabel} disetujui oleh {$actorName} sebagai {$stepLabel} dan diteruskan ke tahap persetujuan Finance.",
+                    'pending_final' => "{$requestLabel} disetujui oleh {$actorName} sebagai {$stepLabel} dan diteruskan ke persetujuan akhir oleh Approver final.",
+                    'awaiting_accountability' => "{$requestLabel} disetujui oleh {$actorName} sebagai {$stepLabel} dan kini menunggu pertanggungjawaban.",
+                    'approved' => "{$requestLabel} disetujui oleh {$actorName} sebagai {$stepLabel}. Persetujuan workflow telah selesai.",
+                    default => "{$requestLabel} {$decisionLabel} oleh {$actorName} sebagai {$stepLabel}.",
+                };
+            }
             if (filled($comment)) $decisionMessage .= " Catatan: {$comment}";
             if ($request->employee?->user_id) $this->notify($request->employee->user_id, ucfirst($decisionLabel)." oleh {$stepLabel}: {$requestLabel}", $decisionMessage, ['request_type' => $requestType, 'request_id' => $request->getKey(), 'status' => $request->status, 'action' => $action, 'actor_id' => $actor->getKey(), 'actor_name' => $actorName, 'step' => $step]);
             if ($action === 'approve' && $step === 'manager' && in_array($request->status, ['pending_hr', 'pending_finance'], true)) {

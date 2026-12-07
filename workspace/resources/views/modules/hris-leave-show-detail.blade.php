@@ -97,7 +97,7 @@
 
     @if ($hasSupportingDocument && $canPreviewSupportingDocument)
             <div class="modal fade" id="supporting-document-modal" tabindex="-1" aria-labelledby="supporting-document-title" aria-hidden="true">
-                <div class="modal-dialog modal-xl modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title h5" id="supporting-document-title">Dokumen pendukung</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body p-0" style="min-height:70vh">
+                <div class="modal-dialog modal-xl modal-dialog-centered"><div class="modal-content">@include('modules.partials.workspace-modal-header', ['title' => 'Dokumen pendukung', 'titleId' => 'supporting-document-title', 'number' => $leaveRequest->request_number, 'icon' => 'document', 'titleClass' => 'h6'])<div class="modal-body p-0" style="min-height:70vh">
                     @if ($supportingMimeType === 'application/pdf')
                         <iframe src="{{ route('workspace.hris.leave-requests.supporting-document', [$leaveRequest, 'preview' => 1]) }}" title="Dokumen pendukung" style="width:100%;height:70vh;border:0"></iframe>
                     @else

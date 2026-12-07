@@ -77,10 +77,10 @@
                             </td>
                             <td><span class="badge rounded-pill {{ $row['step'] === 'hr' ? 'text-bg-info' : 'text-bg-warning' }}">{{ $row['stage'] }}</span></td>
                             <td>{{ $item->created_at?->format('d/m/Y H:i') }}</td>
-                            <td class="text-end">
-                                <div class="d-inline-flex gap-1">
+                            <td class="text-end workspace-approval-actions-cell">
+                                <div class="workspace-approval-row-actions">
                                     <a href="{{ route('workspace.hris.approval-detail', [$row['type'], $item->getKey(), $row['step']]) }}" class="btn btn-sm btn-outline-primary">Detail</a>
-                                    <form method="POST" action="{{ route('workspace.hris.approve', [$row['type'], $item->getKey(), $row['step']]) }}" class="d-inline" data-confirm="Setujui pengajuan {{ $typeLabel }} dari {{ $item->employee?->full_name ?? 'pemohon' }}?" data-confirm-action="Setujui pengajuan" data-confirm-comment="optional">
+                                    <form method="POST" action="{{ route('workspace.hris.approve', [$row['type'], $item->getKey(), $row['step'], ...request()->except('partial')]) }}" class="d-inline" data-workspace-ajax-mutation data-workspace-ajax-decision data-confirm="Setujui pengajuan {{ $typeLabel }} dari {{ $item->employee?->full_name ?? 'pemohon' }}?" data-confirm-action="Setujui pengajuan" data-confirm-comment="optional">
                                         @csrf
                                         <button name="action" value="approve" class="btn btn-sm btn-primary">Setujui</button>
                                     </form>
@@ -101,7 +101,27 @@
 
                         @if ($row['has_supporting_document'] && $row['can_preview_supporting_document'])
                             <div class="modal fade" id="supporting-{{ $rowKey }}" tabindex="-1" aria-labelledby="supporting-title-{{ $rowKey }}" aria-hidden="true">
-                                <div class="modal-dialog modal-xl modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="supporting-title-{{ $rowKey }}">Dokumen pendukung · {{ $item->employee?->full_name ?? '-' }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body p-0" style="min-height:70vh">@if ($row['supporting_mime_type'] === 'application/pdf')<iframe src="{{ route('workspace.hris.supporting-document', ['type' => $row['type'], 'id' => $item->getKey(), 'step' => $row['step'], 'preview' => 1]) }}" title="Dokumen pendukung" style="width:100%;height:70vh;border:0"></iframe>@else@include('modules.partials.image-zoom-viewer', ['src' => route('workspace.hris.supporting-document', ['type' => $row['type'], 'id' => $item->getKey(), 'step' => $row['step'], 'preview' => 1]), 'title' => 'Dokumen pendukung'])@endif</div></div></div>
+                                <div class="modal-dialog modal-xl modal-dialog-centered">
+                                    <div class="modal-content">
+                                        @include('modules.partials.workspace-modal-header', [
+                                            'title' => 'Dokumen pendukung',
+                                            'titleId' => 'supporting-title-'.$rowKey,
+                                            'number' => $item->request_number,
+                                            'icon' => 'document',
+                                            'titleClass' => 'h6',
+                                        ])
+                                        <div class="modal-body p-0" style="min-height:70vh">
+                                            @if ($row['supporting_mime_type'] === 'application/pdf')
+                                                <iframe src="{{ route('workspace.hris.supporting-document', ['type' => $row['type'], 'id' => $item->getKey(), 'step' => $row['step'], 'preview' => 1]) }}" title="Dokumen pendukung" style="width:100%;height:70vh;border:0"></iframe>
+                                            @else
+                                                @include('modules.partials.image-zoom-viewer', [
+                                                    'src' => route('workspace.hris.supporting-document', ['type' => $row['type'], 'id' => $item->getKey(), 'step' => $row['step'], 'preview' => 1]),
+                                                    'title' => 'Dokumen pendukung',
+                                                ])
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         @endif
 
@@ -149,10 +169,10 @@
                             <div class="modal-dialog modal-dialog-centered">
                                 <div class="modal-content">
                                     <div class="modal-header"><h5 class="modal-title" id="reject-title-{{ $rowKey }}">Tolak pengajuan</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
-                                    <form method="POST" action="{{ route('workspace.hris.approve', [$row['type'], $item->getKey(), $row['step']]) }}">
+                                    <form id="reject-form-{{ $rowKey }}" method="POST" action="{{ route('workspace.hris.approve', [$row['type'], $item->getKey(), $row['step'], ...request()->except('partial')]) }}" data-workspace-ajax-mutation data-workspace-ajax-decision>
                                         @csrf
-                                        <div class="modal-body"><p class="text-secondary">Berikan alasan penolakan untuk {{ $item->employee?->full_name ?? 'pemohon' }}.</p><label class="form-label" for="reject-comment-{{ $rowKey }}">Alasan penolakan <span class="text-danger">*</span></label><textarea id="reject-comment-{{ $rowKey }}" name="comment" class="form-control" rows="4" required maxlength="2000"></textarea><input type="hidden" name="action" value="reject"></div>
-                                        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button class="btn btn-danger">Tolak pengajuan</button></div>
+                                        <div class="modal-body"><p class="text-secondary">Berikan alasan penolakan untuk {{ $item->employee?->full_name ?? 'pemohon' }}.</p><label class="form-label" for="reject-comment-{{ $rowKey }}">Alasan penolakan <span class="text-danger">*</span></label><textarea id="reject-comment-{{ $rowKey }}" name="comment" form="reject-form-{{ $rowKey }}" class="form-control" rows="4" required maxlength="2000"></textarea><input type="hidden" name="action" value="reject" form="reject-form-{{ $rowKey }}"></div>
+                                        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" form="reject-form-{{ $rowKey }}" class="btn btn-danger">Tolak pengajuan</button></div>
                                     </form>
                                 </div>
                             </div>
@@ -163,7 +183,7 @@
                                 <div class="modal-dialog modal-dialog-centered">
                                     <div class="modal-content">
                                         <div class="modal-header"><h5 class="modal-title" id="revision-title-{{ $rowKey }}">Minta revisi pengajuan</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
-                                        <form id="revision-form-{{ $rowKey }}" method="POST" action="{{ route('workspace.hris.approve', [$row['type'], $item->getKey(), $row['step']]) }}">
+                                        <form id="revision-form-{{ $rowKey }}" method="POST" action="{{ route('workspace.hris.approve', [$row['type'], $item->getKey(), $row['step'], ...request()->except('partial')]) }}" data-workspace-ajax-mutation data-workspace-ajax-decision>
                                             @csrf
                                             <div class="modal-body">
                                                 <p class="text-secondary mb-3">Pilih jenis revisi dan jelaskan perubahan yang harus dilakukan pemohon.</p>

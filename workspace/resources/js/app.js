@@ -1225,6 +1225,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const previewStage = document.querySelector('[data-workspace-preview-stage]');
     const previewFrame = previewStage?.querySelector('[data-workspace-preview-frame]');
     const previewTitle = document.querySelector('#workspacePreviewTitle');
+    const previewNumber = previewModalElement?.querySelector('[data-workspace-preview-number]');
     const previewFallback = document.querySelector('[data-workspace-preview-fallback]');
     const previewModal = previewModalElement ? bootstrap.Modal.getOrCreateInstance(previewModalElement) : null;
 
@@ -1235,8 +1236,14 @@ document.addEventListener('DOMContentLoaded', () => {
         event.preventDefault();
         const url = trigger.dataset.previewUrl || trigger.href;
         const mime = trigger.dataset.previewType || '';
-        const title = trigger.dataset.previewTitle || 'Preview dokumen';
-        previewTitle.textContent = title;
+        const title = trigger.dataset.previewTitle || 'Dokumen pendukung';
+        const leaveRequestMatch = title.match(/^Dokumen pendukung\s+(.+)$/);
+        previewTitle.textContent = trigger.dataset.previewHeading || (leaveRequestMatch ? 'Dokumen pendukung' : title);
+        if (previewNumber) {
+            const requestNumber = trigger.dataset.previewNumber || leaveRequestMatch?.[1] || '';
+            previewNumber.textContent = requestNumber;
+            previewNumber.hidden = !requestNumber;
+        }
         previewFallback.href = trigger.dataset.previewFallbackUrl || url;
         previewStage.querySelector('.workspace-preview-unavailable')?.remove();
         previewFrame.hidden = false;
@@ -1696,15 +1703,15 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('submit', async (event) => {
         const form = event.target;
         if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-workspace-ajax-mutation') || event.defaultPrevented) return;
-        if (form.closest('[data-workspace-ajax-table-container]')) return;
+        if (form.closest('[data-workspace-ajax-table-container]') && !form.hasAttribute('data-workspace-ajax-decision')) return;
 
         event.preventDefault();
         const submitter = event.submitter;
         const formData = new FormData(form);
-        if (submitter?.name && !formData.has(submitter.name)) formData.append(submitter.name, submitter.value);
+        if (submitter?.name) formData.set(submitter.name, submitter.value);
         const errorPanel = form.querySelector('[data-workspace-mutation-error]') || (() => {
             const panel = document.createElement('div');
-            panel.className = 'alert alert-danger d-none mb-0';
+            panel.className = 'alert alert-danger d-none mb-0 workspace-form-feedback-panel';
             panel.dataset.workspaceMutationError = '';
             panel.setAttribute('role', 'alert');
             panel.setAttribute('aria-live', 'assertive');

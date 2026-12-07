@@ -11,6 +11,9 @@ audit, dan layout aplikasi yang sudah tersedia.
 ## Keputusan requirement
 
 - Notifikasi hasil aksi pada level halaman di seluruh modul Workspace menggunakan style `.workspace-feedback` dan, jika halaman memiliki judul utama, tampil tepat di bawah blok judul. Notifikasi inline dalam form, tabel, dan dialog tetap pada konteksnya.
+- Tombol tindakan pada setiap baris inbox Persetujuan HRIS harus membungkus ke baris berikutnya di dalam sel Aksi pada layar sempit; tombol tidak boleh meluber melewati batas kolom atau memotong kontrol lain.
+- Keputusan approve, reject, atau minta revisi dari inbox approval dikirim melalui AJAX, memperbarui inbox setelah berhasil, dan menampilkan notifikasi hasil di bawah judul. Semua kontrol alasan/aksi pada modal harus secara eksplisit terikat pada form agar tetap terkirim bila browser memindahkan modal keluar dari tabel. Penolakan/revisi harus mengirim alasan dan jenis revisi; kegagalan validasi atau proses harus menampilkan pesan yang bisa dipahami tanpa kehilangan isian modal dan filter inbox.
+- Panel error AJAX yang dibuat otomatis pada form memakai `.workspace-form-feedback-panel` agar memiliki margin dan padding yang nyaman, termasuk saat panel muncul di dalam modal.
 - Footer aksi form pengajuan yang berisi Batal, Simpan draft/perubahan, dan Kirim pengajuan/revisi memakai komponen global `.workspace-submit-actions` dan `.workspace-submit-action`, dengan ikon kontekstual, ukuran seragam, state hover/focus/disabled, dan layout responsif. Seluruh form cuti/sakit, lembur, dan reimbursement/cash advance termasuk create, edit draft, dan revisi menggunakan komponen ini.
 - Tombol Tambah tanggal di form cuti/sakit dapat menggandakan field tanggal yang telah diubah date picker global menjadi input tampilan dan sumber tersembunyi; setiap baris baru diinisialisasi ulang dan tetap dapat divalidasi serta membuka kalender.
 - Respons JSON sukses AJAX pengajuan cuti/sakit dan lembur hanya mengirim pesan pada payload untuk handoff global; session flash hanya dipakai submit biasa agar pesan tidak berulang setelah redirect.
@@ -19,6 +22,7 @@ audit, dan layout aplikasi yang sudah tersedia.
 - Dashboard `/workspace/hris` memakai satu Blade utama dengan susunan visual dasar yang sama bagi semua pengguna. KPI pengajuan pribadi ditampilkan untuk setiap pengguna HRIS dan hanya menghitung pengajuan milik akun tersebut; KPI tenaga kerja, tabel karyawan, CTA, dan panel approval mengikuti permission. Tidak memilih dashboard berbeda berdasarkan akses daftar karyawan.
 - Panel Early Warning Approval pada dashboard HRIS hanya ditampilkan kepada pengguna yang berhak melihat approval dan ketika terdapat pengajuan yang menunggu persetujuan pengguna tersebut; panel disembunyikan saat kosong.
 - Judul notifikasi HRIS untuk approval, penolakan, permintaan revisi, dan tindakan yang menunggu harus menyebut tahap/role terkait (Atasan, HR, Finance, atau Approver final); notifikasi lama dengan metadata tahap menampilkan judul yang sama jelasnya.
+- Pesan sukses setelah keputusan approval harus menyebut pengajuan yang diputuskan, hasilnya (disetujui, ditolak, atau dikembalikan), role pemutus, dan tahap berikutnya atau bahwa persetujuan akhir selesai. Pengembalian wajib menyebut jenis revisi (substansi/administrasi) dan bahwa pengajuan menunggu perbaikan pemohon; isi notifikasi kepada pemohon mengikuti informasi yang sama.
 - Istilah bisnis yang digunakan adalah **karyawan**, bukan mahasiswa.
 - Satu karyawan terhubung ke satu perusahaan operasional dan dapat dikaitkan
   dengan satu akun Workspace.
@@ -33,6 +37,7 @@ audit, dan layout aplikasi yang sudah tersedia.
 - Pengajuan aktif tidak boleh overlap dengan pengajuan aktif lain milik karyawan
   yang sama. Satu tanggal yang beririsan sudah cukup untuk menolak pengajuan.
 - Pengajuan ditolak, dibatalkan, kadaluarsa, atau draft tidak memblokir tanggal.
+- Pengajuan lembur ditolak saat dikirim/kirim ulang jika tanggal dan rentang waktunya tumpang tindih dengan pengajuan lembur aktif milik karyawan yang sama; draft tidak memblokir jadwal.
 - Parameter hari libur, cut-off, aturan approval, dan kebijakan lembur akan
   disimpan sebagai pengaturan, bukan hardcode.
 - Kalender hari libur dikelola pada Manajemen Kehadiran dan mendukung cakupan
@@ -292,6 +297,7 @@ audit, dan layout aplikasi yang sudah tersedia.
   tidak boleh tampil sebagai teks di dalam dialog.
 - Daftar approval HRIS menggunakan dialog preview untuk dokumen PDF/gambar;
   jenis file lain tetap tersedia sebagai unduhan.
+- Partial gambar pada dialog approval harus dipanggil sebagai directive Blade pada baris terpisah dari kondisi PDF; source directive tidak boleh terlihat sebagai teks pada render penuh maupun render AJAX.
 - Detail approval HRIS menggunakan dialog preview untuk dokumen pendukung PDF/gambar;
   tipe file lain tetap menggunakan unduhan.
 - Dialog preview gambar pada daftar/detail approval menggunakan toolbar zoom bersama;

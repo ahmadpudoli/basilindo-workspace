@@ -78,7 +78,7 @@
 </main>
 <div class="modal fade" id="claim-detail-preview-modal" tabindex="-1" aria-labelledby="claim-detail-preview-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-xl claim-verification-modal"><div class="modal-content">
-        <div class="modal-header"><h2 class="modal-title fs-6" id="claim-detail-preview-title">Preview Bukti Nota</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        @include('modules.partials.workspace-modal-header', ['title' => 'Preview Bukti Nota', 'titleId' => 'claim-detail-preview-title', 'number' => $claim->request_number, 'icon' => 'document', 'titleClass' => 'h6'])
         <div class="modal-body">
             <div class="claim-verification-grid">
                 <section class="claim-verification-details"><h3 class="h6 mb-3">Rincian biaya</h3><dl class="claim-verification-list" data-claim-detail-preview-fields></dl></section>

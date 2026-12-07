@@ -102,6 +102,7 @@ form#overtime-form:has(input[name="overtime_type"][value="external_project"]:che
 @if($isRevision)<div class="alert alert-warning"><strong>Catatan revisi:</strong> {{ $overtimeRequest->revision_reason ?: 'Perbaiki data sesuai arahan pemeriksa.' }}</div>@endif
 <form method="POST" action="{{ $isEdit ? route('workspace.hris.overtime.resubmit', $overtimeRequest) : route('workspace.hris.overtime.store') }}" class="card border-0 shadow-sm" id="overtime-form" data-workspace-ajax-mutation data-ajax-loading="Menyimpan pengajuan lembur..." data-confirm="Kirim pengajuan lembur untuk diproses atasan? Setelah dikirim, draft tidak dapat dihapus lagi." data-confirm-value="submit" data-confirm-action="Kirim pengajuan" novalidate>
 @csrf @if($isEdit) @method('PUT') @endif
+<div class="alert alert-danger workspace-form-feedback-panel d-none" data-workspace-mutation-error role="alert" aria-live="assertive"></div>
 @if($errors->any())<div class="alert alert-danger m-4 mb-0"><strong>Periksa kembali data pengajuan:</strong><ul class="mb-0 mt-2">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <div id="client-validation-summary" class="alert alert-danger m-4 mb-0" hidden><strong>Periksa kembali data pengajuan:</strong><ul class="mb-0 mt-2" data-client-validation-list></ul></div>
 <div class="card-body p-4"><div class="row g-4">

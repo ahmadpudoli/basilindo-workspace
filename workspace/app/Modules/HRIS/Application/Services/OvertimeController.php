@@ -187,13 +187,13 @@ class OvertimeController extends Controller
         } else {
             $service->resubmit($overtimeRequest, $employee, $data, (int) $request->user()->getKey());
         }
-        if ($wasDraft) {
-            $redirectUrl = $action === 'draft'
-                ? route('workspace.hris.overtime.edit', $overtimeRequest)
-                : route('workspace.hris.overtime');
-            return $this->mutationResponse($request, $redirectUrl, $action === 'draft' ? 'Draft pengajuan lembur berhasil diperbarui.' : 'Pengajuan lembur berhasil dikirim ke Atasan.');
+        if ($action === 'draft') {
+            $message = $wasDraft
+                ? 'Draft pengajuan lembur berhasil diperbarui.'
+                : 'Perubahan revisi lembur berhasil disimpan sebagai draft.';
+            return $this->mutationResponse($request, route('workspace.hris.overtime.edit', $overtimeRequest), $message);
         }
-        if ($action === 'draft') return $this->mutationResponse($request, route('workspace.hris.overtime.show', $overtimeRequest), 'Perubahan revisi lembur berhasil disimpan sebagai draft.');
+        if ($wasDraft) return $this->mutationResponse($request, route('workspace.hris.overtime'), 'Pengajuan lembur berhasil dikirim ke Atasan.');
         return $this->mutationResponse($request, route('workspace.hris.overtime.show', $overtimeRequest), 'Revisi lembur berhasil dikirim ulang.');
     }
 
