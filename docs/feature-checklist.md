@@ -24,6 +24,7 @@
 - [x] Utilitas CLI di `docs/test/hash-password.php` membuat hash password sesuai kombinasi email ternormalisasi dan password Workspace, menggunakan konfigurasi hasher Laravel serta petunjuk penggunaan.
 - [x] Utilitas CLI di `docs/test/hash-password.php` membuat hash password sesuai kombinasi email ternormalisasi dan password Workspace, menggunakan konfigurasi hasher Laravel serta petunjuk penggunaan.
 - [x] Ringkasan Reimbursement/Cash Advance memakai pencarian, filter, reset, sorting, pagination, KPI count/nilai per status, loading/error, URL/history berbasis AJAX; KPI Reimbursement mencakup Menunggu pembayaran dan Dibayar dengan nilai per mata uang, enam kolom satu baris pada layar lebar, serta nominal aktual dibayar berasal dari `paid_amount`. (Requirement: `requirements/hris-claim-summary-dashboard.md`; GET fallback tetap tersedia)
+- [x] Audit pemakaian kolom pada tabel HRIS, Core Pengaturan, dan Perusahaan mencatat metadata tabel aktual, kolom kandidat deprecate, kolom kompatibilitas yang masih aktif, serta batas migrasi yang aman. (Log: `logs/2026-12-08-database-column-usage-audit.md`)
 - [x] KPI pada Ringkasan Reimbursement dapat diklik untuk menerapkan filter status pengajuan/pembayaran yang tepat melalui AJAX sambil mempertahankan filter lain.
 - [x] Tab Reimbursement pada daftar pribadi menampilkan enam KPI bernilai yang dapat diklik untuk memfilter status pengajuan/pembayaran melalui AJAX.
 - [x] Panel filter daftar memakai class/style global dengan padding atas dan bawah 17 px; filter khusus menggunakan modifier global. Daftar Hari Libur memakai filter ringkas dengan kontrol proporsional, sorting server-side, reset default, pagination AJAX, query string/history, loading/error state, GET fallback, dan menu aksi global. (Requirement: `requirements/workspace-ui-pagination.md`, `requirements/hris-module.md`; pencarian, Reset, sorting, dan menu aksi diverifikasi di browser; data lokal hanya memiliki 2 hari libur sehingga tautan halaman kedua tidak tersedia)
@@ -583,6 +584,7 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Validasi overlap tanggal pengajuan aktif
 - [x] Pengajuan cuti/sakit lintas tahun ditolak dan harus dibuat sebagai pengajuan terpisah
 - [x] Detail tanggal cuti/sakit disimpan sebagai multiple row dan tidak bergantung pada `start_date`/`end_date`
+- [x] Kolom rentang tanggal legacy dan indeks gabungannya dihapus lewat migration; tabel rincian tetap menjadi sumber tanggal kanonik
 - [x] Pengajuan cuti/sakit menyimpan `requester_user_id` selain relasi `employee_id`
 - [x] Daftar Cuti & Sakit menampilkan nomor pengajuan, pencarian kata kunci, kolom proporsional, dan dropdown aksi compact
 - [x] Primary key ULID pengajuan HRIS disimpan sebagai string agar detail tanggal terhubung ke request yang benar

@@ -91,6 +91,7 @@ readme-deployment.txt
 !/docs/decisions/workspace-web-push-notifications.md
 !/docs/decisions/workspace-announcements.md
 !/docs/requirements/account-session-management.md
+!/docs/requirements/hris-leave-request-date-columns.md
 !/docs/decisions/account-session-management.md
 !/docs/logs/2026-12-08-account-session-management.md
 !/docs/logs/2026-12-08-hris-claim-payment-kpis.md
@@ -105,3 +106,4 @@ readme-deployment.txt
 !/docs/logs/2026-12-08-leave-summary-request-status-dates.md
 !/docs/logs/2026-12-08-claim-summary-clickable-kpis.md
 !/docs/logs/2026-12-08-claim-list-reimbursement-kpis.md
+!/docs/logs/2026-12-08-database-column-usage-audit.md

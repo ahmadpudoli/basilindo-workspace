@@ -19,7 +19,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $connection = 'core';
 
     protected $fillable = [
-        'name', 'email', 'email_verified_at', 'password', 'google_id', 'is_system_account',
+        'name', 'email', 'email_verified_at', 'password', 'is_system_account',
     ];
 
     protected $hidden = ['password', 'remember_token'];
