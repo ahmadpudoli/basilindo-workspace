@@ -474,18 +474,27 @@ class HrisOperationsController extends Controller
                 ->groupBy('status')
                 ->pluck('total', 'status');
             $approvedStatuses = ['approved'];
+            $inProgressStatuses = ['submitted', 'pending_manager', 'pending_finance', 'pending_final', 'needs_revision'];
+            $amountsForStatuses = fn (array $statuses) => (clone $filteredClaims)
+                ->whereIn('status', $statuses)
+                ->selectRaw('currency, SUM(amount) as total')
+                ->groupBy('currency')
+                ->orderBy('currency')
+                ->get();
             $claimListMetrics = [
                 'total' => (int) $statusCounts->sum(),
+                'total_amounts' => (clone $filteredClaims)->selectRaw('currency, SUM(amount) as total')->groupBy('currency')->orderBy('currency')->get(),
                 'approved' => (int) $statusCounts->only($approvedStatuses)->sum(),
-                'approved_amounts' => (clone $filteredClaims)
-                    ->whereIn('status', $approvedStatuses)
-                    ->selectRaw('currency, SUM(amount) as total')
-                    ->groupBy('currency')
-                    ->orderBy('currency')
-                    ->get(),
-                'in_progress' => (int) $statusCounts->only(['submitted', 'pending_manager', 'pending_finance', 'pending_final', 'needs_revision'])->sum(),
+                'approved_amounts' => $amountsForStatuses($approvedStatuses),
+                'in_progress' => (int) $statusCounts->only($inProgressStatuses)->sum(),
+                'in_progress_amounts' => $amountsForStatuses($inProgressStatuses),
                 'rejected' => (int) ($statusCounts['rejected'] ?? 0),
+                'rejected_amounts' => $amountsForStatuses(['rejected']),
                 'draft' => (int) ($statusCounts['draft'] ?? 0),
+                'pending_payment' => (clone $filteredClaims)->where('payment_status', 'pending_payment')->count(),
+                'pending_payment_amounts' => (clone $filteredClaims)->where('payment_status', 'pending_payment')->selectRaw('currency, SUM(amount) as total')->groupBy('currency')->orderBy('currency')->get(),
+                'paid' => (clone $filteredClaims)->where('payment_status', 'paid')->count(),
+                'paid_amounts' => (clone $filteredClaims)->where('payment_status', 'paid')->selectRaw('currency, SUM(paid_amount) as total')->groupBy('currency')->orderBy('currency')->get(),
             ];
         }
         $summaryMetrics = null;
@@ -543,7 +552,7 @@ class HrisOperationsController extends Controller
                 $payload['summary_kpi_html'] = view('modules.partials.hris-claim-summary-kpis', $viewData)->render();
             }
             if ($claimListMetrics !== null) {
-                $payload['kpi_html'] = view('modules.partials.hris-claims-list-kpis', compact('claimListMetrics'))->render();
+                $payload['kpi_html'] = view('modules.partials.hris-claims-list-kpis-v2', compact('claimListMetrics'))->render();
             }
             return response()->json($payload);
         }

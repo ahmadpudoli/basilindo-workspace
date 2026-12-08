@@ -2309,6 +2309,8 @@ html[data-theme="dark"] .workspace-audit-sidebar .workspace-audit-panel { backgr
 .workspace-overtime-summary-panel > .workspace-overtime-summary-card { background: transparent; border: 0; border-radius: 0; box-shadow: none; color: inherit; display: flex; flex-direction: column; gap: 2px; justify-content: center; min-height: 60px; padding: 5px 14px; position: relative; text-align: left; transition: background-color .18s ease; z-index: 1; }
 .workspace-overtime-summary-panel > .workspace-overtime-summary-card + .workspace-overtime-summary-card { border-left: 1px solid #e3e9f1; }
 .workspace-overtime-summary-panel > .workspace-overtime-summary-card:hover { background: rgba(255,255,255,.55); }
+.workspace-overtime-summary-panel > .workspace-claim-kpi-clickable { color: inherit; cursor: pointer; font: inherit; width: 100%; }
+.workspace-overtime-summary-panel > .workspace-claim-kpi-clickable:focus-visible { outline: 3px solid rgba(37,99,235,.38); outline-offset: -4px; z-index: 2; }
 .workspace-overtime-summary-panel .workspace-overtime-summary-card span { color: #617087; font-size: .74rem; font-weight: 600; letter-spacing: .01em; }
 .workspace-overtime-summary-panel .workspace-overtime-summary-card strong { color: #1c2d46; font-size: 1.4rem; letter-spacing: -.025em; line-height: 1.15; }
 .workspace-overtime-summary-panel .workspace-overtime-summary-card small { color: #7a8799; font-size: .68rem; line-height: 1.35; }
