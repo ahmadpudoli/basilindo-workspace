@@ -44,7 +44,7 @@ class LeaveRequestController extends Controller
         $sort = in_array($request->string('sort')->toString(), ['request_number', 'leave_date', 'start_date', 'status', 'created_at'], true) ? $request->string('sort')->toString() : 'created_at';
         if ($sort === 'start_date') $sort = 'leave_date';
         $direction = $request->string('direction')->toString() === 'asc' ? 'asc' : 'desc';
-        $query = LeaveRequestModel::query()->with(['employee', 'dates']);
+        $query = LeaveRequestModel::query()->with(['employee', 'dates', 'approvalEvents']);
         if ($canViewAll) {
             $query->when(! $user->hasRole('super_admin'), fn ($q) => $q->whereIn('company_id', $user->companies()->pluck('companies.id')));
         } else {
@@ -172,7 +172,7 @@ class LeaveRequestController extends Controller
         $direction = $request->string('direction')->toString() === 'asc' ? 'asc' : 'desc';
         $companyScope = $request->user()->hasRole('super_admin') ? null : $request->user()->companies()->pluck('companies.id');
 
-        $query = LeaveRequestModel::query()->with(['employee.company', 'dates'])
+        $query = LeaveRequestModel::query()->with(['employee.company', 'dates', 'approvalEvents'])
             ->when($companyScope !== null, fn ($q) => $q->whereIn('company_id', $companyScope))
             ->where('status', '!=', 'draft')
             ->when($selectedTypes !== [], fn ($q) => $q->whereIn('type', $selectedTypes))

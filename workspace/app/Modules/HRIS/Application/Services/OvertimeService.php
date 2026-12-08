@@ -90,6 +90,8 @@ class OvertimeService
                 'work_location' => $data['work_location'] ?? null, 'organization_unit_name' => $employee->organizationUnit?->name,
                 'job_title_snapshot' => $employee->job_title, 'created_by' => $request->created_by ?: $actorId,
                 'requester_user_id' => $request->requester_user_id ?: $actorId, 'status' => $status,
+                'submitted_at' => $draft || $revisionDraft ? $request->submitted_at : ($request->submitted_at ?: now()),
+                'revision_submitted_at' => $resubmission ? now() : $request->revision_submitted_at,
                 'revision_requested_by' => $revisionDraft ? $request->revision_requested_by : null,
                 'revision_requested_role' => $revisionDraft ? $request->revision_requested_role : null,
                 'revision_type' => $revisionDraft ? $request->revision_type : null,

@@ -37,7 +37,7 @@ class OvertimeController extends Controller
         $itemsQuery = OvertimeRequest::query()
             ->where(fn ($owner) => $owner->where('requester_user_id', $userId)->orWhereHas('employee', fn ($employee) => $employee->where('user_id', $userId)))
             ->where(fn ($query) => $query->where('status', '!=', 'draft')->orWhere('created_by', $userId))
-            ->with(['employee.organizationUnit', 'entries.payrollRecords.period'])
+            ->with(['employee.organizationUnit', 'entries.payrollRecords.period', 'approvalEvents'])
             ->when($searchKeyword !== '', fn ($query) => $query->where(fn ($nested) => $nested->where('request_number', 'ilike', '%'.$searchKeyword.'%')->orWhereHas('employee', fn ($employee) => $employee->where('full_name', 'ilike', '%'.$searchKeyword.'%'))))
             ->when($status !== [], fn ($query) => $query->whereIn('status', $status))
             ->whereHas('entries', fn ($entries) => $entries->whereDate('work_date', '>=', $dateFrom)->whereDate('work_date', '<=', $dateTo));
@@ -239,6 +239,7 @@ class OvertimeController extends Controller
                 ? 'Belum dicatat'
                 : ($recordedCount >= $totalCount ? 'Sudah dicatat' : 'Sebagian dicatat'));
             $overtimeRequest->setAttribute('payroll_period_names', $records->pluck('period.name')->filter()->unique()->values());
+            $overtimeRequest->setAttribute('payroll_recorded_at', $records->max('recorded_at'));
         }
     }
 }

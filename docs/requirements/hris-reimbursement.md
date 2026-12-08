@@ -25,6 +25,7 @@ berjenjang sesuai scope perusahaan dan proses pembayaran terpisah oleh Finance.
 - Tab Reimbursement menampilkan panel KPI compact satu panel seperti daftar lembur: total pengajuan, disetujui beserta nominalnya, dalam proses, ditolak, dan draft. Agregasi mengikuti filter daftar aktif serta scope data pemohon; cash advance tidak masuk hitungan.
 - `status` hanya menyimpan status pengajuan/approval. `payment_status` terpisah dan bernilai `null` sebelum approval selesai; setelah status pengajuan menjadi `approved`, status pembayaran otomatis menjadi `pending_payment`, lalu berubah menjadi `paid` setelah Finance mencatat pembayaran. Pengajuan tetap `approved` setelah dibayar; tidak ada transisi reimbursement ke `completed`.
 - Daftar dan ringkasan menyediakan kolom Status pengajuan dan Status pembayaran, serta filter mandiri untuk keduanya. Status pembayaran hanya berlaku untuk Reimbursement; opsi `Belum ada` menyaring nilai `null`.
+- Untuk klaim berstatus `rejected`, daftar pribadi dan ringkasan menampilkan tanggal penolakan dari event approval `reject` di bawah badge status; event penolakan dimuat bersama daftar untuk menghindari query per baris.
 - Panel KPI reimbursement mobile memakai komponen global `workspace-mobile-kpi-panel`, dapat diciutkan/dibuka dan tertutup secara default; desktop menampilkan panel tanpa kontrol tambahan.
 - Panel KPI tab Reimbursement memakai bingkai collapsible, header, dan padding mobile yang sama dengan KPI ringkasan reimbursement.
 - Panel KPI memakai tinggi compact dan filter daftar pada desktop lebar menjaga label floating serta seluruh kontrol tetap terlihat di dalam panel.
@@ -232,6 +233,9 @@ nominal dibayar, referensi pembayaran, dan bukti pembayaran.
 
 ## Acceptance criteria daftar klaim
 
+- Periode daftar klaim memakai tanggal pengajuan efektif: `revision_submitted_at` untuk pengiriman ulang terbaru, `submitted_at` untuk pengajuan awal, dan `created_at` untuk draft yang belum dikirim. Tanggal efektif yang sama ditampilkan di bawah nomor pengajuan dengan label Dikirim ulang, Diajukan, atau Dibuat, dan menjadi urutan default daftar.
+- Daftar kerja pribadi menggunakan partial tabel yang sama untuk render penuh dan respons AJAX. Daftar kerja pribadi dan ringkasan perusahaan menggunakan partial bersama untuk nomor dan tanggal pengajuan agar label/tanggal konsisten; kolom dan aksi tabel tetap dapat berbeda sesuai scope.
+- Pada status pengajuan Disetujui/Selesai, daftar menampilkan tanggal persetujuan final yang tersedia di bawah badge status; jika pembayaran sudah berstatus Dibayar, daftar menampilkan tanggal `paid_at` di bawah badge pembayaran.
 - Daftar klaim menyediakan filter dropdown multi-select untuk status, jenis pengajuan, dan kategori, serta rentang tanggal pengajuan default dari awal bulan berjalan sampai hari ini.
 - Status `needs_revision` tersedia pada filter dan daftar; revisi hanya dapat diminta Atasan atau Finance dan pemohon dapat mengirim ulang setelah memperbaiki data.
 - Form revisi claim menyediakan aksi Simpan perubahan yang mempertahankan status `needs_revision`, catatan revisi, dan tahap approver agar pemohon dapat melanjutkan nanti.

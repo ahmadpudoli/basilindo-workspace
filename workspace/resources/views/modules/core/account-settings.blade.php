@@ -36,6 +36,10 @@
                 <span class="account-settings-nav-icon notifications" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8 12h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                 <span><strong>Preferensi Notifikasi</strong><small>Atur email notifikasi</small></span>
                 </a>
+                <a href="{{ route('workspace.account.settings', ['section' => 'sessions']) }}" @if($section === 'sessions') aria-current="page" @endif class="account-settings-nav-link {{ $section === 'sessions' ? 'active' : '' }}">
+                <span class="account-settings-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 21h8m-4-4v4M7 9h10m-10 3h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                <span><strong>Sesi Aktif</strong><small>Perangkat dan akses akun</small></span>
+                </a>
                 <div class="account-settings-nav-account"><span class="account-settings-avatar">{{ mb_strtoupper(mb_substr($user->name ?? $user->email, 0, 1)) }}</span><span><strong>{{ $user->name ?? 'Akun Workspace' }}</strong><small>{{ $user->email }}</small></span></div>
               </nav>
             </div>
@@ -43,9 +47,9 @@
 
         <section class="account-settings-content" aria-labelledby="account-settings-section-title">
             <div class="account-settings-content-heading">
-                <div class="account-settings-section-kicker">{{ ['summary' => 'PROFIL', 'password' => 'KEAMANAN', 'notifications' => 'PREFERENSI'][$section] }}</div>
-                <h2 id="account-settings-section-title">{{ ['summary' => 'Ringkasan Akun', 'password' => 'Ubah Password', 'notifications' => 'Preferensi Notifikasi'][$section] }}</h2>
-                <p>{{ ['summary' => 'Informasi profil dan perusahaan yang masuk dalam scope akun Anda.', 'password' => 'Gunakan password saat ini untuk mengatur password baru akun Anda.', 'notifications' => 'Atur notifikasi pada perangkat ini dan preferensi email akun Anda.'][$section] }}</p>
+                <div class="account-settings-section-kicker">{{ ['summary' => 'PROFIL', 'password' => 'KEAMANAN', 'notifications' => 'PREFERENSI', 'sessions' => 'KEAMANAN'][$section] }}</div>
+                <h2 id="account-settings-section-title">{{ ['summary' => 'Ringkasan Akun', 'password' => 'Ubah Password', 'notifications' => 'Preferensi Notifikasi', 'sessions' => 'Sesi Aktif'][$section] }}</h2>
+                <p>{{ ['summary' => 'Informasi profil dan perusahaan yang masuk dalam scope akun Anda.', 'password' => 'Gunakan password saat ini untuk mengatur password baru akun Anda.', 'notifications' => 'Atur notifikasi pada perangkat ini dan preferensi email akun Anda.', 'sessions' => 'Tinjau perangkat yang sedang masuk dan cabut sesi yang tidak lagi Anda gunakan.'][$section] }}</p>
             </div>
             <div class="account-settings-content-body">
                 @if($section === 'summary')
@@ -94,7 +98,7 @@
                     </div>
                 @elseif($section === 'password')
                     @include('modules.core.partials.account-password-form')
-                @else
+                @elseif($section === 'notifications')
                     <section class="account-device-notification" aria-labelledby="account-device-notification-title">
                         <div class="account-device-notification-copy">
                             <span class="account-preferences-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8 12h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -107,6 +111,44 @@
                         <p class="account-device-notification-note">Izin notifikasi sistem dikelola melalui pengaturan browser atau perangkat. Preferensi email di bawah ini tidak mengubah pengaturan perangkat.</p>
                     </section>
                     @include('modules.core.partials.notification-preferences-form')
+                @else
+                    <section class="account-active-sessions" aria-labelledby="account-active-sessions-title">
+                        <div class="account-active-sessions-heading">
+                            <div><h3 id="account-active-sessions-title">Perangkat yang sedang masuk</h3><p>Sesi yang tidak aktif lebih dari {{ (int) config('session.lifetime', 120) }} menit tidak ditampilkan.</p></div>
+                            @if($sessionManagementAvailable && $sessions->contains(fn ($session) => $session['id'] !== $currentSessionId))
+                                <form method="POST" action="{{ route('workspace.account.sessions.revoke-others') }}" data-confirm="Cabut semua sesi lain dari akun Anda?" data-confirm-action="Cabut semua sesi">
+                                    @csrf
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Cabut semua sesi lain</button>
+                                </form>
+                            @endif
+                        </div>
+                        @unless($sessionManagementAvailable)
+                            <div class="alert alert-warning mb-0">Daftar dan pencabutan sesi memerlukan session driver database. Hubungi administrator Workspace.</div>
+                        @else
+                            <div class="account-active-sessions-list">
+                                @forelse($sessions as $activeSession)
+                                    @php($isCurrentSession = $activeSession['id'] === $currentSessionId)
+                                    <article class="account-active-session-row">
+                                        <span class="account-active-session-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 21h8m-4-4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                                        <div class="account-active-session-details">
+                                            <strong>{{ $activeSession['device'] }} @if($isCurrentSession)<span class="account-current-session-badge">Perangkat ini</span>@endif</strong>
+                                            <small>IP {{ $activeSession['ip_address'] ?: 'tidak tersedia' }} · Aktivitas {{ \Illuminate\Support\Carbon::createFromTimestamp((int) $activeSession['last_activity'])->timezone(config('app.timezone'))->format('d M Y, H:i') }}</small>
+                                        </div>
+                                        @unless($isCurrentSession)
+                                            <form method="POST" action="{{ route('workspace.account.sessions.revoke') }}" data-confirm="Cabut sesi pada perangkat ini?" data-confirm-action="Cabut sesi">
+                                                @csrf
+                                                <input type="hidden" name="session_id" value="{{ $activeSession['id'] }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Cabut</button>
+                                            </form>
+                                        @endunless
+                                    </article>
+                                @empty
+                                    <div class="account-active-sessions-empty">Belum ada sesi aktif yang tercatat untuk akun ini.</div>
+                                @endforelse
+                            </div>
+                            <p class="account-active-sessions-note">Mencabut sesi akan mengeluarkan perangkat tersebut saat melakukan permintaan berikutnya.</p>
+                        @endunless
+                    </section>
                 @endif
             </div>
         </section>

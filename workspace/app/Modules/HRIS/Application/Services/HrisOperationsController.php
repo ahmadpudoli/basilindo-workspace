@@ -243,21 +243,24 @@ class HrisOperationsController extends Controller
             $employeeIds = $items->getCollection()->pluck('employee_id')->all();
             $detailsByEmployee = $employeeIds === [] ? collect() : (clone $filteredQuery)
                 ->whereIn('employee_id', $employeeIds)
-                ->with(['entries' => fn ($entries) => $entries->whereDate('work_date', '>=', $periodFrom)->whereDate('work_date', '<=', $periodTo)->orderBy('sort_order')])
+                ->with(['entries' => fn ($entries) => $entries->whereDate('work_date', '>=', $periodFrom)->whereDate('work_date', '<=', $periodTo)->orderBy('sort_order'), 'payrollEntries.period', 'approvalEvents'])
+                ->withCount('entries')
                 ->orderBy(OvertimeRequestEntry::query()->select('work_date')->whereColumn('overtime_request_id', 'overtime_requests.id')->orderBy('work_date')->limit(1))
                 ->get()
                 ->groupBy('employee_id');
             $items->getCollection()->each(function ($group) use ($detailsByEmployee): void {
                 $group->details = $detailsByEmployee->get($group->employee_id, collect());
+                $this->attachOvertimePayrollStatus($group->details);
             });
         } else {
-            $itemsQuery = (clone $filteredQuery)->with(['employee.company', 'entries']);
+            $itemsQuery = (clone $filteredQuery)->with(['employee.company', 'entries.payrollRecords.period', 'approvalEvents']);
             if ($sort === 'work_date') {
                 $itemsQuery->orderBy(OvertimeRequestEntry::query()->select('work_date')->whereColumn('overtime_request_id', 'overtime_requests.id')->orderBy('work_date')->limit(1), $direction);
             } else {
                 $itemsQuery->orderBy($sort, $direction);
             }
             $items = $itemsQuery->paginate($perPage)->withQueryString();
+            $this->attachOvertimePayrollStatus($items->getCollection());
         }
         $metricsQuery = clone $filteredQuery;
         $periodEntries = fn ($query) => $query
@@ -307,6 +310,23 @@ class HrisOperationsController extends Controller
         }
 
         return view('modules.hris-overtime-summary', $viewData);
+    }
+
+    private function attachOvertimePayrollStatus(\Illuminate\Support\Collection $requests): void
+    {
+        foreach ($requests as $overtimeRequest) {
+            $records = $overtimeRequest->relationLoaded('payrollEntries')
+                ? $overtimeRequest->payrollEntries
+                : $overtimeRequest->entries->flatMap(fn ($entry) => $entry->payrollRecords);
+            $recordedCount = $records->pluck('overtime_request_entry_id')->unique()->count();
+            $totalCount = (int) ($overtimeRequest->entries_count ?? $overtimeRequest->entries->count());
+
+            $overtimeRequest->setAttribute('payroll_status_label', $recordedCount === 0
+                ? 'Belum dicatat'
+                : ($recordedCount >= $totalCount ? 'Sudah dicatat' : 'Sebagian dicatat'));
+            $overtimeRequest->setAttribute('payroll_period_names', $records->pluck('period.name')->filter()->unique()->values());
+            $overtimeRequest->setAttribute('payroll_recorded_at', $records->pluck('recorded_at')->filter()->sort()->last());
+        }
     }
     public function overtimeCreate(Request $request): View { Gate::authorize('create', OvertimeRequest::class); $requestNumber = OvertimeRequest::generateRequestNumber(); $request->session()->put('hris.request_number.overtime', $requestNumber); return view('modules.hris-overtime-form', ['employees' => Employee::query()->visibleTo($request->user())->where('status', 'active')->orderBy('full_name')->get(), 'requestNumber' => $requestNumber]); }
     public function overtimeStore(OvertimeRequestForm $request, OvertimeService $service): RedirectResponse { Gate::authorize('create', OvertimeRequest::class); $employee = Employee::query()->visibleTo($request->user())->findOrFail($request->validated('employee_id')); $data = $request->validated(); $data['request_number'] = $request->session()->pull('hris.request_number.overtime', null); $service->submit($employee, $data, $request->user()->id); return redirect()->route('workspace.hris.overtime')->with('status', 'Pengajuan lembur berhasil dikirim.'); }
@@ -364,7 +384,7 @@ class HrisOperationsController extends Controller
         $periodTo = $isValidDate($request->query('to')) ? $request->query('to') : $defaultPeriodTo;
         if ($periodFrom > $periodTo) [$periodFrom, $periodTo] = [$periodTo, $periodFrom];
         $perPage = in_array($request->integer('limit'), [10, 25, 50, 100], true) ? $request->integer('limit') : 10;
-        $sort = in_array($request->string('sort')->toString(), ['type', 'amount', 'status', 'created_at'], true) ? $request->string('sort')->toString() : 'created_at';
+        $sort = in_array($request->string('sort')->toString(), ['type', 'amount', 'status', 'created_at', 'submission_date'], true) ? $request->string('sort')->toString() : 'submission_date';
         $direction = $request->string('direction')->toString() === 'asc' ? 'asc' : 'desc';
         $visibleClaims = Claim::query()
             ->when($summaryView && ! $request->user()->hasRole('super_admin'), fn ($query) => $query->whereIn('company_id', $request->user()->companies()->pluck('companies.id')))
@@ -407,9 +427,9 @@ class HrisOperationsController extends Controller
             [$minimumAmount, $maximumAmount] = [$maximumAmount, $minimumAmount];
         }
         $filteredClaims = (clone $visibleClaims)
-            ->with('expenseItems')
-            ->whereDate('created_at', '>=', $periodFrom)
-            ->whereDate('created_at', '<=', $periodTo)
+            ->with(['expenseItems', 'approvalEvents' => fn ($events) => $events->where('action', 'reject')])
+            ->whereRaw('DATE(COALESCE(revision_submitted_at, submitted_at, created_at)) >= ?', [$periodFrom])
+            ->whereRaw('DATE(COALESCE(revision_submitted_at, submitted_at, created_at)) <= ?', [$periodTo])
             ->when($selectedTypes !== [], fn ($q) => $q->whereIn('type', $selectedTypes))
             ->when($selectedStatuses !== [], fn ($q) => $q->whereIn('status', $selectedStatuses))
             ->when($decisionByMe !== '', fn ($q) => $q->whereHas('approvalEvents', fn ($events) => $events->where('actor_id', $request->user()->getKey())->where('action', $decisionByMe === 'approved' ? 'approve' : 'reject')))
@@ -488,10 +508,31 @@ class HrisOperationsController extends Controller
                 'rejected' => (clone $filteredClaims)->where('status', 'rejected')->count(),
                 'rejected_amounts' => $amountsForStatuses(['rejected']),
             ];
+            if ($type === 'reimbursement') {
+                $summaryMetrics['pending_payment'] = (clone $filteredClaims)->where('payment_status', 'pending_payment')->count();
+                $summaryMetrics['pending_payment_amounts'] = (clone $filteredClaims)
+                    ->where('payment_status', 'pending_payment')
+                    ->selectRaw('currency, SUM(amount) as total')
+                    ->groupBy('currency')
+                    ->orderBy('currency')
+                    ->get();
+                $summaryMetrics['paid'] = (clone $filteredClaims)->where('payment_status', 'paid')->count();
+                $summaryMetrics['paid_amounts'] = (clone $filteredClaims)
+                    ->where('payment_status', 'paid')
+                    ->selectRaw('currency, SUM(paid_amount) as total')
+                    ->groupBy('currency')
+                    ->orderBy('currency')
+                    ->get();
+            }
         }
-        $items = $filteredClaims
-            ->with(['employee.company', 'employee.paymentAccounts' => fn ($accounts) => $accounts->where('account_type', 'reimbursement')->where('is_current', true), 'project'])
-            ->orderBy($sort, $direction)
+        $itemsQuery = $filteredClaims
+            ->with(['employee.company', 'employee.paymentAccounts' => fn ($accounts) => $accounts->where('account_type', 'reimbursement')->where('is_current', true), 'project']);
+        if ($sort === 'submission_date') {
+            $itemsQuery->orderByRaw("COALESCE(revision_submitted_at, submitted_at, created_at) {$direction}");
+        } else {
+            $itemsQuery->orderBy($sort, $direction);
+        }
+        $items = $itemsQuery
             ->paginate($perPage)
             ->appends(['from' => $periodFrom, 'to' => $periodTo, 'limit' => $perPage, 'sort' => $sort, 'direction' => $direction])
             ->withQueryString();

@@ -26,6 +26,9 @@ class Claim extends Model
     public function project() { return $this->belongsTo(\Core\Models\Project::class); }
     public function opportunity() { return $this->belongsTo(\App\Modules\CRM\Domain\Models\CrmOpportunity::class, 'opportunity_id'); }
     public function getStatusLabelAttribute(): string { return ['draft' => 'Draft', 'pending_manager' => 'Menunggu persetujuan atasan', 'pending_finance' => 'Menunggu persetujuan Finance', 'pending_final' => 'Menunggu approval final', 'completed' => 'Selesai', 'awaiting_accountability' => 'Menunggu pertanggungjawaban', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'needs_revision' => 'Perlu revisi', 'submitted' => 'Diajukan'][$this->status] ?? ucfirst(str_replace('_', ' ', (string) $this->status)); }
+    public function getEffectiveSubmissionDateAttribute(): ?\Illuminate\Support\Carbon { return $this->revision_submitted_at ?: $this->submitted_at ?: $this->created_at; }
+    public function getEffectiveSubmissionDateLabelAttribute(): string { return $this->status === 'draft' ? 'Dibuat' : ($this->revision_submitted_at ? 'Dikirim ulang' : 'Diajukan'); }
+    public function getApprovalCompletedAtAttribute(): ?\Illuminate\Support\Carbon { return $this->final_approved_at ?: $this->finance_approved_at ?: $this->manager_approved_at; }
     public function getPaymentStatusLabelAttribute(): ?string { return ['pending_payment' => 'Menunggu pembayaran', 'paid' => 'Dibayar'][$this->payment_status] ?? null; }
     public function scopeVisibleTo($query, $user) { return $user->hasRole('super_admin') ? $query : $query->whereIn('company_id', $user->companies()->pluck('companies.id')); }
 }

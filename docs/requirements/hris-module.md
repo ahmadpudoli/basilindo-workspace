@@ -435,6 +435,7 @@ memiliki tanggal berlaku, antara lain:
 - Request partial mempertahankan policy/scope pemilik, mengembalikan tabel dan
   ringkasan yang mengikuti filter, mempertahankan query string/history, dan memiliki
   loading/error state. GET biasa tetap menjadi fallback halaman penuh.
+- Nomor pengajuan menampilkan tanggal pengajuan efektif (kirim ulang terbaru, pengajuan awal, atau `created_at` untuk draft). Status Disetujui HR dan Ditolak menampilkan tanggal keputusannya; pengajuan yang sudah/sebagian dicatat ke payroll menampilkan waktu pencatatan terakhir dari rincian payroll.
 
 ## Dokumen karyawan dan kontrak
 

@@ -17,7 +17,7 @@
         <tbody>
             @forelse($items as $item)
                 <tr>
-                    <td><code>{{ $item->request_number ?: '—' }}</code></td>
+                    <td>@include('modules.partials.hris-claim-request-date', ['claim' => $item, 'requestNumberClass' => 'claim-request-number', 'requestDateClass' => 'small text-secondary'])</td>
                     <td><div class="fw-semibold">{{ $item->employee?->full_name ?? '-' }}</div></td>
                     <td>{{ $item->type === 'cash_advance' ? 'Cash Advance' : 'Reimbursement' }}</td>
                     <td>
@@ -33,10 +33,18 @@
                     <td>{{ $item->currency }} {{ number_format((float) $item->amount, 2, ',', '.') }}</td>
                     <td>
                         <span class="badge text-bg-{{ in_array($item->status, ['approved','completed'], true) ? 'success' : ($item->status === 'rejected' ? 'danger' : 'warning') }}">{{ $item->status_label }}</span>
+                        @if(in_array($item->status, ['approved', 'completed'], true) && $item->approval_completed_at)
+                            <div class="small text-secondary mt-1">Disetujui {{ $item->approval_completed_at->timezone(config('app.timezone'))->translatedFormat('d M Y') }}</div>
+                        @elseif($item->status === 'rejected' && ($rejectionEvent = $item->approvalEvents->last()))
+                            <div class="small text-secondary mt-1">Ditolak {{ $rejectionEvent->created_at?->timezone(config('app.timezone'))->translatedFormat('d M Y') }}</div>
+                        @endif
                     </td>
                     <td>
                         @if($item->type === 'reimbursement')
                             <span class="badge text-bg-{{ $item->payment_status === 'paid' ? 'success' : ($item->payment_status === 'pending_payment' ? 'warning' : 'secondary') }}">{{ $item->payment_status_label ?? 'Belum ada' }}</span>
+                            @if($item->payment_status === 'paid' && $item->paid_at)
+                                <div class="small text-secondary mt-1">Dibayar {{ $item->paid_at->timezone(config('app.timezone'))->translatedFormat('d M Y') }}</div>
+                            @endif
                         @else
                             <span class="text-secondary">—</span>
                         @endif

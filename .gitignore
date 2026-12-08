@@ -90,3 +90,16 @@ readme-deployment.txt
 /docs/decisions/*
 !/docs/decisions/workspace-web-push-notifications.md
 !/docs/decisions/workspace-announcements.md
+!/docs/requirements/account-session-management.md
+!/docs/decisions/account-session-management.md
+!/docs/logs/2026-12-08-account-session-management.md
+!/docs/logs/2026-12-08-hris-claim-payment-kpis.md
+!/docs/logs/2026-12-08-claim-summary-request-column.md
+!/docs/logs/2026-12-08-claim-effective-submission-date.md
+!/docs/logs/2026-12-08-claim-status-event-dates.md
+!/docs/logs/2026-12-08-overtime-payroll-request-dates.md
+!/docs/logs/2026-12-08-claim-shared-request-date.md
+!/docs/logs/2026-12-08-leave-request-status-dates.md
+!/docs/logs/2026-12-08-overtime-list-event-dates.md
+!/docs/logs/2026-12-08-overtime-summary-payroll-status.md
+!/docs/logs/2026-12-08-leave-summary-request-status-dates.md

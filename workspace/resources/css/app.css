@@ -742,17 +742,18 @@ td.workspace-table-actions { display: table-cell; text-align: right; vertical-al
     .workspace-approval-row-actions { justify-content: flex-start; }
     .workspace-approval-row-actions .btn { padding-left: .5rem; padding-right: .5rem; }
 }
-.workspace-data-table--claims { --workspace-table-min-width: 1240px; }
-.workspace-data-table--claims th:nth-child(1), .workspace-data-table--claims td:nth-child(1) { min-width: 125px; width: 125px; }
-.workspace-data-table--claims th:nth-child(2), .workspace-data-table--claims td:nth-child(2) { min-width: 160px; width: 160px; }
-.workspace-data-table--claims th:nth-child(3), .workspace-data-table--claims td:nth-child(3) { min-width: 135px; width: 135px; }
+.workspace-data-table--claims { --workspace-table-min-width: 1390px; }
+.workspace-data-table--claims th:nth-child(1), .workspace-data-table--claims td:nth-child(1) { min-width: 190px; width: 190px; }
+.workspace-data-table--claims th:nth-child(2), .workspace-data-table--claims td:nth-child(2) { min-width: 195px; width: 195px; }
+.workspace-data-table--claims th:nth-child(3), .workspace-data-table--claims td:nth-child(3) { min-width: 200px; width: 200px; }
 .workspace-data-table--claims th:nth-child(4), .workspace-data-table--claims td:nth-child(4) { min-width: 175px; width: 175px; }
 .workspace-data-table--claims th:nth-child(5), .workspace-data-table--claims td:nth-child(5) { min-width: 140px; width: 140px; }
 .workspace-data-table--claims th:nth-child(6), .workspace-data-table--claims td:nth-child(6) { min-width: 205px; white-space: normal; }
 .workspace-data-table--claims th:nth-child(7), .workspace-data-table--claims td:nth-child(7) { min-width: 185px; white-space: normal; }
 .workspace-data-table--claims th:nth-child(8), .workspace-data-table--claims td:nth-child(8) { min-width: 76px; width: 76px; }
+.workspace-data-table--claims.claim-summary-table th:last-child, .workspace-data-table--claims.claim-summary-table td:last-child { padding-right: 24px; }
 .workspace-data-table--claims td:nth-child(1), .workspace-data-table--claims td:nth-child(2), .workspace-data-table--claims td:nth-child(3), .workspace-data-table--claims td:nth-child(4) { min-width: 0; overflow-wrap: anywhere; }
-.workspace-data-table--claims td:nth-child(2) .claim-summary-request-number { color: var(--bs-code-color); font-family: var(--bs-font-monospace); font-size: .875em; overflow-wrap: anywhere; }
+.workspace-data-table--claims td:nth-child(2) .claim-summary-request-number, .claim-request-number { color: var(--bs-code-color); font-family: var(--bs-font-monospace); font-size: .875em; overflow-wrap: normal; white-space: nowrap; }
 .workspace-data-table--claims td:nth-child(3) > div { min-width: 0; overflow-wrap: anywhere; word-break: normal; }
 .workspace-data-table--claims td:nth-child(4) .badge { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
 .workspace-data-table--claims td:nth-child(5), .workspace-data-table--claims td:last-child { white-space: nowrap; }
@@ -770,7 +771,7 @@ td.workspace-table-actions { display: table-cell; text-align: right; vertical-al
 .workspace-claim-list-filter + .card .table th:nth-child(8), .workspace-claim-list-filter + .card .table td:nth-child(8) { min-width: 76px; width: 76px; }
 .workspace-claim-list-filter + .card .table td:nth-child(6) .badge, .workspace-claim-list-filter + .card .table td:nth-child(7) .badge { display: inline-block; line-height: 1.2; max-width: 100%; white-space: normal; }
 @media (max-width: 767.98px) {
-    .workspace-data-table--claims { --workspace-table-min-width: 1240px; table-layout: auto; }
+    .workspace-data-table--claims { --workspace-table-min-width: 1390px; table-layout: auto; }
     .workspace-data-table--claims th, .workspace-data-table--claims td { vertical-align: middle; }
     .workspace-data-table--claims th:nth-child(4), .workspace-data-table--claims td:nth-child(4) { min-width: 175px; }
     .workspace-data-table--claims th:nth-child(5), .workspace-data-table--claims td:nth-child(5) { min-width: 140px; white-space: nowrap; }
@@ -782,6 +783,21 @@ td.workspace-table-actions { display: table-cell; text-align: right; vertical-al
     .workspace-claim-list-filter + .card .table th:nth-child(6), .workspace-claim-list-filter + .card .table td:nth-child(6) { min-width: 205px; white-space: normal; }
     .workspace-claim-list-filter + .card .table th:nth-child(7), .workspace-claim-list-filter + .card .table td:nth-child(7) { min-width: 185px; white-space: normal; }
     .workspace-claim-list-filter + .card .table td:nth-child(6) .badge, .workspace-claim-list-filter + .card .table td:nth-child(7) .badge { max-width: 100%; white-space: normal; }
+}
+@media (max-width: 767.98px) {
+    .workspace-data-table--claims.claim-summary-table { display: block; min-width: 0; table-layout: auto; width: 100%; }
+    .claim-summary-table-container .table-responsive { overflow-x: hidden; }
+    .workspace-data-table--claims.claim-summary-table thead { display: none; }
+    .workspace-data-table--claims.claim-summary-table tbody { display: grid; gap: 10px; }
+    .workspace-data-table--claims.claim-summary-table tbody tr[data-claim-id] { background: #fff; border: 1px solid #e5eaf2; border-radius: 12px; box-shadow: 0 3px 10px rgba(15,23,42,.04); display: grid; grid-template-columns: minmax(0,1fr); overflow: hidden; }
+    .workspace-data-table--claims.claim-summary-table tbody tr[data-claim-id] td { align-items: start; border: 0; border-bottom: 1px solid #edf1f5; display: grid; gap: 10px; grid-template-columns: minmax(105px, 36%) minmax(0,1fr); min-width: 0; overflow-wrap: anywhere; padding: 10px 12px; white-space: normal; width: auto; }
+    .workspace-data-table--claims.claim-summary-table tbody tr[data-claim-id] td::before { color: #748197; content: attr(data-label); font-size: .69rem; font-weight: 700; line-height: 1.4; }
+    .workspace-data-table--claims.claim-summary-table tbody tr[data-claim-id] td > * { grid-column: 2; min-width: 0; }
+    .workspace-data-table--claims.claim-summary-table tbody tr[data-claim-id] td:nth-child(2) .claim-summary-request-number { overflow-wrap: anywhere; white-space: normal; }
+    .workspace-data-table--claims.claim-summary-table tbody tr[data-claim-id] td:last-child { align-items: center; border-bottom: 0; display: flex; justify-content: space-between; padding-right: 20px; }
+    .workspace-data-table--claims.claim-summary-table tbody tr[data-claim-id] td:last-child::before { margin-right: auto; }
+    .workspace-data-table--claims.claim-summary-table tbody tr:not([data-claim-id]) td { display: block; }
+    .workspace-data-table--claims.claim-summary-table tbody tr:not([data-claim-id]) td::before { content: none; }
 }
 .workspace-content input[type="file"].form-control:not(.claim-native-file-input):not(.visually-hidden) { background: #f9fbfe; border: 1px dashed #c7d5e5; border-radius: 12px; display: block; font-size: .75rem; height: 48px; line-height: normal; min-height: 48px; padding: 7px 10px; transition: background .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .workspace-content input[type="file"].form-control:not(.claim-native-file-input):not(.visually-hidden):hover, .workspace-content input[type="file"].form-control:not(.claim-native-file-input):not(.visually-hidden):focus { background: #f3f8ff; border-color: #78b4e4; box-shadow: 0 0 0 3px rgba(36,132,204,.08); }
@@ -2304,6 +2320,12 @@ html[data-theme="dark"] .workspace-audit-sidebar .workspace-audit-panel { backgr
 .workspace-overtime-summary-panel .workspace-overtime-summary-card.is-rejected .workspace-claim-kpi-values { color: #bb4650; }
 .workspace-overtime-summary-panel--four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .workspace-overtime-summary-panel--four .workspace-claim-summary-amount { font-size: .82rem; overflow-wrap: anywhere; }
+.workspace-overtime-summary-panel--claim-six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1199.98px) {
+  .workspace-overtime-summary-panel--claim-six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .workspace-overtime-summary-panel--claim-six > .workspace-overtime-summary-card:nth-child(4) { border-left: 0; }
+  .workspace-overtime-summary-panel--claim-six > .workspace-overtime-summary-card:nth-child(n+4) { border-top: 1px solid rgba(105,130,164,.25); }
+}
 @media (max-width: 991.98px) {
   .workspace-overtime-summary-panel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .workspace-overtime-summary-panel > .workspace-overtime-summary-card:nth-child(4) { border-left: 0; }
@@ -2311,6 +2333,10 @@ html[data-theme="dark"] .workspace-audit-sidebar .workspace-audit-panel { backgr
   .workspace-overtime-summary-panel--four > .workspace-overtime-summary-card:nth-child(3) { border-left: 0; }
   .workspace-overtime-summary-panel--four > .workspace-overtime-summary-card:nth-child(4) { border-left: 1px solid rgba(105,130,164,.25); }
   .workspace-overtime-summary-panel--four > .workspace-overtime-summary-card:nth-child(n+3) { border-top: 1px solid rgba(105,130,164,.25); }
+  .workspace-overtime-summary-panel--claim-six { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workspace-overtime-summary-panel--claim-six > .workspace-overtime-summary-card:nth-child(odd) { border-left: 0; }
+  .workspace-overtime-summary-panel--claim-six > .workspace-overtime-summary-card:nth-child(even) { border-left: 1px solid rgba(105,130,164,.25); }
+  .workspace-overtime-summary-panel--claim-six > .workspace-overtime-summary-card:nth-child(n+3) { border-top: 1px solid rgba(105,130,164,.25); }
 }
 @media (max-width: 575.98px) {
   .workspace-overtime-summary-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 5px; }
@@ -2323,6 +2349,7 @@ html[data-theme="dark"] .workspace-audit-sidebar .workspace-audit-panel { backgr
   .workspace-overtime-summary-panel .workspace-overtime-summary-card strong { font-size: 1.2rem; }
   .workspace-overtime-summary-panel--four > .workspace-overtime-summary-card:nth-child(4) { border-left: 1px solid rgba(105,130,164,.25); }
   .workspace-overtime-summary-panel--four > .workspace-overtime-summary-card:last-child { grid-column: auto; }
+  .workspace-overtime-summary-panel--claim-six > .workspace-overtime-summary-card:last-child { grid-column: auto; }
 }
 .workspace-supporting-document-compact { align-items: center; flex-direction: row; gap: 12px; justify-content: space-between; padding: 9px 11px; }
 .workspace-supporting-document-meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -2757,6 +2784,22 @@ html[data-theme="dark"] .workspace-audit-sidebar .workspace-audit-panel { backgr
 @media (max-width: 991.98px) { .account-settings-layout { grid-template-columns: 220px minmax(0, 1fr); } .account-settings-content .account-password-layout { grid-template-columns: 1fr; } .account-settings-content .account-password-guidance { order: initial; } }
 @media (max-width: 767.98px) { .account-settings-heading { padding: 18px; } .account-settings-layout { grid-template-columns: 1fr; } .account-settings-nav { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; } .account-settings-nav-label, .account-settings-nav-account { grid-column: 1 / -1; } .account-settings-nav-label { padding: 3px 7px; } .account-settings-nav-link { margin: 0; padding: 9px 8px; } .account-settings-nav-link strong { font-size: .72rem; } .account-settings-nav-link small { font-size: .62rem; } .account-settings-nav-account { margin-top: 3px; } .account-settings-content-heading { padding: 17px 18px 14px; } .account-settings-content-body { padding: 16px 18px 18px; } }
 @media (max-width: 420px) { .account-settings-nav { grid-template-columns: 1fr; } .account-settings-nav-label, .account-settings-nav-account { grid-column: auto; } }
+.account-active-sessions { display: grid; gap: 16px; }
+.account-active-sessions-heading { align-items: center; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+.account-active-sessions-heading h3 { color: #2b435b; font-size: .98rem; font-weight: 750; margin: 0 0 4px; }
+.account-active-sessions-heading p, .account-active-sessions-note { color: #74869a; font-size: .76rem; margin: 0; }
+.account-active-sessions-list { border: 1px solid #e2eaf2; border-radius: 14px; overflow: hidden; }
+.account-active-session-row { align-items: center; background: #fff; display: flex; gap: 12px; min-width: 0; padding: 15px 17px; }
+.account-active-session-row + .account-active-session-row { border-top: 1px solid #e9eff5; }
+.account-active-session-icon { align-items: center; background: #edf6ff; border-radius: 11px; color: #2678b8; display: inline-flex; flex: 0 0 38px; height: 38px; justify-content: center; }
+.account-active-session-icon svg { height: 21px; width: 21px; }
+.account-active-session-details { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.account-active-session-details strong { align-items: center; color: #2c435b; display: flex; flex-wrap: wrap; font-size: .82rem; gap: 8px; }
+.account-active-session-details small { color: #74869a; font-size: .71rem; overflow-wrap: anywhere; }
+.account-current-session-badge { background: #e8f7ef; border-radius: 999px; color: #23804f; font-size: .62rem; font-weight: 750; padding: 4px 8px; }
+.account-active-sessions-empty { color: #74869a; font-size: .82rem; padding: 22px; text-align: center; }
+.account-active-sessions-note { line-height: 1.5; }
+@media (max-width: 575.98px) { .account-active-session-row { align-items: flex-start; flex-wrap: wrap; padding: 13px; }.account-active-session-row form { margin-left: 50px; } }
 @media (max-width: 575.98px) { .account-preferences-row { padding: 16px; }.account-preferences-categories { padding: 16px 16px 6px; }.account-preferences-category { gap: 10px; }.account-preferences-category small { max-width: 250px; }.account-preferences-footer { padding: 12px 16px; } }
 .account-settings-sidebar { grid-column: 1; width: 100%; }
 .account-settings-offcanvas-body, .account-settings-nav { width: 100%; }
@@ -2939,7 +2982,11 @@ html[data-theme="dark"] .workspace-audit-sidebar .workspace-audit-panel { backgr
 .payroll-work-description { min-width: 240px; max-width: 440px; white-space: normal; line-height: 1.55; color: #42566d; }
 .payroll-duration-breakdown { display: flex; flex-direction: column; gap: .12rem; margin-top: .18rem; color: #718198; font-size: .66rem; font-weight: 500; line-height: 1.35; white-space: nowrap; }
 .payroll-duration-breakdown b { color: #50657d; font-weight: 700; }
-.payroll-day-type { display: inline-flex; padding: .28rem .55rem; border: 1px solid #e4ebf3; border-radius: 99px; background: #f7f9fc; color: #5a6d83; font-size: .72rem; font-weight: 650; white-space: nowrap; }
+.payroll-day-type { display: inline-flex; padding: .28rem .62rem; border: 1px solid transparent; border-radius: 99px; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+.payroll-day-type--workday { background: linear-gradient(135deg, #e5f9ef 0%, #c5f0d8 100%); border-color: #a8e4c2; color: #147344; box-shadow: 0 2px 7px rgba(22, 163, 91, .12), inset 0 1px rgba(255, 255, 255, .8); }
+.payroll-day-type--holiday { background: linear-gradient(135deg, #fff0f0 0%, #ffd1d5 100%); border-color: #ffb5bd; color: #b42336; box-shadow: 0 2px 7px rgba(220, 53, 69, .12), inset 0 1px rgba(255, 255, 255, .8); }
+.payroll-day-type--weekend { background: linear-gradient(135deg, #eef4ff 0%, #dce8ff 100%); border-color: #c6d8ff; color: #315ca8; box-shadow: 0 2px 7px rgba(59, 103, 190, .1), inset 0 1px rgba(255, 255, 255, .8); }
+.overtime-request-number { color: var(--bs-code-color); font-family: var(--bs-font-monospace); font-size: .875em; overflow-wrap: anywhere; }
 .payroll-cancel-button { flex: 0 0 2rem; height: 2rem; padding: 0; white-space: nowrap; }
 .payroll-cancel-button svg { width: 1rem; height: 1rem; }
 .payroll-table-empty { display: flex; align-items: center; justify-content: center; gap: .9rem; padding: 2rem 1rem; color: #74869d; text-align: left; }

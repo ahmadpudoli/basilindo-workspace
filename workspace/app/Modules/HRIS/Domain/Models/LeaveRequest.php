@@ -26,6 +26,9 @@ class LeaveRequest extends Model
     public function approvalEvents() { return $this->hasMany(ApprovalEvent::class, 'request_id', 'id')->where('request_type', 'leave')->orderBy('created_at'); }
     public function dates() { return $this->hasMany(LeaveRequestDate::class, 'leave_request_id')->orderBy('leave_date'); }
     public function getDateListAttribute(): string { return collect($this->dates)->map(fn (LeaveRequestDate $date): string => $date->leave_date?->format('d/m/Y') ?? '-')->implode(', '); }
+    public function getEffectiveSubmissionDateAttribute(): ?\Illuminate\Support\Carbon { return $this->revision_submitted_at ?: $this->submitted_at ?: $this->created_at; }
+    public function getEffectiveSubmissionDateLabelAttribute(): string { return $this->status === 'draft' ? 'Dibuat' : ($this->revision_submitted_at ? 'Dikirim ulang' : 'Diajukan'); }
+    public function getApprovalCompletedAtAttribute(): ?\Illuminate\Support\Carbon { return $this->hr_approved_at ?: $this->manager_approved_at; }
     public function getStartDateAttribute(): mixed { return collect($this->dates)->first()?->leave_date; }
     public function getEndDateAttribute(): mixed { return collect($this->dates)->last()?->leave_date; }
     public function scopeActive($query) { return $query->whereIn('status', ['pending_manager', 'pending_hr', 'approved']); }

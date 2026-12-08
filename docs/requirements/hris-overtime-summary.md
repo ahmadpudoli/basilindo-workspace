@@ -6,6 +6,10 @@ Memudahkan peninjauan pengajuan lembur pada cakupan perusahaan yang diizinkan, d
 
 ## Acceptance criteria
 
+- Pada tab Per pengajuan, nomor menampilkan tanggal pengajuan efektif di bawahnya, status Disetujui HR/Ditolak menampilkan tanggal keputusan, dan kolom Status pencatatan payroll menunjukkan Belum dicatat/Sebagian dicatat/Sudah dicatat hanya untuk pengajuan yang disetujui. Jika ada pencatatan, tampilkan periode dan waktu pencatatan terakhir.
+- Kolom Jadwal tidak ditampilkan karena jumlah rincian/jadwal sudah disampaikan pada kolom Realisasi.
+- Pada rincian expandable tab Rekap per karyawan, setiap pengajuan menampilkan informasi tanggal pengajuan, tanggal keputusan, serta status/periode/waktu pencatatan payroll yang sama.
+
 - Panel ringkasan menampilkan total pengajuan, pengajuan dalam proses, dan durasi lembur disetujui dalam satu panel compact berwarna; metrik ditampilkan datar dengan pemisah halus tanpa kartu bersarang atau bingkai warna per status.
 - Tinggi panel desktop dan mobile dijaga compact dengan padding dan tinggi minimum metrik yang ringkas.
 - Header ikhtisar menempatkan tanggal dan judul pada satu baris ringkas, tanpa paragraf pengantar yang mengulang fungsi filter.
