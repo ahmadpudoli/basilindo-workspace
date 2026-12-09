@@ -14,6 +14,7 @@ PWA mengikuti jumlah belum dibaca tanpa memuat ulang halaman.
 - Service worker menampilkan Web Push melalui notifikasi sistem, termasuk ketika
   PWA/browser berada di background, dan klik membuka tujuan same-origin yang
   sudah ditentukan notifikasi.
+- Icon notifikasi dan fallback nama aplikasi mengikuti logo/nama pada Identitas aplikasi; icon notifikasi harus berasal dari origin yang sama. Nama app yang ditampilkan oleh sistem operasi mengikuti `short_name` pada manifest PWA dan dapat diperbarui sesuai perilaku browser/platform untuk aplikasi yang sudah terpasang.
 - Saat satu halaman Workspace terlihat dan fokus menerima pesan dari service
   worker, tampilkan toast sementara dengan judul, pesan, dan tautan same-origin.
   Jangan tampilkan toast di halaman yang berada di background; notifikasi sistem

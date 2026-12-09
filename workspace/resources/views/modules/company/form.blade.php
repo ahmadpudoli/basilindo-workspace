@@ -10,6 +10,8 @@
 <form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="card border-0 shadow-sm workspace-company-form" data-client-validation="company" novalidate>
     <div class="card-body">
         @csrf @if(($method ?? 'POST') === 'PUT') @method('PUT') @endif
+        <input type="hidden" name="roles_present" value="1">
+        <input type="hidden" name="visibility_company_ids_present" value="1">
         <div class="company-brand-upload mb-4" data-company-brand-upload>
             <div class="company-brand-upload-card">
                 <div class="company-brand-preview" data-company-brand-preview>

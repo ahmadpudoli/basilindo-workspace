@@ -2,6 +2,7 @@
 
 namespace App\Modules\Core\Notifications\Services;
 
+use App\Modules\Core\Application\Services\WorkspaceBranding;
 use App\Modules\Core\Notifications\Models\WebPushSubscription;
 use Illuminate\Support\Facades\Log;
 use Minishlink\WebPush\Subscription;
@@ -9,6 +10,8 @@ use Minishlink\WebPush\WebPush;
 
 class WebPushNotificationSender
 {
+    public function __construct(private readonly WorkspaceBranding $branding) {}
+
     public function send(int $userId, string $title, string $message, array $data = []): array
     {
         $deliveryLog = Log::channel('daily');
@@ -45,9 +48,14 @@ class WebPushNotificationSender
             ],
         ], ['TTL' => (int) ($config['ttl'] ?? 300), 'urgency' => 'high'], 30, $clientOptions);
 
+        $brandLogoUrl = $this->branding->logoUrl();
+        $brandLogoPath = parse_url($brandLogoUrl, PHP_URL_PATH) ?: '/images/pwa-icon-192.png';
+        $brandLogoQuery = parse_url($brandLogoUrl, PHP_URL_QUERY);
         $payload = json_encode([
             'title' => $title,
             'body' => $message,
+            'app_name' => $this->branding->fullName(),
+            'icon' => $brandLogoPath.($brandLogoQuery ? '?'.$brandLogoQuery : ''),
             'data' => $data,
             'url' => $data['url'] ?? url('/dashboard'),
         ], JSON_THROW_ON_ERROR);

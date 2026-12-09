@@ -99,15 +99,23 @@ class CompanyController extends Controller
         $data = $request->validated();
         $isIntegrated = (bool) $company->is_integrated || filled($company->source_system);
         if ($isIntegrated) {
-            $data = Arr::only($data, ['roles', 'parent_company_id', 'status']);
+            $data = Arr::only($data, ['roles', 'parent_company_id', 'status', 'logo', 'visibility_company_ids']);
         }
-        $data['roles'] = $data['entity_type'] === 'group' ? ['group'] : array_values($data['roles'] ?? []);
+        $entityType = $data['entity_type'] ?? $company->entity_type;
+        $hasRolesInput = array_key_exists('roles', $data) || $request->boolean('roles_present');
+        $data['roles'] = $entityType === 'group'
+            ? ['group']
+            : ($hasRolesInput ? array_values($data['roles'] ?? []) : array_values($company->roles ?? []));
+        $hasVisibilityInput = array_key_exists('visibility_company_ids', $data)
+            || $request->boolean('visibility_company_ids_present');
         $visibilityCompanyIds = $data['visibility_company_ids'] ?? [];
         $logo = $data['logo'] ?? null;
         unset($data['logo']);
         unset($data['visibility_company_ids']);
         $company->update($data);
-        $company->operationalVisibility()->sync($this->visibilityIds($company, $visibilityCompanyIds));
+        if ($hasVisibilityInput || ! $isIntegrated) {
+            $company->operationalVisibility()->sync($this->visibilityIds($company, $visibilityCompanyIds));
+        }
         $this->storeLogo($company, $logo);
 
         return redirect()->route('workspace.company.show', $company)->with('status', 'Perusahaan berhasil diperbarui.');
@@ -140,9 +148,9 @@ class CompanyController extends Controller
             return;
         }
 
-        $disk = config('filesystems.default', 's3');
+        $disk = 's3';
         $extension = strtolower($logo->extension() ?: 'bin');
-        $objectKey = 'app-company/'.$company->storage_key.'/brand_'.Str::ulid().'.'.$extension;
+        $objectKey = 'app-company/companies/'.$company->storage_key.'/brand/'.Str::ulid().'.'.$extension;
         $stored = Storage::disk($disk)->putFileAs(dirname($objectKey), $logo, basename($objectKey), [
             'ContentType' => $logo->getMimeType() ?: 'application/octet-stream',
             'visibility' => 'private',

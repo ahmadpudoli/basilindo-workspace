@@ -18,3 +18,10 @@
 - Detail perusahaan dengan logo menampilkan logo dari endpoint privat terotorisasi.
 - User yang tidak dapat melihat perusahaan tidak dapat mengakses logo melalui endpoint.
 - Form create/update menerima upload multipart dan menampilkan pesan validasi yang jelas.
+- Update perusahaan terintegrasi yang hanya menerima field terbatas tetap memakai `entity_type` dan role tersimpan sebagai fallback; field visibilitas yang tidak dikirim tidak menghapus relasi visibilitas.
+- Upload logo tetap disertakan pada payload update perusahaan terintegrasi dan disimpan ke disk S3 privat dengan object key `app-company/companies/{company_storage_key}/brand/{random_id}.{extension}`; detail dan form membaca logo melalui endpoint privat.
+- Halaman detail perusahaan menampilkan identitas dan logo dalam header kompak, informasi inti yang mudah dipindai, struktur dan visibilitas dengan aksen warna lembut, serta layout responsif tanpa panel logo berulang.
+- Pada perusahaan terintegrasi, field visibilitas yang tersedia pada form harus benar-benar tersimpan; pengguna dapat memilih scope perusahaan tertentu atau mengosongkannya untuk kembali ke visibilitas global.
+- Peran bisnis perusahaan bertipe Company dapat diubah pada data lokal maupun terintegrasi. Pilihan tanpa role juga tersimpan; role Group ditetapkan otomatis, dan role Vendor tidak dapat dilepas selama masih memiliki relasi vendor.
+- Pesan hasil aksi pada halaman detail ditempatkan setelah header identitas dan sebelum panel informasi, dengan tampilan ringkas berikon yang konsisten dengan feedback global Workspace.
+- Panel pesan hasil aksi di halaman detail perusahaan memenuhi seluruh lebar area konten.

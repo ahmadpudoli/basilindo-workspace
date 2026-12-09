@@ -1,4 +1,14 @@
 const defaultNotificationUrl = '/dashboard';
+const defaultNotificationIcon = '/images/pwa-icon-192.png';
+
+const notificationIcon = (value) => {
+    try {
+        const url = new URL(value || defaultNotificationIcon, self.location.origin);
+        return url.origin === self.location.origin ? url.href : defaultNotificationIcon;
+    } catch (_) {
+        return defaultNotificationIcon;
+    }
+};
 
 self.addEventListener('install', (event) => {
     event.waitUntil(self.skipWaiting());
@@ -28,19 +38,19 @@ self.addEventListener('push', (event) => {
 
     const options = {
         body: payload.body || '',
-        icon: '/images/pwa-icon-192.png',
-        badge: '/images/pwa-icon-192.png',
+        icon: notificationIcon(payload.icon),
+        badge: notificationIcon(payload.icon),
         data: { url: payload.url || payload.data?.url || defaultNotificationUrl },
     };
     if (payload.tag) options.tag = payload.tag;
     event.waitUntil((async () => {
-        await self.registration.showNotification(payload.title || 'Basilindo Workspace', options);
+        await self.registration.showNotification(payload.title || payload.app_name || 'Workspace', options);
         const openWindows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
         const visibleWindows = openWindows.filter((client) => client.visibilityState === 'visible');
         const activeWindow = visibleWindows.find((client) => client.focused) || visibleWindows[0];
         activeWindow?.postMessage({
             type: 'workspace-web-push',
-            title: payload.title || 'Basilindo Workspace',
+            title: payload.title || payload.app_name || 'Workspace',
             body: payload.body || '',
             url: options.data.url,
         });
