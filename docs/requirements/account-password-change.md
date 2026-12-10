@@ -6,7 +6,7 @@ Pengguna yang sedang masuk melihat ringkasan profil dan scope perusahaan, lalu m
 
 ## Acceptance criteria
 
-- Menu profil hanya menampilkan satu tautan Pengaturan Akun untuk membuka halaman pengaturan umum.
+- Menu profil menyediakan tautan Pengaturan Akun dengan ikon roda gigi sebelum Panduan Pengguna berikon buku.
 - Halaman Pengaturan Akun memiliki navigasi internal yang berbeda secara visual dari navigasi modul, dengan tiga bagian: Ringkasan Akun, Ubah Password, dan Preferensi Notifikasi.
 - Ringkasan Akun menjadi halaman awal dan menampilkan identitas, email/verifikasi, peran Workspace, serta perusahaan yang berada dalam scope akun.
 - Daftar scope perusahaan memakai relasi perusahaan user; Super Admin ditandai memiliki akses seluruh perusahaan. Akun tanpa scope perusahaan mendapat pesan yang menjelaskan cara meminta akses.
