@@ -12,7 +12,7 @@ Pengguna yang sedang masuk melihat ringkasan profil dan scope perusahaan, lalu m
 - Daftar scope perusahaan memakai relasi perusahaan user; Super Admin ditandai memiliki akses seluruh perusahaan. Akun tanpa scope perusahaan mendapat pesan yang menjelaskan cara meminta akses.
 - Sidebar desktop mengisi kolom selebar 400 px dan tingginya mengikuti konten; panel offcanvas mobile dapat menggunakan lebar hingga 360 px tanpa melampaui viewport.
 - Feedback berhasil pada Pengaturan Akun hanya ditampilkan satu kali di dalam konten halaman.
-- Pada perangkat mobile, sidebar bagian tersembunyi dari layout utama dan dibuka sebagai offcanvas melalui tombol menu, mengikuti pola sidebar Workspace.
+- Pada perangkat mobile, sidebar bagian tersembunyi dari layout utama dan dibuka sebagai offcanvas melalui tombol ikon hamburger saja di navbar, tepat di kiri logo; tidak ada tombol pembuka duplikat di isi halaman.
 - Pengaturan akun dan preferensi notifikasi hanya dapat diakses setelah login; URL lama tetap mengarahkan ke bagian yang sesuai.
 - Pengguna harus memasukkan password saat ini yang valid sebelum password diganti.
 - Password baru minimal 8 karakter, harus dikonfirmasi, dan harus berbeda dari password saat ini.

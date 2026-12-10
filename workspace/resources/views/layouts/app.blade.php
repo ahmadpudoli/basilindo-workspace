@@ -201,6 +201,11 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
                 @endif
+                @if(request()->routeIs('workspace.account.settings'))
+                    <button class="workspace-navbar-menu-toggle d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#account-settings-sidebar" aria-controls="account-settings-sidebar" aria-label="Buka menu Pengaturan Akun" title="Buka menu Pengaturan Akun"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+                @elseif(request()->routeIs('workspace.user-guide'))
+                    <button class="workspace-navbar-menu-toggle d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#workspaceUserGuideSidebar" aria-controls="workspaceUserGuideSidebar" aria-label="Buka menu panduan" title="Buka menu panduan"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+                @endif
                 <a class="workspace-brand" href="{{ route('dashboard') }}">
                     <img class="workspace-brand-logo" src="{{ $workspaceBranding->logoUrl() }}" alt="Logo {{ $workspaceBranding->name() }}" width="38" height="38">
                     <span><strong>{{ $workspaceBranding->name() }}</strong><small>Workspace</small></span>
@@ -279,6 +284,7 @@
                             <li><span class="dropdown-item-text small text-secondary">{{ auth()->user()?->email }}</span></li>
                             <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" data-workspace-theme-toggle><svg class="theme-icon-light" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41m0-13.14-1.41 1.41M6.34 17.66l-1.41 1.41"/></svg><svg class="theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg><span>Ubah tema</span></button></li>
                             <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" data-pwa-install><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 7v7m-3-3 3 3 3-3M10 18h4"/></svg><span>Pasang aplikasi</span></button></li>
+                            <li><a class="dropdown-item" href="{{ route('workspace.user-guide') }}">Panduan Pengguna</a></li>
                             <li><a class="dropdown-item" href="{{ route('workspace.account.settings', ['section' => 'summary']) }}">Pengaturan Akun</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><form method="POST" action="{{ route('logout') }}">@csrf<button class="dropdown-item text-danger" type="submit">Keluar</button></form></li>

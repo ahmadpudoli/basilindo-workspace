@@ -10,11 +10,6 @@
     @if(session('status'))<div class="alert alert-success" role="status">{{ session('status') }}</div>@endif
     @if($errors->any())<div class="alert alert-danger" role="alert"><strong>Perubahan belum disimpan.</strong><ul class="mb-0 mt-1 ps-3">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 
-    <button class="account-settings-open btn btn-outline-primary d-lg-none mb-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#account-settings-sidebar" aria-controls="account-settings-sidebar">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <span>Menu Pengaturan Akun</span>
-    </button>
-
     <div class="account-settings-layout">
         <aside class="account-settings-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="account-settings-sidebar" aria-label="Menu pengaturan akun">
             <div class="offcanvas-header account-settings-offcanvas-header">
