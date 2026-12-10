@@ -10,6 +10,9 @@ karyawan HRIS, dengan akses granular dan jejak perubahan yang aman.
 ## Acceptance criteria
 
 - Aksi Data pembayaran tersedia dari menu aksi karyawan dan membuka halaman khusus.
+- Halaman Data pembayaran tidak menyediakan navigasi Sebelumnya/Berikutnya antar karyawan.
+- Tombol Kembali memakai ikon pintu keluar dengan panah ke kiri dan mengembalikan pengguna ke daftar dengan konteks pencarian, filter, sorting, jumlah baris, dan halaman yang sama.
+- Tombol Kembali memakai ikon saja dengan label aksesibel; kelas global `.workspace-sm-navigation-button` memakai tinggi 30 px setara `btn-sm`, bentuk ringkas, bayangan lembut, serta state hover/focus yang konsisten.
 - Halaman memiliki panel rekening gaji dan rekening reimbursement; tiap panel
   dapat dilihat dan diubah dengan permission terpisah.
 - Kedua panel memiliki tinggi independen sesuai konten masing-masing; riwayat tabel pada satu panel tidak mengikuti tinggi panel lain.

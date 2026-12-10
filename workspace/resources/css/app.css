@@ -427,6 +427,16 @@ h1, h2, h3, h4, h5, h6 { color: var(--workspace-ink); letter-spacing: -.02em; }
 .card-footer { padding: 13px 20px; }
 .btn { border-radius: 8px; font-size: .84rem; font-weight: 600; padding: .58rem .9rem; }
 .btn.btn-sm { border-radius: 6px; font-size: .74rem; line-height: 1.2; min-height: 30px; padding: .32rem .62rem; }
+.workspace-sm-navigation-button { align-items: center; border: 1px solid transparent !important; border-radius: 9px !important; box-shadow: 0 3px 9px rgba(22,52,88,.13), inset 0 1px 0 rgba(255,255,255,.72); display: inline-flex; flex: 0 0 36px; height: 30px !important; justify-content: center; min-height: 30px !important; padding: 0 !important; transition: box-shadow .16s ease, transform .16s ease, filter .16s ease; width: 36px; }
+.workspace-sm-navigation-button svg { fill: none; height: 16px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.9; width: 16px; }
+.workspace-sm-navigation-button--previous { background: linear-gradient(145deg,#eef6ff,#dcecff) !important; border-color: #bfdbfa !important; color: #2368b3 !important; }
+.workspace-sm-navigation-button--next { background: linear-gradient(145deg,#e9fbf6,#d4f4e9) !important; border-color: #afe6d2 !important; color: #087c5d !important; }
+.workspace-sm-navigation-button--directory { background: linear-gradient(145deg,#f4efff,#e7ddff) !important; border-color: #d4c4fa !important; color: #6644ac !important; }
+.workspace-sm-navigation-button:hover:not(:disabled) { box-shadow: 0 6px 13px rgba(22,52,88,.2), inset 0 1px 0 rgba(255,255,255,.8); filter: saturate(1.1); transform: translateY(-1px); }
+.workspace-sm-navigation-button:focus-visible { box-shadow: 0 0 0 .2rem rgba(11,116,201,.2), 0 3px 9px rgba(22,52,88,.13); outline: 0; }
+.workspace-sm-navigation-button:disabled { filter: grayscale(.45); opacity: .5; }
+.btn.btn-sm.workspace-btn-sm-height { align-items: center; border-radius: 10px; box-shadow: 0 7px 16px rgba(11,116,201,.17); box-sizing: border-box; display: inline-flex; font-size: .8rem; font-weight: 700; height: 36px !important; justify-content: center; line-height: 1.2; max-height: 36px !important; min-height: 36px !important; padding: 0 17px !important; transition: transform .18s ease,box-shadow .18s ease; }
+.btn.btn-sm.workspace-btn-sm-height:hover { box-shadow: 0 10px 22px rgba(11,116,201,.24); transform: translateY(-1px); }
 .btn-primary { --bs-btn-bg: var(--workspace-primary); --bs-btn-border-color: var(--workspace-primary); --bs-btn-hover-bg: var(--workspace-primary-dark); --bs-btn-hover-border-color: var(--workspace-primary-dark); --bs-btn-active-bg: var(--workspace-primary-dark); --bs-btn-active-border-color: var(--workspace-primary-dark); }
 .btn-outline-primary { --bs-btn-color: var(--workspace-primary); --bs-btn-border-color: #9ccff1; --bs-btn-hover-bg: var(--workspace-primary); --bs-btn-hover-border-color: var(--workspace-primary); }
 .btn-link { color: var(--workspace-secondary); }
@@ -3140,7 +3150,7 @@ html[data-theme="dark"] .payroll-period-status-badge.is-closed { border-color: #
 .workspace-content:has(form[data-client-validation]) form[data-client-validation] > .row { align-items: stretch !important; }
 .workspace-content:has(form[data-client-validation]) form[data-client-validation] > .row > .col-lg-7 { padding: 5px 16px 5px 0; }
 .workspace-content:has(form[data-client-validation]) form[data-client-validation] > .row > .col-lg-7::before { color: #243e59; content: 'Atur identitas brand'; display: block; font-size: 1rem; font-weight: 750; letter-spacing: -.02em; margin: 0 0 23px; }
-.workspace-content:has(form[data-client-validation]) form[data-client-validation] .workspace-floating-field .form-control { border-radius: 10px; min-height: 48px; }
+.workspace-content:has(form[data-client-validation]) form[data-client-validation] .workspace-floating-field > .form-control:not(textarea) { border-radius: 10px; height: 40px; min-height: 40px; }
 .workspace-content:has(form[data-client-validation]) form[data-client-validation] .form-text { color: #75869a; font-size: .75rem; }
 .workspace-content:has(form[data-client-validation]) form[data-client-validation] .form-label { color: #334b65; font-size: .8rem; font-weight: 700; }
 .workspace-content:has(form[data-client-validation="branding"]) form[data-client-validation="branding"] input[type=file] { background: #f9fbfe; border: 1px dashed #c7d5e5; border-radius: 12px; font-size: .75rem; padding: 11px; transition: background .18s ease,border-color .18s ease,box-shadow .18s ease; }

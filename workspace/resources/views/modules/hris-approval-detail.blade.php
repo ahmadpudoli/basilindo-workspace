@@ -41,7 +41,7 @@
                 <div class="card-body py-3">
                     @if($type === 'leave')
                         <div class="approval-leave-overview" aria-label="Ringkasan pengajuan">
-                            <div class="approval-leave-overview-item"><span class="approval-leave-overview-icon is-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 20c.5-3.3 2.7-5 6.5-5s6 1.7 6.5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><small>Pemohon</small><strong>{{ $model->employee?->full_name ?? '-' }}</strong><span>{{ $model->employee?->employee_number ?? 'Nomor karyawan tidak tersedia' }}</span></div></div>
+                            <div class="approval-leave-overview-item"><span class="approval-leave-overview-icon is-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 20c.5-3.3 2.7-5 6.5-5s6 1.7 6.5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><small>Pemohon</small><strong>{{ $model->employee?->full_name ?? '-' }}</strong><span>NIP: {{ $model->employee?->employee_number ?: '—' }}</span></div></div>
                             <div class="approval-leave-overview-item"><span class="approval-leave-overview-icon is-violet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3.5 20h17M5 20V7l7-3 7 3v13M9 9h1m4 0h1m-6 4h1m4 0h1m-5 7v-4h3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>Perusahaan</small><strong>{{ $model->employee?->company?->name ?? '-' }}</strong><span>Unit kerja pemohon</span></div></div>
                             <div class="approval-leave-overview-item"><span class="approval-leave-overview-icon is-amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><small>Diajukan</small><strong>{{ ($model->submitted_at ?? $model->created_at)?->format('d M Y') ?? '-' }}</strong><span>{{ ($model->submitted_at ?? $model->created_at)?->format('H:i') ?? '' }} WIB</span></div></div>
                             <div class="approval-leave-overview-item"><span class="approval-leave-overview-icon is-green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>Status saat ini</small><strong>{{ $model->status_label ?? ucfirst(str_replace('_', ' ', $model->status ?? '-')) }}</strong><span>Menunggu tahap {{ $stage }}</span></div></div>
@@ -54,7 +54,7 @@
                     @endif
                     @if ($type === 'overtime')
                         <dl class="approval-overtime-summary mb-0" aria-label="Informasi detail permohonan">
-                            <div><dt>Pemohon</dt><dd>{{ $model->employee?->full_name ?? '-' }}</dd><small>{{ $model->employee?->employee_number ?? '-' }}</small></div>
+                            <div><dt>Pemohon</dt><dd>{{ $model->employee?->full_name ?? '-' }}</dd><small>NIP: {{ $model->employee?->employee_number ?: '—' }}</small></div>
                             <div><dt>Nomor pengajuan</dt><dd class="is-primary">{{ $model->request_number }}</dd></div>
                             <div><dt>Perusahaan</dt><dd>{{ $model->employee?->company?->name ?? '-' }}</dd></div>
                             <div><dt>Status</dt><dd>{{ ['pending_manager' => 'Menunggu Atasan', 'pending_hr' => 'Menunggu HR', 'needs_revision' => 'Perlu revisi', 'approved' => 'Disetujui HR', 'rejected' => 'Ditolak'][$model->status] ?? ($model->status_label ?? ucfirst(str_replace('_', ' ', $model->status ?? '-'))) }}</dd></div>
@@ -67,7 +67,7 @@
                     @endif
                     <div class="row g-3 {{ $type === 'claim' ? 'approval-claim-fields' : '' }}">
                         @if($type === 'claim')
-                        <div class="col-md-6"><div class="small text-secondary">Pemohon</div><div class="fw-semibold">{{ $model->employee?->full_name ?? '-' }}</div><div class="small text-secondary">{{ $model->employee?->employee_number ?? '-' }}</div></div>
+                        <div class="col-md-6"><div class="small text-secondary">Pemohon</div><div class="fw-semibold">{{ $model->employee?->full_name ?? '-' }}</div><div class="small text-secondary">NIP: {{ $model->employee?->employee_number ?: '—' }}</div></div>
                         <div class="col-md-6"><div class="small text-secondary">Nomor pengajuan</div><div class="fw-semibold text-primary">{{ $model->request_number }}</div></div>
                         <div class="col-md-6"><div class="small text-secondary">Perusahaan</div><div class="fw-semibold">{{ $model->employee?->company?->name ?? '-' }}</div></div>
                         <div class="col-md-6"><div class="small text-secondary">Status</div><div class="fw-semibold">{{ $model->status_label ?? ucfirst(str_replace('_', ' ', $model->status ?? '-')) }}</div></div>

@@ -5,7 +5,7 @@
     </button>
     <div id="employee-action-menu-{{ $employee->getKey() }}" class="dropdown-menu dropdown-menu-end workspace-table-action-menu" role="menu">
         @if(auth()->user()->hasRole('super_admin') || auth()->user()->canAny(['view_employee_payroll_account', 'update_employee_payroll_account', 'view_employee_reimbursement_account', 'update_employee_reimbursement_account']))
-            <a class="dropdown-item" role="menuitem" href="{{ route('workspace.hris.employees.payment-accounts', $employee) }}">
+            <a class="dropdown-item" role="menuitem" href="{{ route('workspace.hris.employees.payment-accounts', array_merge([$employee], request()->only(['q', 'company_ids', 'status', 'sort', 'direction', 'limit', 'page']))) }}">
                 <span class="workspace-table-action-icon is-payment"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M4 9h16M7 14h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
                 <span>Data pembayaran</span>
             </a>

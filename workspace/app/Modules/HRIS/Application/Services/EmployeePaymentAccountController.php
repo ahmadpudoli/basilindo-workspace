@@ -32,7 +32,9 @@ class EmployeePaymentAccountController extends Controller
             && Gate::allows('updateReimbursementAccount', $employee);
         $banks = Bank::query()->active()->orderBy('name')->orderBy('bank_code')->get();
 
-        return view('modules.hris-employee-payment-accounts', compact('employee', 'accounts', 'canEnrichReimbursement', 'banks'));
+        $employeeNavigationQuery = $request->only(['q', 'company_ids', 'status', 'sort', 'direction', 'limit', 'page']);
+
+        return view('modules.hris-employee-payment-accounts', compact('employee', 'accounts', 'canEnrichReimbursement', 'banks', 'employeeNavigationQuery'));
     }
 
     public function update(Request $request, Employee $employee, string $accountType, EmployeePaymentAccountService $service)

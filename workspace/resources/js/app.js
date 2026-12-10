@@ -1374,8 +1374,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (type === 'employee') {
             if (!value('company_id')) addError('company_id', 'Perusahaan wajib dipilih.');
-            if (!value('employee_number')) addError('employee_number', 'Nomor karyawan wajib diisi.');
-            else if (value('employee_number').length > 50) addError('employee_number', 'Nomor karyawan maksimal 50 karakter.');
+            if (value('employee_number').length > 50) addError('employee_number', 'NIP maksimal 50 karakter.');
             if (!value('full_name')) addError('full_name', 'Nama lengkap wajib diisi.');
             else if (value('full_name').length > 150) addError('full_name', 'Nama lengkap maksimal 150 karakter.');
             if (value('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email'))) addError('email', 'Format email tidak valid.');
@@ -1561,6 +1560,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (file && (!/\.(pdf|jpe?g|png)$/i.test(file.name) || file.size > 5 * 1024 * 1024)) addError('supporting_document', 'Dokumen harus PDF/JPG/PNG dan maksimal 5 MB.', field('supporting_document'));
         }
         if (errors.length) {
+            if (type === 'employee') {
+                const feedback = form.previousElementSibling?.matches('[data-employee-save-feedback]') ? form.previousElementSibling : null;
+                if (feedback) {
+                    feedback.textContent = `Data karyawan gagal disimpan. ${errors[0].message}`;
+                    feedback.classList.remove('d-none');
+                    feedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
             if (claimErrorPanel) {
                 const heading = document.createElement('strong');
                 heading.textContent = 'Data belum dapat disimpan. Periksa kembali:';

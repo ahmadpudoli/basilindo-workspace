@@ -1,4 +1,8 @@
 # Feature Checklist
+- [x] Navigasi Sebelumnya/Berikutnya pada Data Pembayaran dihapus sesuai keputusan UX; tombol Kembali tetap mempertahankan konteks daftar dan menggunakan ikon pintu keluar. (Requirement: `requirements/hris-employee-payment-accounts.md`)
+- [x] Input teks, email, dan tanggal pada form validasi client-side memakai tinggi global 40 px yang sama dengan dropdown, tanpa mengubah tinggi textarea. (Requirement: `requirements/hris-module.md`; tinggi diverifikasi melalui MCP browser)
+- [x] Form Tambah/Ubah Karyawan menampilkan feedback berhasil di bawah judul setelah simpan dan feedback gagal untuk validasi browser/server; pesan field tetap dipertahankan. (Requirement: `requirements/hris-module.md`)
+- [x] Tombol aksi footer form karyawan memakai kelas global `.workspace-btn-sm-height` bersama `btn-sm` agar tinggi, tipografi, radius, padding, dan bayangan mengikuti tombol aksi utama; warna tiap varian tetap terjaga. (Requirement: `requirements/hris-module.md`; tinggi aktual ketiganya diverifikasi 36 px melalui MCP browser)
 - [x] Modal dokumen pendukung pada daftar approval merender viewer gambar melalui `@include` Blade yang terpisah dari cabang PDF, sehingga source directive tidak tampil sebagai teks. (Requirement: `requirements/hris-module.md`)
 - [x] Panel error AJAX otomatis memakai padding, radius, dan jarak global `.workspace-form-feedback-panel`, termasuk di modal approval. (Requirement: `requirements/hris-module.md`)
 - [x] Tombol Setujui, Tolak, dan Minta revisi di inbox approval mengirim data melalui AJAX; kontrol modal terikat eksplisit ke form, daftar diperbarui, feedback sukses/gagal tampil, dan isian/filter dipertahankan saat gagal. (Requirement: `requirements/hris-module.md`)
@@ -583,6 +587,8 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 
 - [x] Dokumentasi requirement dan acceptance criteria modul HRIS
 - [x] Master karyawan dengan company scope dan relasi akun user
+- [x] Field nomor karyawan memakai label NIP di seluruh halaman HRIS, opsional, dan tetap unik per perusahaan jika diisi; kolom database nullable dan tampilan kosong memakai tanda pisah. (Requirement: `requirements/hris-module.md`; log: `logs/2026-12-09-hris-employee-nip.md`)
+- [x] Form tambah karyawan menyediakan aksi compact “Simpan & tambah baru” agar input berulang dapat dilanjutkan tanpa kembali ke daftar. (Requirement: `requirements/hris-module.md`; log: `logs/2026-12-09-hris-employee-save-add.md`)
 - [x] Parameter HRIS per perusahaan/periode
 - [x] Pengajuan cuti dan sakit fase pertama
 - [x] Form pengajuan cuti/sakit memiliki validasi client-side terstruktur dan validasi server-side

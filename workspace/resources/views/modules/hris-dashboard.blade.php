@@ -31,7 +31,7 @@
 @endif
 <div class="workspace-dashboard-stack hris-dashboard-stack">
 @if($canViewEmployees)
-<div class="card"><div class="card-header d-flex justify-content-between align-items-center"><span>Karyawan terbaru</span><a href="{{ route('workspace.hris.employees') }}" class="btn btn-sm btn-outline-primary">Buka daftar</a></div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Nama</th><th>Nomor</th><th>Perusahaan</th><th>Jabatan</th></tr></thead><tbody>@forelse($employees as $employee)<tr><td class="fw-semibold">{{ $employee->full_name }}</td><td>{{ $employee->employee_number }}</td><td>{{ $employee->company?->name ?? '—' }}</td><td>{{ $employee->job_title ?? '—' }}</td></tr>@empty<tr><td colspan="4" class="text-center text-secondary py-5">Belum ada data karyawan.</td></tr>@endforelse</tbody></table></div></div>
+<div class="card"><div class="card-header d-flex justify-content-between align-items-center"><span>Karyawan terbaru</span><a href="{{ route('workspace.hris.employees') }}" class="btn btn-sm btn-outline-primary">Buka daftar</a></div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Nama</th><th>NIP</th><th>Perusahaan</th><th>Jabatan</th></tr></thead><tbody>@forelse($employees as $employee)<tr><td class="fw-semibold">{{ $employee->full_name }}</td><td>{{ $employee->employee_number ?: '—' }}</td><td>{{ $employee->company?->name ?? '—' }}</td><td>{{ $employee->job_title ?? '—' }}</td></tr>@empty<tr><td colspan="4" class="text-center text-secondary py-5">Belum ada data karyawan.</td></tr>@endforelse</tbody></table></div></div>
 @endif
 @if($canViewApprovals && $approvalRows->isNotEmpty())
     <div class="card border-0 shadow-sm mb-4 workspace-hris-approval-warning">

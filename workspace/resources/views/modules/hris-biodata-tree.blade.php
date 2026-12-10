@@ -18,7 +18,7 @@
         <div class="hris-biodata-panel-head"><h2 class="hris-biodata-panel-title" id="hris-biodata-heading">Biodata saya</h2><span class="hris-biodata-panel-note">Terhubung ke akun Workspace Anda</span></div>
         <div class="hris-biodata-grid">
             <div class="hris-biodata-field"><span class="hris-biodata-label">Nama</span><span class="hris-biodata-value is-primary">{{ $employee->full_name }}</span></div>
-            <div class="hris-biodata-field"><span class="hris-biodata-label">NIP</span><span class="hris-biodata-value">{{ $employee->employee_number }}</span></div>
+            <div class="hris-biodata-field"><span class="hris-biodata-label">NIP</span><span class="hris-biodata-value">{{ $employee->employee_number ?: '—' }}</span></div>
             <div class="hris-biodata-field"><span class="hris-biodata-label">Perusahaan</span><span class="hris-biodata-value">{{ $employee->company?->name ?? '-' }}</span></div>
             <div class="hris-biodata-field"><span class="hris-biodata-label">Jabatan</span><span class="hris-biodata-value">{{ $employee->job_title ?? 'Belum diatur' }}</span></div>
             <div class="hris-biodata-field"><span class="hris-biodata-label">Tanggal mulai</span><span class="hris-biodata-value">{{ $employee->hire_date?->format('d/m/Y') ?? '-' }}</span></div>

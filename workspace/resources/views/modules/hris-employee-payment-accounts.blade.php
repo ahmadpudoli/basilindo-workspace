@@ -8,7 +8,9 @@
             <h1 class="h3 mb-1">Data pembayaran</h1>
             <div class="text-muted">{{ $employee->full_name }} · {{ $employee->employee_number }}</div>
         </div>
-        <a href="{{ route('workspace.hris.employees') }}" class="btn btn-outline-secondary">Kembali ke karyawan</a>
+        <div>
+            <a href="{{ route('workspace.hris.employees', $employeeNavigationQuery) }}" class="btn btn-sm workspace-sm-navigation-button workspace-sm-navigation-button--directory" aria-label="Kembali ke daftar karyawan" title="Kembali ke daftar karyawan"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H13V4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 12h10m0 0-3.5-3.5M20 12l-3.5 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="12" r=".8" fill="currentColor"/></svg></a>
+        </div>
     </div>
 
     <div class="row g-3 align-items-start">

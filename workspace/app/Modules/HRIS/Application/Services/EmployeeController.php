@@ -33,7 +33,12 @@ class EmployeeController extends Controller
         $data = $request->validated();
         abort_unless($request->user()->hasRole('super_admin') || $request->user()->companies()->whereKey($data['company_id'])->exists(), 403);
         $employee = Employee::create($data);
-        return redirect()->route('workspace.hris.employees')->with('status', "Karyawan {$employee->full_name} berhasil dibuat.");
+
+        if ($request->boolean('save_and_add_new')) {
+            return redirect()->route('workspace.hris.employees.create')->with('employee_save_success', "Karyawan {$employee->full_name} berhasil disimpan. Silakan tambah karyawan berikutnya.");
+        }
+
+        return redirect()->route('workspace.hris.employees')->with('employee_save_success', "Karyawan {$employee->full_name} berhasil disimpan.");
     }
 
     public function edit(Request $request, Employee $employee): View
@@ -48,7 +53,7 @@ class EmployeeController extends Controller
         $data = $request->validated();
         abort_unless($request->user()->hasRole('super_admin') || $request->user()->companies()->whereKey($data['company_id'])->exists(), 403);
         $employee->update($data);
-        return redirect()->route('workspace.hris.employees')->with('status', "Karyawan {$employee->full_name} berhasil diperbarui.");
+        return redirect()->route('workspace.hris.employees.edit', $employee)->with('employee_save_success', "Data karyawan {$employee->full_name} berhasil diperbarui.");
     }
 
     public function destroy(Request $request, Employee $employee): RedirectResponse

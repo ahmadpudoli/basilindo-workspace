@@ -11,6 +11,8 @@ audit, dan layout aplikasi yang sudah tersedia.
 ## Keputusan requirement
 
 - Notifikasi hasil aksi pada level halaman di seluruh modul Workspace menggunakan style `.workspace-feedback` dan, jika halaman memiliki judul utama, tampil tepat di bawah blok judul. Notifikasi inline dalam form, tabel, dan dialog tetap pada konteksnya.
+- Form Tambah/Ubah Karyawan menampilkan feedback berhasil disimpan di bawah judul setelah redirect sukses; bila validasi browser atau server gagal, form menampilkan feedback gagal beserta petunjuk kesalahan dan tetap menunjukkan error pada field terkait. Kedua tombol simpan pada form tambah memiliki perilaku feedback yang sama.
+- Semua kontrol satu baris pada form yang memakai validasi client-side menggunakan tinggi global 40 px; input teks/email/tanggal harus sama tinggi dengan dropdown Perusahaan, sementara textarea tetap mengikuti tinggi khusus multiline.
 - Tombol tindakan pada setiap baris inbox Persetujuan HRIS harus membungkus ke baris berikutnya di dalam sel Aksi pada layar sempit; tombol tidak boleh meluber melewati batas kolom atau memotong kontrol lain.
 - Keputusan approve, reject, atau minta revisi dari inbox approval dikirim melalui AJAX, memperbarui inbox setelah berhasil, dan menampilkan notifikasi hasil di bawah judul. Semua kontrol alasan/aksi pada modal harus secara eksplisit terikat pada form agar tetap terkirim bila browser memindahkan modal keluar dari tabel. Penolakan/revisi harus mengirim alasan dan jenis revisi; kegagalan validasi atau proses harus menampilkan pesan yang bisa dipahami tanpa kehilangan isian modal dan filter inbox.
 - Panel error AJAX yang dibuat otomatis pada form memakai `.workspace-form-feedback-panel` agar memiliki margin dan padding yang nyaman, termasuk saat panel muncul di dalam modal.
@@ -230,11 +232,14 @@ audit, dan layout aplikasi yang sudah tersedia.
 
 - Pengguna berizin dapat melihat karyawan sesuai company scope.
 - Tombol Tambah Karyawan memiliki ikon orang-plus yang jelas dan gaya aksi utama modern, dengan fokus keyboard yang terlihat.
-- Data karyawan memiliki nomor karyawan, nama, perusahaan, jabatan, atasan,
+- Data karyawan memiliki NIP (Nomor Induk Karyawan) yang opsional, nama, perusahaan, jabatan, atasan,
   tanggal mulai, dan status.
 - Karyawan yang sudah memiliki relasi tidak dihapus permanen; arsip memakai
   soft delete/status archived.
-- Nomor karyawan unik dalam perusahaan.
+- NIP yang diisi unik dalam perusahaan; NIP boleh kosong untuk karyawan yang belum memiliki nomor.
+- Label dan tampilan nomor karyawan konsisten memakai redaksi NIP pada form, daftar, pilihan karyawan, dan detail HRIS; nilai kosong ditampilkan sebagai tanda pisah.
+- Form tambah karyawan menyediakan aksi ringkas “Simpan & tambah baru” yang menyimpan record, menampilkan notifikasi sukses, lalu membuka form kosong berikutnya tanpa kembali ke daftar.
+- Aksi “Simpan & tambah baru” hanya ditampilkan saat membuat karyawan baru; form edit tetap memiliki aksi simpan perubahan yang kembali ke daftar.
 
 ### Dokumen karyawan
 
@@ -491,3 +496,7 @@ ke object storage masih memerlukan konfigurasi operasional tambahan. Core
 workflow lembur, reimbursement, cash advance, approval event, notifikasi
 in-app, dan Web Push adapter sudah tersedia; delivery memerlukan VAPID key dan
 worker queue aktif.
+# Acceptance criteria — tombol form karyawan
+
+- Tombol Batal, Simpan, dan Simpan & tambah baru pada form karyawan menggunakan kelas global `btn-sm` yang sama untuk tinggi, tipografi, radius, padding, dan bayangan; warna tiap varian tetap mengikuti fungsi tombol.
+- Seluruh tombol tetap memakai varian Bootstrap `btn-sm`.
