@@ -20,8 +20,25 @@ return new class extends Migration
         }
 
         if ($schema->hasColumn(self::TABLE, 'start_date') && $schema->hasColumn(self::TABLE, 'end_date')) {
-            $schema->table(self::TABLE, function (Blueprint $table): void {
-                $table->dropIndex(self::LEGACY_INDEX);
+            $hasLegacyDates = DB::connection('hris')->table(self::TABLE)
+                ->whereNotNull('start_date')
+                ->orWhereNotNull('end_date')
+                ->exists();
+
+            if ($hasLegacyDates) {
+                throw new RuntimeException('Kolom tanggal legacy masih berisi data. Rekonsiliasi data ke hris_leave_request_dates sebelum menjalankan migration penghapusan kolom.');
+            }
+
+            $legacyIndexes = collect($schema->getIndexes(self::TABLE))
+                ->filter(fn (array $index): bool => array_map('strtolower', $index['columns'] ?? []) === ['employee_id', 'start_date', 'end_date'])
+                ->pluck('name')
+                ->all();
+
+            $schema->table(self::TABLE, function (Blueprint $table) use ($legacyIndexes): void {
+                foreach ($legacyIndexes as $indexName) {
+                    $table->dropIndex($indexName);
+                }
+
                 $table->dropColumn(['start_date', 'end_date']);
             });
         }

@@ -599,7 +599,7 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Validasi overlap tanggal pengajuan aktif
 - [x] Pengajuan cuti/sakit lintas tahun ditolak dan harus dibuat sebagai pengajuan terpisah
 - [x] Detail tanggal cuti/sakit disimpan sebagai multiple row dan tidak bergantung pada `start_date`/`end_date`
-- [x] Kolom rentang tanggal legacy dan indeks gabungannya dihapus lewat migration; tabel rincian tetap menjadi sumber tanggal kanonik
+- [x] Kolom rentang tanggal legacy dan indeks gabungannya dihapus lewat migration yang mendeteksi indeks aktual dan menolak penghapusan jika kolom masih berisi data; tabel rincian tetap menjadi sumber tanggal kanonik
 - [x] Pengajuan cuti/sakit menyimpan `requester_user_id` selain relasi `employee_id`
 - [x] Daftar Cuti & Sakit menampilkan nomor pengajuan, pencarian kata kunci, kolom proporsional, dan dropdown aksi compact
 - [x] Primary key ULID pengajuan HRIS disimpan sebagai string agar detail tanggal terhubung ke request yang benar
