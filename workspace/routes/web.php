@@ -289,6 +289,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/core/roles', [AdministrationController::class, 'roles'])->name('workspace.core.roles');
     Route::get('/workspace/core/roles/create', [AdministrationController::class, 'roleCreate'])->name('workspace.core.roles.create');
     Route::post('/workspace/core/roles', [AdministrationController::class, 'roleStore'])->name('workspace.core.roles.store');
+    Route::post('/workspace/core/roles/{role}/copy', [AdministrationController::class, 'roleCopy'])->name('workspace.core.roles.copy');
     Route::get('/workspace/core/roles/{role}/edit', [AdministrationController::class, 'roleEdit'])->name('workspace.core.roles.edit');
     Route::put('/workspace/core/roles/{role}', [AdministrationController::class, 'roleUpdate'])->name('workspace.core.roles.update');
     Route::delete('/workspace/core/roles/{role}', [AdministrationController::class, 'roleDestroy'])->name('workspace.core.roles.destroy');

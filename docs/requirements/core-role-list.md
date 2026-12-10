@@ -8,10 +8,15 @@ Admin dapat menemukan role dengan cepat dan mengelola role melalui daftar tabel 
 
 - Daftar role memiliki filter nama role, guard, dan jumlah baris per halaman.
 - Filter diproses server-side, mempertahankan query string saat berpindah halaman, dan halaman kembali ke halaman pertama saat filter baru diterapkan.
+- Pencarian, reset, sorting, pagination, dan perubahan jumlah baris memperbarui tabel melalui AJAX; endpoint mengembalikan `{ "html": "..." }` untuk `partial=1`, sambil mempertahankan state pada query string dan browser history.
+- Form filter mengikuti `.workspace-list-filter-form`; kartu tabel menggunakan `.workspace-table-card`, tabel `.workspace-data-table`, footer `.workspace-list-pagination`, dan error/loading state global.
+- Header kolom Nama role, Pengguna, dan Guard menyediakan sorting server-side dengan indikator arah yang terlihat.
 - Tabel menampilkan nama role, jumlah pengguna, guard, dan kolom aksi dalam keadaan responsif.
 - Pagination menampilkan ringkasan rentang baris dan total role.
 - Tombol Edit membuka form perubahan role/permission.
 - Tombol Hapus hanya tersedia untuk role non-sistem, meminta konfirmasi, dan tidak tersedia untuk `super_admin`.
+- Menu aksi setiap baris memakai `.workspace-table-action-toggle` dan `.workspace-table-action-menu` global, dengan aksi Edit, Copy, dan Hapus sesuai permission.
+- Aksi Copy meminta konfirmasi sebelum membuat role baru dengan guard dan permission yang sama, nama unik berakhiran `(Copy)`, tidak menyalin assignment pengguna, dan tidak dapat digunakan untuk `super_admin`.
 - Empty state menjelaskan bahwa hasil tidak ditemukan berdasarkan filter aktif.
 - Akses halaman dan aksi tetap melewati policy Role yang sudah ada.
 
@@ -21,6 +26,7 @@ Admin dapat menemukan role dengan cepat dan mengelola role melalui daftar tabel 
 - `Edit`: mengubah identitas role dan permission; periksa dampak ke pengguna sebelum menyimpan.
 - `Hapus`: hanya untuk role non-sistem yang sudah tidak digunakan; konfirmasi wajib dilakukan.
 - `Hapus` pada `super_admin`: disabled karena role sistem dilindungi.
+- `Copy`: meminta konfirmasi lalu membuat salinan definisi role dan permission untuk disesuaikan; pengguna yang terhubung ke role sumber tidak ikut disalin.
 - Permission pada form role dikelompokkan berdasarkan fitur halaman; permission
   CRUD untuk satu resource ditampilkan berurutan dalam satu subkelompok.
 - Permission `access_hris` dijelaskan sebagai akses modul utama; permission

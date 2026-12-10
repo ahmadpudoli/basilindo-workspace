@@ -12,8 +12,10 @@ use Core\Models\Role;
 use Core\Models\Setting;
 use Core\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\DB;
 use App\Modules\Core\Application\Services\PasswordInput;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -99,7 +101,7 @@ class AdministrationController extends Controller
         return redirect()->route('workspace.core.users')->with('status', 'Pengguna berhasil diperbarui.');
     }
     public function userDestroy(User $user, AuditLogger $audit): RedirectResponse { Gate::authorize('delete', $user); $before = $this->userSnapshot($user); $user->delete(); $audit->recordChange('user.archived', $user, $before, ['deleted_at' => now()->toIso8601String()]); return back()->with('status', 'Pengguna dipindahkan ke arsip.'); }
-    public function roles(Request $request): View
+    public function roles(Request $request): View|JsonResponse
     {
         Gate::authorize('viewAny', Role::class);
 
@@ -109,19 +111,50 @@ class AdministrationController extends Controller
         $perPage = in_array($request->integer('limit'), [10, 25, 50, 100], true)
             ? $request->integer('limit')
             : 10;
+        $sort = in_array($request->query('sort'), ['name', 'users_count', 'guard_name'], true)
+            ? $request->query('sort')
+            : 'name';
+        $direction = $request->query('direction') === 'desc' ? 'desc' : 'asc';
 
         $roles = Role::query()
             ->withCount('users')
             ->when($request->filled('q'), fn ($query) => $query->where('name', 'ilike', '%'.$request->string('q')->toString().'%'))
             ->when($guard, fn ($query) => $query->where('guard_name', $guard))
-            ->orderBy('name')
+            ->orderBy($sort, $direction)
+            ->orderBy('id')
             ->paginate($perPage)
             ->withQueryString();
 
-        return view('modules.core.roles', compact('roles', 'guard', 'perPage'));
+        if ($request->query('partial') === '1') {
+            return response()->json(['html' => view('modules.core.roles-table', compact('roles', 'sort', 'direction'))->render()]);
+        }
+
+        return view('modules.core.roles', compact('roles', 'guard', 'perPage', 'sort', 'direction'));
     }
     public function roleCreate(): View { Gate::authorize('create', Role::class); return view('modules.core.role-form', ['permissions' => Permission::query()->orderBy('name')->get()]); }
     public function roleStore(Request $request, AuditLogger $audit): RedirectResponse { Gate::authorize('create', Role::class); $data = $request->validate(['name' => ['required', 'string', 'max:255', $this->uniqueRoleName()], 'guard_name' => 'required|string|max:50', 'permissions' => 'nullable|array', 'permissions.*' => ['string', $this->modelExistsRule(Permission::class, 'name')]]); $permissions = $data['permissions'] ?? []; unset($data['permissions']); $role = Role::create($data); $role->syncPermissions($permissions); $audit->record('core.role.created', $role, newValues: $this->roleSnapshot($role)); return redirect()->route('workspace.core.roles')->with('status', 'Role berhasil dibuat.'); }
+    public function roleCopy(Role $role, AuditLogger $audit): RedirectResponse
+    {
+        Gate::authorize('create', Role::class);
+        abort_if($role->name === 'super_admin', 403, 'Role super_admin tidak dapat disalin.');
+
+        $permissionNames = $role->permissions()->orderBy('name')->pluck('name')->all();
+        $copy = DB::transaction(function () use ($role, $permissionNames): Role {
+            $name = $this->copiedRoleName($role);
+            $copy = Role::create(['name' => $name, 'guard_name' => $role->guard_name]);
+            $copy->syncPermissions($permissionNames);
+
+            return $copy;
+        });
+
+        $audit->record('core.role.copied', $copy, newValues: [
+            ...$this->roleSnapshot($copy),
+            'source_role_id' => $role->getKey(),
+        ]);
+
+        return redirect()->route('workspace.core.roles')->with('status', "Role {$role->name} berhasil disalin menjadi {$copy->name}.");
+    }
+
     public function roleEdit(Role $role): View { Gate::authorize('view', $role); return view('modules.core.role-form', ['role' => $role, 'permissions' => Permission::query()->orderBy('name')->get()]); }
     public function roleUpdate(Request $request, Role $role, AuditLogger $audit): RedirectResponse { Gate::authorize('update', $role); $before = $this->roleSnapshot($role); $data = $request->validate(['name' => ['required', 'string', 'max:255', $this->uniqueRoleName($role)], 'guard_name' => 'required|string|max:50', 'permissions' => 'nullable|array', 'permissions.*' => ['string', $this->modelExistsRule(Permission::class, 'name')]]); $permissions = $data['permissions'] ?? []; unset($data['permissions']); if ($role->name === 'super_admin') { $data['name'] = 'super_admin'; $data['guard_name'] = 'web'; } $role->update($data); if ($role->name === 'super_admin') $role->syncPermissions(Permission::all()); else $role->syncPermissions($permissions); $audit->recordChange('core.role.updated', $role, $before, $this->roleSnapshot($role)); return redirect()->route('workspace.core.roles')->with('status', 'Role berhasil diperbarui.'); }
     public function roleDestroy(Role $role, AuditLogger $audit): RedirectResponse { Gate::authorize('delete', $role); abort_if($role->name === 'super_admin', 403, 'Role super_admin tidak dapat dihapus.'); $before = $this->roleSnapshot($role); $role->delete(); $audit->recordChange('core.role.deleted', $role, $before, ['deleted_at' => now()->toIso8601String()]); return back()->with('status', 'Role berhasil dihapus.'); }
@@ -187,6 +220,19 @@ class AdministrationController extends Controller
         $rule = Rule::unique($model->getConnectionName().'.'.$model->getTable(), 'name');
 
         return $role ? $rule->ignore($role->getKey()) : $rule;
+    }
+
+    private function copiedRoleName(Role $role): string
+    {
+        $sequence = 1;
+        do {
+            $suffix = $sequence === 1 ? ' (Copy)' : ' (Copy '.$sequence.')';
+            $baseLength = max(1, 255 - mb_strlen($suffix));
+            $name = mb_substr($role->name, 0, $baseLength).$suffix;
+            $sequence++;
+        } while (Role::query()->where('guard_name', $role->guard_name)->where('name', $name)->exists());
+
+        return $name;
     }
 
     private function modelExistsRule(string $modelClass, string $column)

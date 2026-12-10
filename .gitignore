@@ -36,6 +36,8 @@ docs/test
 !/docs/requirements/workspace-ip-nginx-route.md
 !/docs/logs/
 /docs/logs/*
+!/docs/logs/2026-12-10-core-role-list-ajax-copy.md
+!/docs/logs/2026-12-10-core-role-confirm-copy.md
 !/docs/logs/2026-12-04-workspace-announcements.md
 !/docs/test/
 !/docs/test/**

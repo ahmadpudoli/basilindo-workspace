@@ -2430,7 +2430,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!link) return;
             event.preventDefault();
             if (reset) {
-                if (['leave-requests', 'leave-summary', 'hris-overtime', 'hris-overtime-summary', 'hris-holidays', 'hris-claims', 'hris-claim-summary', 'hris-approvals'].includes(tableRoot.dataset.tableKey)) {
+                if (['roles', 'leave-requests', 'leave-summary', 'hris-overtime', 'hris-overtime-summary', 'hris-holidays', 'hris-claims', 'hris-claim-summary', 'hris-approvals'].includes(tableRoot.dataset.tableKey)) {
                     loadTable(reset.href);
                     return;
                 }

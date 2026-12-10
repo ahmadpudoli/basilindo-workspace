@@ -301,8 +301,8 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Project Management memiliki board ticket dan timeline berbasis route Blade
 - [x] Core memiliki halaman pengguna dan role dengan policy authorization dan pembuatan user tervalidasi
 - [x] Core User CRUD memiliki edit, update, role assignment, dan safe archive untuk non-system account
-- [x] Core Role CRUD memiliki create, edit, update, delete terproteksi, dan larangan menghapus super_admin
-- [x] Core Role list memiliki filter server-side, tabel responsif, pagination, dan aturan tombol aksi
+- [x] Core Role CRUD memiliki create, edit, update, delete terproteksi, aksi Copy definisi role/permission, dan perlindungan super_admin
+- [x] Core Role list memakai tabel dan dropdown aksi global, pencarian/filter/reset/sorting/pagination AJAX, serta aksi Copy dengan dialog konfirmasi yang menyalin guard dan permission tanpa assignment pengguna; hapus juga meminta konfirmasi dan `super_admin` tidak dapat disalin/dihapus.
 - [x] Form Role mengelompokkan permission HRIS berdasarkan fitur halaman dan mengurutkan permission CRUD per resource
 - [x] Panel permission Role dan Edit Pengguna compact serta expandable per fitur untuk seluruh modul
 - [x] Company memiliki CRUD Vendor dengan scope company, policy, validasi, dan soft delete
