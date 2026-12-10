@@ -162,6 +162,10 @@ html[data-theme="dark"] .theme-icon-dark { display: block; }
 .workspace-user-copy strong { font-size: .8rem; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .workspace-user-copy small { color: var(--workspace-muted); font-size: .68rem; }
 .workspace-account-menu { border: 1px solid var(--workspace-border); border-radius: 11px; box-shadow: 0 12px 30px rgba(16,24,40,.12); min-width: 220px; padding: 8px; }
+.workspace-account-logout { align-items: center; border-radius: 9px; color: #bd3442; display: flex; font-size: .86rem; font-weight: 650; gap: 10px; min-height: 42px; padding: 7px 9px; transition: background .16s ease, color .16s ease, transform .16s ease; width: 100%; }
+.workspace-account-logout:hover, .workspace-account-logout:focus-visible { background: #fff0f1; color: #a91f30; transform: translateX(2px); }
+.workspace-account-logout-icon { align-items: center; background: linear-gradient(145deg, #fff1f2, #ffe4e7); border: 1px solid #ffd4d9; border-radius: 9px; color: #c33c4a; display: inline-flex; flex: 0 0 30px; height: 30px; justify-content: center; }
+.workspace-account-logout-icon svg { height: 17px; width: 17px; }
 @media (max-width: 767.98px) { .workspace-desktop-utility { display: none !important; } }
 
 .workspace-shell { display: flex; min-height: calc(100vh - var(--workspace-topbar-height)); }

@@ -1282,6 +1282,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const confirmMessage = document.querySelector('[data-workspace-confirm-message]');
     const confirmCommentWrap = document.querySelector('[data-workspace-confirm-comment-wrap]');
     const confirmComment = document.querySelector('[data-workspace-confirm-comment]');
+    const confirmCancel = document.querySelector('[data-workspace-confirm-cancel]');
     const confirmSubmit = document.querySelector('[data-workspace-confirm-submit]');
     const confirmModal = confirmModalElement ? bootstrap.Modal.getOrCreateInstance(confirmModalElement) : null;
     let pendingConfirmForm = null;
@@ -1305,6 +1306,7 @@ document.addEventListener('DOMContentLoaded', () => {
         pendingConfirmSubmitter = null;
         pendingConfirmResolve = resolve;
         confirmMessage.textContent = message;
+        if (confirmCancel) confirmCancel.textContent = options.cancel || 'Batal';
         confirmSubmit.textContent = options.action || 'Lanjutkan';
         confirmCommentWrap?.classList.add('d-none');
         if (confirmComment) confirmComment.value = '';
@@ -1639,6 +1641,7 @@ document.addEventListener('DOMContentLoaded', () => {
         pendingConfirmForm = form;
         pendingConfirmSubmitter = event.submitter;
         confirmMessage.textContent = form.dataset.confirm;
+        if (confirmCancel) confirmCancel.textContent = form.dataset.confirmCancel || 'Batal';
         confirmSubmit.textContent = form.dataset.confirmAction || 'Lanjutkan';
         const hasOptionalComment = form.dataset.confirmComment === 'optional';
         confirmCommentWrap?.classList.toggle('d-none', !hasOptionalComment);
