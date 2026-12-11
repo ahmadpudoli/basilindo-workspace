@@ -80,6 +80,7 @@
                     ['label' => 'Daftar Karyawan', 'url' => route('workspace.hris.employees'), 'permission' => 'view_any_employee'],
                     ['label' => 'Dokumen Karyawan', 'url' => route('workspace.hris.employee-documents'), 'permission' => 'view_own_employee_documents'],
                     ['label' => 'Approval Pengajuan', 'url' => route('workspace.hris.approvals'), 'permission' => 'view_hris_approvals'],
+                    ['label' => 'Pengajuan Saya', 'url' => route('workspace.hris.my-approvals'), 'permission' => 'view_hris_approvals'],
                     ['label' => 'Manajemen Kehadiran', 'icon' => 'calendar', 'items' => [
                         ['label' => 'Ringkasan Cuti Karyawan', 'url' => route('workspace.hris.leave-summary'), 'permission' => 'view_hris_leave_summary'],
                         ['label' => 'Cuti & Sakit', 'url' => route('workspace.hris.leave-requests'), 'permission' => 'access_hris'],

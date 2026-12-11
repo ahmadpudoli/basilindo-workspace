@@ -5,10 +5,14 @@
         <div>
             <div class="text-uppercase text-secondary small fw-semibold mb-2">Kehadiran &amp; claim</div>
             <h1 class="h3 mb-1">Detail persetujuan</h1>
-            <p class="text-secondary mb-0">Tinjau detail pengajuan sebelum memberikan keputusan.</p>
+            <p class="text-secondary mb-0">{{ $isHistoryOnly ? 'Riwayat pengajuan yang pernah Anda tangani. Halaman ini hanya untuk melihat detail.' : 'Tinjau detail pengajuan sebelum memberikan keputusan.' }}</p>
         </div>
-        <a href="{{ route('workspace.hris.approvals') }}" class="btn btn-outline-secondary">Kembali ke persetujuan</a>
+        <a href="{{ $backUrl ?? route('workspace.hris.approvals') }}" class="btn btn-outline-secondary">Kembali ke daftar</a>
     </div>
+
+    @if($isHistoryOnly)
+        <div class="alert alert-info" role="status">Anda pernah terlibat pada tahap {{ $stage }}. Status pengajuan saat ini: {{ $model->status_label ?? ucfirst(str_replace('_', ' ', $model->status)) }}. Keputusan pada halaman ini tidak dapat diubah.</div>
+    @endif
 
     @if ($errors->any())
         <div class="alert alert-warning workspace-alert" role="alert">
@@ -22,7 +26,7 @@
 
     <div class="row g-4">
         <div class="col-lg-8">
-            <section class="card border-0 shadow-sm mb-4 {{ $type === 'claim' ? 'approval-claim-card' : '' }} {{ $type === 'leave' ? 'approval-leave-card' : '' }}">
+            <section class="card border-0 shadow-sm mb-4 {{ $type === 'claim' ? 'approval-claim-card' : '' }} {{ $type === 'leave' ? 'approval-leave-card' : '' }}" data-approval-history-only="{{ $isHistoryOnly ? 'true' : 'false' }}">
                 <div class="card-header d-flex justify-content-between align-items-center {{ $type === 'leave' ? 'approval-leave-header' : '' }}">
                     <div>
                         @if($type === 'leave')
@@ -36,7 +40,7 @@
                             <div class="small text-primary mt-1">Nomor pengajuan: {{ $model->request_number }}</div>
                         @endif
                     </div>
-                    <span class="badge rounded-pill {{ in_array($step, ['hr', 'finance', 'final'], true) ? 'text-bg-info' : 'text-bg-warning' }}">Tahap {{ $stage }}</span>
+                    <span class="badge rounded-pill {{ $isHistoryOnly ? 'text-bg-light border text-secondary' : (in_array($step, ['hr', 'finance', 'final'], true) ? 'text-bg-info' : 'text-bg-warning') }}">{{ $isHistoryOnly ? 'Riwayat · '.$stage : 'Tahap '.$stage }}</span>
                 </div>
                 <div class="card-body py-3">
                     @if($type === 'leave')
@@ -44,7 +48,7 @@
                             <div class="approval-leave-overview-item"><span class="approval-leave-overview-icon is-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 20c.5-3.3 2.7-5 6.5-5s6 1.7 6.5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><small>Pemohon</small><strong>{{ $model->employee?->full_name ?? '-' }}</strong><span>NIP: {{ $model->employee?->employee_number ?: '—' }}</span></div></div>
                             <div class="approval-leave-overview-item"><span class="approval-leave-overview-icon is-violet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3.5 20h17M5 20V7l7-3 7 3v13M9 9h1m4 0h1m-6 4h1m4 0h1m-5 7v-4h3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>Perusahaan</small><strong>{{ $model->employee?->company?->name ?? '-' }}</strong><span>Unit kerja pemohon</span></div></div>
                             <div class="approval-leave-overview-item"><span class="approval-leave-overview-icon is-amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><small>Diajukan</small><strong>{{ ($model->submitted_at ?? $model->created_at)?->format('d M Y') ?? '-' }}</strong><span>{{ ($model->submitted_at ?? $model->created_at)?->format('H:i') ?? '' }} WIB</span></div></div>
-                            <div class="approval-leave-overview-item"><span class="approval-leave-overview-icon is-green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>Status saat ini</small><strong>{{ $model->status_label ?? ucfirst(str_replace('_', ' ', $model->status ?? '-')) }}</strong><span>Menunggu tahap {{ $stage }}</span></div></div>
+                            <div class="approval-leave-overview-item"><span class="approval-leave-overview-icon is-green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>Status saat ini</small><strong>{{ $model->status_label ?? ucfirst(str_replace('_', ' ', $model->status ?? '-')) }}</strong><span>{{ $isHistoryOnly ? 'Anda pernah bertindak pada tahap '.$stage : 'Menunggu tahap '.$stage }}</span></div></div>
                         </div>
                         <section class="approval-leave-dates-panel" aria-labelledby="approval-leave-dates-title">
                             <div class="approval-leave-section-heading"><span class="approval-leave-section-icon is-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h3 id="approval-leave-dates-title">Tanggal yang diajukan</h3><p>Periksa tanggal izin yang dimohon sebelum memberi keputusan.</p></div><span class="approval-leave-count">{{ $model->total_days ?? $model->dates->count() }} {{ ($model->total_days ?? $model->dates->count()) == 1 ? 'hari' : 'hari' }}</span></div>
@@ -123,7 +127,7 @@
                                 @if ($canPreviewSupportingDocument)
                                     <button type="button" class="btn btn-sm btn-outline-primary mt-1" data-bs-toggle="modal" data-bs-target="#approval-supporting-document-modal">Buka dokumen pendukung</button>
                                 @else
-                                    <a href="{{ route('workspace.hris.supporting-document', ['type' => $type, 'id' => $model->getKey(), 'step' => $step, 'download' => 1]) }}" class="btn btn-sm btn-outline-primary mt-1">Unduh dokumen pendukung</a>
+                                    <a href="{{ route('workspace.hris.supporting-document', ['type' => $type, 'id' => $model->getKey(), 'step' => $step, 'download' => 1, 'history' => $isHistoryOnly ? 1 : null]) }}" class="btn btn-sm btn-outline-primary mt-1">Unduh dokumen pendukung</a>
                                 @endif
                             @else
                                 <div class="text-secondary mt-1">Dokumen pendukung tidak tersedia atau belum diupload.</div>
@@ -134,10 +138,19 @@
                 </div>
             </section>
             @if (in_array($type, ['leave', 'overtime'], true))
-                @php($historyId = 'approval-timeline-'.$model->getKey())
+                @php
+                    $historyId = 'approval-timeline-'.$model->getKey();
+                    $currentStatusBadge = match ($model->status) {
+                        'approved' => 'is-success',
+                        'rejected', 'cancelled' => 'is-danger',
+                        'needs_revision' => 'is-info',
+                        'pending_manager', 'pending_hr' => 'is-warning',
+                        default => 'is-secondary',
+                    };
+                @endphp
                 <section class="accordion approval-request-history" id="{{ $historyId }}">
                     <div class="accordion-item">
-                        <h2 class="accordion-header" id="{{ $historyId }}-heading"><button class="accordion-button collapsed approval-request-history-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#{{ $historyId }}-panel" aria-expanded="false" aria-controls="{{ $historyId }}-panel"><span class="approval-request-history-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 8v4l2.5 1.5M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="approval-request-history-copy"><strong>Timeline pengajuan</strong><small>{{ $model->approvalEvents->count() + 1 }} aktivitas · Riwayat proses dan keputusan</small></span><span class="approval-request-history-current"><i></i>Menunggu {{ $stage }}</span></button></h2>
+                        <h2 class="accordion-header" id="{{ $historyId }}-heading"><button class="accordion-button collapsed approval-request-history-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#{{ $historyId }}-panel" aria-expanded="false" aria-controls="{{ $historyId }}-panel"><span class="approval-request-history-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 8v4l2.5 1.5M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="approval-request-history-copy"><strong>Timeline pengajuan</strong><small>{{ $model->approvalEvents->count() + 1 }} aktivitas · Riwayat proses dan keputusan</small></span><span class="approval-request-history-current {{ $currentStatusBadge }}"><i></i>{{ $model->status_label ?? ucfirst(str_replace('_', ' ', $model->status)) }}</span></button></h2>
                         <div id="{{ $historyId }}-panel" class="accordion-collapse collapse" aria-labelledby="{{ $historyId }}-heading">
                     <div class="card-body approval-request-history-body">
                         <div class="workspace-detail-timeline">
@@ -147,7 +160,22 @@
                                 @endif
                             </small></div></div>
                             @forelse ($model->approvalEvents as $event)
-                                <div class="workspace-detail-timeline-item {{ $event->action === 'reject' ? 'is-danger' : ($event->action === 'request_revision' ? 'is-warning' : 'is-done') }}"><span class="workspace-detail-timeline-dot">{{ $event->action === 'approve' ? '✓' : ($event->action === 'reject' ? '×' : '↻') }}</span><div><strong>{{ $event->action === 'request_revision' ? 'Meminta revisi' : ($event->action === 'resubmitted' ? 'Pengajuan dikirim ulang' : ($event->step === 'manager' ? 'Approval atasan' : 'Approval HR')) }}</strong><small>{{ $event->created_at?->format('d/m/Y H:i') }} WIB
+                                @php
+                                    $eventStage = $event->step === 'manager' ? 'Atasan' : 'HR';
+                                    $eventLabel = match ($event->action) {
+                                        'approve' => 'Disetujui oleh '.$eventStage,
+                                        'reject' => 'Ditolak oleh '.$eventStage,
+                                        'request_revision' => 'Revisi diminta oleh '.$eventStage,
+                                        'resubmitted' => 'Pengajuan dikirim ulang',
+                                        default => ucfirst(str_replace('_', ' ', $event->action)),
+                                    };
+                                    $eventState = match ($event->action) {
+                                        'reject' => 'is-danger',
+                                        'request_revision', 'resubmitted' => 'is-warning',
+                                        default => 'is-done',
+                                    };
+                                @endphp
+                                <div class="workspace-detail-timeline-item {{ $eventState }}"><span class="workspace-detail-timeline-dot">{{ $event->action === 'approve' ? '✓' : ($event->action === 'reject' ? '×' : '↻') }}</span><div><strong>{{ $eventLabel }}</strong><small>{{ $event->created_at?->format('d/m/Y H:i') }} WIB · {{ $event->actor?->name ?? 'Pengguna' }}
                                     @if ($event->comment)
                                         <br>Keterangan: {{ $event->comment }}
                                     @endif
@@ -163,6 +191,7 @@
             @endif
         </div>
 
+        @if($canAct)
         <div class="col-lg-4">
             <section class="card border-0 shadow-sm">
                 <div class="card-header"><strong>Tindakan approval</strong><div class="small text-secondary">Tolak dan minta revisi memerlukan alasan.</div></div>
@@ -193,6 +222,9 @@
                 </div>
             </section>
         </div>
+        @else
+        <div class="col-lg-4"><div class="alert alert-light border mb-0"><strong>Mode riwayat</strong><div class="small text-secondary mt-1">Pengajuan ini tidak lagi menunggu keputusan Anda.</div></div></div>
+        @endif
     </div>
 
     @if ($type === 'claim')
@@ -249,6 +281,17 @@
                 });
                 document.querySelectorAll('.approval-claim-preview-trigger').forEach((trigger) => trigger.addEventListener('click', () => {
                     try { attachments = JSON.parse(trigger.dataset.attachments || '[]'); } catch { attachments = []; }
+                    if (document.querySelector('[data-approval-history-only="true"]')) {
+                        attachments = attachments.map((attachment) => {
+                            for (const key of ['url', 'downloadUrl']) {
+                                if (!attachment[key]) continue;
+                                const url = new URL(attachment[key], window.location.href);
+                                url.searchParams.set('history', '1');
+                                attachment[key] = url.toString();
+                            }
+                            return attachment;
+                        });
+                    }
                     tabs.replaceChildren(...attachments.map((attachment, index) => {
                         const item = document.createElement('li'); item.className = 'nav-item'; item.setAttribute('role', 'presentation');
                         const isImage = String(attachment.mime || '').toLowerCase().startsWith('image/');
@@ -275,9 +318,9 @@
                     @include('modules.partials.workspace-modal-header', ['title' => 'Dokumen pendukung', 'titleId' => 'approval-supporting-document-title', 'number' => $model->request_number, 'icon' => 'document', 'titleClass' => 'h6'])
                     <div class="modal-body p-0" style="min-height: 70vh">
                         @if ($supportingMimeType === 'application/pdf')
-                            <iframe src="{{ route('workspace.hris.supporting-document', ['type' => $type, 'id' => $model->getKey(), 'step' => $step, 'preview' => 1]) }}" title="Dokumen pendukung" style="width: 100%; height: 70vh; border: 0"></iframe>
+                            <iframe src="{{ route('workspace.hris.supporting-document', ['type' => $type, 'id' => $model->getKey(), 'step' => $step, 'preview' => 1, 'history' => $isHistoryOnly ? 1 : null]) }}" title="Dokumen pendukung" style="width: 100%; height: 70vh; border: 0"></iframe>
                         @else
-                            @include('modules.partials.image-zoom-viewer', ['src' => route('workspace.hris.supporting-document', ['type' => $type, 'id' => $model->getKey(), 'step' => $step, 'preview' => 1]), 'title' => 'Dokumen pendukung'])
+                            @include('modules.partials.image-zoom-viewer', ['src' => route('workspace.hris.supporting-document', ['type' => $type, 'id' => $model->getKey(), 'step' => $step, 'preview' => 1, 'history' => $isHistoryOnly ? 1 : null]), 'title' => 'Dokumen pendukung'])
                         @endif
                     </div>
                 </div>
@@ -285,6 +328,7 @@
         </div>
     @endif
 
+    @if($canAct)
     <div class="modal fade" id="approval-reject-modal" tabindex="-1" aria-labelledby="approval-reject-title" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -319,5 +363,6 @@
                 </div>
             </div>
         </div>
+    @endif
     @endif
 @endsection

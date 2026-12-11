@@ -1,5 +1,6 @@
 import './bootstrap';
 import * as bootstrap from 'bootstrap';
+import DateRangePicker from 'daterangepicker';
 
 const claimMutationFeedbackKey = 'workspace.claim-mutation-feedback';
 const workspaceMutationFeedbackKey = 'workspace.mutation-feedback';
@@ -2065,6 +2066,100 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', placeWorkspaceTableAction);
     window.addEventListener('scroll', placeWorkspaceTableAction, true);
 
+    const myApprovalsTableRoot = document.querySelector('[data-workspace-ajax-table][data-table-key="hris-my-approvals"]');
+    if (myApprovalsTableRoot) {
+        const layoutStorageKey = 'workspace.hris.my-approvals.layout';
+        let savedLayout = 'table';
+        try { savedLayout = window.localStorage.getItem(layoutStorageKey) || 'table'; } catch (_) { /* Keep the default if storage is unavailable. */ }
+        myApprovalsTableRoot.dataset.approvalsLayout = savedLayout === 'card' ? 'card' : 'table';
+        const syncLayoutButtons = () => myApprovalsTableRoot.querySelectorAll('[data-workspace-approvals-layout]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.workspaceApprovalsLayout === myApprovalsTableRoot.dataset.approvalsLayout));
+        });
+        myApprovalsTableRoot.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-workspace-approvals-layout]');
+            if (!button || !myApprovalsTableRoot.contains(button)) return;
+            const layout = button.dataset.workspaceApprovalsLayout;
+            if (!['table', 'card'].includes(layout)) return;
+            myApprovalsTableRoot.dataset.approvalsLayout = layout;
+            try { window.localStorage.setItem(layoutStorageKey, layout); } catch (_) { /* The view toggle still works for this page. */ }
+            syncLayoutButtons();
+        });
+        const tableContent = myApprovalsTableRoot.querySelector('[data-workspace-ajax-table-container]');
+        if (tableContent) new MutationObserver(syncLayoutButtons).observe(tableContent, { childList: true });
+        syncLayoutButtons();
+    }
+
+    const workspaceDateIso = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const workspaceDateFromIso = (value) => {
+        const [year, month, day] = String(value || '').split('-').map(Number);
+        return year && month && day ? new Date(year, month - 1, day) : null;
+    };
+    const workspaceDateLabel = (value) => {
+        const date = workspaceDateFromIso(value);
+        return date ? new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date) : '';
+    };
+    const workspaceDateRangePresets = () => {
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const yesterday = new Date(today); yesterday.setDate(yesterday.getDate() - 1);
+        const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        const startOfLastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+        const endOfLastMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+        const last7 = new Date(today); last7.setDate(today.getDate() - 6);
+        const last30 = new Date(today); last30.setDate(today.getDate() - 29);
+        return { 'Hari Ini': [today, today], 'Kemarin': [yesterday, yesterday], '7 Hari Terakhir': [last7, today], '30 Hari Terakhir': [last30, today], 'Bulan Ini': [startOfMonth, today], 'Bulan Lalu': [startOfLastMonth, endOfLastMonth] };
+    };
+    document.querySelectorAll('[data-workspace-date-range]').forEach((picker) => {
+        const form = picker.closest('form'), input = picker.querySelector('[data-workspace-date-range-trigger]');
+        const periodField = picker.querySelector('[data-workspace-date-range-period]');
+        const startField = picker.querySelector('[data-workspace-date-range-start]'), endField = picker.querySelector('[data-workspace-date-range-end]');
+        if (!form || !input || !periodField || !startField || !endField) return;
+        const periodByLabel = { 'Hari Ini': 'today', 'Kemarin': 'yesterday', '7 Hari Terakhir': 'last_7_days', '30 Hari Terakhir': 'last_30_days', 'Bulan Ini': 'month', 'Bulan Lalu': 'last_month' };
+        const dateRangePresets = workspaceDateRangePresets();
+        const periodForRange = (startDate, endDate, fallbackLabel) => {
+            const startIso = workspaceDateIso(startDate.toDate());
+            const endIso = workspaceDateIso(endDate.toDate());
+            const matchingPreset = Object.entries(dateRangePresets).find(([, [rangeStart, rangeEnd]]) =>
+                workspaceDateIso(rangeStart) === startIso && workspaceDateIso(rangeEnd) === endIso
+            )?.[0];
+            return periodByLabel[matchingPreset || fallbackLabel] || 'custom';
+        };
+        const updatePendingRange = (rangePicker) => {
+            if (!rangePicker?.startDate || !rangePicker?.endDate) return;
+            startField.value = workspaceDateIso(rangePicker.startDate.toDate());
+            endField.value = workspaceDateIso(rangePicker.endDate.toDate());
+            periodField.value = periodForRange(rangePicker.startDate, rangePicker.endDate, rangePicker.chosenLabel);
+            input.value = `${workspaceDateLabel(startField.value)} - ${workspaceDateLabel(endField.value)}`;
+            picker.dataset.period = periodField.value; picker.dataset.start = startField.value; picker.dataset.end = endField.value;
+        };
+        const pickerInstance = new DateRangePicker(input, {
+            startDate: workspaceDateFromIso(startField.value) || new Date(), endDate: workspaceDateFromIso(endField.value) || new Date(),
+            ranges: dateRangePresets, alwaysShowCalendars: true, linkedCalendars: true, showCustomRangeLabel: true,
+            singleCalendar: window.matchMedia('(max-width: 767.98px)').matches,
+            applyOnRangeClick: false, autoApply: false, autoUpdateInput: true, timePicker: false, opens: 'right', drops: 'down', parentEl: picker,
+            buttonClasses: 'btn btn-sm', applyButtonClasses: 'btn-primary', cancelButtonClasses: 'btn-outline-secondary',
+            locale: { format: 'DD/MM/YYYY', separator: ' - ', applyLabel: 'Terapkan', cancelLabel: 'Batal', customRangeLabel: 'Rentang Kustom', firstDay: 1,
+                daysOfWeek: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], monthNames: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] },
+        });
+        input.addEventListener('apply.daterangepicker', (event) => {
+            const appliedPicker = event.detail;
+            if (!appliedPicker?.startDate || !appliedPicker?.endDate) return;
+            updatePendingRange(appliedPicker);
+            form.requestSubmit();
+        });
+        input.addEventListener('show.daterangepicker', () => input.setAttribute('aria-expanded', 'true'));
+        input.addEventListener('showCalendar.daterangepicker', (event) => updatePendingRange(event.detail));
+        input.addEventListener('selectEnd.daterangepicker', (event) => updatePendingRange(event.detail));
+        input.addEventListener('cancel.daterangepicker', (event) => updatePendingRange(event.detail));
+        input.addEventListener('hide.daterangepicker', () => input.setAttribute('aria-expanded', 'false'));
+        picker.addEventListener('workspace:sync-date-range', () => {
+            const start = workspaceDateFromIso(startField.value), end = workspaceDateFromIso(endField.value);
+            if (!start || !end) return;
+            pickerInstance.setStartDate(start); pickerInstance.setEndDate(end);
+            input.value = `${workspaceDateLabel(startField.value)} - ${workspaceDateLabel(endField.value)}`;
+            picker.dataset.period = periodField.value || 'month'; picker.dataset.start = startField.value; picker.dataset.end = endField.value;
+        });
+    });
+
     document.querySelectorAll('[data-workspace-ajax-table]').forEach((tableRoot) => {
         const filter = tableRoot.querySelector('[data-workspace-ajax-filter]') || (tableRoot.matches('[data-workspace-ajax-filter]') ? tableRoot : null);
         const container = tableRoot.querySelector('[data-workspace-ajax-table-container]') || document.querySelector(`[data-workspace-ajax-table-container][data-table-owner="${tableRoot.dataset.tableKey || ''}"]`) || (tableRoot.dataset.tableKey === 'leave-requests' ? document.querySelector('.workspace-leave-request-table')?.closest('.card') : null) || (tableRoot.dataset.tableKey === 'hris-claims' ? document.querySelector('.workspace-claim-list-filter + .card') : null);
@@ -2336,6 +2431,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     else if (field.type !== 'file') field.value = values[0] || '';
                     if (field.hasAttribute('data-workspace-date-value')) field.dispatchEvent(new Event('change', { bubbles: true }));
                 });
+                filter.querySelector('[data-workspace-date-range]')?.dispatchEvent(new Event('workspace:sync-date-range'));
                 filter.querySelectorAll('[data-searchable-dropdown]').forEach((wrapper) => {
                     const selectedItems = [...wrapper.querySelectorAll('[data-dropdown-item]:checked')];
                     const labels = selectedItems.map((item) => item.dataset.dropdownValue || item.closest('[data-dropdown-option]')?.querySelector('span')?.textContent.trim() || item.value);
@@ -2430,7 +2526,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!link) return;
             event.preventDefault();
             if (reset) {
-                if (['roles', 'leave-requests', 'leave-summary', 'hris-overtime', 'hris-overtime-summary', 'hris-holidays', 'hris-claims', 'hris-claim-summary', 'hris-approvals'].includes(tableRoot.dataset.tableKey)) {
+                if (['roles', 'leave-requests', 'leave-summary', 'hris-overtime', 'hris-overtime-summary', 'hris-holidays', 'hris-claims', 'hris-claim-summary', 'hris-approvals', 'hris-my-approvals'].includes(tableRoot.dataset.tableKey)) {
                     loadTable(reset.href);
                     return;
                 }

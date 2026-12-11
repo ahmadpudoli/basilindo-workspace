@@ -33,11 +33,14 @@ docs/test
 !/docs/requirements/system-health-page.md
 !/docs/requirements/integration-dashboard-ui.md
 !/docs/requirements/workspace-docker-asset-sync.md
+!/docs/requirements/hris-my-approvals.md
 !/docs/requirements/workspace-ip-nginx-route.md
 !/docs/logs/
 /docs/logs/*
 !/docs/logs/2026-12-10-core-role-list-ajax-copy.md
 !/docs/logs/2026-12-10-core-role-confirm-copy.md
+!/docs/logs/2026-12-10-hris-my-approvals.md
+!/docs/logs/2026-12-11-hris-my-approvals-date-range-picker.md
 !/docs/logs/2026-12-04-workspace-announcements.md
 !/docs/test/
 !/docs/test/**

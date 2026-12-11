@@ -107,22 +107,36 @@ class HrisOperationsController extends Controller
         abort_unless($request->user()->hasRole('super_admin') || $request->user()->can('view_hris_approvals'), 403);
 
         $model = match ($type) {
-            'leave' => LeaveRequest::query()->with(['employee.company', 'employee.manager', 'dates', 'approvalEvents'])->findOrFail($id),
-            'overtime' => OvertimeRequest::query()->with(['employee.company', 'employee.manager', 'entries', 'approvalEvents'])->findOrFail($id),
+            'leave' => LeaveRequest::query()->with(['employee.company', 'employee.manager', 'dates', 'approvalEvents.actor'])->findOrFail($id),
+            'overtime' => OvertimeRequest::query()->with(['employee.company', 'employee.manager', 'entries', 'approvalEvents.actor'])->findOrFail($id),
             'claim' => Claim::query()->with(['employee.company', 'employee.manager', 'expenseItems.attachments', 'project'])->findOrFail($id),
             default => abort(404),
         };
 
-        abort_unless($request->user()->hasRole('super_admin') || $request->user()->companies()->whereKey($model->company_id)->exists(), 403);
-        if ($step === 'manager') {
-            abort_unless($request->user()->hasRole('super_admin') || (int) $model->employee?->manager?->user_id === (int) $request->user()->getKey(), 403);
-        } else {
-            $workflowKey = in_array($type, ['leave', 'overtime'], true) ? 'leave_sick' : $type;
-            abort_unless($request->user()->hasRole('super_admin') || in_array((int) $request->user()->getKey(), HrisWorkflowApprover::approverIds((int) $model->company_id, $workflowKey, $step), true), 403);
-        }
-
         $expectedStatus = match ($step) { 'manager' => 'pending_manager', 'hr' => 'pending_hr', 'finance' => 'pending_finance', 'final' => 'pending_final', default => null };
-        abort_unless($model->status === $expectedStatus, 404);
+        $isHistoryOnly = $request->boolean('history');
+        if ($isHistoryOnly) {
+            abort_unless($this->hasApprovalHistoryAccess($request, $type, $model->getKey(), (int) $model->company_id, $step), 403);
+            $canAct = false;
+        } else {
+            abort_unless($request->user()->hasRole('super_admin') || $request->user()->companies()->whereKey($model->company_id)->exists(), 403);
+            if ($step === 'manager') {
+                abort_unless($request->user()->hasRole('super_admin') || (int) $model->employee?->manager?->user_id === (int) $request->user()->getKey(), 403);
+            } else {
+                $workflowKey = in_array($type, ['leave', 'overtime'], true) ? 'leave_sick' : $type;
+                abort_unless($request->user()->hasRole('super_admin') || in_array((int) $request->user()->getKey(), HrisWorkflowApprover::approverIds((int) $model->company_id, $workflowKey, $step), true), 403);
+            }
+            abort_unless($model->status === $expectedStatus, 404);
+            $canAct = true;
+        }
+        $backUrl = route('workspace.hris.approvals');
+        $returnUrl = $request->query('return');
+        $returnPath = is_string($returnUrl) ? parse_url($returnUrl, PHP_URL_PATH) : null;
+        $myApprovalsPath = parse_url(route('workspace.hris.my-approvals'), PHP_URL_PATH);
+        $returnHost = is_string($returnUrl) ? parse_url($returnUrl, PHP_URL_HOST) : null;
+        if ($returnPath === $myApprovalsPath && ($returnHost === null || hash_equals((string) $request->getHost(), $returnHost))) {
+            $backUrl = $returnUrl;
+        }
         $supportingDisk = Storage::disk(config('filesystems.default', 's3'));
         $hasSupportingDocument = $type !== 'claim' && filled($model->supporting_document_id) && $supportingDisk->exists((string) $model->supporting_document_id);
         $supportingMimeType = $hasSupportingDocument ? ($supportingDisk->mimeType((string) $model->supporting_document_id) ?: 'application/octet-stream') : null;
@@ -162,7 +176,7 @@ class HrisOperationsController extends Controller
         };
         $stage = match ($step) { 'manager' => 'Atasan', 'hr' => 'HR', 'finance' => 'Finance', 'final' => 'Approver final', default => ucfirst($step) };
 
-        return view('modules.hris-approval-detail', compact('model', 'type', 'step', 'stage', 'typeLabel', 'hasSupportingDocument', 'supportingMimeType', 'canPreviewSupportingDocument', 'approvalTimeline'));
+        return view('modules.hris-approval-detail', compact('model', 'type', 'step', 'stage', 'typeLabel', 'hasSupportingDocument', 'supportingMimeType', 'canPreviewSupportingDocument', 'approvalTimeline', 'backUrl', 'isHistoryOnly', 'canAct'));
     }
 
     public function overtime(Request $request): View
@@ -814,12 +828,13 @@ class HrisOperationsController extends Controller
         $isManager = $claim->status === 'pending_manager' && (int) $claim->employee?->manager?->user_id === (int) $user->getKey();
         $isFinanceApprover = $claim->status === 'pending_finance' && in_array((int) $user->getKey(), HrisWorkflowApprover::approverIds((int) $claim->company_id, 'claim', 'finance'), true);
         $isFinalApprover = $claim->status === 'pending_final' && in_array((int) $user->getKey(), HrisWorkflowApprover::approverIds((int) $claim->company_id, 'claim', 'final'), true);
+        $isHistoricalParticipant = $request->boolean('history') && $this->hasApprovalHistoryAccess($request, 'claim', $claim->getKey(), (int) $claim->company_id);
         $isAuthorizedPrintPreview = $request->boolean('preview')
             && $claim->type === 'reimbursement'
             && $claim->finance_approved_at !== null
             && $claim->status === 'approved'
             && $user->can('print', $claim);
-        abort_unless($user->hasRole('super_admin') || $isOwner || $isCompanyViewer || $isManager || $isFinanceApprover || $isFinalApprover || $isAuthorizedPrintPreview, 403);
+        abort_unless($user->hasRole('super_admin') || $isOwner || $isCompanyViewer || $isManager || $isFinanceApprover || $isFinalApprover || $isHistoricalParticipant || $isAuthorizedPrintPreview, 403);
 
         $objectKey = (string) $item->attachment_object_key;
         $disk = Storage::disk((string) config('hris.claim_attachment_disk', 's3'));
@@ -854,8 +869,9 @@ class HrisOperationsController extends Controller
         $isManager = $claim->status === 'pending_manager' && (int) $claim->employee?->manager?->user_id === (int) $user->getKey();
         $isFinanceApprover = $claim->status === 'pending_finance' && in_array((int) $user->getKey(), HrisWorkflowApprover::approverIds((int) $claim->company_id, 'claim', 'finance'), true);
         $isFinalApprover = $claim->status === 'pending_final' && in_array((int) $user->getKey(), HrisWorkflowApprover::approverIds((int) $claim->company_id, 'claim', 'final'), true);
+        $isHistoricalParticipant = $request->boolean('history') && $this->hasApprovalHistoryAccess($request, 'claim', $claim->getKey(), (int) $claim->company_id);
         $isAuthorizedPrintPreview = $request->boolean('preview') && $claim->type === 'reimbursement' && $claim->finance_approved_at !== null && $claim->status === 'approved' && $user->can('print', $claim);
-        abort_unless($user->hasRole('super_admin') || $isOwner || $isCompanyViewer || $isManager || $isFinanceApprover || $isFinalApprover || $isAuthorizedPrintPreview, 403);
+        abort_unless($user->hasRole('super_admin') || $isOwner || $isCompanyViewer || $isManager || $isFinanceApprover || $isFinalApprover || $isHistoricalParticipant || $isAuthorizedPrintPreview, 403);
 
         $disk = Storage::disk((string) config('hris.claim_attachment_disk', 's3'));
         $thumbnail = $request->boolean('thumbnail');
@@ -894,8 +910,9 @@ class HrisOperationsController extends Controller
         $isManager = $claim->status === 'pending_manager' && (int) $claim->employee?->manager?->user_id === (int) $user->getKey();
         $isFinanceApprover = $claim->status === 'pending_finance' && in_array((int) $user->getKey(), HrisWorkflowApprover::approverIds((int) $claim->company_id, 'claim', 'finance'), true);
         $isFinalApprover = $claim->status === 'pending_final' && in_array((int) $user->getKey(), HrisWorkflowApprover::approverIds((int) $claim->company_id, 'claim', 'final'), true);
+        $isHistoricalParticipant = $request->boolean('history') && $this->hasApprovalHistoryAccess($request, 'claim', $claim->getKey(), (int) $claim->company_id);
         $isAuthorizedPrintPreview = $request->boolean('preview') && $claim->type === 'reimbursement' && $claim->finance_approved_at !== null && $claim->status === 'approved' && $user->can('print', $claim);
-        abort_unless($user->hasRole('super_admin') || $isOwner || $isCompanyViewer || $isManager || $isFinanceApprover || $isFinalApprover || $isAuthorizedPrintPreview, 403);
+        abort_unless($user->hasRole('super_admin') || $isOwner || $isCompanyViewer || $isManager || $isFinanceApprover || $isFinalApprover || $isHistoricalParticipant || $isAuthorizedPrintPreview, 403);
 
         $validated = $request->validate(['thumbnail' => ['required', 'image', 'mimes:jpg,jpeg', 'max:512']]);
         $disk = Storage::disk((string) config('hris.claim_attachment_disk', 's3'));
@@ -907,7 +924,7 @@ class HrisOperationsController extends Controller
         if (blank($attachment->thumbnail_object_key)) $attachment->forceFill(['thumbnail_object_key' => $thumbnailKey])->save();
 
         return response()->json([
-            'thumbnail_url' => route('workspace.hris.claims.expense-items.attachments.show', ['claim' => $claim, 'item' => $item, 'attachment' => $attachment, 'preview' => 1, 'thumbnail' => 1]),
+            'thumbnail_url' => route('workspace.hris.claims.expense-items.attachments.show', ['claim' => $claim, 'item' => $item, 'attachment' => $attachment, 'preview' => 1, 'thumbnail' => 1, 'history' => $request->boolean('history') ? 1 : null]),
         ]);
     }
 
@@ -1108,14 +1125,17 @@ class HrisOperationsController extends Controller
             default => abort(404),
         };
         abort_unless(filled($model->supporting_document_id), 404);
-        abort_unless($request->user()->hasRole('super_admin') || $request->user()->companies()->whereKey($model->company_id)->exists(), 403);
-
-        if ($step === 'manager') {
-            $managerUserId = $model->employee?->manager?->user_id;
-            abort_unless($request->user()->hasRole('super_admin') || (int) $managerUserId === (int) $request->user()->getKey(), 403);
+        if ($request->boolean('history')) {
+            abort_unless($this->hasApprovalHistoryAccess($request, $type, $model->getKey(), (int) $model->company_id, $step), 403);
         } else {
-            $workflowKey = in_array($type, ['leave', 'overtime'], true) ? 'leave_sick' : $type;
-            abort_unless($request->user()->hasRole('super_admin') || in_array((int) $request->user()->getKey(), HrisWorkflowApprover::approverIds((int) $model->company_id, $workflowKey, $step), true), 403);
+            abort_unless($request->user()->hasRole('super_admin') || $request->user()->companies()->whereKey($model->company_id)->exists(), 403);
+            if ($step === 'manager') {
+                $managerUserId = $model->employee?->manager?->user_id;
+                abort_unless($request->user()->hasRole('super_admin') || (int) $managerUserId === (int) $request->user()->getKey(), 403);
+            } else {
+                $workflowKey = in_array($type, ['leave', 'overtime'], true) ? 'leave_sick' : $type;
+                abort_unless($request->user()->hasRole('super_admin') || in_array((int) $request->user()->getKey(), HrisWorkflowApprover::approverIds((int) $model->company_id, $workflowKey, $step), true), 403);
+            }
         }
 
         $disk = Storage::disk(config('filesystems.default', 's3'));
@@ -1161,6 +1181,22 @@ class HrisOperationsController extends Controller
         return $revision
             ? "Revisi pengajuan {$label} berhasil dikirim untuk pemeriksaan ulang."
             : "Pengajuan {$label} berhasil dikirim.";
+    }
+
+    private function hasApprovalHistoryAccess(Request $request, string $type, string $id, int $companyId, ?string $step = null): bool
+    {
+        $user = $request->user();
+        if (! $user->hasRole('super_admin') && ! $user->can('view_hris_approvals')) return false;
+        if (! $user->companies()->whereKey($companyId)->exists()) return false;
+
+        return ApprovalEvent::query()
+            ->where('request_type', $type)
+            ->where('request_id', $id)
+            ->where('actor_id', $user->getKey())
+            ->whereIn('action', ['approve', 'reject', 'request_revision'])
+            ->when($step !== null, fn ($events) => $events->where('step', $step))
+            ->whereIn('step', $type === 'claim' ? ['manager', 'finance', 'final'] : ['manager', 'hr'])
+            ->exists();
     }
 
     private function claimReferenceDetails($projects, $opportunities): array

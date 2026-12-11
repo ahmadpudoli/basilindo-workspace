@@ -15,6 +15,7 @@
     },
     "dependencies": {
         "chokidar": "^4.0.3",
+        "daterangepicker": "4.0.2",
         "pdfjs-dist": "^6.5.438"
     }
 }

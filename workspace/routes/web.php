@@ -40,6 +40,7 @@ use App\Modules\HRIS\Application\Services\EmployeeDocumentController;
 use App\Modules\HRIS\Application\Services\LeaveRequestController;
 use App\Modules\HRIS\Application\Services\LeaveSummaryController;
 use App\Modules\HRIS\Application\Services\HrisOperationsController;
+use App\Modules\HRIS\Application\Services\MyApprovalsController;
 use App\Modules\HRIS\Application\Services\OvertimePayrollController;
 use App\Modules\HRIS\Application\Services\OvertimeController;
 use App\Modules\HRIS\Application\Services\HrisSettingsController;
@@ -248,6 +249,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/hris/claims/{claim}/expense-items/{item}/attachments/{attachment}', [HrisOperationsController::class, 'claimExpenseAttachmentFile'])->name('workspace.hris.claims.expense-items.attachments.show');
     Route::post('/workspace/hris/claims/{claim}/expense-items/{item}/attachments/{attachment}/thumbnail', [HrisOperationsController::class, 'storeClaimExpenseAttachmentThumbnail'])->middleware('throttle:30,1')->name('workspace.hris.claims.expense-items.attachments.thumbnail.store');
     Route::get('/workspace/hris/approvals', [HrisOperationsController::class, 'approvals'])->name('workspace.hris.approvals');
+    Route::get('/workspace/hris/my-approvals', [MyApprovalsController::class, 'index'])->name('workspace.hris.my-approvals');
     Route::get('/workspace/hris/approvals/{type}/{id}/{step}', [HrisOperationsController::class, 'approvalDetail'])->whereIn('type', ['leave', 'overtime', 'claim'])->whereIn('step', ['manager', 'hr', 'finance', 'final'])->name('workspace.hris.approval-detail');
     Route::get('/workspace/hris/{type}/{id}/supporting-document/{step}', [HrisOperationsController::class, 'supportingDocument'])->name('workspace.hris.supporting-document');
     Route::post('/workspace/hris/{type}/{id}/approve/{step}', [HrisOperationsController::class, 'approve'])->name('workspace.hris.approve');

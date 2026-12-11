@@ -710,6 +710,16 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Popup konfirmasi Setujui menyediakan catatan persetujuan opsional
 - [x] Approval inbox HRIS memiliki filter, sorting, dan pagination dengan state query string
 - [x] Pencarian, filter, Reset, sorting, dan pagination inbox Persetujuan HRIS memperbarui tabel melalui AJAX tanpa reload penuh, dengan loading/error, query history, dan GET fallback.
+- [x] Menu Pengajuan Saya menyediakan tiga tab untuk tugas aktif dan riwayat keputusan milik pengguna, dibatasi permission + company scope + assignment/event keterlibatan, KPI sesuai domain, serta pencarian/pagination AJAX dan detail historis read-only. (Requirement: `requirements/hris-my-approvals.md`)
+- [x] Kolom nomor pengajuan dan badge keterlibatan Pengajuan Saya mengikuti class tipografi dan badge status pada tabel ringkasan HRIS.
+- [x] Pengajuan Saya menyediakan pilihan tampilan Tabel/Kartu di mobile; default tabel memanjang dengan scroll horizontal dan pilihan disimpan di browser.
+- [x] Badge keterlibatan pada tampilan Tabel mobile membungkus teks agar tidak meluap ke kolom tanggal.
+- [x] Preset Bulan Lalu mempertahankan identitas rentang saat diterapkan; panel filter mobile memiliki sudut bawah membulat.
+- [x] Rentang yang dipilih tetap tampil dan tersimpan sebagai filter tertunda saat popover ditutup; Batal mengembalikan nilai sebelumnya. Header panel filter mobile membulat saat collapsed maupun expanded.
+- [x] Lebar kolom pada tabel mobile Pengajuan Saya diatur proporsional, termasuk kolom Diajukan dan Aksi.
+- [x] Badge header timeline detail persetujuan mengikuti status aktual pengajuan dan label aktivitas menunjukkan keputusan beserta tahapnya.
+- [x] Tab Pengajuan Saya memiliki pembatas visual antar kategori, state aktif jelas, dan tetap dapat digeser pada layar mobile.
+- [x] Filter Pengajuan Saya memakai Date Range Picker v4.0.2 yang dibundel lokal, tanpa CDN/jQuery/Moment; preset tanggal, kalender ganda di desktop dan satu kalender ber-navigasi di mobile, Terapkan, default Bulan Ini, sinkronisasi AJAX/query string, validasi server, dan popover mobile dengan margin aman tanpa terpotong.
 - [x] Tabel inbox approval memakai style dan modifier lebar kolom sejak render awal; kolom Aksi cukup untuk seluruh tombol tanpa membuat tabel melebar di desktop.
 - [x] Panel filter inbox Persetujuan HRIS memakai style global `.workspace-list-filter-form` tanpa padding `.card-body` bersarang yang menggandakan ruang vertikal.
 - [x] Header Workspace memiliki dropdown notifikasi unread, halaman daftar, detail, dan link target
