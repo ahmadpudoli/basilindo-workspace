@@ -24,8 +24,13 @@
             <div><strong>Antrian persetujuan</strong><div class="small text-secondary">Tolak dan minta revisi memerlukan alasan.</div></div>
             <span class="badge rounded-pill text-bg-light">{{ $approvalRows->total() }} pengajuan</span>
         </div>
-        <div class="table-responsive">
-            <table class="table align-middle mb-0 workspace-data-table workspace-data-table--approvals">
+        <div class="workspace-table-view-toggle" role="group" aria-label="Pilihan tampilan antrian persetujuan">
+            <span>Tampilan</span>
+            <button type="button" data-workspace-approval-inbox-layout="table" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5h16v13H4zM4 10h16M9 5.5v13" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Tabel</button>
+            <button type="button" data-workspace-approval-inbox-layout="card" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4.5" width="16" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13.5" width="16" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>Kartu</button>
+        </div>
+        <div class="table-responsive workspace-approval-inbox-table-wrap">
+            <table class="table align-middle mb-0 workspace-data-table workspace-data-table--approvals workspace-data-table--approval-inbox">
                 <thead>
                     <tr>
                         <th><a class="workspace-sort-link {{ $sort === 'type' ? 'active' : '' }}" href="{{ request()->fullUrlWithQuery(['sort' => 'type', 'direction' => $sort === 'type' && $direction === 'asc' ? 'desc' : 'asc', 'page' => null]) }}">Jenis <span aria-hidden="true">{{ $sort === 'type' ? ($direction === 'asc' ? '↑' : '↓') : '↕' }}</span></a></th>
@@ -61,10 +66,10 @@
                                 default => 'Pengajuan '.$typeLabel,
                             };
                         @endphp
-                        <tr>
-                            <td><span class="badge rounded-pill text-bg-light">{{ $typeLabel }}</span></td>
-                            <td class="fw-semibold">{{ $item->employee?->full_name ?? '-' }}</td>
-                            <td>
+                        <tr data-approval-inbox-row>
+                            <td data-label="Jenis"><span class="badge rounded-pill text-bg-light">{{ $typeLabel }}</span></td>
+                            <td class="fw-semibold" data-label="Pemohon"><div>{{ $item->employee?->full_name ?? '-' }}</div></td>
+                            <td data-label="Tanggal pengajuan">
                                 @if ($row['type'] === 'leave')
                                     <div class="workspace-leave-date-badges">
                                         @foreach ($item->dates as $date)
@@ -72,12 +77,12 @@
                                         @endforeach
                                     </div>
                                 @else
-                                    {{ $detail }}
+                                    <div>{{ $detail }}</div>
                                 @endif
                             </td>
-                            <td><span class="badge rounded-pill {{ $row['step'] === 'hr' ? 'text-bg-info' : 'text-bg-warning' }}">{{ $row['stage'] }}</span></td>
-                            <td>{{ $item->created_at?->format('d/m/Y H:i') }}</td>
-                            <td class="text-end workspace-approval-actions-cell">
+                            <td data-label="Tahap"><span class="badge rounded-pill {{ $row['step'] === 'hr' ? 'text-bg-info' : 'text-bg-warning' }}">{{ $row['stage'] }}</span></td>
+                            <td data-label="Diajukan"><div>{{ $item->created_at?->format('d/m/Y H:i') }}</div></td>
+                            <td class="text-end workspace-approval-actions-cell" data-label="Aksi">
                                 <div class="workspace-approval-row-actions">
                                     <a href="{{ route('workspace.hris.approval-detail', [$row['type'], $item->getKey(), $row['step']]) }}" class="btn btn-sm btn-outline-primary">Detail</a>
                                     <form method="POST" action="{{ route('workspace.hris.approve', [$row['type'], $item->getKey(), $row['step'], ...request()->except('partial')]) }}" class="d-inline" data-workspace-ajax-mutation data-workspace-ajax-decision data-confirm="Setujui pengajuan {{ $typeLabel }} dari {{ $item->employee?->full_name ?? 'pemohon' }}?" data-confirm-action="Setujui pengajuan" data-confirm-comment="optional">

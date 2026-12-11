@@ -2088,6 +2088,69 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tableContent) new MutationObserver(syncLayoutButtons).observe(tableContent, { childList: true });
         syncLayoutButtons();
     }
+    const approvalInboxTable = document.querySelector('[data-workspace-ajax-table-container][data-table-owner="hris-approvals"]');
+    if (approvalInboxTable) {
+        const layoutStorageKey = 'workspace.hris.approvals.layout';
+        let savedLayout = 'table';
+        try { savedLayout = window.localStorage.getItem(layoutStorageKey) || 'table'; } catch (_) { /* Keep the default if storage is unavailable. */ }
+        approvalInboxTable.dataset.approvalsLayout = savedLayout === 'card' ? 'card' : 'table';
+        const syncLayoutButtons = () => approvalInboxTable.querySelectorAll('[data-workspace-approval-inbox-layout]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.workspaceApprovalInboxLayout === approvalInboxTable.dataset.approvalsLayout));
+        });
+        approvalInboxTable.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-workspace-approval-inbox-layout]');
+            if (!button || !approvalInboxTable.contains(button)) return;
+            const layout = button.dataset.workspaceApprovalInboxLayout;
+            if (!['table', 'card'].includes(layout)) return;
+            approvalInboxTable.dataset.approvalsLayout = layout;
+            try { window.localStorage.setItem(layoutStorageKey, layout); } catch (_) { /* The view toggle still works for this page. */ }
+            syncLayoutButtons();
+        });
+        new MutationObserver(syncLayoutButtons).observe(approvalInboxTable, { childList: true });
+        syncLayoutButtons();
+    }
+    const leaveSummaryLayoutRoot = document.querySelector('[data-workspace-leave-summary-layout-root]');
+    const leaveSummaryTable = document.querySelector('[data-workspace-ajax-table-container][data-table-owner="leave-summary"]');
+    if (leaveSummaryLayoutRoot && leaveSummaryTable) {
+        const layoutStorageKey = 'workspace.hris.leave-summary.layout';
+        let savedLayout = 'table';
+        try { savedLayout = window.localStorage.getItem(layoutStorageKey) || 'table'; } catch (_) { /* Keep the default if storage is unavailable. */ }
+        leaveSummaryTable.dataset.approvalsLayout = savedLayout === 'card' ? 'card' : 'table';
+        const syncLayoutButtons = () => leaveSummaryLayoutRoot.querySelectorAll('[data-workspace-leave-summary-layout]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.workspaceLeaveSummaryLayout === leaveSummaryTable.dataset.approvalsLayout));
+        });
+        leaveSummaryLayoutRoot.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-workspace-leave-summary-layout]');
+            if (!button || !leaveSummaryLayoutRoot.contains(button)) return;
+            const layout = button.dataset.workspaceLeaveSummaryLayout;
+            if (!['table', 'card'].includes(layout)) return;
+            leaveSummaryTable.dataset.approvalsLayout = layout;
+            try { window.localStorage.setItem(layoutStorageKey, layout); } catch (_) { /* The view toggle still works for this page. */ }
+            syncLayoutButtons();
+        });
+        syncLayoutButtons();
+    }
+    const overtimeSummaryLayoutRoot = document.querySelector('[data-workspace-overtime-summary-layout-root]');
+    const overtimeSummaryTable = document.querySelector('[data-workspace-ajax-table-container][data-table-owner="hris-overtime-summary"]');
+    if (overtimeSummaryLayoutRoot && overtimeSummaryTable) {
+        const layoutStorageKey = 'workspace.hris.overtime-summary.layout';
+        let savedLayout = 'table';
+        try { savedLayout = window.localStorage.getItem(layoutStorageKey) || 'table'; } catch (_) { /* Keep the default if storage is unavailable. */ }
+        overtimeSummaryTable.dataset.approvalsLayout = savedLayout === 'card' ? 'card' : 'table';
+        const syncLayoutButtons = () => overtimeSummaryLayoutRoot.querySelectorAll('[data-workspace-overtime-summary-layout]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.workspaceOvertimeSummaryLayout === overtimeSummaryTable.dataset.approvalsLayout));
+        });
+        overtimeSummaryLayoutRoot.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-workspace-overtime-summary-layout]');
+            if (!button || !overtimeSummaryLayoutRoot.contains(button)) return;
+            const layout = button.dataset.workspaceOvertimeSummaryLayout;
+            if (!['table', 'card'].includes(layout)) return;
+            overtimeSummaryTable.dataset.approvalsLayout = layout;
+            try { window.localStorage.setItem(layoutStorageKey, layout); } catch (_) { /* The view toggle still works for this page. */ }
+            syncLayoutButtons();
+        });
+        syncLayoutButtons();
+    }
 
     const workspaceDateIso = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
     const workspaceDateFromIso = (value) => {

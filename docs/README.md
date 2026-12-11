@@ -66,6 +66,8 @@ Dokumentasi ini menjadi sumber kebenaran proyek selain kode. Agen wajib membaca 
 - [Requirement penghapusan kolom rentang tanggal legacy pengajuan cuti](requirements/hris-leave-request-date-columns.md)
 - [Requirement ringkasan lembur HRIS](requirements/hris-overtime-summary.md)
 - [Requirement Pengajuan Saya HRIS](requirements/hris-my-approvals.md)
+- [Requirement pilihan tampilan inbox Persetujuan HRIS](requirements/hris-approval-inbox-display.md)
+- [Requirement toolbar pilihan tampilan tabel Workspace](requirements/workspace-table-view-toggle.md)
 - [Requirement pencatatan lembur ke penggajian HRIS](requirements/hris-overtime-payroll.md)
 - [Requirement batas durasi lembur HRIS](requirements/hris-overtime-duration-limits.md)
 - [Requirement pratinjau lembar A4 cetakan reimbursement](requirements/hris-claim-print-a4-preview.md)

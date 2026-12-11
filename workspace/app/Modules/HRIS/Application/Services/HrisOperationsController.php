@@ -220,6 +220,7 @@ class HrisOperationsController extends Controller
         $periodFrom = $isValidDate($request->query('from')) ? $request->query('from') : $defaultPeriodFrom;
         $periodTo = $isValidDate($request->query('to')) ? $request->query('to') : now()->toDateString();
         if ($periodFrom > $periodTo) [$periodFrom, $periodTo] = [$periodTo, $periodFrom];
+        $period = in_array($request->query('period'), ['today', 'yesterday', 'last_7_days', 'last_30_days', 'month', 'last_month', 'custom'], true) ? $request->query('period') : 'custom';
         $perPage = in_array($request->integer('limit'), [10, 25, 50, 100], true) ? $request->integer('limit') : 10;
         $allowedSorts = $viewMode === 'employees' ? ['employee', 'requests_count', 'approved_minutes'] : ['request_number', 'work_date', 'duration_minutes', 'status', 'created_at'];
         $sort = in_array($request->string('sort')->toString(), $allowedSorts, true) ? $request->string('sort')->toString() : ($viewMode === 'employees' ? 'employee' : 'created_at');
@@ -301,7 +302,7 @@ class HrisOperationsController extends Controller
                 ->sum('duration_minutes'),
         ];
 
-        $viewData = compact('items', 'metrics', 'companies', 'statusOptions', 'selectedCompanyIds', 'selectedStatuses', 'approvalByMe', 'searchKeyword', 'periodFrom', 'periodTo', 'perPage', 'sort', 'direction', 'viewMode');
+        $viewData = compact('items', 'metrics', 'companies', 'statusOptions', 'selectedCompanyIds', 'selectedStatuses', 'approvalByMe', 'searchKeyword', 'period', 'periodFrom', 'periodTo', 'perPage', 'sort', 'direction', 'viewMode');
         if ($request->boolean('partial')) {
             $page = view('modules.hris-overtime-summary', $viewData)->render();
             $document = new \DOMDocument('1.0', 'UTF-8');
