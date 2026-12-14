@@ -7,7 +7,7 @@
             <h1 class="h3 mb-1">Detail persetujuan</h1>
             <p class="text-secondary mb-0">{{ $isHistoryOnly ? 'Riwayat pengajuan yang pernah Anda tangani. Halaman ini hanya untuk melihat detail.' : 'Tinjau detail pengajuan sebelum memberikan keputusan.' }}</p>
         </div>
-        <a href="{{ $backUrl ?? route('workspace.hris.approvals') }}" class="btn btn-outline-secondary">Kembali ke daftar</a>
+        <a href="{{ $backUrl ?? route('workspace.hris.approvals') }}" class="btn btn-sm workspace-sm-navigation-button workspace-sm-navigation-button--previous" aria-label="Kembali ke daftar" title="Kembali ke daftar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></svg></a>
     </div>
 
     @if($isHistoryOnly)

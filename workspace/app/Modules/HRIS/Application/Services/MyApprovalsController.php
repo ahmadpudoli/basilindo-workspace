@@ -22,7 +22,7 @@ class MyApprovalsController extends Controller
 
         $validated = $request->validate([
             'q' => ['nullable', 'string', 'max:120'],
-            'period' => ['nullable', 'in:today,yesterday,last_7_days,last_30_days,month,last_month,custom'],
+            'period' => ['nullable', 'in:today,yesterday,last_7_days,last_30_days,month,last_month,year,last_year,custom'],
             'from' => ['required_if:period,custom', 'nullable', 'date_format:Y-m-d'],
             'to' => ['required_if:period,custom', 'nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
@@ -31,6 +31,7 @@ class MyApprovalsController extends Controller
         $periodEnd = match ($period) {
             'yesterday' => now()->subDay()->endOfDay(),
             'last_month' => now()->subMonthNoOverflow()->endOfMonth(),
+            'last_year' => now()->subYear()->endOfYear(),
             'custom' => \Illuminate\Support\Carbon::createFromFormat('Y-m-d', $validated['to'])->endOfDay(),
             default => now()->endOfDay(),
         };
@@ -40,6 +41,8 @@ class MyApprovalsController extends Controller
             'last_7_days' => now()->startOfDay()->subDays(6),
             'last_30_days' => now()->startOfDay()->subDays(29),
             'last_month' => now()->subMonthNoOverflow()->startOfMonth(),
+            'year' => now()->startOfYear(),
+            'last_year' => now()->subYear()->startOfYear(),
             'custom' => \Illuminate\Support\Carbon::createFromFormat('Y-m-d', $validated['from'])->startOfDay(),
             default => now()->startOfMonth(),
         };

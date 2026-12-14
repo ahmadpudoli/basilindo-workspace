@@ -1033,15 +1033,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 toggle.type = 'button';
                 toggle.className = 'workspace-mobile-panel-toggle';
                 toggle.dataset.mobileToggle = '';
-                toggle.setAttribute('aria-expanded', 'false');
+                const openOnMobile = form.hasAttribute('data-mobile-open');
+                toggle.setAttribute('aria-expanded', openOnMobile ? 'true' : 'false');
                 const filterTitle = form.dataset.filterTitle
                     || (window.location.pathname === '/workspace/hris/approvals' ? 'Filter pengajuan' : 'Filter data');
-                toggle.innerHTML = `${filterTitle}<span data-mobile-toggle-icon>+</span>`;
+                toggle.innerHTML = `${filterTitle}<span data-mobile-toggle-icon>${openOnMobile ? '−' : '+'}</span>`;
 
                 form.parentNode.insertBefore(panel, form);
                 form.classList.remove('mb-3', 'mt-3');
                 form.classList.add('workspace-mobile-panel-content');
+                if (openOnMobile) panel.classList.add('is-open');
                 panel.append(toggle, form);
+            }
+
+            if (form.hasAttribute('data-mobile-open')) {
+                panel.classList.add('is-open');
+                const toggle = panel.querySelector('[data-mobile-toggle]');
+                toggle?.setAttribute('aria-expanded', 'true');
+                const icon = toggle?.querySelector('[data-mobile-toggle-icon]');
+                if (icon) icon.textContent = '−';
             }
 
             panel.querySelectorAll('[data-mobile-toggle]').forEach(bindMobilePanelToggle);
@@ -2152,6 +2162,94 @@ document.addEventListener('DOMContentLoaded', () => {
         syncLayoutButtons();
     }
 
+    const overtimeIndexLayoutRoot = document.querySelector('[data-workspace-overtime-index-layout-root]');
+    const overtimeIndexTable = document.querySelector('[data-workspace-ajax-table-container][data-table-owner="hris-overtime"]');
+    if (overtimeIndexLayoutRoot && overtimeIndexTable) {
+        const storageKey = 'workspace.hris.overtime-index.layout';
+        let layout = 'table';
+        try { layout = window.localStorage.getItem(storageKey) || 'table'; } catch (_) {}
+        overtimeIndexTable.dataset.approvalsLayout = layout === 'card' ? 'card' : 'table';
+        const syncButtons = () => overtimeIndexLayoutRoot.querySelectorAll('[data-workspace-overtime-index-layout]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.workspaceOvertimeIndexLayout === overtimeIndexTable.dataset.approvalsLayout));
+        });
+        overtimeIndexLayoutRoot.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-workspace-overtime-index-layout]');
+            if (!button) return;
+            const selected = button.dataset.workspaceOvertimeIndexLayout;
+            if (!['table', 'card'].includes(selected)) return;
+            overtimeIndexTable.dataset.approvalsLayout = selected;
+            try { window.localStorage.setItem(storageKey, selected); } catch (_) {}
+            syncButtons();
+        });
+        syncButtons();
+    }
+
+    const claimSummaryTable = document.querySelector('[data-workspace-ajax-table-container][data-table-owner="hris-claim-summary"]');
+    if (claimSummaryTable) {
+        const layoutStorageKey = 'workspace.hris.claim-summary.layout';
+        let savedLayout = 'table';
+        try { savedLayout = window.localStorage.getItem(layoutStorageKey) || 'table'; } catch (_) { /* Keep the default if storage is unavailable. */ }
+        claimSummaryTable.dataset.approvalsLayout = savedLayout === 'card' ? 'card' : 'table';
+        const syncLayoutButtons = () => claimSummaryTable.querySelectorAll('[data-workspace-claim-summary-layout]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.workspaceClaimSummaryLayout === claimSummaryTable.dataset.approvalsLayout));
+        });
+        claimSummaryTable.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-workspace-claim-summary-layout]');
+            if (!button || !claimSummaryTable.contains(button)) return;
+            const layout = button.dataset.workspaceClaimSummaryLayout;
+            if (!['table', 'card'].includes(layout)) return;
+            claimSummaryTable.dataset.approvalsLayout = layout;
+            try { window.localStorage.setItem(layoutStorageKey, layout); } catch (_) { /* The view toggle still works for this page. */ }
+            syncLayoutButtons();
+        });
+        new MutationObserver(syncLayoutButtons).observe(claimSummaryTable, { childList: true });
+        syncLayoutButtons();
+    }
+
+    const claimListLayoutRoot = document.querySelector('[data-workspace-claim-list-layout-root]');
+    const claimListTable = document.querySelector('[data-workspace-ajax-table-container][data-table-owner="hris-claims"]');
+    if (claimListLayoutRoot && claimListTable) {
+        const storageKey = 'workspace.hris.claims-list.layout';
+        let layout = 'table';
+        try { layout = window.localStorage.getItem(storageKey) || 'table'; } catch (_) { /* Keep the default layout if storage is unavailable. */ }
+        claimListTable.dataset.approvalsLayout = layout === 'card' ? 'card' : 'table';
+        const syncLayoutButtons = () => claimListLayoutRoot.querySelectorAll('[data-workspace-claim-list-layout]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.workspaceClaimListLayout === claimListTable.dataset.approvalsLayout));
+        });
+        claimListLayoutRoot.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-workspace-claim-list-layout]');
+            if (!button || !claimListLayoutRoot.contains(button)) return;
+            const selectedLayout = button.dataset.workspaceClaimListLayout;
+            if (!['table', 'card'].includes(selectedLayout)) return;
+            claimListTable.dataset.approvalsLayout = selectedLayout;
+            try { window.localStorage.setItem(storageKey, selectedLayout); } catch (_) { /* The view toggle still works on this page. */ }
+            syncLayoutButtons();
+        });
+        syncLayoutButtons();
+    }
+
+    const holidayLayoutRoot = document.querySelector('[data-workspace-holiday-layout-root]');
+    const holidayTable = document.querySelector('[data-workspace-ajax-table-container][data-table-owner="hris-holidays"]');
+    if (holidayLayoutRoot && holidayTable) {
+        const storageKey = 'workspace.hris.holidays.layout';
+        let layout = 'table';
+        try { layout = window.localStorage.getItem(storageKey) || 'table'; } catch (_) { /* Keep the default layout if storage is unavailable. */ }
+        holidayTable.dataset.approvalsLayout = layout === 'card' ? 'card' : 'table';
+        const syncButtons = () => holidayLayoutRoot.querySelectorAll('[data-workspace-holiday-layout]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.workspaceHolidayLayout === holidayTable.dataset.approvalsLayout));
+        });
+        holidayLayoutRoot.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-workspace-holiday-layout]');
+            if (!button || !holidayLayoutRoot.contains(button)) return;
+            const selectedLayout = button.dataset.workspaceHolidayLayout;
+            if (!['table', 'card'].includes(selectedLayout)) return;
+            holidayTable.dataset.approvalsLayout = selectedLayout;
+            try { window.localStorage.setItem(storageKey, selectedLayout); } catch (_) { /* The view toggle still works for this page. */ }
+            syncButtons();
+        });
+        syncButtons();
+    }
+
     const workspaceDateIso = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
     const workspaceDateFromIso = (value) => {
         const [year, month, day] = String(value || '').split('-').map(Number);
@@ -2167,16 +2265,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
         const startOfLastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
         const endOfLastMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+        const startOfYear = new Date(today.getFullYear(), 0, 1);
+        const startOfLastYear = new Date(today.getFullYear() - 1, 0, 1);
+        const endOfLastYear = new Date(today.getFullYear() - 1, 11, 31);
         const last7 = new Date(today); last7.setDate(today.getDate() - 6);
         const last30 = new Date(today); last30.setDate(today.getDate() - 29);
-        return { 'Hari Ini': [today, today], 'Kemarin': [yesterday, yesterday], '7 Hari Terakhir': [last7, today], '30 Hari Terakhir': [last30, today], 'Bulan Ini': [startOfMonth, today], 'Bulan Lalu': [startOfLastMonth, endOfLastMonth] };
+        return { 'Hari Ini': [today, today], 'Kemarin': [yesterday, yesterday], '7 Hari Terakhir': [last7, today], '30 Hari Terakhir': [last30, today], 'Bulan Ini': [startOfMonth, today], 'Bulan Lalu': [startOfLastMonth, endOfLastMonth], 'Tahun Ini': [startOfYear, today], 'Tahun Lalu': [startOfLastYear, endOfLastYear] };
     };
     document.querySelectorAll('[data-workspace-date-range]').forEach((picker) => {
         const form = picker.closest('form'), input = picker.querySelector('[data-workspace-date-range-trigger]');
         const periodField = picker.querySelector('[data-workspace-date-range-period]');
         const startField = picker.querySelector('[data-workspace-date-range-start]'), endField = picker.querySelector('[data-workspace-date-range-end]');
         if (!form || !input || !periodField || !startField || !endField) return;
-        const periodByLabel = { 'Hari Ini': 'today', 'Kemarin': 'yesterday', '7 Hari Terakhir': 'last_7_days', '30 Hari Terakhir': 'last_30_days', 'Bulan Ini': 'month', 'Bulan Lalu': 'last_month' };
+        const periodByLabel = { 'Hari Ini': 'today', 'Kemarin': 'yesterday', '7 Hari Terakhir': 'last_7_days', '30 Hari Terakhir': 'last_30_days', 'Bulan Ini': 'month', 'Bulan Lalu': 'last_month', 'Tahun Ini': 'year', 'Tahun Lalu': 'last_year' };
         const dateRangePresets = workspaceDateRangePresets();
         const periodForRange = (startDate, endDate, fallbackLabel) => {
             const startIso = workspaceDateIso(startDate.toDate());
@@ -2194,26 +2295,98 @@ document.addEventListener('DOMContentLoaded', () => {
             input.value = `${workspaceDateLabel(startField.value)} - ${workspaceDateLabel(endField.value)}`;
             picker.dataset.period = periodField.value; picker.dataset.start = startField.value; picker.dataset.end = endField.value;
         };
+        const isMobileDateRange = () => window.matchMedia('(max-width: 767.98px)').matches;
         const pickerInstance = new DateRangePicker(input, {
             startDate: workspaceDateFromIso(startField.value) || new Date(), endDate: workspaceDateFromIso(endField.value) || new Date(),
             ranges: dateRangePresets, alwaysShowCalendars: true, linkedCalendars: true, showCustomRangeLabel: true,
             singleCalendar: window.matchMedia('(max-width: 767.98px)').matches,
-            applyOnRangeClick: false, autoApply: false, autoUpdateInput: true, timePicker: false, opens: 'right', drops: 'down', parentEl: picker,
+            applyOnRangeClick: false, autoApply: false, autoUpdateInput: true, timePicker: false, opens: 'right', drops: 'down', parentEl: document.body,
             buttonClasses: 'btn btn-sm', applyButtonClasses: 'btn-primary', cancelButtonClasses: 'btn-outline-secondary',
-            locale: { format: 'DD/MM/YYYY', separator: ' - ', applyLabel: 'Terapkan', cancelLabel: 'Batal', customRangeLabel: 'Rentang Kustom', firstDay: 1,
+            locale: { format: 'DD/MM/YYYY', separator: ' - ', applyLabel: isMobileDateRange() ? 'OK' : 'Terapkan', cancelLabel: 'Batal', customRangeLabel: 'Rentang Kustom', firstDay: 1,
                 daysOfWeek: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], monthNames: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] },
         });
+        pickerInstance.container.addClass('workspace-date-range-popup');
+        const positionMobileDateRangePicker = () => {
+            const popup = pickerInstance.container[0];
+            if (!popup) return;
+            const applyButton = popup.querySelector('.applyBtn');
+            if (applyButton) applyButton.textContent = isMobileDateRange() ? 'OK' : 'Terapkan';
+            if (!isMobileDateRange()) {
+                popup.classList.remove('workspace-mobile-open');
+                popup.removeAttribute('role');
+                popup.removeAttribute('aria-modal');
+                popup.removeAttribute('aria-label');
+                document.body.classList.remove('workspace-date-range-dialog-open');
+                document.documentElement.classList.remove('workspace-date-range-dialog-open');
+                if (popup.style.position === 'fixed') {
+                    popup.style.position = '';
+                    popup.style.top = '';
+                    popup.style.left = '';
+                    popup.style.maxHeight = '';
+                    popup.style.maxWidth = '';
+                    pickerInstance.move();
+                }
+                return;
+            }
+            const visualViewport = window.visualViewport;
+            const viewportWidth = visualViewport?.width || window.innerWidth;
+            const viewportHeight = visualViewport?.height || window.innerHeight;
+            const viewportLeft = visualViewport?.offsetLeft || 0;
+            const viewportTop = visualViewport?.offsetTop || 0;
+            const dialogTop = viewportTop + (viewportHeight / 2);
+            const availableHeight = Math.max(280, viewportHeight - 24);
+            popup.classList.add('workspace-mobile-open');
+            popup.setAttribute('role', 'dialog');
+            popup.setAttribute('aria-modal', 'true');
+            popup.setAttribute('aria-label', 'Pilih rentang tanggal');
+            document.body.classList.add('workspace-date-range-dialog-open');
+            document.documentElement.classList.add('workspace-date-range-dialog-open');
+            popup.style.position = 'fixed';
+            popup.style.left = `${viewportLeft + (viewportWidth / 2)}px`;
+            popup.style.top = `${dialogTop}px`;
+            popup.style.maxHeight = `${Math.max(280, Math.min(availableHeight, viewportHeight * 0.82, 700))}px`;
+            popup.style.maxWidth = `${Math.max(280, viewportWidth - 24)}px`;
+        };
+        const refreshOpenMobileDateRangePicker = () => window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+            if (!pickerInstance.isShowing) return;
+            if (isMobileDateRange()) {
+                pickerInstance.container.addClass('show-calendar');
+                pickerInstance.updateView();
+            }
+            positionMobileDateRangePicker();
+        }));
         input.addEventListener('apply.daterangepicker', (event) => {
             const appliedPicker = event.detail;
             if (!appliedPicker?.startDate || !appliedPicker?.endDate) return;
             updatePendingRange(appliedPicker);
-            form.requestSubmit();
+            if (!isMobileDateRange()) form.requestSubmit();
         });
-        input.addEventListener('show.daterangepicker', () => input.setAttribute('aria-expanded', 'true'));
-        input.addEventListener('showCalendar.daterangepicker', (event) => updatePendingRange(event.detail));
+        input.addEventListener('show.daterangepicker', () => {
+            input.setAttribute('aria-expanded', 'true');
+            positionMobileDateRangePicker();
+            refreshOpenMobileDateRangePicker();
+        });
+        input.addEventListener('click', refreshOpenMobileDateRangePicker);
+        document.addEventListener('pointerdown', (event) => {
+            if (!isMobileDateRange() || !pickerInstance.isShowing || picker.contains(event.target) || pickerInstance.container[0].contains(event.target)) return;
+            pickerInstance.clickCancel();
+        }, true);
+        input.addEventListener('showCalendar.daterangepicker', (event) => {
+            updatePendingRange(event.detail);
+            if (isMobileDateRange()) window.requestAnimationFrame(positionMobileDateRangePicker);
+        });
         input.addEventListener('selectEnd.daterangepicker', (event) => updatePendingRange(event.detail));
         input.addEventListener('cancel.daterangepicker', (event) => updatePendingRange(event.detail));
-        input.addEventListener('hide.daterangepicker', () => input.setAttribute('aria-expanded', 'false'));
+        input.addEventListener('hide.daterangepicker', () => {
+            input.setAttribute('aria-expanded', 'false');
+            pickerInstance.container.removeClass('workspace-mobile-open');
+            pickerInstance.container[0].removeAttribute('role');
+            pickerInstance.container[0].removeAttribute('aria-modal');
+            pickerInstance.container[0].removeAttribute('aria-label');
+            document.body.classList.remove('workspace-date-range-dialog-open');
+            document.documentElement.classList.remove('workspace-date-range-dialog-open');
+        });
+        window.addEventListener('resize', positionMobileDateRangePicker);
         picker.addEventListener('workspace:sync-date-range', () => {
             const start = workspaceDateFromIso(startField.value), end = workspaceDateFromIso(endField.value);
             if (!start || !end) return;

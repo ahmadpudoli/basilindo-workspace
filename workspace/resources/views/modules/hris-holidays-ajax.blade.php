@@ -25,9 +25,11 @@
 </form>
 
 @php($sortUrl = fn ($column) => request()->fullUrlWithQuery(['sort' => $column, 'direction' => $sort === $column && $direction === 'asc' ? 'desc' : 'asc', 'page' => 1]))
-<div class="workspace-table-card" data-workspace-ajax-table-container data-table-owner="hris-holidays">
+<div class="workspace-table-card">
+    <div class="workspace-table-view-toggle" role="group" aria-label="Pilihan tampilan hari libur" data-workspace-holiday-layout-root><span>Tampilan</span><button type="button" data-workspace-holiday-layout="table" aria-pressed="true">Tabel</button><button type="button" data-workspace-holiday-layout="card" aria-pressed="false">Kartu</button></div>
+    <div data-workspace-ajax-table-container data-table-owner="hris-holidays" data-approvals-layout="table">
     <div class="table-responsive">
-        <table class="table align-middle mb-0 workspace-data-table" style="--workspace-table-min-width: 900px">
+        <table class="table align-middle mb-0 workspace-data-table holiday-list-table" style="--workspace-table-min-width: 900px">
             <thead><tr>
                 <th scope="col"><a class="workspace-sort-link {{ $sort === 'holiday_date' ? 'active' : '' }}" href="{{ $sortUrl('holiday_date') }}">Tanggal <span aria-hidden="true">{{ $sort === 'holiday_date' ? ($direction === 'asc' ? '↑' : '↓') : '↕' }}</span></a></th>
                 <th scope="col"><a class="workspace-sort-link {{ $sort === 'name' ? 'active' : '' }}" href="{{ $sortUrl('name') }}">Nama <span aria-hidden="true">{{ $sort === 'name' ? ($direction === 'asc' ? '↑' : '↓') : '↕' }}</span></a></th>
@@ -36,13 +38,13 @@
             </tr></thead>
             <tbody>
                 @forelse($holidays as $holiday)
-                    <tr>
-                        <td class="fw-semibold text-nowrap">{{ $holiday->holiday_date?->format('d/m/Y') }}</td>
-                        <td>{{ $holiday->name }}@if($holiday->description)<small class="d-block text-secondary">{{ $holiday->description }}</small>@endif</td>
-                        <td><span class="badge text-bg-light border">{{ ['national' => 'Nasional', 'company' => 'Perusahaan', 'collective_leave' => 'Cuti bersama'][$holiday->type] ?? $holiday->type }}</span></td>
-                        <td>{{ $holiday->is_global ? 'Semua perusahaan' : $holiday->companies->pluck('name')->join(', ') }}</td>
-                        <td>@if($holiday->deduct_annual_leave)<span class="badge text-bg-warning">Mengurangi kuota</span>@else<span class="text-secondary">Tidak mengurangi</span>@endif</td>
-                        <td class="workspace-table-actions text-end">
+                    <tr data-holiday-id="{{ $holiday->getKey() }}">
+                        <td data-label="Tanggal" class="fw-semibold text-nowrap">{{ $holiday->holiday_date?->format('d/m/Y') }}</td>
+                        <td data-label="Nama">{{ $holiday->name }}@if($holiday->description)<small class="d-block text-secondary">{{ $holiday->description }}</small>@endif</td>
+                        <td data-label="Jenis"><span class="badge text-bg-light border">{{ ['national' => 'Nasional', 'company' => 'Perusahaan', 'collective_leave' => 'Cuti bersama'][$holiday->type] ?? $holiday->type }}</span></td>
+                        <td data-label="Cakupan">{{ $holiday->is_global ? 'Semua perusahaan' : $holiday->companies->pluck('name')->join(', ') }}</td>
+                        <td data-label="Kuota cuti">@if($holiday->deduct_annual_leave)<span class="badge text-bg-warning">Mengurangi kuota</span>@else<span class="text-secondary">Tidak mengurangi</span>@endif</td>
+                        <td data-label="Aksi" class="workspace-table-actions text-end">
                             @if(auth()->user()->can('update', $holiday) || auth()->user()->can('delete', $holiday))
                                 <button class="btn workspace-table-action-toggle" type="button" data-workspace-table-action-toggle data-menu-id="holiday-action-menu-{{ $holiday->getKey() }}" aria-controls="holiday-action-menu-{{ $holiday->getKey() }}" aria-haspopup="true" aria-expanded="false" aria-label="Aksi hari libur {{ $holiday->name }}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
                                 <div id="holiday-action-menu-{{ $holiday->getKey() }}" class="dropdown-menu dropdown-menu-end workspace-table-action-menu" role="menu">
@@ -61,5 +63,7 @@
         </table>
     </div>
     <div class="workspace-list-pagination"><div class="workspace-pagination-summary">Menampilkan <strong>{{ $holidays->firstItem() ?? 0 }}</strong>–<strong>{{ $holidays->lastItem() ?? 0 }}</strong> dari <strong>{{ $holidays->total() }}</strong> hari libur</div>{{ $holidays->onEachSide(1)->links() }}</div>
+</div>
+    </div>
 </div>
 @endsection

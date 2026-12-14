@@ -220,7 +220,7 @@ class HrisOperationsController extends Controller
         $periodFrom = $isValidDate($request->query('from')) ? $request->query('from') : $defaultPeriodFrom;
         $periodTo = $isValidDate($request->query('to')) ? $request->query('to') : now()->toDateString();
         if ($periodFrom > $periodTo) [$periodFrom, $periodTo] = [$periodTo, $periodFrom];
-        $period = in_array($request->query('period'), ['today', 'yesterday', 'last_7_days', 'last_30_days', 'month', 'last_month', 'custom'], true) ? $request->query('period') : 'custom';
+        $period = in_array($request->query('period'), ['today', 'yesterday', 'last_7_days', 'last_30_days', 'month', 'last_month', 'year', 'last_year', 'custom'], true) ? $request->query('period') : 'custom';
         $perPage = in_array($request->integer('limit'), [10, 25, 50, 100], true) ? $request->integer('limit') : 10;
         $allowedSorts = $viewMode === 'employees' ? ['employee', 'requests_count', 'approved_minutes'] : ['request_number', 'work_date', 'duration_minutes', 'status', 'created_at'];
         $sort = in_array($request->string('sort')->toString(), $allowedSorts, true) ? $request->string('sort')->toString() : ($viewMode === 'employees' ? 'employee' : 'created_at');
@@ -398,6 +398,10 @@ class HrisOperationsController extends Controller
         $periodFrom = $isValidDate($request->query('from')) ? $request->query('from') : $defaultPeriodFrom;
         $periodTo = $isValidDate($request->query('to')) ? $request->query('to') : $defaultPeriodTo;
         if ($periodFrom > $periodTo) [$periodFrom, $periodTo] = [$periodTo, $periodFrom];
+        $allowedPeriods = ['today', 'yesterday', 'last_7_days', 'last_30_days', 'month', 'last_month', 'year', 'last_year', 'custom'];
+        $period = in_array($request->query('period'), $allowedPeriods, true)
+            ? $request->query('period')
+            : (($periodFrom === $defaultPeriodFrom && $periodTo === $defaultPeriodTo) ? 'month' : 'custom');
         $perPage = in_array($request->integer('limit'), [10, 25, 50, 100], true) ? $request->integer('limit') : 10;
         $sort = in_array($request->string('sort')->toString(), ['type', 'amount', 'status', 'created_at', 'submission_date'], true) ? $request->string('sort')->toString() : 'submission_date';
         $direction = $request->string('direction')->toString() === 'asc' ? 'asc' : 'desc';
@@ -560,7 +564,7 @@ class HrisOperationsController extends Controller
             ->paginate($perPage)
             ->appends(['from' => $periodFrom, 'to' => $periodTo, 'limit' => $perPage, 'sort' => $sort, 'direction' => $direction])
             ->withQueryString();
-        $viewData = compact('items', 'activeTabType', 'selectedStatuses', 'statusOptions', 'selectedPaymentStatuses', 'paymentStatusOptions', 'selectedTypes', 'typeOptions', 'selectedCategories', 'categoryOptions', 'periodFrom', 'periodTo', 'defaultPeriodFrom', 'defaultPeriodTo', 'perPage', 'sort', 'direction', 'summaryView', 'summaryMetrics', 'claimListMetrics', 'summaryCompanies', 'selectedCompanyIds', 'searchKeyword', 'minimumAmount', 'maximumAmount', 'decisionByMe');
+        $viewData = compact('items', 'activeTabType', 'selectedStatuses', 'statusOptions', 'selectedPaymentStatuses', 'paymentStatusOptions', 'selectedTypes', 'typeOptions', 'selectedCategories', 'categoryOptions', 'period', 'periodFrom', 'periodTo', 'defaultPeriodFrom', 'defaultPeriodTo', 'perPage', 'sort', 'direction', 'summaryView', 'summaryMetrics', 'claimListMetrics', 'summaryCompanies', 'selectedCompanyIds', 'searchKeyword', 'minimumAmount', 'maximumAmount', 'decisionByMe');
         if ($request->boolean('partial')) {
             $payload = ['html' => view($summaryView ? 'modules.partials.hris-claim-summary-list' : 'modules.partials.hris-claims-table', $viewData)->render()];
             if ($summaryView) {

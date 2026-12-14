@@ -1,4 +1,9 @@
 <div class="card border-0 shadow-sm overflow-hidden claim-summary-table-container workspace-table-card" aria-label="Daftar pengajuan">
+    <div class="workspace-table-view-toggle" role="group" aria-label="Pilihan tampilan ringkasan pengajuan">
+        <span>Tampilan</span>
+        <button type="button" data-workspace-claim-summary-layout="table" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5h16v13H4zM4 10h16M9 5.5v13" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Tabel</button>
+        <button type="button" data-workspace-claim-summary-layout="card" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4.5" width="16" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13.5" width="16" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>Kartu</button>
+    </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0 workspace-data-table workspace-data-table--claims claim-summary-table">
             <thead class="table-light"><tr>

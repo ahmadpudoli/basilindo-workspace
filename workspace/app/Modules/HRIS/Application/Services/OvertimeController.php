@@ -29,7 +29,7 @@ class OvertimeController extends Controller
         $allowedStatuses = ['draft', 'pending_manager', 'pending_hr', 'needs_revision', 'approved', 'rejected'];
         $status = collect($request->input('status', []))->when(is_string($request->input('status')), fn ($values) => collect([$request->input('status')]))->filter(fn ($value) => in_array($value, $allowedStatuses, true))->values()->all();
         $defaultDateFrom = now()->startOfMonth()->toDateString();
-        $defaultDateTo = now()->toDateString();
+        $defaultDateTo = now()->endOfMonth()->toDateString();
         $dateFrom = $validated['date_from'] ?? $defaultDateFrom;
         $dateTo = $validated['date_to'] ?? $defaultDateTo;
         $searchKeyword = trim((string) ($validated['q'] ?? ''));
