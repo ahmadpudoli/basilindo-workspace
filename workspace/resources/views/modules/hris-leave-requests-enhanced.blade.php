@@ -19,13 +19,59 @@
 @media(max-width:575.98px){.workspace-leave-quota.workspace-overtime-summary-panel{grid-template-columns:repeat(2,minmax(0,1fr));padding:5px}.workspace-leave-quota.workspace-overtime-summary-panel>.workspace-overtime-summary-card{min-height:58px;padding:6px 9px}.workspace-leave-quota.workspace-overtime-summary-panel>.workspace-overtime-summary-card:nth-child(odd){border-left:0!important}.workspace-leave-quota.workspace-overtime-summary-panel>.workspace-overtime-summary-card:nth-child(n+3){border-top:1px solid rgba(105,130,164,.25)}.workspace-leave-quota.workspace-overtime-summary-panel>.workspace-overtime-summary-card:last-child{grid-column:span 2;border-left:0!important}.workspace-leave-quota.workspace-overtime-summary-panel .workspace-leave-kpi-divider-left::before{border-left:1px solid rgba(89,119,158,.5);content:"";inset:0 auto 0 0;pointer-events:none;position:absolute;z-index:3}.workspace-leave-quota.workspace-overtime-summary-panel::after{opacity:.55}.workspace-leave-quota.workspace-overtime-summary-panel .workspace-overtime-summary-card strong{font-size:1.2rem}}
 </style>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.workspace-leave-request-table tr').forEach((row) => {
-        const cells = row.children;
-        if (cells.length < 2 || cells[0].hasAttribute('colspan')) return;
-        row.insertBefore(cells[1], cells[0]);
-        if (row.parentElement.tagName === 'TBODY') cells[0].classList.add('workspace-leave-request-number');
+window.workspaceDecorateLeaveRequestTable = (scope = document) => {
+    const tables = [];
+    if (scope instanceof Element && scope.matches('.workspace-leave-request-table')) tables.push(scope);
+    tables.push(...(scope.querySelectorAll?.('.workspace-leave-request-table') || []));
+    tables.forEach((table) => {
+        const headerRow = table.querySelector('thead tr');
+        if (headerRow && headerRow.dataset.leaveRequestColumns !== 'ordered') {
+            const headers = [...headerRow.children];
+            if (headers.length > 1) {
+                headers[0].dataset.label = 'Karyawan';
+                headers[1].dataset.label = 'Nomor pengajuan';
+                headers[2].dataset.label = 'Jenis';
+                headers[3].dataset.label = 'Tanggal cuti/sakit';
+                headers[4].dataset.label = 'Hari';
+                headers[5].dataset.label = 'Status';
+                headers[6].dataset.label = 'Aksi';
+            }
+            if (headers.length > 1) headerRow.insertBefore(headers[1], headers[0]);
+            headerRow.dataset.leaveRequestColumns = 'ordered';
+        }
+        table.querySelectorAll('tbody tr').forEach((row) => {
+            if (row.querySelector('td[colspan]')) return;
+            if (row.dataset.leaveRequestColumns !== 'ordered') {
+                const cells = [...row.children];
+                const labels = ['Karyawan', 'Nomor pengajuan', 'Jenis', 'Tanggal cuti/sakit', 'Hari', 'Status', 'Aksi'];
+                cells.forEach((cell, index) => { if (labels[index]) cell.dataset.label = labels[index]; });
+                const numberCell = cells[1];
+                const employeeCell = cells[0];
+                if (numberCell && employeeCell) row.insertBefore(numberCell, employeeCell);
+                row.dataset.leaveRequestRow = '';
+                row.dataset.leaveRequestColumns = 'ordered';
+            }
+            const dateCell = row.querySelector('[data-label="Tanggal cuti/sakit"]');
+            if (!dateCell || dateCell.querySelector('.workspace-leave-date-badges')) return;
+            const dates = dateCell.textContent.split(',').map((date) => date.trim()).filter(Boolean);
+            if (!dates.length) return;
+            const badges = document.createElement('div');
+            badges.className = 'workspace-leave-date-badges';
+            dates.forEach((date) => {
+                const badge = document.createElement('span');
+                badge.className = 'badge rounded-pill text-bg-light';
+                badge.textContent = date;
+                badges.append(badge);
+            });
+            dateCell.replaceChildren(badges);
+        });
     });
+};
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.workspace-leave-request-table tbody tr').forEach((row) => {
+        if (row.children.length > 1 && !row.children[0].hasAttribute('colspan')) row.dataset.leaveRequestRow = '';
+    });
+    window.workspaceDecorateLeaveRequestTable?.();
 });
 </script>
 <style>

@@ -18,7 +18,7 @@ audit, dan layout aplikasi yang sudah tersedia.
 - Keputusan approve, reject, atau minta revisi dari inbox approval dikirim melalui AJAX, memperbarui inbox setelah berhasil, dan menampilkan notifikasi hasil di bawah judul. Semua kontrol alasan/aksi pada modal harus secara eksplisit terikat pada form agar tetap terkirim bila browser memindahkan modal keluar dari tabel. Penolakan/revisi harus mengirim alasan dan jenis revisi; kegagalan validasi atau proses harus menampilkan pesan yang bisa dipahami tanpa kehilangan isian modal dan filter inbox.
 - Panel error AJAX yang dibuat otomatis pada form memakai `.workspace-form-feedback-panel` agar memiliki margin dan padding yang nyaman, termasuk saat panel muncul di dalam modal.
 - Footer aksi form pengajuan yang berisi Batal, Simpan draft/perubahan, dan Kirim pengajuan/revisi memakai komponen global `.workspace-submit-actions` dan `.workspace-submit-action`, dengan ikon kontekstual, ukuran seragam, state hover/focus/disabled, dan layout responsif. Seluruh form cuti/sakit, lembur, dan reimbursement/cash advance termasuk create, edit draft, dan revisi menggunakan komponen ini.
-- Tombol Tambah tanggal di form cuti/sakit dapat menggandakan field tanggal yang telah diubah date picker global menjadi input tampilan dan sumber tersembunyi; setiap baris baru diinisialisasi ulang dan tetap dapat divalidasi serta membuka kalender.
+- Tombol Tambah tanggal di form cuti/sakit dapat menambah baris tanpa batas jumlah berdasarkan sisa kuota; setiap baris baru diinisialisasi ulang dan tetap dapat divalidasi serta membuka kalender. Validasi pengajuan tetap menolak cuti yang melebihi saldo.
 - Respons JSON sukses AJAX pengajuan cuti/sakit dan lembur hanya mengirim pesan pada payload untuk handoff global; session flash hanya dipakai submit biasa agar pesan tidak berulang setelah redirect.
 - Form edit draft/revisi cuti/sakit menampilkan aksi preview/unduh hanya jika objek dokumen benar-benar tersedia pada private storage. Jika record masih memiliki referensi tetapi objeknya hilang, form memberi peringatan dan menyediakan unggah ulang; jika belum ada dokumen, form menyatakan belum ada file tersimpan. Dokumen yang tidak ada tidak boleh disamarkan seolah dapat dibuka.
 
@@ -257,6 +257,9 @@ audit, dan layout aplikasi yang sudah tersedia.
 - Cuti memeriksa saldo tahun berjalan; sakit tidak mengurangi saldo.
 - Pengajuan baru ditolak jika salah satu tanggal overlap dengan detail tanggal
   pada pengajuan aktif.
+- Tombol Tambah tanggal tetap aktif tanpa mengunci jumlah baris berdasarkan
+  sisa kuota; validasi saat kirim tetap menolak jumlah hari cuti yang melebihi
+  saldo yang tersedia. Jenis sakit tidak dibatasi kuota.
 - Setelah validasi berhasil, pengajuan langsung masuk status `pending_manager`
   (Menunggu atasan).
 - Status workflow cuti/sakit yang didukung hanya Menunggu atasan, Menunggu HR,

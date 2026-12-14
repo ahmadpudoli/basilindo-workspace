@@ -763,6 +763,33 @@ td.workspace-table-actions { display: table-cell; text-align: right; vertical-al
 .workspace-table-view-toggle > button { align-items: center; background: var(--workspace-surface, #fff); border: 1px solid var(--workspace-border, #dce5ef); border-radius: .5rem; color: var(--workspace-muted, #64748b); display: inline-flex; font-size: .72rem; font-weight: 650; gap: .35rem; padding: .35rem .55rem; }
 .workspace-table-view-toggle > button[aria-pressed="true"] { background: #eaf4ff; border-color: #aed4f4; color: #1269bd; }
 .workspace-table-view-toggle > button svg { height: 15px; width: 15px; }
+[data-table-owner="leave-requests"][data-approvals-layout="table"] .workspace-leave-request-table { display: table !important; min-width: 1120px !important; table-layout: fixed !important; width: 100% !important; }
+[data-table-owner="leave-requests"][data-approvals-layout="table"] .workspace-leave-request-table thead { display: table-header-group !important; }
+[data-table-owner="leave-requests"][data-approvals-layout="table"] .workspace-leave-request-table tbody { display: table-row-group !important; }
+[data-table-owner="leave-requests"][data-approvals-layout="table"] .workspace-leave-request-table tbody tr { display: table-row !important; }
+[data-table-owner="leave-requests"][data-approvals-layout="table"] .workspace-leave-request-table th,
+[data-table-owner="leave-requests"][data-approvals-layout="table"] .workspace-leave-request-table td { display: table-cell !important; }
+[data-table-owner="leave-requests"][data-approvals-layout="table"] .workspace-leave-request-table td::before { content: none !important; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] { overflow: visible; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .table-responsive { overflow: visible; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table { border-collapse: separate; border-spacing: 0; display: block; min-width: 0; table-layout: auto; width: 100%; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table thead { display: none; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody { box-sizing: border-box; display: grid; gap: 12px; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 12px; width: 100%; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody tr[data-leave-request-row] { align-content: start; background: var(--workspace-surface,#fff); border: 1px solid var(--workspace-border,#e2e8f0); border-radius: 12px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0,1fr); overflow: hidden; padding: 3px 10px; width: 100%; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody tr[data-leave-request-row] td { align-items: flex-start; background: transparent; border: 0; border-bottom: 1px solid #edf1f5; box-sizing: border-box; display: flex; flex-direction: column; font-size: .9rem; gap: 4px; grid-column: 1 / -1; justify-content: center; max-width: 100%; min-width: 0; overflow-wrap: anywhere; padding: 9px 7px; white-space: normal; width: 100%; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody tr[data-leave-request-row] td::before { color: var(--workspace-muted,#748197); content: attr(data-label); font-size: .74rem; font-weight: 700; line-height: 1.35; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody tr[data-leave-request-row] td > * { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody tr[data-leave-request-row] td small { font-size: .78rem; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody tr[data-leave-request-row] .workspace-leave-request-number { font-size: .9rem; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody tr[data-leave-request-row] td[data-label="Tanggal cuti/sakit"] .workspace-leave-date-badges { flex-wrap: wrap; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody tr[data-leave-request-row] td[data-label="Tanggal cuti/sakit"] .badge { font-size: .8rem; padding: .38rem .55rem; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody tr[data-leave-request-row] td:last-child { align-items: center; border-bottom: 0; flex-direction: row; justify-content: space-between; min-height: 44px; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody tr[data-leave-request-row] td:last-child::before { margin-right: auto; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody tr:not([data-leave-request-row]) { display: block; grid-column: 1 / -1; }
+[data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody tr:not([data-leave-request-row]) td { display: block; }
+@media (max-width: 1399.98px) { [data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 991.98px) { [data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 575.98px) { [data-table-owner="leave-requests"][data-approvals-layout="card"] .workspace-leave-request-table tbody { grid-template-columns: minmax(0,1fr); } }
 [data-table-owner="hris-holidays"][data-approvals-layout="table"] .holiday-list-table { display: table; min-width: 900px; table-layout: auto; width: 100%; }
 [data-table-owner="hris-holidays"][data-approvals-layout="card"] { overflow: visible; }
 [data-table-owner="hris-holidays"][data-approvals-layout="card"] .table-responsive { overflow: visible; }
@@ -1598,6 +1625,15 @@ html[data-theme="dark"] .workspace-company-structure-card > .card-body > p { bac
 .workspace-localized-date-trigger:hover, .workspace-localized-date-trigger:focus-visible { background: #edf5ff; color: var(--workspace-primary); outline: 0; }
 .workspace-localized-date-trigger svg { fill: none; height: 18px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; width: 18px; }
 .workspace-localized-date-popover { animation: workspaceTableMenuIn .18s ease both; background: rgba(255,255,255,.98); border: 1px solid #dce5f0; border-radius: 16px; box-shadow: 0 18px 48px rgba(20,43,74,.2), 0 3px 10px rgba(20,43,74,.08); max-height: min(420px, calc(100dvh - 16px)); max-width: calc(100vw - 16px); overflow-y: auto; padding: 14px; position: fixed; width: 320px; z-index: 1110; }
+.workspace-localized-date-dialog-backdrop { background: rgba(21, 35, 54, .42); inset: 0; position: fixed; z-index: 1200; }
+.workspace-localized-date-dialog-open { overflow: hidden; }
+.workspace-localized-date-dialog { animation: workspaceDateDialogIn .18s ease both; display: flex; flex-direction: column; left: 50% !important; max-height: min(500px, calc(100dvh - 28px)); overflow-y: auto; padding: 16px; position: fixed !important; top: 50% !important; transform: translate(-50%, -50%); width: min(360px, calc(100vw - 28px)); z-index: 1201; }
+.workspace-localized-date-dialog .workspace-localized-date-grid { gap: 4px; }
+.workspace-localized-date-dialog .workspace-localized-date-day { height: 38px; }
+.workspace-localized-date-dialog .workspace-localized-date-clear { align-self: flex-start; margin-top: 7px; }
+.workspace-localized-date-dialog-actions { border-top: 1px solid #e8edf3; display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; padding-top: 12px; }
+.workspace-localized-date-dialog-actions .btn { min-width: 82px; }
+@keyframes workspaceDateDialogIn { from { opacity: 0; transform: translate(-50%, -47%) scale(.98); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 .workspace-localized-date-header { align-items: center; display: flex; justify-content: space-between; margin-bottom: 10px; }
 .workspace-localized-date-header strong { color: #25364d; font-size: .9rem; text-transform: capitalize; }
 .workspace-localized-date-nav { align-items: center; background: #f5f8fc; border: 1px solid #e6edf5; border-radius: 9px; color: #53657b; display: inline-flex; font-size: 1.2rem; height: 32px; justify-content: center; line-height: 1; width: 32px; }
@@ -3210,6 +3246,7 @@ html[data-theme="dark"] .workspace-audit-sidebar .workspace-audit-panel { backgr
 .account-device-notification-status.is-error { color: #bd3b48; }
 .account-device-notification-note { border-top: 1px solid rgba(129,153,181,.2); grid-column: 1 / -1; margin: 10px 0 0; padding-top: 9px; }
 @media (max-width: 575.98px) { .account-device-notification { padding: 15px; }.account-device-notification-copy { gap: 9px; }.account-device-notification-copy small { max-width: 28ch; } }
+
 @media (max-width: 991.98px) { .account-settings-layout { grid-template-columns: 220px minmax(0, 1fr); } .account-settings-content .account-password-layout { grid-template-columns: 1fr; } .account-settings-content .account-password-guidance { order: initial; } }
 @media (max-width: 767.98px) { .account-settings-heading { padding: 18px; } .account-settings-layout { grid-template-columns: 1fr; } .account-settings-nav { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; } .account-settings-nav-label, .account-settings-nav-account { grid-column: 1 / -1; } .account-settings-nav-label { padding: 3px 7px; } .account-settings-nav-link { margin: 0; padding: 9px 8px; } .account-settings-nav-link strong { font-size: .72rem; } .account-settings-nav-link small { font-size: .62rem; } .account-settings-nav-account { margin-top: 3px; } .account-settings-content-heading { padding: 17px 18px 14px; } .account-settings-content-body { padding: 16px 18px 18px; } }
 @media (max-width: 420px) { .account-settings-nav { grid-template-columns: 1fr; } .account-settings-nav-label, .account-settings-nav-account { grid-column: auto; } }
@@ -3762,3 +3799,9 @@ html[data-theme="dark"] .payroll-audit-empty strong { color: #e1eaf5; }
 .workspace-user-guide-footer a { color: #2677ba; font-weight: 600; text-decoration: none; }
 @media (min-width: 768px) { .workspace-user-guide-sidebar.offcanvas-md { height: auto !important; max-height: calc(100vh - 36px); position: sticky !important; transform: none !important; visibility: visible !important; width: auto !important; z-index: auto !important; } }
 @media (max-width: 767.98px) { .workspace-user-guide-layout { grid-template-columns: minmax(0, 1fr); } .workspace-user-guide-sidebar.offcanvas { max-height: none; position: fixed; width: min(88vw, 350px); } .workspace-user-guide-content { min-height: 0; } }
+
+/* Consistent readable typography across HRIS list card views. */
+[data-table-owner][data-approvals-layout="card"] tbody tr td { font-size: .9rem !important; }
+[data-table-owner][data-approvals-layout="card"] tbody tr td::before { font-size: .74rem !important; line-height: 1.35; }
+[data-table-owner][data-approvals-layout="card"] tbody tr td small { font-size: .78rem !important; }
+[data-table-owner][data-approvals-layout="card"] tbody tr td .badge { font-size: .8rem !important; }

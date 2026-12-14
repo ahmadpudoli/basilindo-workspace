@@ -286,7 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const sick = selectedType() === 'sick';
         form.querySelector('[data-supporting-required]').classList.toggle('d-none', !sick);
         form.querySelector('[data-quota-panel]').classList.toggle('opacity-50', sick);
-        addButton.disabled = !sick && (remaining === 0 || list.children.length >= remaining);
+        addButton.disabled = false;
     };
 
     const validate = () => {

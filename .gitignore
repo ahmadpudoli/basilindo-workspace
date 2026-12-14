@@ -34,6 +34,10 @@ docs/test
 !/docs/requirements/integration-dashboard-ui.md
 !/docs/requirements/workspace-docker-asset-sync.md
 !/docs/requirements/hris-my-approvals.md
+!/docs/requirements/hris-leave-requests-list-display.md
+!/docs/requirements/workspace-card-view-typography.md
+!/docs/requirements/hris-overtime-mobile-input-dialog.md
+!/docs/requirements/hris-claim-mobile-date-picker-dialog.md
 !/docs/requirements/workspace-ip-nginx-route.md
 !/docs/logs/
 /docs/logs/*
@@ -41,6 +45,11 @@ docs/test
 !/docs/logs/2026-12-10-core-role-confirm-copy.md
 !/docs/logs/2026-12-10-hris-my-approvals.md
 !/docs/logs/2026-12-11-hris-my-approvals-date-range-picker.md
+!/docs/logs/2026-12-14-hris-leave-requests-list-display.md
+!/docs/logs/2026-12-14-workspace-card-view-typography.md
+!/docs/logs/2026-12-14-hris-overtime-mobile-input-dialog.md
+!/docs/logs/2026-12-14-hris-claim-mobile-date-picker-dialog.md
+!/docs/logs/2026-12-14-hris-leave-requests-card-type-size.md
 !/docs/logs/2026-12-04-workspace-announcements.md
 !/docs/test/
 !/docs/test/**

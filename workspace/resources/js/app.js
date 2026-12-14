@@ -209,21 +209,31 @@ const initializeWorkspaceDateInputs = (scope = document) => {
         source.form?.addEventListener('reset', () => window.setTimeout(updateFromSource, 0));
 
         let panel;
+        let backdrop;
         let viewYear;
         let viewMonth;
+        let pendingValue = '';
+        let pendingHasSelection = false;
+        let mobileDialog = false;
         const close = () => {
             panel?.remove();
+            backdrop?.remove();
             panel = null;
+            backdrop = null;
+            document.body.classList.remove('workspace-leave-date-dialog-open');
             visible.setAttribute('aria-expanded', 'false');
         };
         const open = () => {
             close();
+            mobileDialog = Boolean(source.form?.matches('[data-leave-form], #overtime-form, #claim-form') && window.matchMedia('(max-width: 767.98px)').matches);
+            pendingValue = source.value;
+            pendingHasSelection = Boolean(source.value);
             const now = new Date();
             const selected = workspaceDateParts(source.value || workspaceDateInputValue({ year: now.getFullYear(), month: now.getMonth(), day: now.getDate(), hour: now.getHours(), minute: now.getMinutes() }, withTime));
             viewYear = selected.year;
             viewMonth = selected.month;
             panel = document.createElement('div');
-            panel.className = 'workspace-localized-date-popover';
+            panel.className = `workspace-localized-date-popover${mobileDialog ? ' workspace-localized-date-dialog' : ''}`;
             panel.setAttribute('role', 'dialog');
             panel.setAttribute('aria-label', withTime ? 'Pilih tanggal dan waktu' : 'Pilih tanggal');
             panel.addEventListener('click', (event) => event.stopPropagation());
@@ -231,7 +241,9 @@ const initializeWorkspaceDateInputs = (scope = document) => {
                 const firstDay = new Date(viewYear, viewMonth, 1);
                 const offset = (firstDay.getDay() + 6) % 7;
                 const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-                const current = workspaceDateParts(source.value || workspaceDateInputValue(selected, withTime));
+                const current = mobileDialog && !pendingHasSelection
+                    ? { year: -1, month: -1, day: -1 }
+                    : workspaceDateParts((mobileDialog ? pendingValue : source.value) || workspaceDateInputValue(selected, withTime));
                 panel.replaceChildren();
                 const header = document.createElement('div');
                 header.className = 'workspace-localized-date-header';
@@ -264,11 +276,19 @@ const initializeWorkspaceDateInputs = (scope = document) => {
                     cell.setAttribute('aria-label', workspaceDateFormatters.date.format(cellDate));
                     cell.addEventListener('click', () => {
                         const chosen = { year: cellDate.getFullYear(), month: cellDate.getMonth(), day: cellDate.getDate(), hour: selected.hour, minute: selected.minute };
-                        source.value = workspaceDateInputValue(chosen, withTime);
-                        source.dispatchEvent(new Event('input', { bubbles: true }));
-                        source.dispatchEvent(new Event('change', { bubbles: true }));
-                        close();
-                        visible.focus();
+                        if (mobileDialog) {
+                            pendingValue = workspaceDateInputValue(chosen, withTime);
+                            pendingHasSelection = true;
+                            Object.assign(selected, chosen);
+                            render();
+                            panel.querySelector('.workspace-localized-date-day.is-selected:not(:disabled)')?.focus();
+                        } else {
+                            source.value = workspaceDateInputValue(chosen, withTime);
+                            source.dispatchEvent(new Event('input', { bubbles: true }));
+                            source.dispatchEvent(new Event('change', { bubbles: true }));
+                            close();
+                            visible.focus();
+                        }
                     });
                     grid.append(cell);
                 }
@@ -294,14 +314,38 @@ const initializeWorkspaceDateInputs = (scope = document) => {
                 }
                 if (!source.required) {
                     const clear = document.createElement('button'); clear.type = 'button'; clear.className = 'workspace-localized-date-clear'; clear.textContent = 'Hapus tanggal';
-                    clear.addEventListener('click', () => { source.value = ''; source.dispatchEvent(new Event('input', { bubbles: true })); source.dispatchEvent(new Event('change', { bubbles: true })); close(); visible.focus(); });
+                    clear.addEventListener('click', () => {
+                        if (mobileDialog) { pendingValue = ''; pendingHasSelection = false; render(); }
+                        else { source.value = ''; source.dispatchEvent(new Event('input', { bubbles: true })); source.dispatchEvent(new Event('change', { bubbles: true })); close(); visible.focus(); }
+                    });
                     panel.append(clear);
                 }
-                const rect = visible.getBoundingClientRect();
-                panel.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - Math.min(340, window.innerWidth - 16) - 8))}px`;
-                panel.style.top = `${Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 420))}px`;
+                if (mobileDialog) {
+                    const footer = document.createElement('div'); footer.className = 'workspace-localized-date-dialog-actions';
+                    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'btn btn-outline-secondary'; cancel.textContent = 'Batal';
+                    cancel.addEventListener('click', () => { close(); visible.focus(); });
+                    const confirm = document.createElement('button'); confirm.type = 'button'; confirm.className = 'btn btn-primary'; confirm.textContent = 'OK';
+                    confirm.addEventListener('click', () => {
+                        source.value = pendingValue;
+                        source.dispatchEvent(new Event('input', { bubbles: true }));
+                        source.dispatchEvent(new Event('change', { bubbles: true }));
+                        close(); visible.focus();
+                    });
+                    footer.append(cancel, confirm); panel.append(footer);
+                } else {
+                    const rect = visible.getBoundingClientRect();
+                    panel.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - Math.min(340, window.innerWidth - 16) - 8))}px`;
+                    panel.style.top = `${Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 420))}px`;
+                }
             };
-            render(); document.body.append(panel); visible.setAttribute('aria-expanded', 'true');
+            render();
+            if (mobileDialog) {
+                backdrop = document.createElement('div'); backdrop.className = 'workspace-localized-date-dialog-backdrop';
+                backdrop.addEventListener('click', () => { close(); visible.focus(); });
+                document.body.append(backdrop);
+                document.body.classList.add('workspace-leave-date-dialog-open');
+            }
+            document.body.append(panel); visible.setAttribute('aria-expanded', 'true');
             panel.querySelector('.workspace-localized-date-day.is-selected:not(:disabled)')?.focus();
         };
         visible.addEventListener('click', open);
@@ -2402,6 +2446,48 @@ document.addEventListener('DOMContentLoaded', () => {
         const error = tableRoot.querySelector('[data-workspace-ajax-error]');
         let loadingStatus = tableRoot.querySelector('[data-workspace-ajax-loading]');
         if (!filter || !container) return;
+        let prepareLeaveRequestView = () => {};
+        if (tableRoot.dataset.tableKey === 'leave-requests') {
+            const storageKey = 'workspace.hris.leave-requests.layout';
+            let layout = 'table';
+            try { layout = window.localStorage.getItem(storageKey) || 'table'; } catch (_) { /* Keep the default layout if storage is unavailable. */ }
+            container.dataset.workspaceAjaxTableContainer = '';
+            container.dataset.tableOwner = 'leave-requests';
+            container.dataset.approvalsLayout = layout === 'card' ? 'card' : 'table';
+            container.classList.remove('card', 'border-0', 'shadow-sm');
+            container.classList.add('workspace-table-card', 'leave-request-table-card');
+            const syncButtons = () => container.querySelectorAll('[data-workspace-leave-request-layout]').forEach((button) => {
+                button.setAttribute('aria-pressed', String(button.dataset.workspaceLeaveRequestLayout === container.dataset.approvalsLayout));
+            });
+            const ensureToolbar = () => {
+                if (!container.querySelector('[data-workspace-leave-request-layout-root]')) {
+                    const toolbar = document.createElement('div');
+                    toolbar.className = 'workspace-table-view-toggle';
+                    toolbar.dataset.workspaceLeaveRequestLayoutRoot = '';
+                    toolbar.setAttribute('role', 'group');
+                    toolbar.setAttribute('aria-label', 'Pilihan tampilan daftar cuti dan sakit');
+                    toolbar.innerHTML = '<span>Tampilan</span><button type="button" data-workspace-leave-request-layout="table" aria-pressed="true">Tabel</button><button type="button" data-workspace-leave-request-layout="card" aria-pressed="false">Kartu</button>';
+                    container.prepend(toolbar);
+                }
+                container.querySelector('.workspace-leave-request-table')?.classList.add('workspace-data-table');
+                container.querySelector('.card-footer')?.classList.remove('card-footer', 'bg-white');
+                syncButtons();
+            };
+            prepareLeaveRequestView = () => {
+                ensureToolbar();
+                window.workspaceDecorateLeaveRequestTable?.(container);
+            };
+            container.addEventListener('click', (event) => {
+                const button = event.target.closest('[data-workspace-leave-request-layout]');
+                if (!button || !container.contains(button)) return;
+                const selectedLayout = button.dataset.workspaceLeaveRequestLayout;
+                if (!['table', 'card'].includes(selectedLayout)) return;
+                container.dataset.approvalsLayout = selectedLayout;
+                try { window.localStorage.setItem(storageKey, selectedLayout); } catch (_) { /* The view toggle remains available for this page. */ }
+                syncButtons();
+            });
+            prepareLeaveRequestView();
+        }
         if (tableRoot.dataset.tableKey === 'hris-claims') {
             container.dataset.workspaceAjaxTableContainer = '';
             container.dataset.tableOwner = 'hris-claims';
@@ -2655,6 +2741,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 updatePayrollMetrics(payload);
                 loadingStatus?.remove();
                 container.innerHTML = payload.html;
+                if (tableRoot.dataset.tableKey === 'leave-requests') prepareLeaveRequestView();
                 decorateMobilePagination(container);
                 if (loadingStatus) container.append(loadingStatus);
                 filter.querySelectorAll('[name]').forEach((field) => {
