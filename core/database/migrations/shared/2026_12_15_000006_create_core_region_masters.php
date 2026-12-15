@@ -76,7 +76,10 @@ return new class extends Migration
             });
         }
 
-        if ($schema->hasTable('region_import_batches') && collect($schema->getColumns('region_import_batches'))->firstWhere('name', 'source_version')['length'] < 255) {
+        $sourceVersionColumn = $schema->hasTable('region_import_batches')
+            ? collect($schema->getColumns('region_import_batches'))->firstWhere('name', 'source_version')
+            : null;
+        if ($sourceVersionColumn && ($sourceVersionColumn['length'] ?? 255) < 255) {
             $schema->table('region_import_batches', fn (Blueprint $table) => $table->string('source_version', 255)->change());
         }
 
