@@ -76,26 +76,26 @@
             'hris' => [
                 'label' => 'HRIS', 'icon' => 'hris', 'url' => (auth()->user()?->hasRole('super_admin') || auth()->user()?->can('access_hris')) ? route('workspace.hris') : route('workspace.hris.payroll'), 'permission' => 'access_hris',
                 'items' => [
-                    ['label' => 'Ringkasan', 'url' => route('workspace.hris'), 'permission' => 'access_hris'],
-                    ['label' => 'Biodata', 'url' => route('workspace.hris.biodata'), 'permission' => 'access_hris'],
-                    ['label' => 'Daftar Karyawan', 'url' => route('workspace.hris.employees'), 'permission' => 'view_any_employee'],
-                    ['label' => 'Dokumen Karyawan', 'url' => route('workspace.hris.employee-documents'), 'permission' => 'view_own_employee_documents'],
-                    ['label' => 'Approval Pengajuan', 'url' => route('workspace.hris.approvals'), 'permission' => 'view_hris_approvals'],
-                    ['label' => 'Persetujuan Saya', 'url' => route('workspace.hris.my-approvals'), 'permission' => 'view_hris_approvals'],
-                    ['label' => 'Manajemen Kehadiran', 'icon' => 'calendar', 'items' => [
-                        ['label' => 'Ringkasan Cuti Karyawan', 'url' => route('workspace.hris.leave-summary'), 'permission' => 'view_hris_leave_summary'],
-                        ['label' => 'Cuti & Sakit', 'url' => route('workspace.hris.leave-requests'), 'permission' => 'access_hris'],
-                        ['label' => 'Ringkasan Lembur Karyawan', 'url' => route('workspace.hris.overtime-summary'), 'permission' => 'view_hris_overtime_summary'],
-                        ['label' => 'Pengajuan Lembur', 'url' => route('workspace.hris.overtime'), 'permission' => 'view_any_overtime'],
-                        ['label' => 'Hari Libur', 'url' => route('workspace.hris.holidays'), 'permission' => 'view_hris_holidays'],
+                    ['label' => 'Ringkasan', 'icon' => 'dashboard', 'url' => route('workspace.hris'), 'permission' => 'access_hris'],
+                    ['label' => 'Biodata', 'icon' => 'identity', 'url' => route('workspace.hris.biodata'), 'permission' => 'access_hris'],
+                    ['label' => 'Daftar Karyawan', 'icon' => 'users', 'url' => route('workspace.hris.employees'), 'permission' => 'view_any_employee'],
+                    ['label' => 'Dokumen Karyawan', 'icon' => 'document', 'url' => route('workspace.hris.employee-documents'), 'permission' => 'view_own_employee_documents'],
+                    ['label' => 'Approval Pengajuan', 'icon' => 'verification', 'url' => route('workspace.hris.approvals'), 'permission' => 'view_hris_approvals'],
+                    ['label' => 'Persetujuan Saya', 'icon' => 'my-approvals', 'url' => route('workspace.hris.my-approvals'), 'permission' => 'view_hris_approvals'],
+                    ['label' => 'Manajemen Kehadiran', 'icon' => 'attendance', 'items' => [
+                        ['label' => 'Ringkasan Cuti Karyawan', 'icon' => 'leave-summary', 'url' => route('workspace.hris.leave-summary'), 'permission' => 'view_hris_leave_summary'],
+                        ['label' => 'Cuti & Sakit', 'icon' => 'leave-request', 'url' => route('workspace.hris.leave-requests'), 'permission' => 'access_hris'],
+                        ['label' => 'Ringkasan Lembur Karyawan', 'icon' => 'overtime-summary', 'url' => route('workspace.hris.overtime-summary'), 'permission' => 'view_hris_overtime_summary'],
+                        ['label' => 'Pengajuan Lembur', 'icon' => 'overtime-request', 'url' => route('workspace.hris.overtime'), 'permission' => 'view_any_overtime'],
+                        ['label' => 'Hari Libur', 'icon' => 'holiday', 'url' => route('workspace.hris.holidays'), 'permission' => 'view_hris_holidays'],
                     ]],
-                    ['label' => 'Keuangan', 'icon' => 'document', 'items' => [
-                        ['label' => 'Penggajian', 'url' => route('workspace.hris.payroll'), 'permission' => 'view_hris_payroll'],
+                    ['label' => 'Keuangan', 'icon' => 'finance', 'items' => [
+                        ['label' => 'Penggajian', 'icon' => 'payroll', 'url' => route('workspace.hris.payroll'), 'permission' => 'view_hris_payroll'],
                     ]],
-                    ['label' => 'Manajemen Claim', 'icon' => 'document', 'items' => [
-                        ['label' => 'Ringkasan Reimbursement', 'url' => route('workspace.hris.claims', ['view' => 'summary', 'type' => 'reimbursement']), 'active_key' => 'hris-claims-summary-reimbursement', 'permission' => 'view_hris_reimbursement_summary'],
-                        ['label' => 'Ringkasan Cash Advance', 'url' => route('workspace.hris.claims', ['view' => 'summary', 'type' => 'cash_advance']), 'active_key' => 'hris-claims-summary-cash-advance', 'permission' => 'view_hris_cash_advance_summary'],
-                        ['label' => 'Reimbursement & Cash Advance', 'url' => route('workspace.hris.claims'), 'active_key' => 'hris-claims-list', 'permission' => 'view_any_claim'],
+                    ['label' => 'Manajemen Claim', 'icon' => 'claim-management', 'items' => [
+                        ['label' => 'Ringkasan Reimbursement', 'icon' => 'reimbursement-summary', 'url' => route('workspace.hris.claims', ['view' => 'summary', 'type' => 'reimbursement']), 'active_key' => 'hris-claims-summary-reimbursement', 'permission' => 'view_hris_reimbursement_summary'],
+                        ['label' => 'Ringkasan Cash Advance', 'icon' => 'cash-advance', 'url' => route('workspace.hris.claims', ['view' => 'summary', 'type' => 'cash_advance']), 'active_key' => 'hris-claims-summary-cash-advance', 'permission' => 'view_hris_cash_advance_summary'],
+                        ['label' => 'Reimbursement & Cash Advance', 'icon' => 'claim-list', 'url' => route('workspace.hris.claims'), 'active_key' => 'hris-claims-list', 'permission' => 'view_any_claim'],
                     ]],
                 ],
             ],

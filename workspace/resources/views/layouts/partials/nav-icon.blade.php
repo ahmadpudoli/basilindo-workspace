@@ -86,6 +86,45 @@
     @case('calendar')
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h3M13 14h3M8 17h3"/></svg>
         @break
+    @case('my-approvals')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 8l8 5 8-5"/><path d="m15 16 2 2 4-4"/></svg>
+        @break
+    @case('attendance')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M5 4l-2 3M19 4l2 3"/></svg>
+        @break
+    @case('leave-summary')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="13" height="16" rx="2"/><path d="M7 2v4M12 2v4M3 9h13M7 13h2M7 16h2"/><path d="M18 13v7M21 16h-6"/></svg>
+        @break
+    @case('leave-request')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/><path d="M12 17s-3-1.8-3-3.7a1.8 1.8 0 0 1 3-1.2 1.8 1.8 0 0 1 3 1.2C15 15.2 12 17 12 17Z"/></svg>
+        @break
+    @case('overtime-summary')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="12" r="8"/><path d="M10 7v5l3 2M20 5v6M17 8h6M18 17v4M21 17v4"/></svg>
+        @break
+    @case('overtime-request')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M19 3v5M16.5 5.5h5"/></svg>
+        @break
+    @case('holiday')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+        @break
+    @case('finance')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18M5 9v10M9 9v10M15 9v10M19 9v10M3 20h18M12 3 3 7h18z"/><circle cx="18" cy="15" r="3"/><path d="M18 13.5v3M16.8 14.4h2.4"/></svg>
+        @break
+    @case('payroll')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M7 15h4M16 13v4M14 15h4"/><path d="M7 5V3h10v2"/></svg>
+        @break
+    @case('claim-management')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h2"/><circle cx="16" cy="16" r="3"/><path d="M16 14.5v3M14.8 15.4h2.4"/></svg>
+        @break
+    @case('reimbursement-summary')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8M8 11h5"/><path d="M8 16v-2M11 16v-4M14 16v-6M17 16v-3"/></svg>
+        @break
+    @case('cash-advance')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2zM3 7l2-3h14"/><path d="M21 12h-5a2 2 0 0 0 0 4h5M17 14h.01"/></svg>
+        @break
+    @case('claim-list')
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h13v16H7zM4 6H3v15h13v-2"/><path d="M10 8h7M10 12h7M10 16h4"/></svg>
+        @break
     @case('toggle')
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="3"/></svg>
         @break

@@ -21,6 +21,6 @@
             <div class="collapse {{ $childActive ? 'show' : '' }}" id="{{ $collapseId }}"><div class="workspace-nav-children">@include('layouts.partials.sidebar-nav-items', ['items' => $item['items'], 'navigationIcons' => $navigationIcons, 'activeNavPath' => $activeNavPath, 'level' => $level + 1])</div></div>
         </div>
     @elseif($itemUrl)
-        <a class="workspace-nav-link workspace-nav-level-{{ $level }} {{ $itemActive ? 'active' : '' }}" href="{{ $item['url'] }}"><span class="workspace-nav-icon">@include('layouts.partials.nav-icon', ['icon' => $navigationIcons[$item['label']] ?? 'dashboard'])</span><span>{{ $item['label'] }}</span></a>
+        <a class="workspace-nav-link workspace-nav-level-{{ $level }} {{ $itemActive ? 'active' : '' }}" href="{{ $item['url'] }}"><span class="workspace-nav-icon">@include('layouts.partials.nav-icon', ['icon' => $item['icon'] ?? ($navigationIcons[$item['label']] ?? 'dashboard')])</span><span>{{ $item['label'] }}</span></a>
     @endif
 @endforeach

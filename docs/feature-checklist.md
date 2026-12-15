@@ -1,4 +1,5 @@
 # Feature Checklist
+- [x] Menu sidebar HRIS memakai ikon SVG unik yang sesuai konteks untuk setiap grup dan item. (Requirement: `requirements/hris-sidebar-contextual-icons.md`)
 - [x] Ikon kilau generik pada judul form dan kartu pintasan Pengaturan diganti dengan penanda sesuai konteks (branding, perusahaan, pengguna, wilayah, dokumen, dan operasional). (Requirement: `requirements/workspace-contextual-page-icons.md`)
 - [x] Ikon kilau generik pada judul form dan kartu pintasan Pengaturan diganti dengan penanda sesuai konteks (branding, perusahaan, pengguna, wilayah, dokumen, dan operasional). (Requirement: `requirements/workspace-contextual-page-icons.md`)
 - [x] Master wilayah Indonesia berjenjang sampai desa/kelurahan dan kode pos telah diimpor, direkonsiliasi terhadap SQL terbaru, dikelola melalui Pengaturan HRIS, dan dipakai pada biodata karyawan. (Requirement: `requirements/hris-region-master.md`; verifikasi jumlah 38 provinsi, 514 kabupaten/kota, 7.277 kecamatan, 83.763 desa/kelurahan dan kode pos)

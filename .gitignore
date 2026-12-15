@@ -40,6 +40,7 @@ docs/test
 !/docs/requirements/hris-overtime-mobile-input-dialog.md
 !/docs/requirements/hris-claim-mobile-date-picker-dialog.md
 !/docs/requirements/hris-region-master.md
+!/docs/requirements/hris-sidebar-contextual-icons.md
 !/docs/requirements/workspace-ip-nginx-route.md
 !/docs/logs/
 /docs/logs/*
@@ -52,6 +53,7 @@ docs/test
 !/docs/logs/2026-12-14-hris-overtime-mobile-input-dialog.md
 !/docs/logs/2026-12-14-hris-claim-mobile-date-picker-dialog.md
 !/docs/logs/2026-12-15-workspace-branding-logo-variants.md
+!/docs/logs/2026-12-15-hris-sidebar-contextual-icons.md
 !/docs/logs/2026-12-14-hris-leave-requests-card-type-size.md
 !/docs/logs/2026-12-15-account-profile-photo.md
 !/docs/logs/2026-12-04-workspace-announcements.md
