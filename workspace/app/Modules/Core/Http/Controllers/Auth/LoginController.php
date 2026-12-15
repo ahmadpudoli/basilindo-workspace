@@ -8,6 +8,7 @@ use App\Modules\Core\Notifications\Models\WebPushSubscription;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class LoginController extends Controller
@@ -57,10 +58,15 @@ class LoginController extends Controller
     public function destroy(Request $request, AuditLogger $audit): RedirectResponse
     {
         $audit->record('auth.logout', $request->user());
-        WebPushSubscription::query()
+        $removedPushSubscriptions = WebPushSubscription::query()
             ->where('user_id', $request->user()->getKey())
             ->where('session_id', $request->session()->getId())
             ->delete();
+        Log::channel('daily')->info('web_push.logout_subscription_cleanup', [
+            'user_id' => $request->user()->getKey(),
+            'status' => 'completed',
+            'deleted_count' => $removedPushSubscriptions,
+        ]);
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

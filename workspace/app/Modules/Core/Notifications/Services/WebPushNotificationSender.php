@@ -119,6 +119,14 @@ class WebPushNotificationSender
     private function subscriptionsForActiveSessions(int $userId): \Illuminate\Support\Collection
     {
         if (config('session.driver') !== 'database') {
+            Log::channel('daily')->warning('web_push.subscription_selection', [
+                'user_id' => $userId,
+                'status' => 'skipped_session_driver_not_database',
+                'active_session_count' => 0,
+                'subscription_count' => 0,
+                'eligible_subscription_count' => 0,
+            ]);
+
             return collect();
         }
 
@@ -134,6 +142,15 @@ class WebPushNotificationSender
             ->filter(fn (WebPushSubscription $subscription): bool => $subscription->session_id !== null
                 && $activeSessionIds->contains($subscription->session_id))
             ->values();
+
+        Log::channel('daily')->info('web_push.subscription_selection', [
+            'user_id' => $userId,
+            'status' => 'session_checked',
+            'active_session_count' => $activeSessionIds->count(),
+            'subscription_count' => $userSubscriptions->count(),
+            'eligible_subscription_count' => $activeSubscriptions->count(),
+            'stale_subscription_count' => $userSubscriptions->count() - $activeSubscriptions->count(),
+        ]);
 
         $userSubscriptions
             ->reject(fn (WebPushSubscription $subscription): bool => $subscription->session_id !== null

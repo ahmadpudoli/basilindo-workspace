@@ -40,6 +40,9 @@ PWA mengikuti jumlah belum dibaca tanpa memuat ulang halaman.
 - Subscription lama tanpa kaitan sesi tidak dikirimi push dan dibersihkan saat
   pengiriman berikutnya. Jika session driver bukan database, Web Push dilewati
   karena status sesi aktif tidak dapat diverifikasi.
+- Log diagnostik mencatat jumlah sesi aktif, jumlah subscription, jumlah yang
+  memenuhi syarat, dan jumlah yang kedaluwarsa/dibersihkan; log logout mencatat
+  jumlah subscription yang terhapus. Log tidak mencatat endpoint atau kunci.
 - Saat halaman Workspace terbuka, badge header dan jumlah belum dibaca pada menu
   diperbarui berkala tanpa reload. Perubahan jumlah juga memperbarui Badging API
   bila browser/perangkat mendukungnya.
