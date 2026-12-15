@@ -11,6 +11,9 @@ use App\Modules\HRIS\Domain\Models\HrisWorkflowApprover;
 use App\Modules\HRIS\Domain\Models\HrisSetting;
 use App\Modules\HRIS\Domain\Models\HrisHoliday;
 use App\Modules\HRIS\Domain\Models\OvertimeRequestEntry;
+use App\Modules\Core\Application\Services\Audit\AuditLogger;
+use Core\Models\Region;
+use Core\Models\RegionPostalCode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -54,7 +57,52 @@ class HrisDashboardController extends Controller
         return view('modules.hris-biodata-tree', [
             'employee' => $employee,
             'organizationTree' => $buildTree($root),
+            'provinces' => Region::query()->where('level', 'province')->where('is_active', true)->orderBy('name')->get(['code', 'name']),
+            'cities' => Region::query()->where('level', 'city')->where('parent_code', $employee->province_code)->where('is_active', true)->orderBy('name')->get(['code', 'name']),
+            'districts' => Region::query()->where('level', 'district')->where('parent_code', $employee->city_code)->where('is_active', true)->orderBy('name')->get(['code', 'name']),
+            'villages' => Region::query()->where('level', 'village')->where('parent_code', $employee->district_code)->where('is_active', true)->orderBy('name')->get(['code', 'name']),
+            'postalCodes' => RegionPostalCode::query()->where('region_code', $employee->village_code)->orderBy('postal_code')->get(['postal_code']),
         ]);
+    }
+
+    public function updateBiodata(Request $request, AuditLogger $audit): \Illuminate\Http\RedirectResponse
+    {
+        $user = $request->user();
+        $employee = Employee::query()->withoutGlobalScopes()->where('user_id', $user->getKey())->whereNull('deleted_at')->firstOrFail();
+        $data = $request->validate([
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\\+?[0-9 ()-]{8,30}$/'],
+            'emergency_contact_name' => ['nullable', 'string', 'max:150', 'required_with:emergency_contact_phone,emergency_contact_relationship'],
+            'emergency_contact_phone' => ['nullable', 'string', 'max:30', 'regex:/^\\+?[0-9 ()-]{8,30}$/', 'required_with:emergency_contact_name,emergency_contact_relationship'],
+            'emergency_contact_relationship' => ['nullable', 'string', 'max:80', 'required_with:emergency_contact_name,emergency_contact_phone'],
+            'address_line' => ['nullable', 'string', 'max:2000', 'required_with:province_code,city_code,district_code,village_code'],
+            'province_code' => ['nullable', 'string', 'max:20', 'required_with:city_code,district_code,village_code,address_line'],
+            'city_code' => ['nullable', 'string', 'max:20', 'required_with:district_code,village_code,address_line'],
+            'district_code' => ['nullable', 'string', 'max:20', 'required_with:village_code,address_line'],
+            'village_code' => ['nullable', 'string', 'max:20', 'required_with:address_line'],
+            'postal_code' => ['nullable', 'string', 'regex:/^\\d{5,6}$/'],
+        ]);
+        foreach (['phone', 'emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relationship', 'address_line'] as $field) {
+            $data[$field] = isset($data[$field]) ? trim($data[$field]) : null;
+            if ($data[$field] === '') $data[$field] = null;
+        }
+        if (! empty($data['province_code'])) {
+            $province = Region::query()->whereKey($data['province_code'])->where('level', 'province')->where('is_active', true)->first();
+            $city = Region::query()->whereKey($data['city_code'] ?? '')->where('level', 'city')->where('parent_code', $province?->code)->where('is_active', true)->first();
+            $district = Region::query()->whereKey($data['district_code'] ?? '')->where('level', 'district')->where('parent_code', $city?->code)->where('is_active', true)->first();
+            $village = Region::query()->whereKey($data['village_code'] ?? '')->where('level', 'village')->where('parent_code', $district?->code)->where('is_active', true)->first();
+            if (! $province || ! $city || ! $district || ! $village) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['village_code' => 'Pilihan alamat harus mengikuti hierarki provinsi, kabupaten/kota, kecamatan, dan desa/kelurahan.']);
+            }
+            if (! empty($data['postal_code']) && ! RegionPostalCode::query()->where('region_code', $village->code)->where('postal_code', $data['postal_code'])->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['postal_code' => 'Kode pos tidak terdaftar untuk desa/kelurahan yang dipilih.']);
+            }
+        } elseif (array_filter([$data['city_code'] ?? null, $data['district_code'] ?? null, $data['village_code'] ?? null, $data['postal_code'] ?? null])) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['province_code' => 'Pilih wilayah secara berurutan mulai dari provinsi.']);
+        }
+
+        $employee->fill($data)->save();
+        $audit->record('hris.employee.self_biodata.updated', $employee, null, [], null, ['changed_fields' => array_values(array_keys($data))]);
+        return redirect()->route('workspace.hris.biodata')->with('status', 'Data pribadi berhasil diperbarui.');
     }
 
     public function __invoke(Request $request): View

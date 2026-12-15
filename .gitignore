@@ -39,6 +39,7 @@ docs/test
 !/docs/requirements/workspace-card-view-typography.md
 !/docs/requirements/hris-overtime-mobile-input-dialog.md
 !/docs/requirements/hris-claim-mobile-date-picker-dialog.md
+!/docs/requirements/hris-region-master.md
 !/docs/requirements/workspace-ip-nginx-route.md
 !/docs/logs/
 /docs/logs/*
@@ -50,6 +51,7 @@ docs/test
 !/docs/logs/2026-12-14-workspace-card-view-typography.md
 !/docs/logs/2026-12-14-hris-overtime-mobile-input-dialog.md
 !/docs/logs/2026-12-14-hris-claim-mobile-date-picker-dialog.md
+!/docs/logs/2026-12-15-workspace-branding-logo-variants.md
 !/docs/logs/2026-12-14-hris-leave-requests-card-type-size.md
 !/docs/logs/2026-12-15-account-profile-photo.md
 !/docs/logs/2026-12-04-workspace-announcements.md
@@ -98,6 +100,8 @@ readme-deployment.txt
 !/docs/logs/2026-12-04-announcement-permission-subgroup.md
 !/docs/logs/2026-12-04-announcements-form-target-and-buttons.md
 !/docs/logs/2026-12-04-announcements-multiselect-summernote.md
+!/docs/logs/2026-12-15-hris-region-master-discovery.md
+!/docs/logs/2026-12-15-hris-region-master-reconciliation.md
 !/docs/logs/2026-12-03-hris-claim-summary-ajax.md
 !/docs/decisions/
 !/docs/decisions/workspace-web-push-notifications.md
@@ -109,6 +113,7 @@ readme-deployment.txt
 !/docs/requirements/account-session-management.md
 !/docs/requirements/hris-leave-request-date-columns.md
 !/docs/decisions/account-session-management.md
+!/docs/decisions/hris-indonesian-region-master.md
 !/docs/logs/2026-12-08-account-session-management.md
 !/docs/logs/2026-12-08-hris-claim-payment-kpis.md
 !/docs/logs/2026-12-08-claim-summary-request-column.md

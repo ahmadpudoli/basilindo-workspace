@@ -21,7 +21,7 @@ class Employee extends Model
 
     public $incrementing = false;
 
-    protected $fillable = ['company_id', 'organization_unit_id', 'user_id', 'employee_number', 'full_name', 'email', 'phone', 'job_title', 'manager_id', 'hire_date', 'status'];
+    protected $fillable = ['company_id', 'organization_unit_id', 'user_id', 'employee_number', 'full_name', 'email', 'phone', 'job_title', 'manager_id', 'hire_date', 'status', 'emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relationship', 'address_line', 'province_code', 'city_code', 'district_code', 'village_code', 'postal_code'];
 
     protected function casts(): array { return ['hire_date' => 'date']; }
 

@@ -751,6 +751,7 @@ td.workspace-table-actions { display: table-cell; text-align: right; vertical-al
 .workspace-sort-link:hover, .workspace-sort-link.active { color: var(--workspace-primary); }
 .workspace-sort-link.active span { color: var(--workspace-primary); }
 .workspace-table-card { --workspace-table-min-width: 760px; border: 1px solid #e6eaf0; border-radius: 1rem; box-shadow: 0 6px 22px rgba(15, 23, 42, .055); }
+.workspace-table-card--hris-regions { --workspace-table-min-width: 1040px; }
 .workspace-table-card--overtime { --workspace-table-min-width: 1060px; }
 .workspace-content .workspace-table-card--overtime .table-responsive > .overtime-summary-table { min-width: 1060px; table-layout: auto; }
 .workspace-table-card > .table-responsive { border-radius: inherit; }
@@ -1385,7 +1386,12 @@ td.workspace-table-actions { display: table-cell; text-align: right; vertical-al
 .workspace-loading-overlay { align-items: center; background: rgba(23, 77, 132, .24); backdrop-filter: blur(7px); display: flex; inset: 0; justify-content: center; opacity: 0; pointer-events: none; position: fixed; transition: opacity .18s ease; z-index: 2000; }
 .workspace-loading-overlay.is-visible { opacity: 1; pointer-events: auto; }
 .workspace-loading-card { align-items: center; background: rgba(255, 255, 255, .96); border: 1px solid rgba(255, 255, 255, .7); border-radius: 14px; box-shadow: 0 18px 50px rgba(20, 66, 111, .22); color: var(--workspace-text); display: flex; font-size: .88rem; font-weight: 600; gap: 11px; padding: 16px 20px; }
-.workspace-loading-spinner { animation: workspace-spin .75s linear infinite; border: 3px solid #cfe5f8; border-radius: 50%; border-top-color: var(--workspace-primary); height: 22px; width: 22px; }
+.workspace-loading-spinner,.workspace-content-loading-spinner { align-items: center; display: inline-flex; flex: 0 0 42px; height: 42px; justify-content: center; position: relative; width: 42px; }
+.workspace-loading-spinner::before,.workspace-content-loading-spinner::before { animation: workspace-spin .75s linear infinite; border: 3px solid #cfe5f8; border-radius: 50%; border-top-color: var(--workspace-primary); content: ''; inset: 0; position: absolute; }
+.workspace-loading-logo { border-radius: 6px; height: 25px; object-fit: contain; position: relative; width: 25px; }
+.workspace-content-loading-spinner { flex-basis: 32px; height: 32px; width: 32px; }
+.workspace-content-loading-spinner::before { border-width: 2px; }
+.workspace-content-loading-logo { border-radius: 4px; height: 19px; object-fit: contain; position: relative; width: 19px; }
 @keyframes workspace-spin { to { transform: rotate(360deg); } }
 .workspace-permission-grid { display: grid; gap: 8px; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 12px; }
 .workspace-permission-subgroup { border-top: 1px solid var(--workspace-border); }
@@ -3595,7 +3601,18 @@ html[data-theme="dark"] .payroll-period-status-badge.is-closed { border-color: #
 
 /* Progressive enhancement of the existing branding form markup */
 .workspace-content:has(form[data-client-validation]) > .mb-4 { align-items: center; display: flex; gap: 15px; margin-bottom: 22px !important; }
-.workspace-content:has(form[data-client-validation]) > .mb-4::before { align-items: center; background: linear-gradient(145deg,#0b87d7,#6557d7); border: 1px solid rgba(255,255,255,.75); border-radius: 15px; box-shadow: 0 9px 22px rgba(31,112,194,.2); color: #fff; content: '✦'; display: inline-flex; flex: 0 0 50px; font-size: 1.25rem; height: 50px; justify-content: center; }
+.workspace-content:has(form[data-client-validation]) > .mb-4::before { align-items: center; background: linear-gradient(145deg,#0b87d7,#6557d7); border: 1px solid rgba(255,255,255,.75); border-radius: 15px; box-shadow: 0 9px 22px rgba(31,112,194,.2); color: #fff; content: '▤'; display: inline-flex; flex: 0 0 50px; font-size: 1.25rem; height: 50px; justify-content: center; }
+.workspace-content:has(form[data-client-validation="branding"]) > .mb-4::before { content: '◉'; }
+.workspace-content:has(form[data-client-validation="company"]) > .mb-4::before { content: '▥'; }
+.workspace-content:has(form[data-client-validation="vendor"]) > .mb-4::before { content: '♧'; }
+.workspace-content:has(form[data-client-validation="employee"],form[data-client-validation="hris-profile"]) > .mb-4::before { content: '♙'; }
+.workspace-content:has(form[data-client-validation="payment-account"]) > .mb-4::before { content: '▣'; }
+.workspace-content:has(form[data-client-validation="leave-request"]) > .mb-4::before { content: '▦'; }
+.workspace-content:has(form[data-client-validation="hris-claim"]) > .mb-4::before { content: '¤'; }
+.workspace-content:has(form[data-client-validation="region-master-create"],form[data-client-validation="region-master-edit"],form[data-client-validation="hris-region-list"]) > .mb-4::before { content: '⌖'; }
+.workspace-content:has(form[data-client-validation="hris-workflow"]) > .mb-4::before { content: '⇄'; }
+.workspace-content:has(form[data-client-validation="integration-list"]) > .mb-4::before { content: '⌘'; }
+.workspace-content:has(form[data-client-validation="overtime-payroll-period"],form[data-client-validation="overtime-payroll-reopen"]) > .mb-4::before { content: '▣'; }
 .workspace-content:has(form[data-client-validation]) > .mb-4 > div { letter-spacing: .1em; }
 .workspace-content:has(form[data-client-validation]) > .mb-4 h1 { color: #142f4d; font-size: clamp(1.55rem,2.4vw,2rem); font-weight: 760; letter-spacing: -.04em; }
 .workspace-content:has(form[data-client-validation]) > .mb-4 p { color: #73849a !important; font-size: .88rem; }

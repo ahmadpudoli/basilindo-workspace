@@ -1,4 +1,7 @@
 # Feature Checklist
+- [x] Ikon kilau generik pada judul form dan kartu pintasan Pengaturan diganti dengan penanda sesuai konteks (branding, perusahaan, pengguna, wilayah, dokumen, dan operasional). (Requirement: `requirements/workspace-contextual-page-icons.md`)
+- [x] Ikon kilau generik pada judul form dan kartu pintasan Pengaturan diganti dengan penanda sesuai konteks (branding, perusahaan, pengguna, wilayah, dokumen, dan operasional). (Requirement: `requirements/workspace-contextual-page-icons.md`)
+- [x] Master wilayah Indonesia berjenjang sampai desa/kelurahan dan kode pos telah diimpor, direkonsiliasi terhadap SQL terbaru, dikelola melalui Pengaturan HRIS, dan dipakai pada biodata karyawan. (Requirement: `requirements/hris-region-master.md`; verifikasi jumlah 38 provinsi, 514 kabupaten/kota, 7.277 kecamatan, 83.763 desa/kelurahan dan kode pos)
 - [x] Tanggal nota dan tanggal kegiatan pada rincian reimbursement dibuka sebagai dialog datepicker pada mobile, termasuk baris yang ditambahkan serta form edit/revisi; pilihan menerapkan nilai melalui OK dan dapat dibatalkan. (Requirement: `requirements/hris-claim-mobile-date-picker-dialog.md`)
 - [x] Input tanggal, jam mulai, dan jam selesai pada rincian lembur membuka dialog mobile dengan tombol Batal/OK; perubahan hanya diterapkan setelah dikonfirmasi dan berlaku pada rincian hasil tambah. (Requirement: `requirements/hris-overtime-mobile-input-dialog.md`)
 - [x] Semua mode kartu daftar HRIS memakai tipografi yang konsisten: isi 14,4 px, label 11,84 px, teks pendukung 12,48 px, dan badge 12,8 px. (Requirement: `requirements/workspace-card-view-typography.md`)
@@ -85,7 +88,7 @@
 - [x] Parameter HRIS menyediakan status aktif/nonaktif saat dibuat atau diedit; filter dan badge membedakannya dari arsip, dan hanya parameter aktif yang digunakan resolver termasuk fallback global.
 - [x] Batas lembur HRIS dapat diatur terpisah per hari, minggu Senin–Minggu, dan bulan kalender; hitungan per karyawan mencakup pengajuan pending/approved dan tidak membatasi periode tanpa parameter aktif.
 - [x] Form lembur menolak jam selesai yang sama atau lebih awal dari jam mulai melalui validasi client/server; lembur berlanjut setelah tengah malam dicatat sebagai rincian terpisah pada tanggal berikutnya.
-- [x] Identitas global Workspace dapat diatur dari Core: nama brand, logo privat PNG/JPEG/WebP, permission `manage_workspace_branding`, dan konsistensi pada navigasi, login, landing, title, halaman error, dan nama aplikasi PWA.
+- [x] Identitas global Workspace dapat diatur dari Core: nama brand, logo privat PNG/JPEG/WebP, permission `manage_workspace_branding`, konsistensi pada navigasi/login/landing, serta varian logo otomatis untuk favicon, PWA Android/Chrome dan Apple touch icon iOS/Safari, dan loading global/konten. (Requirement: `requirements/workspace-branding-settings.md`)
 - [x] Kolom dan referensi runtime `late_overtime_policy` dihapus dari periode payroll; tanggal persetujuan final HR menjadi acuan tunggal eligibility.
 - [x] Dropdown aksi tabel global tampil compact dan modern dengan ikon beraksen lembut, elevasi halus, serta dukungan reduced motion. (Requirement: `requirements/workspace-ui-pagination.md`)
 - [x] Dropdown aksi tabel global menutup diri setelah tindakan dipilih, termasuk saat tombol tindakan membuka modal.

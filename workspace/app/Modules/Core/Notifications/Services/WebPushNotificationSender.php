@@ -49,7 +49,7 @@ class WebPushNotificationSender
             ],
         ], ['TTL' => (int) ($config['ttl'] ?? 300), 'urgency' => 'high'], 30, $clientOptions);
 
-        $brandLogoUrl = $this->branding->logoUrl();
+        $brandLogoUrl = $this->branding->logoUrl('navbar');
         $brandLogoPath = parse_url($brandLogoUrl, PHP_URL_PATH) ?: '/images/pwa-icon-192.png';
         $brandLogoQuery = parse_url($brandLogoUrl, PHP_URL_QUERY);
         $payload = json_encode([

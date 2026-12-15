@@ -22,6 +22,8 @@
         'update_employee_reimbursement_account' => 'HRIS',
         'view_hris_approvals' => 'HRIS',
         'manage_hris_expense_categories' => 'Core & Pengaturan',
+        'view_hris_regions' => 'Core & Pengaturan',
+        'manage_hris_regions' => 'Core & Pengaturan',
         'manage_hris_settings' => 'Core & Pengaturan',
         'view_hris_settings' => 'Core & Pengaturan',
         'create_hris_settings' => 'Core & Pengaturan',

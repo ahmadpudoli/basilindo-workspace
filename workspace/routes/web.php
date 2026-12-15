@@ -47,6 +47,7 @@ use App\Modules\HRIS\Application\Services\OvertimeController;
 use App\Modules\HRIS\Application\Services\HrisSettingsController;
 use App\Modules\HRIS\Application\Services\HrisExpenseCategoryController;
 use App\Modules\HRIS\Application\Services\HrisHolidayController;
+use App\Modules\HRIS\Application\Services\RegionMasterController;
 use App\Modules\Core\Notifications\Http\Controllers\WebPushController;
 use App\Modules\Core\Http\Controllers\AnnouncementController;
 
@@ -184,6 +185,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/documents/{document}', [DocumentManagementController::class, 'show'])->name('workspace.documents.show');
     Route::get('/workspace/hris', HrisDashboardController::class)->name('workspace.hris');
     Route::get('/workspace/hris/biodata', [HrisDashboardController::class, 'biodata'])->name('workspace.hris.biodata');
+    Route::put('/workspace/hris/biodata', [HrisDashboardController::class, 'updateBiodata'])->name('workspace.hris.biodata.update');
+    Route::get('/workspace/hris/regions/children', [RegionMasterController::class, 'children'])->name('workspace.hris.regions.children');
+    Route::get('/workspace/hris/regions/postal-codes', [RegionMasterController::class, 'postalCodes'])->name('workspace.hris.regions.postal-codes');
     Route::get('/workspace/hris/employees', [EmployeeController::class, 'index'])->name('workspace.hris.employees');
     Route::get('/workspace/hris/employees/create', [EmployeeController::class, 'create'])->name('workspace.hris.employees.create');
     Route::post('/workspace/hris/employees', [EmployeeController::class, 'store'])->name('workspace.hris.employees.store');
@@ -275,6 +279,13 @@ Route::middleware('auth')->group(function () {
     Route::put('/workspace/settings/hris/expense-categories/{category}', [HrisExpenseCategoryController::class, 'update'])->name('workspace.settings.hris.expense-categories.update');
     Route::patch('/workspace/settings/hris/expense-categories/{category}/archive', [HrisExpenseCategoryController::class, 'archive'])->name('workspace.settings.hris.expense-categories.archive');
     Route::patch('/workspace/settings/hris/expense-categories/{category}/restore', [HrisExpenseCategoryController::class, 'restore'])->name('workspace.settings.hris.expense-categories.restore');
+    Route::get('/workspace/settings/hris/regions', [RegionMasterController::class, 'index'])->name('workspace.settings.hris.regions');
+    Route::post('/workspace/settings/hris/regions', [RegionMasterController::class, 'store'])->name('workspace.settings.hris.regions.store');
+    Route::put('/workspace/settings/hris/regions/{region}', [RegionMasterController::class, 'update'])->name('workspace.settings.hris.regions.update');
+    Route::patch('/workspace/settings/hris/regions/{region}/archive', [RegionMasterController::class, 'archive'])->name('workspace.settings.hris.regions.archive');
+    Route::patch('/workspace/settings/hris/regions/{region}/restore', [RegionMasterController::class, 'restore'])->name('workspace.settings.hris.regions.restore');
+    Route::patch('/workspace/settings/hris/region-postal-codes/{postalCode}/archive', [RegionMasterController::class, 'archivePostalCode'])->name('workspace.settings.hris.region-postal-codes.archive');
+    Route::patch('/workspace/settings/hris/region-postal-codes/{postalCode}/restore', [RegionMasterController::class, 'restorePostalCode'])->name('workspace.settings.hris.region-postal-codes.restore');
     Route::redirect('/workspace/hris/settings', '/workspace/settings/hris')->name('workspace.hris.settings.legacy');
     Route::post('/workspace/hris/settings', [HrisSettingsController::class, 'store'])->name('workspace.hris.settings.store.legacy');
     Route::get('/workspace/notifications/push/config', [WebPushController::class, 'config'])->name('workspace.push.config');

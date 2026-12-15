@@ -27,8 +27,68 @@
     </section>
 
     <section class="hris-biodata-panel" aria-labelledby="hris-org-heading">
+        <div class="hris-biodata-panel-head"><h2 class="hris-biodata-panel-title" id="hris-personal-contact-heading">Data pribadi dan domisili</h2><span class="hris-biodata-panel-note">Perubahan hanya terlihat pada profil Anda</span></div>
+        <div class="p-3 p-md-4">
+            <form method="POST" action="{{ route('workspace.hris.biodata.update') }}" data-client-validation="hris-profile" novalidate>
+                @csrf @method('PUT')
+                <div class="row g-3">
+                    <div class="col-md-6"><div class="workspace-floating-field"><input class="form-control" name="phone" maxlength="30" value="{{ old('phone', $employee->phone) }}" autocomplete="tel"><label class="form-label">Nomor HP</label></div>@error('phone')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+                    <div class="col-md-6"><div class="workspace-floating-field"><input class="form-control" name="emergency_contact_name" maxlength="150" value="{{ old('emergency_contact_name', $employee->emergency_contact_name) }}"><label class="form-label">Nama kontak darurat</label></div>@error('emergency_contact_name')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+                    <div class="col-md-6"><div class="workspace-floating-field"><input class="form-control" name="emergency_contact_phone" maxlength="30" value="{{ old('emergency_contact_phone', $employee->emergency_contact_phone) }}" autocomplete="tel"><label class="form-label">Nomor HP kontak darurat</label></div>@error('emergency_contact_phone')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+                    <div class="col-md-6"><div class="workspace-floating-field"><input class="form-control" name="emergency_contact_relationship" maxlength="80" value="{{ old('emergency_contact_relationship', $employee->emergency_contact_relationship) }}" placeholder="Contoh: pasangan, orang tua"><label class="form-label">Hubungan</label></div>@error('emergency_contact_relationship')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+                    <div class="col-12"><div class="workspace-floating-field"><textarea class="form-control" name="address_line" rows="2" maxlength="2000" placeholder="Nama jalan, nomor rumah, RT/RW, kompleks">{{ old('address_line', $employee->address_line) }}</textarea><label class="form-label">Alamat lengkap</label></div>@error('address_line')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+                    <div class="col-md-6 col-xl-3"><div class="workspace-floating-field"><select class="form-select" name="province_code" data-region-level="province"><option value="">Pilih provinsi</option>@foreach($provinces as $region)<option value="{{ $region->code }}" @selected(old('province_code', $employee->province_code) === $region->code)>{{ $region->name }}</option>@endforeach</select><label class="form-label">Provinsi</label></div>@error('province_code')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+                    <div class="col-md-6 col-xl-3"><div class="workspace-floating-field"><select class="form-select" name="city_code" data-region-level="city" data-selected="{{ old('city_code', $employee->city_code) }}"><option value="">Pilih kabupaten/kota</option></select><label class="form-label">Kabupaten/kota</label></div>@error('city_code')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+                    <div class="col-md-6 col-xl-3"><div class="workspace-floating-field"><select class="form-select" name="district_code" data-region-level="district" data-selected="{{ old('district_code', $employee->district_code) }}"><option value="">Pilih kecamatan</option></select><label class="form-label">Kecamatan</label></div>@error('district_code')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+                    <div class="col-md-6 col-xl-3"><div class="workspace-floating-field"><select class="form-select" name="village_code" data-region-level="village" data-selected="{{ old('village_code', $employee->village_code) }}"><option value="">Pilih desa/kelurahan</option></select><label class="form-label">Desa/kelurahan</label></div>@error('village_code')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+                    <div class="col-md-6 col-xl-3"><div class="workspace-floating-field"><select class="form-select" name="postal_code" data-region-postal data-selected="{{ old('postal_code', $employee->postal_code) }}"><option value="">Pilih kode pos</option></select><label class="form-label">Kode pos</label></div>@error('postal_code')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+                    <div class="col-12 d-flex justify-content-end"><button type="submit" class="btn btn-primary">Simpan data pribadi</button></div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="hris-biodata-panel" aria-labelledby="hris-org-heading">
         <div class="hris-biodata-panel-head"><h2 class="hris-biodata-panel-title" id="hris-org-heading">Struktur organisasi</h2><span class="hris-biodata-panel-note">Pilih nama untuk buka/tutup cabang</span></div>
         <div class="hris-biodata-tree-wrap"><div class="workspace-org-tree workspace-org-tree-root">@include('modules.partials.hris-employee-org-tree', ['node' => $organizationTree])</div></div>
     </section>
 </main>
 @endsection
+
+@push('scripts')
+<script>
+(() => {
+    const form = document.querySelector('form[data-client-validation="hris-profile"]');
+    if (!form) return;
+    const selects = Object.fromEntries(['province','city','district','village'].map((level) => [level, form.querySelector(`[data-region-level="${level}"]`)]));
+    const postal = form.querySelector('[data-region-postal]');
+    const childrenUrl = @json(route('workspace.hris.regions.children'));
+    const postalUrl = @json(route('workspace.hris.regions.postal-codes'));
+    const fill = (select, rows, label) => { const selected=select.dataset.selected || ''; select.replaceChildren(new Option(label,''), ...rows.map((row) => new Option(row.name || row.postal_code, row.code || row.postal_code))); select.value=selected; select.dataset.selected=''; };
+    const loadChildren = async (parentCode, target) => {
+        fill(target, [], target.dataset.regionLevel === 'city' ? 'Pilih kabupaten/kota' : target.dataset.regionLevel === 'district' ? 'Pilih kecamatan' : 'Pilih desa/kelurahan');
+        target.disabled = !parentCode;
+        if (!parentCode) return;
+        const url=new URL(childrenUrl, window.location.origin); url.searchParams.set('parent_code', parentCode);
+        const response=await fetch(url, {headers:{Accept:'application/json'}, credentials:'same-origin'}); if (!response.ok) throw new Error('Pilihan wilayah tidak dapat dimuat.');
+        fill(target, (await response.json()).data || [], target.dataset.regionLevel === 'city' ? 'Pilih kabupaten/kota' : target.dataset.regionLevel === 'district' ? 'Pilih kecamatan' : 'Pilih desa/kelurahan'); target.disabled=false;
+    };
+    const loadPostal = async (villageCode) => {
+        fill(postal, [], 'Pilih kode pos'); postal.disabled=!villageCode; if (!villageCode) return;
+        const url=new URL(postalUrl, window.location.origin); url.searchParams.set('village_code', villageCode);
+        const response=await fetch(url, {headers:{Accept:'application/json'}, credentials:'same-origin'}); if (!response.ok) throw new Error('Kode pos tidak dapat dimuat.');
+        fill(postal, (await response.json()).data || [], 'Pilih kode pos'); postal.disabled=false;
+    };
+    const resetBelow = (level) => {
+        const order=['province','city','district','village']; const position=order.indexOf(level);
+        order.slice(position+1).forEach((child) => fill(selects[child], [], child==='city'?'Pilih kabupaten/kota':child==='district'?'Pilih kecamatan':'Pilih desa/kelurahan'));
+        if (level !== 'village') fill(postal, [], 'Pilih kode pos');
+    };
+    selects.province.addEventListener('change', async () => { resetBelow('province'); await loadChildren(selects.province.value, selects.city); });
+    selects.city.addEventListener('change', async () => { resetBelow('city'); await loadChildren(selects.city.value, selects.district); });
+    selects.district.addEventListener('change', async () => { resetBelow('district'); await loadChildren(selects.district.value, selects.village); });
+    selects.village.addEventListener('change', () => loadPostal(selects.village.value));
+    (async () => { try { if (selects.province.value) { await loadChildren(selects.province.value, selects.city); if (selects.city.value) { await loadChildren(selects.city.value, selects.district); if (selects.district.value) { await loadChildren(selects.district.value, selects.village); if (selects.village.value) await loadPostal(selects.village.value); } } } } catch (error) { window.dispatchEvent(new CustomEvent('workspace:feedback', {detail:{type:'error', message:error.message}})); } })();
+})();
+</script>
+@endpush

@@ -1497,6 +1497,23 @@ document.addEventListener('DOMContentLoaded', () => {
             if (value('phone') && value('phone').length > 50) addError('phone', 'Nomor telepon maksimal 50 karakter.');
             if (!value('status')) addError('status', 'Status wajib dipilih.');
         }
+        if (type === 'hris-profile') {
+            const phonePattern = /^\+?[0-9 ()-]{8,30}$/;
+            ['phone', 'emergency_contact_phone'].forEach((name) => { if (value(name) && !phonePattern.test(value(name))) addError(name, 'Masukkan nomor telepon yang valid (8–30 karakter).'); });
+            const emergencyFields = ['emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relationship'];
+            if (emergencyFields.some((name) => value(name)) && emergencyFields.some((name) => !value(name))) emergencyFields.filter((name) => !value(name)).forEach((name) => addError(name, 'Lengkapi nama, nomor HP, dan hubungan kontak darurat.'));
+            const regionFields = ['province_code', 'city_code', 'district_code', 'village_code'];
+            if (regionFields.some((name) => value(name)) && regionFields.some((name) => !value(name))) regionFields.filter((name) => !value(name)).forEach((name) => addError(name, 'Pilih alamat secara berurutan sampai desa/kelurahan.'));
+            if (regionFields.some((name) => value(name)) && !value('address_line')) addError('address_line', 'Alamat lengkap wajib diisi.');
+            if (value('postal_code') && !/^\d{5,6}$/.test(value('postal_code'))) addError('postal_code', 'Kode pos harus terdiri dari 5 atau 6 digit.');
+        }
+        if (type === 'hris-region-list') {
+            if (value('q').length > 120) addError('q', 'Pencarian maksimal 120 karakter.');
+            if (value('level') && !['province', 'city', 'district', 'village'].includes(value('level'))) addError('level', 'Pilih tingkat wilayah yang tersedia.');
+            if (value('status') && !['active', 'inactive', 'all'].includes(value('status'))) addError('status', 'Pilih status wilayah yang tersedia.');
+            if (value('parent_code') && !/^\d{2}(?:\.\d{2}){0,2}$/.test(value('parent_code'))) addError('parent_code', 'Kode induk harus berupa kode provinsi, kabupaten/kota, atau kecamatan.');
+            if (!['10', '25', '50', '100'].includes(value('per_page'))) addError('per_page', 'Pilih jumlah baris yang tersedia.');
+        }
         if (type === 'hris-workflow') {
             if (!value('company_id')) addError('company_id', 'Perusahaan operasional wajib dipilih.');
             if (!value('user_id')) addError('user_id', 'Approver wajib dipilih.');
@@ -2571,7 +2588,20 @@ document.addEventListener('DOMContentLoaded', () => {
             loadingStatus.setAttribute('role', 'status');
             loadingStatus.setAttribute('aria-live', 'polite');
             loadingStatus.hidden = true;
-            loadingStatus.innerHTML = '<span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span><span>Memuat data tabel…</span>';
+            const loadingLogo = document.createElement('img');
+            loadingLogo.className = 'workspace-content-loading-logo';
+            loadingLogo.alt = '';
+            loadingLogo.width = 32;
+            loadingLogo.height = 32;
+            loadingLogo.src = document.body.dataset.workspaceLoadingLogo || '';
+            loadingLogo.hidden = !loadingLogo.src;
+            const loadingSpinner = document.createElement('span');
+            loadingSpinner.className = 'workspace-content-loading-spinner';
+            loadingSpinner.setAttribute('aria-hidden', 'true');
+            loadingSpinner.append(loadingLogo);
+            const loadingText = document.createElement('span');
+            loadingText.textContent = 'Memuat data tabel…';
+            loadingStatus.replaceChildren(loadingSpinner, loadingText);
             container.classList.add('workspace-ajax-table-loading-host');
             container.append(loadingStatus);
         }

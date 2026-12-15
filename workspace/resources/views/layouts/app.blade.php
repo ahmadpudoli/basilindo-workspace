@@ -13,15 +13,16 @@
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <meta name="apple-mobile-web-app-title" content="{{ $workspaceBranding->name() }}">
     @endauth
-    <link rel="icon" href="{{ $workspaceBranding->logoUrl() }}">
-    <link rel="apple-touch-icon" href="{{ $workspaceBranding->logoUrl() }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ $workspaceBranding->logoUrl('favicon-32') }}">
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ $workspaceBranding->logoUrl('favicon') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ $workspaceBranding->logoUrl('apple-touch') }}">
     <link rel="stylesheet" href="{{ asset('vendor/summernote/summernote-lite.css') }}">
     <script src="{{ asset('vendor/summernote/jquery-3.7.1.min.js') }}"></script>
     <script src="{{ asset('vendor/summernote/summernote-lite.js') }}"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="{{ auth()->check() ? '' : 'workspace-auth-page' }}">
+<body class="{{ auth()->check() ? '' : 'workspace-auth-page' }}" data-workspace-loading-logo="{{ $workspaceBranding->logoUrl('loading') }}">
     @php
         $moduleDefinitions = [
             'company' => [
@@ -114,7 +115,7 @@
                     ...(auth()->user()?->can('view_queue_jobs') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Log eksekusi job', 'url' => route('workspace.core.queue-jobs'), 'permission' => 'view_queue_jobs']] : []),
                     ...(auth()->user()?->can('view_email_queue') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Antrean email', 'url' => route('workspace.core.email-queue'), 'permission' => 'view_email_queue']] : []),
                 ]]] : []),
-                ...(auth()->user()?->hasAnyPermission(['view_hris_settings', 'create_hris_settings', 'update_hris_settings', 'delete_hris_settings', 'view_hris_workflow', 'create_hris_workflow', 'update_hris_workflow', 'delete_hris_workflow', 'view_hris_expense_categories', 'create_hris_expense_categories', 'update_hris_expense_categories', 'delete_hris_expense_categories']) || auth()->user()?->hasRole('super_admin') ? [['label' => 'Pengaturan HRIS', 'url' => route('workspace.settings.hris'), 'items' => [
+                ...(auth()->user()?->hasAnyPermission(['view_hris_settings', 'create_hris_settings', 'update_hris_settings', 'delete_hris_settings', 'view_hris_workflow', 'create_hris_workflow', 'update_hris_workflow', 'delete_hris_workflow', 'view_hris_expense_categories', 'create_hris_expense_categories', 'update_hris_expense_categories', 'delete_hris_expense_categories', 'view_hris_regions', 'manage_hris_regions']) || auth()->user()?->hasRole('super_admin') ? [['label' => 'Pengaturan HRIS', 'url' => route('workspace.settings.hris'), 'items' => [
                     ...(auth()->user()?->hasAnyPermission(['view_hris_settings', 'create_hris_settings', 'update_hris_settings', 'delete_hris_settings']) || auth()->user()?->hasRole('super_admin') ? [
                         ['label' => 'Parameter HRIS', 'url' => route('workspace.settings.hris'), 'permission' => 'view_hris_settings'],
                     ] : []),
@@ -122,6 +123,7 @@
                         ['label' => 'Workflow Approval', 'url' => route('workspace.settings.hris.workflow'), 'permission' => 'view_hris_workflow'],
                     ] : []),
                     ['label' => 'Kategori biaya reimbursement', 'url' => route('workspace.settings.hris.expense-categories'), 'permission' => 'view_hris_expense_categories'],
+                    ['label' => 'Master wilayah', 'url' => route('workspace.settings.hris.regions'), 'permission' => 'view_hris_regions'],
                 ]]] : []),
                 ...((auth()->user()?->can('view_any_user') || auth()->user()?->hasRole('super_admin')
                     || auth()->user()?->can('view_any_role') || auth()->user()?->can('view_any_organization_unit')
@@ -214,7 +216,7 @@
                     <button class="workspace-navbar-menu-toggle d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#workspaceUserGuideSidebar" aria-controls="workspaceUserGuideSidebar" aria-label="Buka menu panduan" title="Buka menu panduan"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
                 @endif
                 <a class="workspace-brand" href="{{ route('dashboard') }}">
-                    <img class="workspace-brand-logo" src="{{ $workspaceBranding->logoUrl() }}" alt="Logo {{ $workspaceBranding->name() }}" width="38" height="38">
+                    <img class="workspace-brand-logo" src="{{ $workspaceBranding->logoUrl('navbar') }}" alt="Logo {{ $workspaceBranding->name() }}" width="38" height="38">
                     <span><strong>{{ $workspaceBranding->name() }}</strong><small>Workspace</small></span>
                 </a>
                 @if ($activeModuleDefinition)
@@ -363,7 +365,7 @@
         </div>
     </div>
 
-    <div class="workspace-loading-overlay" data-workspace-loading aria-hidden="true"><div class="workspace-loading-card"><span class="workspace-loading-spinner" aria-hidden="true"></span><span data-workspace-loading-message>Memproses...</span></div></div>
+    <div class="workspace-loading-overlay" data-workspace-loading aria-hidden="true"><div class="workspace-loading-card"><span class="workspace-loading-spinner" aria-hidden="true"><img class="workspace-loading-logo" src="{{ $workspaceBranding->logoUrl('loading') }}" alt="" width="28" height="28"></span><span data-workspace-loading-message>Memproses...</span></div></div>
 
     @auth
         <dialog class="workspace-pwa-install-dialog" id="workspacePwaInstallHelp" aria-labelledby="workspacePwaInstallTitle">

@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Application\Services\BrandingAssetGenerator;
 use App\Modules\Core\Application\Services\WorkspaceBranding;
 use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use Core\Models\Setting;
@@ -11,22 +12,20 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class WorkspaceBrandingController extends Controller
 {
-    public function manifest(WorkspaceBranding $branding): JsonResponse
+    public function manifest(WorkspaceBranding $branding, BrandingAssetGenerator $assets): JsonResponse
     {
         $manifest = json_decode(file_get_contents(public_path('manifest.json')), true, flags: JSON_THROW_ON_ERROR);
         $manifest['name'] = $branding->fullName();
         $manifest['short_name'] = $branding->name();
         $manifest['description'] = $branding->fullName();
-        array_unshift($manifest['icons'], [
-            'src' => $branding->logoUrl(),
-            'sizes' => 'any',
-            'purpose' => 'any',
-        ]);
+        $customIcons = $assets->pwaIcons($branding);
+        if ($customIcons !== []) $manifest['icons'] = $customIcons;
 
         return response()->json($manifest)->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
@@ -37,7 +36,7 @@ class WorkspaceBrandingController extends Controller
         return view('modules.core.branding', ['brandName' => $branding->name(), 'logoUrl' => $branding->logoUrl()]);
     }
 
-    public function update(Request $request, WorkspaceBranding $branding, AuditLogger $audit): RedirectResponse
+    public function update(Request $request, WorkspaceBranding $branding, AuditLogger $audit, BrandingAssetGenerator $assets): RedirectResponse
     {
         $this->authorizeManage();
         $data = $request->validate([
@@ -60,25 +59,44 @@ class WorkspaceBrandingController extends Controller
             if (! Storage::disk('local')->putFileAs('workspace-branding', $file, basename($newPath))) {
                 abort(500, 'Logo gagal disimpan.');
             }
+            try {
+                $assets->generate($file, $newPath);
+            } catch (RuntimeException $exception) {
+                Storage::disk('local')->delete($newPath);
+                $assets->deleteVariants($newPath);
+
+                return back()->withErrors(['logo' => $exception->getMessage()])->withInput();
+            }
         }
 
         Setting::setValue('workspace.branding.name', trim($data['brand_name']), 'workspace.branding');
         if ($newPath !== $oldPath) {
             Setting::setValue('workspace.branding.logo_path', $newPath, 'workspace.branding');
-            if ($oldPath) Storage::disk('local')->delete($oldPath);
+            if ($oldPath) {
+                Storage::disk('local')->delete($oldPath);
+                $assets->deleteVariants($oldPath);
+            }
         }
         $audit->record('workspace.branding.updated', null, null, ['logo_updated' => $newPath !== $oldPath], ['brand_name' => $oldName], ['brand_name' => trim($data['brand_name'])]);
 
         return back()->with('status', 'Identitas aplikasi berhasil diperbarui.');
     }
 
-    public function logo(): BinaryFileResponse
+    public function logo(Request $request, BrandingAssetGenerator $assets): BinaryFileResponse
     {
         $path = Setting::getUserValue('workspace.branding.logo_path', null, 0);
         abort_unless(is_string($path) && preg_match('/^workspace-branding\/logo-[0-9A-HJKMNP-TV-Z]{26}\.(png|jpg|jpeg|webp)$/', $path), 404);
         abort_unless(Storage::disk('local')->exists($path), 404);
 
-        return response()->file(Storage::disk('local')->path($path), [
+        $variant = $request->query('variant', 'app');
+        abort_unless(is_string($variant) && in_array($variant, ['navbar', 'app', 'favicon', 'favicon-32', 'apple-touch', 'pwa-192', 'pwa-512', 'loading'], true), 404);
+        $variantsReady = $assets->ensureVariants($path);
+        $variantPath = $assets->variantPath($path, $variant);
+        $variantReady = $variantsReady && $assets->hasVariant($path, $variant);
+        $responsePath = $variantReady ? Storage::disk('local')->path($variantPath) : Storage::disk('local')->path($path);
+
+        return response()->file($responsePath, [
+            'Content-Type' => $variantReady ? 'image/png' : (Storage::disk('local')->mimeType($path) ?: 'application/octet-stream'),
             'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
             'X-Content-Type-Options' => 'nosniff',
         ]);

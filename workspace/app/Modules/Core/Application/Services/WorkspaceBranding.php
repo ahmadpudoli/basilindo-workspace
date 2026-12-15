@@ -22,7 +22,16 @@ class WorkspaceBranding
         return $this->name().' Workspace';
     }
 
-    public function logoUrl(): string
+    public function logoUrl(string $variant = 'app'): string
+    {
+        $path = $this->storedLogoPath();
+
+        return filled($path)
+            ? route('workspace.branding.logo', ['variant' => $variant, 'v' => substr(sha1($path.'|'.$variant), 0, 10)])
+            : asset('images/logo-basilindo.png');
+    }
+
+    public function storedLogoPath(): ?string
     {
         if (! $this->logoPathResolved) {
             $path = Setting::getUserValue('workspace.branding.logo_path', null, 0);
@@ -30,8 +39,6 @@ class WorkspaceBranding
             $this->logoPathResolved = true;
         }
 
-        return filled($this->resolvedLogoPath)
-            ? route('workspace.branding.logo', ['v' => substr(sha1($this->resolvedLogoPath), 0, 10)])
-            : asset('images/logo-basilindo.png');
+        return $this->resolvedLogoPath;
     }
 }

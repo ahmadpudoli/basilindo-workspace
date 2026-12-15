@@ -1,7 +1,7 @@
 <div class="row justify-content-center py-5">
     <div class="col-12 col-sm-9 col-md-6 col-lg-4">
         <div class="text-center mb-4">
-            <img class="workspace-brand-logo mb-3" src="{{ $workspaceBranding->logoUrl() }}" alt="Logo {{ $workspaceBranding->name() }}" width="38" height="38">
+            <img class="workspace-brand-logo mb-3" src="{{ $workspaceBranding->logoUrl('navbar') }}" alt="Logo {{ $workspaceBranding->name() }}" width="38" height="38">
             <h1 class="h4 mb-1">{{ $workspaceBranding->fullName() }}</h1>
             <p class="text-secondary mb-0">Akses portal eksternal</p>
         </div>
