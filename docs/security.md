@@ -7,6 +7,7 @@ Risiko utama: kebocoran dokumen melalui URL, user melihat company lain, upload f
 ## Kontrol wajib
 
 - Private bucket; tidak ada public-read object.
+- Foto profil akun disimpan pada MinIO/private S3 dengan object key acak dan hanya disajikan melalui endpoint terautentikasi untuk akun pemilik.
 - Temporary signed URL atau streamed download setelah policy check.
 - Authorization berlapis: authentication, role/permission, company scope, project scope, dan object-level policy.
 - MIME allowlist, ukuran maksimum, extension validation, checksum, nama object acak, dan antivirus hook sebelum `ready` bila tersedia.

@@ -192,6 +192,12 @@
         ];
         $userName = auth()->user()?->name ?: auth()->user()?->email;
         $userInitial = $userName ? mb_strtoupper(mb_substr($userName, 0, 1)) : 'B';
+        $userProfilePhoto = auth()->check()
+            ? \Illuminate\Support\Facades\DB::table('account_profile_photos')->where('user_id', auth()->id())->first(['object_key'])
+            : null;
+        $userProfilePhotoUrl = $userProfilePhoto
+            ? route('workspace.account.profile-photo', ['user' => auth()->id(), 'v' => substr(hash('sha256', $userProfilePhoto->object_key), 0, 16)])
+            : null;
     @endphp
 
     <div class="workspace-app-shell">
@@ -277,7 +283,7 @@
                     </div>
                     <div class="dropdown">
                         <button class="workspace-user-menu dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <span class="workspace-avatar">{{ $userInitial }}</span>
+                            <span class="workspace-avatar">@if($userProfilePhotoUrl)<img src="{{ $userProfilePhotoUrl }}" alt="Foto profil {{ $userName }}" class="workspace-avatar-photo" data-workspace-avatar-photo><span data-workspace-avatar-fallback hidden>{{ $userInitial }}</span>@else{{ $userInitial }}@endif</span>
                             <span class="workspace-user-copy d-none d-md-flex"><strong>{{ $userName }}</strong><small>Pengguna Workspace</small></span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end workspace-account-menu">

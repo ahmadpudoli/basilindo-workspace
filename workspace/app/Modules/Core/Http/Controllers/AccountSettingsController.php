@@ -18,6 +18,7 @@ class AccountSettingsController extends Controller
         $categories = config('notifications.email.preference_categories', []);
         $user = $request->user();
         $preferences = array_replace(array_fill_keys(array_keys($categories), true), (array) $user->email_notification_preferences);
+        $profilePhoto = DB::table('account_profile_photos')->where('user_id', $user->getKey())->first(['object_key']);
         $companies = $user->hasRole('super_admin')
             ? Company::query()->operationalFor($user)->orderBy('name')->get(['id', 'name', 'code', 'entity_type', 'status'])
             : $user->companies()->orderBy('name')->get(['companies.id', 'companies.name', 'companies.code', 'companies.entity_type', 'companies.status']);
@@ -62,6 +63,7 @@ class AccountSettingsController extends Controller
         return view('modules.core.account-settings', [
             'section' => $section,
             'user' => $user,
+            'profilePhotoUrl' => $profilePhoto ? route('workspace.account.profile-photo', ['user' => $user->getKey(), 'v' => substr(hash('sha256', $profilePhoto->object_key), 0, 16)]) : null,
             'companies' => $companies,
             'emailPreferenceCategories' => $categories,
             'emailPreferences' => $preferences,

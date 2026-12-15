@@ -22,6 +22,7 @@ Dokumentasi ini menjadi sumber kebenaran proyek selain kode. Agen wajib membaca 
 - [Keputusan pengumuman Workspace](decisions/workspace-announcements.md)
 - [Keputusan rendering PDF pada dokumen cetak reimbursement](decisions/hris-claim-print-pdf-rendering.md)
 - [Requirement provisioning akun dan akses aplikasi](requirements/account-provisioning-and-application-access.md)
+- [Requirement foto profil akun Workspace](requirements/account-profile-photo.md)
 - [Requirement ringkasan scope perusahaan pada Pengaturan Akun](requirements/account-settings-company-scope-summary.md)
 - [Requirement ubah password akun Workspace](requirements/account-password-change.md)
 - [Requirement pengelolaan sesi akun Workspace](requirements/account-session-management.md)

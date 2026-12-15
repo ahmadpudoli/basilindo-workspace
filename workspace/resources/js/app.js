@@ -2,6 +2,64 @@ import './bootstrap';
 import * as bootstrap from 'bootstrap';
 import DateRangePicker from 'daterangepicker';
 
+document.querySelectorAll('[data-workspace-avatar-photo]').forEach((image) => {
+    image.addEventListener('error', () => {
+        image.hidden = true;
+        const fallback = image.nextElementSibling;
+        if (fallback?.matches('[data-workspace-avatar-fallback]')) fallback.hidden = false;
+    });
+});
+
+document.querySelectorAll('[data-account-profile-photo-form]').forEach((form) => {
+    const input = form.querySelector('[data-account-profile-photo-input]');
+    const error = form.querySelector('[data-account-profile-photo-error]');
+    const name = form.querySelector('[data-account-profile-photo-name]');
+    const preview = document.querySelector('[data-account-photo-preview]');
+    const fallback = document.querySelector('[data-account-photo-fallback]');
+    if (!input || !error) return;
+
+    preview?.addEventListener('error', () => {
+        preview.hidden = true;
+        if (fallback) fallback.hidden = false;
+    });
+
+    const setError = (message) => {
+        input.setCustomValidity(message);
+        input.classList.toggle('is-invalid', Boolean(message));
+        input.setAttribute('aria-invalid', message ? 'true' : 'false');
+        error.textContent = message;
+        error.hidden = !message;
+    };
+    input.addEventListener('change', () => {
+        const file = input.files?.[0];
+        if (!file) {
+            setError('');
+            if (name) name.textContent = 'Belum ada file dipilih.';
+            return;
+        }
+
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        const extensionAllowed = /\.(jpe?g|png|webp)$/i.test(file.name);
+        const message = !(allowedTypes.includes(file.type) || (!file.type && extensionAllowed))
+            ? 'Pilih gambar JPG, PNG, atau WebP.'
+            : file.size > 2 * 1024 * 1024 ? 'Ukuran foto maksimal 2 MB.' : '';
+        setError(message);
+        if (name) name.textContent = file.name;
+        if (!message && preview) {
+            if (preview.dataset.previewObjectUrl) URL.revokeObjectURL(preview.dataset.previewObjectUrl);
+            const objectUrl = URL.createObjectURL(file);
+            preview.dataset.previewObjectUrl = objectUrl;
+            preview.src = objectUrl;
+            preview.hidden = false;
+            if (fallback) fallback.hidden = true;
+        }
+    });
+    form.addEventListener('submit', (event) => {
+        if (!input.files?.length) setError('Pilih foto profil terlebih dahulu.');
+        if (!form.reportValidity()) event.preventDefault();
+    });
+});
+
 const claimMutationFeedbackKey = 'workspace.claim-mutation-feedback';
 const workspaceMutationFeedbackKey = 'workspace.mutation-feedback';
 const placeWorkspaceFeedbackBelowPageTitle = () => {

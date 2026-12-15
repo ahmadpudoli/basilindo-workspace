@@ -29,6 +29,7 @@ docs/test
 /docs/requirements/*
 !/docs/requirements/infra-service-secrets.md
 !/docs/requirements/workspace-ip-nginx-route.md
+!/docs/requirements/account-profile-photo.md
 !/docs/requirements/workspace-announcements.md
 !/docs/requirements/system-health-page.md
 !/docs/requirements/integration-dashboard-ui.md
@@ -50,6 +51,7 @@ docs/test
 !/docs/logs/2026-12-14-hris-overtime-mobile-input-dialog.md
 !/docs/logs/2026-12-14-hris-claim-mobile-date-picker-dialog.md
 !/docs/logs/2026-12-14-hris-leave-requests-card-type-size.md
+!/docs/logs/2026-12-15-account-profile-photo.md
 !/docs/logs/2026-12-04-workspace-announcements.md
 !/docs/test/
 !/docs/test/**

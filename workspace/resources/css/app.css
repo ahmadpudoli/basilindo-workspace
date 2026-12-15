@@ -3805,3 +3805,14 @@ html[data-theme="dark"] .payroll-audit-empty strong { color: #e1eaf5; }
 [data-table-owner][data-approvals-layout="card"] tbody tr td::before { font-size: .74rem !important; line-height: 1.35; }
 [data-table-owner][data-approvals-layout="card"] tbody tr td small { font-size: .78rem !important; }
 [data-table-owner][data-approvals-layout="card"] tbody tr td .badge { font-size: .8rem !important; }
+.account-summary-avatar-frame { align-items: center; display: inline-flex; flex: 0 0 54px; height: 54px; justify-content: center; width: 54px; }
+.account-summary-avatar-frame [hidden], [data-account-profile-photo-error][hidden] { display: none !important; }
+.account-summary-avatar-photo { border: 1px solid rgba(37, 105, 159, .16); border-radius: 15px; box-shadow: 0 7px 16px rgba(67,111,196,.16); height: 54px; object-fit: cover; width: 54px; }
+.workspace-avatar-photo, .account-settings-avatar-photo { border-radius: inherit; height: 100%; object-fit: cover; width: 100%; }
+.workspace-avatar [hidden] { display: none !important; }
+.account-profile-photo-card { align-items: flex-start; background: var(--workspace-surface, #fff); border: 1px solid var(--workspace-border, #e4eaf1); border-radius: 14px; display: grid; gap: 16px; grid-template-columns: minmax(180px, .8fr) minmax(250px, 1.2fr); margin-top: 14px; padding: 18px; }
+.account-profile-photo-copy h3 { color: var(--workspace-ink, #203b55); font-size: .95rem; font-weight: 750; margin: 0 0 4px; }
+.account-profile-photo-copy p { color: var(--workspace-muted, #71859a); font-size: .78rem; margin: 0; }
+.account-profile-photo-card form:not([data-account-profile-photo-form]) { display: none; }
+.account-profile-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (max-width: 575.98px) { .account-profile-photo-card { grid-template-columns: 1fr; padding: 14px; } }

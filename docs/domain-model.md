@@ -17,6 +17,7 @@ berubah atau dihapus. Jenis internal tidak menyimpan relasi pekerjaan.
 - `companies`: satu-satunya master seluruh entitas legal/bisnis; mencakup Group Basilindo, perusahaan internal yang berada di bawah Basilindo, serta client/vendor/partner eksternal. `classification` membedakan `internal` dan `external`, sedangkan `roles` menyimpan peran bisnis (`operating_company`, `client`, `vendor`, `partner`). Tidak ada master vendor terpisah untuk data baru.
 - `parent_company_id`: hierarki Group Basilindo dan anak perusahaan.
 - `users`: akun aplikasi; email bukan identifier lintas IdP; dimiliki `core`.
+- `account_profile_photos`: metadata foto profil Workspace per user (disk private, object key, MIME, ukuran); binary berada di MinIO dan metadata tidak mengubah tabel identitas `core.users`.
 - `company_user`: keanggotaan user dan role/scope; satu user dapat memiliki banyak perusahaan/pihak. Hak akses dokumen dibatasi berdasarkan company ID yang terhubung pada user; dimiliki `core`.
 - `announcements`: informasi admin dengan audience global atau satu kategori perusahaan/role/modul, prioritas, masa tayang, dan isi rich text tersanitasi. `announcement_targets` menyimpan satu atau beberapa target pada kategori terpilih; kolom target tunggal lama dibackfill dan dipertahankan untuk kompatibilitas. `announcement_user_states` menyimpan status baca/sembunyikan per pengguna.
 - `projects`: proyek yang dijalankan oleh anak perusahaan internal; dimiliki `core`, sedangkan ticket/dokumen adalah extension domain aplikasi.

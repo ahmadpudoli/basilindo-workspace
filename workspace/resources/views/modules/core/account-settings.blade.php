@@ -35,7 +35,7 @@
                 <span class="account-settings-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 21h8m-4-4v4M7 9h10m-10 3h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
                 <span><strong>Sesi Aktif</strong><small>Perangkat dan akses akun</small></span>
                 </a>
-                <div class="account-settings-nav-account"><span class="account-settings-avatar">{{ mb_strtoupper(mb_substr($user->name ?? $user->email, 0, 1)) }}</span><span><strong>{{ $user->name ?? 'Akun Workspace' }}</strong><small>{{ $user->email }}</small></span></div>
+                <div class="account-settings-nav-account"><span class="account-settings-avatar">@if($profilePhotoUrl)<img src="{{ $profilePhotoUrl }}" alt="" class="account-settings-avatar-photo">@else{{ mb_strtoupper(mb_substr($user->name ?? $user->email, 0, 1)) }}@endif</span><span><strong>{{ $user->name ?? 'Akun Workspace' }}</strong><small>{{ $user->email }}</small></span></div>
               </nav>
             </div>
         </aside>
@@ -50,7 +50,10 @@
                 @if($section === 'summary')
                     <div class="account-summary-section">
                         <div class="account-summary-profile">
-                            <span class="account-summary-avatar">{{ mb_strtoupper(mb_substr($user->name ?? $user->email, 0, 1)) }}</span>
+                            <span class="account-summary-avatar-frame">
+                                <img class="account-summary-avatar-photo" data-account-photo-preview alt="Foto profil {{ $user->name ?: $user->email }}" @if($profilePhotoUrl) src="{{ $profilePhotoUrl }}" @else hidden @endif>
+                                <span class="account-summary-avatar" data-account-photo-fallback @if($profilePhotoUrl) hidden @endif>{{ mb_strtoupper(mb_substr($user->name ?? $user->email, 0, 1)) }}</span>
+                            </span>
                             <div class="account-summary-profile-main">
                                 <span class="account-summary-label">PROFIL PENGGUNA</span>
                                 <h3>{{ $user->name ?: 'Nama belum diatur' }}</h3>
@@ -58,6 +61,33 @@
                             </div>
                             <span class="account-summary-status"><i></i>Akun aktif</span>
                         </div>
+
+                        <section class="account-profile-photo-card" aria-labelledby="account-profile-photo-title">
+                            <div class="account-profile-photo-copy">
+                                <span class="account-settings-section-kicker">FOTO PROFIL</span>
+                                <h3 id="account-profile-photo-title">Perbarui foto profil</h3>
+                                <p>Gunakan foto JPG, PNG, atau WebP. Ukuran maksimal 2 MB.</p>
+                            </div>
+                            <form method="POST" action="{{ route('workspace.account.profile-photo.store') }}" enctype="multipart/form-data" data-account-profile-photo-form>
+                                @csrf
+                                <label class="form-label" for="account-profile-photo">Pilih foto</label>
+                                <input id="account-profile-photo" name="photo" type="file" class="form-control {{ $errors->has('photo') ? 'is-invalid' : '' }}" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" required data-account-profile-photo-input aria-describedby="account-profile-photo-help account-profile-photo-error">
+                                <div id="account-profile-photo-error" class="invalid-feedback" data-account-profile-photo-error aria-live="polite" @if(!$errors->has('photo')) hidden @endif>@error('photo'){{ $message }}@enderror</div>
+                                <div id="account-profile-photo-help" class="form-text" data-account-profile-photo-name>Belum ada file dipilih.</div>
+                                <div class="account-profile-photo-actions">
+                                    <button type="submit" class="btn btn-primary btn-sm">Simpan Foto</button>
+                                    @if($profilePhotoUrl)
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" form="account-profile-photo-delete">Hapus Foto</button>
+                                    @endif
+                                </div>
+                            </form>
+                            @if($profilePhotoUrl)
+                                <form id="account-profile-photo-delete" method="POST" action="{{ route('workspace.account.profile-photo.destroy') }}" data-confirm="Hapus foto profil Anda?" data-confirm-action="Hapus Foto">
+                                    @csrf
+                                    @method('DELETE')
+                                </form>
+                            @endif
+                        </section>
 
                         <div class="account-summary-facts">
                             <div><small>Nama pengguna</small><strong>{{ $user->name ?: 'Belum diatur' }}</strong></div>

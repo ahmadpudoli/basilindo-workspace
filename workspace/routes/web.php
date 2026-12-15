@@ -14,6 +14,7 @@ use App\Modules\Core\Http\Controllers\AuditController;
 use App\Modules\Core\Http\Controllers\NotificationController;
 use App\Modules\Core\Http\Controllers\AccountPasswordController;
 use App\Modules\Core\Http\Controllers\AccountSettingsController;
+use App\Modules\Core\Http\Controllers\AccountProfilePhotoController;
 use App\Modules\Core\Http\Controllers\UserGuideController;
 use App\Modules\Core\Http\Controllers\AccountSessionController;
 use App\Modules\Core\Http\Controllers\OrganizationUnitController;
@@ -70,6 +71,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/settings/branding', [WorkspaceBrandingController::class, 'edit'])->name('workspace.settings.branding');
     Route::put('/workspace/settings/branding', [WorkspaceBrandingController::class, 'update'])->name('workspace.settings.branding.update');
     Route::get('/workspace/account/settings/{section?}', [AccountSettingsController::class, 'index'])->where('section', 'summary|password|notifications|sessions')->name('workspace.account.settings');
+    Route::get('/workspace/account/{user}/profile-photo', [AccountProfilePhotoController::class, 'show'])->whereNumber('user')->name('workspace.account.profile-photo');
+    Route::post('/workspace/account/profile-photo', [AccountProfilePhotoController::class, 'store'])->middleware('throttle:6,1')->name('workspace.account.profile-photo.store');
+    Route::delete('/workspace/account/profile-photo', [AccountProfilePhotoController::class, 'destroy'])->middleware('throttle:6,1')->name('workspace.account.profile-photo.destroy');
     Route::get('/workspace/user-guide/{module?}/{group?}/{feature?}', UserGuideController::class)->whereIn('module', ['company', 'hris'])->name('workspace.user-guide');
     Route::post('/workspace/account/sessions/revoke', [AccountSessionController::class, 'destroy'])->middleware('throttle:12,1')->name('workspace.account.sessions.revoke');
     Route::post('/workspace/account/sessions/revoke-others', [AccountSessionController::class, 'destroyOthers'])->middleware('throttle:6,1')->name('workspace.account.sessions.revoke-others');
