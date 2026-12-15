@@ -25,6 +25,7 @@ class WebPushController
         WebPushSubscription::updateOrCreate(
             ['user_id' => $request->user()->getKey(), 'endpoint' => $data['endpoint']],
             [
+                'session_id' => config('session.driver') === 'database' ? $request->session()->getId() : null,
                 'public_key' => $data['keys']['p256dh'],
                 'auth_token' => $data['keys']['auth'],
                 'content_encoding' => $data['contentEncoding'] ?? 'aes128gcm',
@@ -39,7 +40,11 @@ class WebPushController
     public function destroy(Request $request): JsonResponse
     {
         $data = $request->validate(['endpoint' => ['required', 'url', 'max:2000']]);
-        $subscription = WebPushSubscription::query()->where('user_id', $request->user()->getKey())->where('endpoint', $data['endpoint'])->first();
+        $subscription = WebPushSubscription::query()
+            ->where('user_id', $request->user()->getKey())
+            ->where('session_id', $request->session()->getId())
+            ->where('endpoint', $data['endpoint'])
+            ->first();
         if ($subscription) $subscription->delete();
 
         return response()->json(['deleted' => true]);

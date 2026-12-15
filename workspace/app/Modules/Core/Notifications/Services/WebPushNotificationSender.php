@@ -5,6 +5,7 @@ namespace App\Modules\Core\Notifications\Services;
 use App\Modules\Core\Application\Services\WorkspaceBranding;
 use App\Modules\Core\Notifications\Models\WebPushSubscription;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
 
@@ -25,7 +26,7 @@ class WebPushNotificationSender
             return ['status' => 'skipped', 'reason' => 'missing_vapid_configuration', 'accepted' => 0, 'rejected' => 0];
         }
 
-        $subscriptions = WebPushSubscription::query()->where('user_id', $userId)->get();
+        $subscriptions = $this->subscriptionsForActiveSessions($userId);
         if ($subscriptions->isEmpty()) {
             $deliveryLog->notice('web_push.delivery_skipped', [
                 'user_id' => $userId,
@@ -113,6 +114,33 @@ class WebPushNotificationSender
             'rejected' => $rejected,
             'expired' => $expired,
         ];
+    }
+
+    private function subscriptionsForActiveSessions(int $userId): \Illuminate\Support\Collection
+    {
+        if (config('session.driver') !== 'database') {
+            return collect();
+        }
+
+        $sessionConnection = config('session.connection') ?: config('database.default');
+        $activeSessionIds = DB::connection($sessionConnection)
+            ->table(config('session.table', 'sessions'))
+            ->where('user_id', $userId)
+            ->where('last_activity', '>=', now()->subMinutes((int) config('session.lifetime', 120))->timestamp)
+            ->pluck('id');
+
+        $userSubscriptions = WebPushSubscription::query()->where('user_id', $userId)->get();
+        $activeSubscriptions = $userSubscriptions
+            ->filter(fn (WebPushSubscription $subscription): bool => $subscription->session_id !== null
+                && $activeSessionIds->contains($subscription->session_id))
+            ->values();
+
+        $userSubscriptions
+            ->reject(fn (WebPushSubscription $subscription): bool => $subscription->session_id !== null
+                && $activeSessionIds->contains($subscription->session_id))
+            ->each(fn (WebPushSubscription $subscription) => $subscription->delete());
+
+        return $activeSubscriptions;
     }
 
     private function transportFailureCode(string $reason): string

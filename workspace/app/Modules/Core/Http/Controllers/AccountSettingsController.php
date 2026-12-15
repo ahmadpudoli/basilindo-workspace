@@ -19,7 +19,7 @@ class AccountSettingsController extends Controller
         $user = $request->user();
         $preferences = array_replace(array_fill_keys(array_keys($categories), true), (array) $user->email_notification_preferences);
         $companies = $user->hasRole('super_admin')
-            ? Company::query()->orderBy('name')->get(['id', 'name', 'code', 'entity_type', 'status'])
+            ? Company::query()->operationalFor($user)->orderBy('name')->get(['id', 'name', 'code', 'entity_type', 'status'])
             : $user->companies()->orderBy('name')->get(['companies.id', 'companies.name', 'companies.code', 'companies.entity_type', 'companies.status']);
 
         $sessions = collect();

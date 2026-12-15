@@ -74,7 +74,7 @@
                             </div>
 
                             @if($user->hasRole('super_admin'))
-                                <div class="account-summary-scope-note"><strong>Akses seluruh perusahaan</strong><span>Peran Super Admin memberikan akses lintas perusahaan.</span></div>
+                                <div class="account-summary-scope-note"><strong>Akses seluruh perusahaan operasional</strong><span>Daftar mencakup perusahaan internal aktif dengan peran operasional.</span></div>
                             @endif
 
                             @forelse($companies as $company)

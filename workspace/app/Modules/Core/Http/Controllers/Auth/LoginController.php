@@ -4,6 +4,7 @@ namespace App\Modules\Core\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Core\Application\Services\Audit\AuditLogger;
+use App\Modules\Core\Notifications\Models\WebPushSubscription;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -56,6 +57,10 @@ class LoginController extends Controller
     public function destroy(Request $request, AuditLogger $audit): RedirectResponse
     {
         $audit->record('auth.logout', $request->user());
+        WebPushSubscription::query()
+            ->where('user_id', $request->user()->getKey())
+            ->where('session_id', $request->session()->getId())
+            ->delete();
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

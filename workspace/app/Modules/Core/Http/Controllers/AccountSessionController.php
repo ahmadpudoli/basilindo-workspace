@@ -4,6 +4,7 @@ namespace App\Modules\Core\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Core\Application\Services\Audit\AuditLogger;
+use App\Modules\Core\Notifications\Models\WebPushSubscription;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +26,10 @@ class AccountSessionController extends Controller
             ->delete();
 
         abort_unless($deleted > 0, 404);
+        WebPushSubscription::query()
+            ->where('user_id', $request->user()->getKey())
+            ->where('session_id', $data['session_id'])
+            ->delete();
 
         $audit->record('auth.session_revoked', $request->user(), metadata: [
             'revoked_count' => 1,
@@ -39,6 +44,13 @@ class AccountSessionController extends Controller
 
         $deleted = $this->sessionsQuery($request)
             ->where('id', '!=', $request->session()->getId())
+            ->delete();
+
+        WebPushSubscription::query()
+            ->where('user_id', $request->user()->getKey())
+            ->where(function ($query) use ($request): void {
+                $query->whereNull('session_id')->orWhere('session_id', '!=', $request->session()->getId());
+            })
             ->delete();
 
         $audit->record('auth.other_sessions_revoked', $request->user(), metadata: [

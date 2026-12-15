@@ -2398,6 +2398,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 pickerInstance.updateView();
             }
             positionMobileDateRangePicker();
+            // Safari iOS can apply the picker's default popover placement after its first show event.
+            // Re-measure once that layout pass settles so the first opening matches later openings.
+            window.setTimeout(() => {
+                if (!pickerInstance.isShowing || !isMobileDateRange()) return;
+                pickerInstance.container[0].getBoundingClientRect();
+                positionMobileDateRangePicker();
+            }, 80);
         }));
         input.addEventListener('apply.daterangepicker', (event) => {
             const appliedPicker = event.detail;
@@ -2431,6 +2438,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.documentElement.classList.remove('workspace-date-range-dialog-open');
         });
         window.addEventListener('resize', positionMobileDateRangePicker);
+        window.visualViewport?.addEventListener('resize', positionMobileDateRangePicker);
         picker.addEventListener('workspace:sync-date-range', () => {
             const start = workspaceDateFromIso(startField.value), end = workspaceDateFromIso(endField.value);
             if (!start || !end) return;
