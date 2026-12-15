@@ -35,3 +35,4 @@ Impor awal berupa perintah Artisan agar file besar (lebih dari 83 ribu baris) ti
 - Halaman Pengaturan HRIS menyediakan pencarian, filter, pagination, penambahan/perubahan nama, arsip/pemulihan, dan pengelolaan kode pos. Biodata mandiri menyediakan kontak darurat dan alamat berjenjang.
 - Kode pos dan tingkat bawah bersumber dari workbook 2024; data perlu pemutakhiran sumber berkala.
 - Pemeriksaan metadata panjang kolom migration harus aman bila driver tidak mengembalikan properti `length`; ekspansi kolom lama tetap ditangani migration incremental berikutnya.
+- Migration `000008` menyertakan baseline seed yang versioned dan menambahkan master wilayah ke setiap environment lewat `php artisan migrate --force`; deploy tidak perlu menyalin ulang file SQL/XLSX. Importer Artisan tetap digunakan untuk pembaruan dataset di masa depan.

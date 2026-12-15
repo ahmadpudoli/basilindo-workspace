@@ -23,3 +23,11 @@ Kode pos dan tingkat kecamatan/desa/kelurahan bersumber dari workbook 2024. Data
 ## Perbaikan deployment
 
 Migration `000006` kini membaca `source_version.length` secara null-safe. Jika metadata driver tidak menyediakan panjang kolom, migration tidak mencoba perubahan yang redundan pada skema baru; migration `000007` tetap menangani pelebaran skema lama.
+
+Migration `000008` menambahkan baseline dataset ke database setiap environment; runbook deployment kini memakai `php artisan migrate --force` sebagai langkah deploy.
+
+## Data migration seed
+
+- Menambahkan `2026_12_15_000008_seed_core_region_masters` dan bundle baseline terkompresi yang ikut dengan image Workspace. Migration mengimpor per batch ke koneksi `core` dengan `insertOrIgnore`, urutan parent-first, verifikasi checksum, dan catatan batch sumber.
+- Seed berisi 91.592 wilayah, 1.581 alias, dan 83.763 kode pos; deployment tidak lagi perlu memindahkan file SQL/XLSX untuk instalasi pertama.
+- Migration seed diterapkan lokal dan selesai. Karena lokal sudah berisi baseline, `insertOrIgnore` mempertahankan data tersebut.

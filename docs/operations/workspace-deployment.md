@@ -48,6 +48,18 @@ Jika release membawa migration, jalankan setelah container aplikasi baru berjala
 docker exec basilindo-workspace-app php artisan migrate --force
 ```
 
+## Impor master wilayah HRIS
+
+Migration `2026_12_15_000008_seed_core_region_masters` menambahkan baseline wilayah ke database secara otomatis. Seed bundle ikut dalam image pada `workspace/database/region-master-seed.zip.b64`, jadi deployment biasa dan `php artisan migrate --force` juga mengisi production yang sebelumnya hanya memiliki tabel kosong. Prosesnya `insert-or-ignore`: kode wilayah, alias, kode pos, dan perubahan manual yang sudah ada tidak ditimpa. Data seed juga mencatat batch sumber pada `region_import_batches`.
+
+Setelah container baru berjalan, cukup jalankan:
+
+```bash
+docker exec basilindo-workspace-app php artisan migrate --force
+```
+
+Perintah `hris:import-region-master` tetap tersedia untuk rekonsiliasi/update dataset selanjutnya. Untuk penggunaan itu, salin SQL dan workbook sumber ke container, jalankan `--dry-run`, lalu jalankan kembali tanpa flag tersebut. Verifikasi halaman Pengaturan HRIS menampilkan 38 provinsi, 514 kabupaten/kota, 7.277 kecamatan, dan 83.763 desa/kelurahan/kode pos.
+
 Tidak perlu menjalankan `optimize:clear` terpisah; entrypoint image sudah
 membersihkan dan membangun ulang cache Laravel saat container start.
 
