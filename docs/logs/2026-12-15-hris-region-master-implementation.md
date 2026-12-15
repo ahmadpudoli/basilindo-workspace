@@ -28,6 +28,6 @@ Migration `000008` menambahkan baseline dataset ke database setiap environment; 
 
 ## Data migration seed
 
-- Menambahkan `2026_12_15_000008_seed_core_region_masters` dan bundle baseline terkompresi yang ikut dengan image Workspace. Migration mengimpor per batch ke koneksi `core` dengan `insertOrIgnore`, urutan parent-first, verifikasi checksum, dan catatan batch sumber.
+- Menambahkan `2026_12_15_000008_seed_core_region_masters` dengan bundle baseline terkompresi di dalam file migration agar tidak ada file release terpisah yang tertinggal. Migration mengimpor per batch ke koneksi `core` dengan `insertOrIgnore`, urutan parent-first, verifikasi checksum, dan catatan batch sumber.
 - Seed berisi 91.592 wilayah, 1.581 alias, dan 83.763 kode pos; deployment tidak lagi perlu memindahkan file SQL/XLSX untuk instalasi pertama.
 - Migration seed diterapkan lokal dan selesai. Karena lokal sudah berisi baseline, `insertOrIgnore` mempertahankan data tersebut.

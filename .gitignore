@@ -23,6 +23,7 @@
 .playwright-mcp
 docs
 docs/test
+/workspace/export_region_seed.php
 !/docs/
 /docs/*
 !/docs/requirements/

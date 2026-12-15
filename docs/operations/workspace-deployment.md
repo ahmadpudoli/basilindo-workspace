@@ -50,7 +50,7 @@ docker exec basilindo-workspace-app php artisan migrate --force
 
 ## Impor master wilayah HRIS
 
-Migration `2026_12_15_000008_seed_core_region_masters` menambahkan baseline wilayah ke database secara otomatis. Seed bundle ikut dalam image pada `workspace/database/region-master-seed.zip.b64`, jadi deployment biasa dan `php artisan migrate --force` juga mengisi production yang sebelumnya hanya memiliki tabel kosong. Prosesnya `insert-or-ignore`: kode wilayah, alias, kode pos, dan perubahan manual yang sudah ada tidak ditimpa. Data seed juga mencatat batch sumber pada `region_import_batches`.
+Migration `2026_12_15_000008_seed_core_region_masters` menanam bundle baseline langsung di file migration dan mengisinya ke database secara otomatis. Tidak ada file kedua yang perlu disalin ke release. Perintah `php artisan migrate --force` mengisi production yang sebelumnya memiliki tabel kosong. Prosesnya `insert-or-ignore`: kode wilayah, alias, kode pos, dan perubahan manual yang sudah ada tidak ditimpa. Data seed juga mencatat batch sumber pada `region_import_batches`.
 
 Setelah container baru berjalan, cukup jalankan:
 
