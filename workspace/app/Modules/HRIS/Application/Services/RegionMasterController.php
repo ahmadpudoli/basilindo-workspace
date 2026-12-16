@@ -45,7 +45,8 @@ class RegionMasterController extends Controller
         $editing = $request->filled('edit') ? Region::query()->with(['postalCodes', 'aliases'])->findOrFail($request->string('edit')->toString()) : null;
         $tableData = compact('regions', 'perPage', 'sort', 'direction', 'level', 'status');
         if ($request->boolean('partial')) return response()->json(['html' => view('modules.partials.hris-region-master-table', $tableData)->render()]);
-        return view('modules.hris-region-master', $tableData + compact('editing'));
+        $provinces = Region::query()->where('level', 'province')->where('is_active', true)->orderBy('name')->get(['code', 'name']);
+        return view('modules.hris-region-master', $tableData + compact('editing', 'provinces'));
     }
 
     public function store(Request $request, AuditLogger $audit): RedirectResponse
@@ -66,7 +67,7 @@ class RegionMasterController extends Controller
     public function update(Request $request, Region $region, AuditLogger $audit): RedirectResponse
     {
         $this->authorizePermission($request, 'manage_hris_regions');
-        $data = $request->validate(['name' => ['required', 'string', 'max:150'], 'postal_codes' => ['nullable', 'string', 'max:1000']]);
+        $data = $request->validate(['name' => ['required', 'string', 'max:150'], 'postal_codes' => ['nullable', 'string', 'max:5', 'regex:/^\\d{5}$/']]);
         $name = trim($data['name']);
         if ($name === '') throw ValidationException::withMessages(['name' => 'Nama wilayah wajib diisi.']);
         $before = $region->only(['name', 'is_active']);
@@ -132,6 +133,36 @@ class RegionMasterController extends Controller
         return response()->json(['data' => $regions]);
     }
 
+    public function selectedPathOptions(Request $request): JsonResponse
+    {
+        $codes = $request->validate([
+            'province_code' => ['nullable', 'string', 'max:20'],
+            'city_code' => ['nullable', 'string', 'max:20'],
+            'district_code' => ['nullable', 'string', 'max:20'],
+            'village_code' => ['nullable', 'string', 'max:20'],
+        ]);
+
+        $province = filled($codes['province_code'] ?? null)
+            ? Region::query()->whereKey($codes['province_code'])->where('level', 'province')->where('is_active', true)->firstOrFail()
+            : null;
+        $city = filled($codes['city_code'] ?? null)
+            ? Region::query()->whereKey($codes['city_code'])->where('level', 'city')->where('parent_code', $province?->code)->where('is_active', true)->firstOrFail()
+            : null;
+        $district = filled($codes['district_code'] ?? null)
+            ? Region::query()->whereKey($codes['district_code'])->where('level', 'district')->where('parent_code', $city?->code)->where('is_active', true)->firstOrFail()
+            : null;
+        $village = filled($codes['village_code'] ?? null)
+            ? Region::query()->whereKey($codes['village_code'])->where('level', 'village')->where('parent_code', $district?->code)->where('is_active', true)->firstOrFail()
+            : null;
+
+        return response()->json(['data' => [
+            'cities' => $province ? Region::query()->where('parent_code', $province->code)->where('is_active', true)->orderBy('name')->get(['code', 'name']) : [],
+            'districts' => $city ? Region::query()->where('parent_code', $city->code)->where('is_active', true)->orderBy('name')->get(['code', 'name']) : [],
+            'villages' => $district ? Region::query()->where('parent_code', $district->code)->where('is_active', true)->orderBy('name')->get(['code', 'name']) : [],
+            'postal_codes' => $village ? RegionPostalCode::query()->where('region_code', $village->code)->where('is_active', true)->orderBy('postal_code')->get(['postal_code']) : [],
+        ]]);
+    }
+
     public function postalCodes(Request $request): JsonResponse
     {
         $code = $request->validate(['village_code' => ['required', 'string', 'max:20']])['village_code'];
@@ -147,7 +178,7 @@ class RegionMasterController extends Controller
             'level' => ['required', 'in:province,city,district,village'],
             'parent_code' => ['nullable', 'string', 'max:20'],
             'name' => ['required', 'string', 'max:150'],
-            'postal_codes' => ['nullable', 'string', 'max:1000'],
+            'postal_codes' => ['nullable', 'string', 'max:5', 'regex:/^\\d{5}$/'],
         ]);
         $data['code'] = trim($data['code']);
         $data['name'] = trim($data['name']);
@@ -168,10 +199,12 @@ class RegionMasterController extends Controller
 
     private function addPostalCodes(Region $region, string $raw): void
     {
-        $codes = collect(preg_split('/[\\s,;]+/', trim($raw)) ?: [])->filter()->unique()->values();
+        $raw = trim($raw);
+        if ($raw !== '' && ! preg_match('/^\\d{5}$/', $raw)) throw ValidationException::withMessages(['postal_codes' => 'Kode pos harus berisi tepat 5 angka tanpa karakter lain.']);
+        $codes = $raw === '' ? collect() : collect([$raw]);
         if ($codes->isNotEmpty() && $region->level !== 'village') throw ValidationException::withMessages(['postal_codes' => 'Kode pos hanya dapat ditambahkan pada desa/kelurahan.']);
         foreach ($codes as $code) {
-            if (! preg_match('/^\\d{5,6}$/', $code)) throw ValidationException::withMessages(['postal_codes' => 'Setiap kode pos harus terdiri dari 5 atau 6 digit.']);
+            if (! preg_match('/^\\d{5}$/', $code)) throw ValidationException::withMessages(['postal_codes' => 'Kode pos harus berisi tepat 5 angka tanpa karakter lain.']);
             RegionPostalCode::query()->firstOrCreate(['region_code' => $region->code, 'postal_code' => $code], ['source_name' => 'Pengelolaan admin', 'source_version' => 'manual']);
         }
     }

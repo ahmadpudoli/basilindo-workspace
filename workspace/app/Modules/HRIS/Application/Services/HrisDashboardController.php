@@ -70,16 +70,21 @@ class HrisDashboardController extends Controller
         $user = $request->user();
         $employee = Employee::query()->withoutGlobalScopes()->where('user_id', $user->getKey())->whereNull('deleted_at')->firstOrFail();
         $data = $request->validate([
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\\+?[0-9 ()-]{8,30}$/'],
+            'phone' => ['nullable', 'string', 'max:14', 'regex:/^08[0-9]{8,12}$/'],
             'emergency_contact_name' => ['nullable', 'string', 'max:150', 'required_with:emergency_contact_phone,emergency_contact_relationship'],
-            'emergency_contact_phone' => ['nullable', 'string', 'max:30', 'regex:/^\\+?[0-9 ()-]{8,30}$/', 'required_with:emergency_contact_name,emergency_contact_relationship'],
+            'emergency_contact_phone' => ['nullable', 'string', 'max:14', 'regex:/^08[0-9]{8,12}$/', 'required_with:emergency_contact_name,emergency_contact_relationship'],
             'emergency_contact_relationship' => ['nullable', 'string', 'max:80', 'required_with:emergency_contact_name,emergency_contact_phone'],
             'address_line' => ['nullable', 'string', 'max:2000', 'required_with:province_code,city_code,district_code,village_code'],
             'province_code' => ['nullable', 'string', 'max:20', 'required_with:city_code,district_code,village_code,address_line'],
             'city_code' => ['nullable', 'string', 'max:20', 'required_with:district_code,village_code,address_line'],
             'district_code' => ['nullable', 'string', 'max:20', 'required_with:village_code,address_line'],
             'village_code' => ['nullable', 'string', 'max:20', 'required_with:address_line'],
-            'postal_code' => ['nullable', 'string', 'regex:/^\\d{5,6}$/'],
+            'postal_code' => ['nullable', 'string', 'regex:/^\\d{5}$/'],
+        ], [
+            'phone.regex' => 'Nomor HP harus diawali 08 dan terdiri dari 10–14 digit angka.',
+            'phone.max' => 'Nomor HP maksimal 14 digit.',
+            'emergency_contact_phone.regex' => 'Nomor HP kontak darurat harus diawali 08 dan terdiri dari 10–14 digit angka.',
+            'emergency_contact_phone.max' => 'Nomor HP kontak darurat maksimal 14 digit.',
         ]);
         foreach (['phone', 'emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relationship', 'address_line'] as $field) {
             $data[$field] = isset($data[$field]) ? trim($data[$field]) : null;

@@ -1498,14 +1498,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!value('status')) addError('status', 'Status wajib dipilih.');
         }
         if (type === 'hris-profile') {
-            const phonePattern = /^\+?[0-9 ()-]{8,30}$/;
-            ['phone', 'emergency_contact_phone'].forEach((name) => { if (value(name) && !phonePattern.test(value(name))) addError(name, 'Masukkan nomor telepon yang valid (8–30 karakter).'); });
+            const phonePattern = /^08[0-9]{8,12}$/;
+            ['phone', 'emergency_contact_phone'].forEach((name) => { if (value(name) && !phonePattern.test(value(name))) addError(name, 'Nomor HP harus diawali 08 dan terdiri dari 10–14 digit angka.'); });
             const emergencyFields = ['emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relationship'];
             if (emergencyFields.some((name) => value(name)) && emergencyFields.some((name) => !value(name))) emergencyFields.filter((name) => !value(name)).forEach((name) => addError(name, 'Lengkapi nama, nomor HP, dan hubungan kontak darurat.'));
             const regionFields = ['province_code', 'city_code', 'district_code', 'village_code'];
             if (regionFields.some((name) => value(name)) && regionFields.some((name) => !value(name))) regionFields.filter((name) => !value(name)).forEach((name) => addError(name, 'Pilih alamat secara berurutan sampai desa/kelurahan.'));
             if (regionFields.some((name) => value(name)) && !value('address_line')) addError('address_line', 'Alamat lengkap wajib diisi.');
-            if (value('postal_code') && !/^\d{5,6}$/.test(value('postal_code'))) addError('postal_code', 'Kode pos harus terdiri dari 5 atau 6 digit.');
+            if (value('postal_code') && !/^\d{5}$/.test(value('postal_code'))) addError('postal_code', 'Kode pos harus terdiri dari tepat 5 digit.');
         }
         if (type === 'hris-region-list') {
             if (value('q').length > 120) addError('q', 'Pencarian maksimal 120 karakter.');
@@ -2469,7 +2469,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const refreshOpenMobileDateRangePicker = () => window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
             if (!pickerInstance.isShowing) return;
             if (isMobileDateRange()) {
-                pickerInstance.container.addClass('show-calendar');
+                // Render the calendar through the picker API. Adding only the CSS
+                // class can leave the calendar region empty on the first mobile
+                // open (notably Safari/iOS and slower Android devices).
+                pickerInstance.showCalendars();
                 pickerInstance.updateView();
             }
             positionMobileDateRangePicker();

@@ -187,6 +187,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/hris/biodata', [HrisDashboardController::class, 'biodata'])->name('workspace.hris.biodata');
     Route::put('/workspace/hris/biodata', [HrisDashboardController::class, 'updateBiodata'])->name('workspace.hris.biodata.update');
     Route::get('/workspace/hris/regions/children', [RegionMasterController::class, 'children'])->name('workspace.hris.regions.children');
+    Route::get('/workspace/hris/regions/selected-path', [RegionMasterController::class, 'selectedPathOptions'])->name('workspace.hris.regions.selected-path');
     Route::get('/workspace/hris/regions/postal-codes', [RegionMasterController::class, 'postalCodes'])->name('workspace.hris.regions.postal-codes');
     Route::get('/workspace/hris/employees', [EmployeeController::class, 'index'])->name('workspace.hris.employees');
     Route::get('/workspace/hris/employees/create', [EmployeeController::class, 'create'])->name('workspace.hris.employees.create');

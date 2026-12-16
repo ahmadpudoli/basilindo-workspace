@@ -514,6 +514,8 @@ h1, h2, h3, h4, h5, h6 { color: var(--workspace-ink); letter-spacing: -.02em; }
 .workspace-filter-actions .btn:last-child { min-width: 96px; }
 .workspace-filter-actions .btn:first-child { border-bottom-left-radius: 8px; border-top-left-radius: 8px; }
 .workspace-filter-actions .btn:last-child { border-bottom-right-radius: 8px; border-top-right-radius: 8px; margin-left: -1px; }
+.workspace-filter-actions--spaced { gap: .5rem; }
+.workspace-filter-actions--spaced .btn:first-child, .workspace-filter-actions--spaced .btn:last-child { border-radius: 8px; margin-left: 0; }
 .workspace-primary-action { align-items: center; background: linear-gradient(120deg, #0877c9, #1558b0 65%, #5a55d6); border: 1px solid #075da5; border-radius: 11px; box-shadow: 0 5px 14px rgba(18,102,190,.2); color: #fff; display: inline-flex; font-weight: 700; gap: 9px; min-height: 42px; padding: 8px 15px; text-decoration: none; transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
 .workspace-primary-action:hover, .workspace-primary-action:focus-visible { box-shadow: 0 8px 20px rgba(18,102,190,.28); color: #fff; filter: saturate(1.12); transform: translateY(-1px); }
 .workspace-primary-action:focus-visible { outline: 3px solid rgba(59,130,246,.25); outline-offset: 2px; }
@@ -1156,11 +1158,26 @@ td.workspace-table-actions { display: table-cell; text-align: right; vertical-al
 [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] td:nth-child(4),
 [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] td:nth-child(7),
 [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] td:last-child { grid-column: 1 / -1; }
+[data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] > td { box-sizing: border-box; min-width: 0; width: 100%; }
 [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] td:last-child { align-items: center; border-bottom: 0; flex-direction: row; justify-content: space-between; min-height: 48px; }
+[data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] td:last-child::before { flex: 0 0 auto; white-space: nowrap; }
+[data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] td:last-child > .dropdown { flex: 0 0 auto; margin-left: auto; }
+[data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] > td:nth-child(1),
+[data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] > td:nth-child(2),
+[data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] > td:nth-child(5),
+[data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] > td:nth-child(6) { border-bottom: 0; position: relative; }
+[data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] > td:nth-child(2)::after,
+[data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] > td:nth-child(6)::after { border-bottom: 1px solid #edf1f5; bottom: 0; content: ""; left: -100%; pointer-events: none; position: absolute; right: 0; }
 [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr:has(td[colspan]) { display: block; grid-column: 1 / -1; }
 @media (max-width: 420px) {
     [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody { grid-template-columns: minmax(0,1fr); }
     [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] { grid-template-columns: minmax(0,1fr); }
+    [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] > td:nth-child(1),
+    [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] > td:nth-child(2),
+    [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] > td:nth-child(5),
+    [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] > td:nth-child(6) { border-bottom: 1px solid #edf1f5; position: static; }
+    [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] > td:nth-child(2)::after,
+    [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] > td:nth-child(6)::after { content: none; }
     [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] td:nth-child(3),
     [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] td:nth-child(4),
     [data-table-owner="hris-claim-summary"][data-approvals-layout="card"] .claim-summary-table tbody tr[data-claim-id] td:nth-child(7),
@@ -1251,6 +1268,13 @@ td.workspace-table-actions { display: table-cell; text-align: right; vertical-al
 .workspace-multiselect option { border-radius: 7px; padding: 8px 10px; }
 .workspace-multiselect option:checked { background: var(--workspace-primary); color: #fff; }
 .workspace-dropdown-multiselect { position: relative; width: 100%; }
+.workspace-region-native-select { height: 1px !important; left: 0; opacity: 0; overflow: hidden; pointer-events: none; position: absolute !important; top: 0; width: 1px !important; }
+.workspace-region-option { text-align: left; width: 100%; }
+.workspace-region-option.is-filtered { display: none; }
+.workspace-dropdown-multiselect.is-loading > .workspace-dropdown-trigger { background-color: var(--workspace-surface); cursor: wait; padding-left: 2rem; }
+.workspace-dropdown-multiselect.is-loading > .workspace-dropdown-trigger::before { animation: workspace-spin .75s linear infinite; border: 2px solid #cfe5f8; border-radius: 50%; border-top-color: var(--workspace-primary); content: ''; height: 14px; left: .65rem; position: absolute; top: 50%; transform: translateY(-50%); width: 14px; }
+.workspace-required-indicator { color: #dc3545; font-weight: 600; margin-left: .12rem; }
+.hris-biodata-panel:has(form[data-client-validation="hris-profile"]) { overflow: visible; position: relative; z-index: 20; }
 .workspace-dropdown-trigger { align-items: center; background-color: var(--workspace-surface); display: flex; justify-content: space-between; min-height: 46px; overflow: hidden; padding-right: 34px; position: relative; white-space: nowrap; }
 .workspace-dropdown-trigger [data-dropdown-label] { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .workspace-compact-dropdown { align-items: center; display: flex; height: 40px; line-height: normal; min-height: 40px; padding: 0 2.125rem 0 .75rem; }
@@ -3613,7 +3637,7 @@ html[data-theme="dark"] .payroll-period-status-badge.is-closed { border-color: #
 .workspace-content:has(form[data-client-validation="hris-workflow"]) > .mb-4::before { content: '⇄'; }
 .workspace-content:has(form[data-client-validation="integration-list"]) > .mb-4::before { content: '⌘'; }
 .workspace-content:has(form[data-client-validation="overtime-payroll-period"],form[data-client-validation="overtime-payroll-reopen"]) > .mb-4::before { content: '▣'; }
-.workspace-content:has(form[data-client-validation]) > .mb-4 > div { letter-spacing: .1em; }
+.workspace-content:has(form[data-client-validation]) > .mb-4 > div > div:first-child { letter-spacing: .1em; }
 .workspace-content:has(form[data-client-validation]) > .mb-4 h1 { color: #142f4d; font-size: clamp(1.55rem,2.4vw,2rem); font-weight: 760; letter-spacing: -.04em; }
 .workspace-content:has(form[data-client-validation]) > .mb-4 p { color: #73849a !important; font-size: .88rem; }
 .workspace-content:has(form[data-client-validation]) > .workspace-table-card { background: #fff; border: 1px solid #e4eaf2; border-radius: 20px; box-shadow: 0 14px 38px rgba(33,58,88,.07); padding: clamp(20px,3vw,34px) !important; }
@@ -3622,7 +3646,7 @@ html[data-theme="dark"] .payroll-period-status-badge.is-closed { border-color: #
 .workspace-content:has(form[data-client-validation]) form[data-client-validation] > .row > .col-lg-7::before { color: #243e59; content: 'Atur identitas brand'; display: block; font-size: 1rem; font-weight: 750; letter-spacing: -.02em; margin: 0 0 23px; }
 .workspace-content:has(form[data-client-validation]) form[data-client-validation] .workspace-floating-field > .form-control:not(textarea) { border-radius: 10px; height: 40px; min-height: 40px; }
 .workspace-content:has(form[data-client-validation]) form[data-client-validation] .form-text { color: #75869a; font-size: .75rem; }
-.workspace-content:has(form[data-client-validation]) form[data-client-validation] .form-label { color: #334b65; font-size: .8rem; font-weight: 700; }
+.workspace-content:has(form[data-client-validation="branding"]) form[data-client-validation="branding"] .form-label { color: #334b65; font-size: .8rem; font-weight: 700; }
 .workspace-content:has(form[data-client-validation="branding"]) form[data-client-validation="branding"] input[type=file] { background: #f9fbfe; border: 1px dashed #c7d5e5; border-radius: 12px; font-size: .75rem; padding: 11px; transition: background .18s ease,border-color .18s ease,box-shadow .18s ease; }
 .workspace-content:has(form[data-client-validation="branding"]) form[data-client-validation="branding"] input[type=file]:hover,.workspace-content:has(form[data-client-validation="branding"]) form[data-client-validation="branding"] input[type=file]:focus { background: #f3f8ff; border-color: #78b4e4; box-shadow: 0 0 0 3px rgba(36,132,204,.08); }
 .workspace-content:has(form[data-client-validation="branding"]) form[data-client-validation="branding"] input[type=file]::file-selector-button { background: #fff; border: 1px solid #d5dfeb; border-radius: 8px; color: #37668f; font-size: .72rem; padding: 8px 10px; }
@@ -3833,3 +3857,13 @@ html[data-theme="dark"] .payroll-audit-empty strong { color: #e1eaf5; }
 .account-profile-photo-card form:not([data-account-profile-photo-form]) { display: none; }
 .account-profile-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 @media (max-width: 575.98px) { .account-profile-photo-card { grid-template-columns: 1fr; padding: 14px; } }
+.workspace-content form .workspace-region-code-group { align-items: stretch; display: flex; flex-wrap: nowrap; overflow: visible; width: 100%; }
+.workspace-content form .workspace-region-code-group > .form-control { flex: 1 1 0; height: 40px; min-height: 40px; min-width: 0; padding: .375rem .75rem; width: 1%; }
+.workspace-content form .workspace-region-code-group > .input-group-text { flex: 0 0 auto; height: 40px; justify-content: center; min-width: 52px; padding: .375rem .65rem; }
+.workspace-region-code-prefix { background: #e8f2ff; border-color: #c9ddf6; border-radius: .5rem 0 0 .5rem !important; color: #175ca5; font-size: .88rem; font-weight: 600; line-height: 1.5; }
+.workspace-region-code-prefix.is-pending { background: #f2f4f7; border-color: #d0d5dd; color: #667085; font-weight: 400; }
+.workspace-region-code-group > .form-control[hidden] { display: none !important; }
+.workspace-region-code-group:has(> .form-control[hidden]) > .input-group-text { border-radius: .5rem !important; flex: 1 1 auto; justify-content: flex-start; }
+.workspace-region-code-group > .form-control:last-child { border-radius: 0 .5rem .5rem 0; }
+.workspace-region-code-group:has(> .workspace-region-code-prefix[hidden]) > .form-control { border-radius: .5rem; }
+.workspace-region-code-prefix[hidden] { display: none !important; }

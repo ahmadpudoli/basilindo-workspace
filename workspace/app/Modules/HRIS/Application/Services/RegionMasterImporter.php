@@ -176,7 +176,7 @@ class RegionMasterImporter
                 $regions[] = $this->regionRow($code, $parentCode, $level, $source['name'], self::XLSX_SOURCE, self::XLSX_VERSION, $now);
                 if ($code !== $source['code']) $aliases[] = $this->aliasRow($code, 'code', $source['code'], self::XLSX_SOURCE, self::XLSX_VERSION, $now);
                 if ($level === 'village' && $source['postal_code'] !== '') {
-                    if (! preg_match('/^\\d{5,6}$/', $source['postal_code'])) throw new RuntimeException("Kode pos tidak valid pada wilayah {$source['code']}.");
+                    if (! preg_match('/^\\d{5}$/', $source['postal_code'])) throw new RuntimeException("Kode pos tidak valid pada wilayah {$source['code']}.");
                     $postalCodes[] = ['region_code' => $code, 'postal_code' => $source['postal_code'], 'source_name' => self::XLSX_SOURCE, 'source_version' => self::XLSX_VERSION, 'is_active' => true, 'created_at' => $now, 'updated_at' => $now];
                 }
             }

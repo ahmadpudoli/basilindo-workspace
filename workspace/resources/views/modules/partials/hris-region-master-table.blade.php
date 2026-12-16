@@ -12,7 +12,7 @@
                 @forelse($regions as $region)
                     @php($menuId = 'region-action-'.$loop->index.'-'.substr(sha1($region->code), 0, 8))
                     <tr>
-                        <td class="font-monospace fw-semibold">{{ $region->code }}</td>
+                        <td class="fw-semibold">{{ $region->code }}</td>
                         <td>{{ $region->name }}@if($region->aliases->isNotEmpty()) <span class="small text-secondary d-block">Alias: {{ $region->aliases->pluck('alias_value')->take(2)->join(', ') }}</span>@endif</td>
                         <td>{{ ['province' => 'Provinsi', 'city' => 'Kabupaten/Kota', 'district' => 'Kecamatan', 'village' => 'Desa/Kelurahan'][$region->level] ?? $region->level }}</td>
                         <td>{{ $region->parent_name ?: '—' }}</td>

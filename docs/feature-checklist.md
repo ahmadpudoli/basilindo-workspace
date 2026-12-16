@@ -3,6 +3,16 @@
 - [x] Ikon kilau generik pada judul form dan kartu pintasan Pengaturan diganti dengan penanda sesuai konteks (branding, perusahaan, pengguna, wilayah, dokumen, dan operasional). (Requirement: `requirements/workspace-contextual-page-icons.md`)
 - [x] Ikon kilau generik pada judul form dan kartu pintasan Pengaturan diganti dengan penanda sesuai konteks (branding, perusahaan, pengguna, wilayah, dokumen, dan operasional). (Requirement: `requirements/workspace-contextual-page-icons.md`)
 - [x] Master wilayah Indonesia berjenjang sampai desa/kelurahan dan kode pos otomatis di-seed oleh data migration untuk setiap environment, dikelola melalui Pengaturan HRIS, dan dipakai pada biodata karyawan. (Requirement: `requirements/hris-region-master.md`; jumlah seed 38 provinsi, 514 kabupaten/kota, 7.277 kecamatan, 83.763 desa/kelurahan dan kode pos)
+- [x] Halaman Master wilayah memakai floating field dan tipografi global; jarak huruf dekoratif hanya berlaku untuk label kicker, dan tombol Reset/Terapkan pada komponen aksi filter global terpisah dengan radius penuh.
+- [x] Form tambah dan ubah Master wilayah membungkus field dengan breakpoint responsif; lima kolom tampil hanya pada layar ekstra lebar.
+- [x] Input manual kode pos Master wilayah hanya menerima satu kode tepat 5 angka tanpa karakter lain; server dan importer memvalidasi panjang tepat 5 digit.
+- [x] Field kode pos pada form tambah Master wilayah hanya ditampilkan dan diaktifkan untuk tingkat Desa/Kelurahan.
+- [x] Kode wilayah hanya menerima angka dan titik; pilihan kode induk bertingkat mengikuti Provinsi → Kabupaten/Kota → Kecamatan, prefix parent terkunci, dan relasi divalidasi di server.
+- [x] Form tambah Master wilayah menampilkan tingkat dan pilihan parent lebih dahulu, lalu Kode wilayah dan Nama wilayah sebagai dua field terakhir.
+- [x] Prefix parent pada kode wilayah diberi latar berwarna lembut dan keterangan, sedangkan segmen turunannya tetap dapat diisi.
+- [x] Sebelum parent dipilih, kode wilayah menampilkan kotak petunjuk parent saja; prefix parent dan input segmen tampil berdampingan setelah pilihan tersedia.
+- [x] Feedback status sukses Master Wilayah hanya tampil sekali melalui layout global Workspace.
+- [x] Segmen kode wilayah membatasi provinsi/kabupaten/kota/kecamatan menjadi 2 angka dan desa/kelurahan menjadi 4 angka, dengan validasi format lengkap di server.
 - [x] Tanggal nota dan tanggal kegiatan pada rincian reimbursement dibuka sebagai dialog datepicker pada mobile, termasuk baris yang ditambahkan serta form edit/revisi; pilihan menerapkan nilai melalui OK dan dapat dibatalkan. (Requirement: `requirements/hris-claim-mobile-date-picker-dialog.md`)
 - [x] Input tanggal, jam mulai, dan jam selesai pada rincian lembur membuka dialog mobile dengan tombol Batal/OK; perubahan hanya diterapkan setelah dikonfirmasi dan berlaku pada rincian hasil tambah. (Requirement: `requirements/hris-overtime-mobile-input-dialog.md`)
 - [x] Semua mode kartu daftar HRIS memakai tipografi yang konsisten: isi 14,4 px, label 11,84 px, teks pendukung 12,48 px, dan badge 12,8 px. (Requirement: `requirements/workspace-card-view-typography.md`)
@@ -38,10 +48,12 @@
 - [x] Utilitas CLI di `docs/test/hash-password.php` membuat hash password sesuai kombinasi email ternormalisasi dan password Workspace, menggunakan konfigurasi hasher Laravel serta petunjuk penggunaan.
 - [x] Utilitas CLI di `docs/test/hash-password.php` membuat hash password sesuai kombinasi email ternormalisasi dan password Workspace, menggunakan konfigurasi hasher Laravel serta petunjuk penggunaan.
 - [x] Ringkasan Reimbursement/Cash Advance memakai pencarian, filter, reset, sorting, pagination, KPI count/nilai per status, loading/error, URL/history berbasis AJAX; KPI Reimbursement mencakup Menunggu pembayaran dan Dibayar dengan nilai per mata uang, enam kolom satu baris pada layar lebar, serta nominal aktual dibayar berasal dari `paid_amount`. (Requirement: `requirements/hris-claim-summary-dashboard.md`; GET fallback tetap tersedia)
+- [x] Kartu Ringkasan Reimbursement/Cash Advance pada layar mobile mempertahankan label Aksi dan tombol menu satu baris.
+- [x] Garis pemisah pasangan kolom pada mode Kartu ringkasan klaim tersambung penuh, termasuk pada lebar laptop yang sempit.
 - [x] Filter periode Ringkasan Reimbursement menggunakan shared DateRangePicker dengan preset dan default Bulan Ini; tabel menyediakan pilihan Tabel/Kartu yang tetap aktif setelah pembaruan AJAX.
-- [x] DateRangePicker bersama pada Pengajuan Saya, ringkasan lembur, dan ringkasan reimbursement menyediakan preset Tahun Ini/Tahun Lalu; popup desktop compact hingga 660px, input minimal 320px pada layar lebar dan 100% lebar kolom pada mobile. Dialog mobile diposisikan relatif terhadap viewport sehingga tetap tepat di tengah dan bebas dari clipping konteks layout, mengunci scroll halaman, serta OK hanya mengubah filter tertunda sebelum Terapkan menjalankan pencarian.
+- [x] DateRangePicker bersama pada Pengajuan Saya, daftar Klaim, daftar Pengajuan Lembur, ringkasan lembur, dan ringkasan reimbursement menyediakan preset Tahun Ini/Tahun Lalu; popup desktop compact hingga 660px, input minimal 320px pada layar lebar dan 100% lebar kolom pada mobile. Dialog mobile diposisikan relatif terhadap viewport, kalender dirender melalui API picker saat pembukaan pertama, tetap dapat digulir dalam viewport pendek, dan OK hanya mengubah filter tertunda sebelum Terapkan menjalankan pencarian. (Requirement: `requirements/workspace-shared-date-range-picker.md`)
 - [x] Tabel Per pengajuan pada Ringkasan Lembur memakai lebar minimum 1060px dan tata letak kolom otomatis, sehingga header dan isi tetap terbaca tanpa tumpang tindih pada layar mobile dengan scroll horizontal.
-- [x] Filter Ringkasan Reimbursement/Cash Advance terbuka secara default pada mobile dan tetap dapat diciutkan melalui kontrol panel.
+- [x] Filter Ringkasan Reimbursement/Cash Advance tertutup secara default pada mobile dan dapat dibuka melalui kontrol panel; desktop tetap terbuka.
 - [x] Field filter Ringkasan Reimbursement pada mobile tersusun satu kolom penuh dengan rentang tanggal, nominal, jumlah baris, dan aksi yang tidak bertumpuk.
 - [x] Halaman dan menu memakai nama Persetujuan Saya; filter tidak menyisakan ruang kosong antara date picker, pilihan Tampilan, dan tombol aksi pada desktop, serta footer picker mobile tetap menampilkan Batal/Terapkan. Pada layar lebar, kolom pencarian dipersempit sekitar 40% dan kontrol sesudahnya bergeser ke kiri.
 - [x] Grid filter Ringkasan Reimbursement/Cash Advance mengalirkan nominal, jumlah baris, dan tombol aksi ke kiri tanpa ruang kosong bekas field Periode sampai.
@@ -577,7 +589,7 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 
 ## Modul Pengaturan Workspace
 
-- [x] Sidebar Pengaturan menempatkan Kesehatan Sistem, Identitas aplikasi, Modul aktif, dan Audit trail di Pengaturan Sistem yang selalu berada paling akhir; Pengguna & Struktur serta grup Pengumuman, Integrasi Odoo, Queue & Job, dan Pengaturan HRIS tetap terpisah.
+- [x] Sidebar Pengaturan menempatkan Kesehatan Sistem, Identitas aplikasi, Modul aktif, dan Audit trail di Pengaturan Sistem yang selalu berada paling akhir; Master wilayah berada dalam grup Pengguna & Struktur, sementara Pengumuman, Integrasi Odoo, Queue & Job, dan Pengaturan HRIS tetap terpisah.
 - [x] Halaman daftar Pengumuman memakai tombol ukuran `sm`, panel filter `.workspace-list-filter-form` dengan padding global, dan tombol Reset/Terapkan `.workspace-filter-actions`.
 - [x] Header Pengumuman tidak menampilkan tombol Kembali; tombol Buat Pengumuman berukuran `sm` dengan ikon tambah, sudut membulat, dan bayangan ringan.
 - [x] Form buat/ubah Pengumuman memiliki dua kolom konten dan sasaran/jadwal di layar lebar, lalu bertumpuk di layar kecil.
@@ -771,6 +783,11 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Biodata karyawan menampilkan atasan dan treeview bawahan bertingkat
 - [x] Biodata personal mengambil data berdasarkan relasi akun tanpa scope daftar karyawan/company
 - [x] Biodata personal menggunakan layout kompak, field mudah dipindai, dan tree organisasi responsif dengan penanda akun aktif
+- [x] Label form Data pribadi dan domisili mengikuti tipografi global `.workspace-floating-field` dan tidak terkena aturan label tebal khusus form branding.
+- [x] Dropdown Biodata memuat wilayah berurutan provinsi → kabupaten/kota → kecamatan → desa/kelurahan → kode pos; tingkat turunan aktif setelah data induk selesai dimuat, pencarian tersedia, menu tidak terpotong, dan popup loading tampil selama pemuatan.
+- [x] Label field kondisional wajib pada Biodata menampilkan tanda bintang merah sesuai aturan validasi server dan client.
+- [x] Nomor HP Biodata dan kontak darurat hanya menerima digit format Indonesia `08…` dengan panjang 10–14 digit melalui validasi client dan server.
+- [x] Pemuatan awal wilayah tersimpan Biodata memakai satu API untuk daftar pilihan kota/kabupaten, kecamatan, desa/kelurahan, dan kode pos serta spinner inline; perubahan oleh pengguna tetap memakai pemuatan berjenjang dan popup loading.
 - [x] Grid biodata memakai pemisah lembut tanpa kotak individual pada tiap field
 - [x] Struktur organisasi memakai satu panel luar dengan node datar dan garis cabang lembut tanpa nested card
 - [x] Dashboard HRIS dapat diakses dengan `access_hris` dan menghormati permission granular pada data/tombol

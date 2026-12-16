@@ -8,7 +8,7 @@ role/permission, serta scope perusahaan yang berlaku lintas modul Workspace.
 ## Aturan akses
 
 - Navigasi sidebar Pengaturan menempatkan Kesehatan Sistem, Identitas aplikasi, Modul aktif, dan Audit trail di grup `Pengaturan Sistem`.
-- Pengguna & akses, Role & permission, Struktur organisasi, dan Master penomoran berada dalam grup `Pengguna & Struktur`.
+- Pengguna & akses, Role & permission, Struktur organisasi, Master penomoran, dan Master wilayah berada dalam grup `Pengguna & Struktur`.
 - Pengumuman, Integrasi Odoo, Queue & Job, dan Pengaturan HRIS tetap menjadi grup/menu sejajar di atas `Pengaturan Sistem`.
 - Grup `Pengaturan Sistem` selalu dirender pada urutan terakhir di sidebar Pengaturan, termasuk saat sebagian item di dalamnya tidak tersedia karena permission.
 - Item navigasi Pengumuman, Kelola pengumuman, Integrasi Odoo, Mapping Perusahaan, Log eksekusi job, Antrean email, Parameter HRIS, Workflow Approval, Struktur organisasi, Master penomoran, Kesehatan Sistem, dan Audit trail menggunakan ikon SVG berbeda yang sesuai konteks masing-masing.

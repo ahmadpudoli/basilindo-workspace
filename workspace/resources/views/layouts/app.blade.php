@@ -115,7 +115,7 @@
                     ...(auth()->user()?->can('view_queue_jobs') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Log eksekusi job', 'url' => route('workspace.core.queue-jobs'), 'permission' => 'view_queue_jobs']] : []),
                     ...(auth()->user()?->can('view_email_queue') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Antrean email', 'url' => route('workspace.core.email-queue'), 'permission' => 'view_email_queue']] : []),
                 ]]] : []),
-                ...(auth()->user()?->hasAnyPermission(['view_hris_settings', 'create_hris_settings', 'update_hris_settings', 'delete_hris_settings', 'view_hris_workflow', 'create_hris_workflow', 'update_hris_workflow', 'delete_hris_workflow', 'view_hris_expense_categories', 'create_hris_expense_categories', 'update_hris_expense_categories', 'delete_hris_expense_categories', 'view_hris_regions', 'manage_hris_regions']) || auth()->user()?->hasRole('super_admin') ? [['label' => 'Pengaturan HRIS', 'url' => route('workspace.settings.hris'), 'items' => [
+                ...(auth()->user()?->hasAnyPermission(['view_hris_settings', 'create_hris_settings', 'update_hris_settings', 'delete_hris_settings', 'view_hris_workflow', 'create_hris_workflow', 'update_hris_workflow', 'delete_hris_workflow', 'view_hris_expense_categories', 'create_hris_expense_categories', 'update_hris_expense_categories', 'delete_hris_expense_categories']) || auth()->user()?->hasRole('super_admin') ? [['label' => 'Pengaturan HRIS', 'url' => route('workspace.settings.hris'), 'items' => [
                     ...(auth()->user()?->hasAnyPermission(['view_hris_settings', 'create_hris_settings', 'update_hris_settings', 'delete_hris_settings']) || auth()->user()?->hasRole('super_admin') ? [
                         ['label' => 'Parameter HRIS', 'url' => route('workspace.settings.hris'), 'permission' => 'view_hris_settings'],
                     ] : []),
@@ -123,15 +123,15 @@
                         ['label' => 'Workflow Approval', 'url' => route('workspace.settings.hris.workflow'), 'permission' => 'view_hris_workflow'],
                     ] : []),
                     ['label' => 'Kategori biaya reimbursement', 'url' => route('workspace.settings.hris.expense-categories'), 'permission' => 'view_hris_expense_categories'],
-                    ['label' => 'Master wilayah', 'url' => route('workspace.settings.hris.regions'), 'permission' => 'view_hris_regions'],
                 ]]] : []),
                 ...((auth()->user()?->can('view_any_user') || auth()->user()?->hasRole('super_admin')
                     || auth()->user()?->can('view_any_role') || auth()->user()?->can('view_any_organization_unit')
-                    || auth()->user()?->hasAnyPermission(['view_numbering_rules', 'create_numbering_rules', 'update_numbering_rules'])) ? [['label' => 'Pengguna & Struktur', 'icon' => 'users', 'items' => [
+                    || auth()->user()?->hasAnyPermission(['view_numbering_rules', 'create_numbering_rules', 'update_numbering_rules', 'view_hris_regions'])) ? [['label' => 'Pengguna & Struktur', 'icon' => 'users', 'items' => [
                     ...(auth()->user()?->can('view_any_user') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Pengguna & akses', 'url' => route('workspace.core.users')]] : []),
                     ...(auth()->user()?->can('view_any_role') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Role & permission', 'url' => route('workspace.core.roles')]] : []),
                     ...(auth()->user()?->can('view_any_organization_unit') || auth()->user()?->hasRole('super_admin') ? [['label' => 'Struktur organisasi', 'url' => route('workspace.core.organization-units')]] : []),
                     ...(auth()->user()?->hasAnyPermission(['view_numbering_rules', 'create_numbering_rules', 'update_numbering_rules']) || auth()->user()?->hasRole('super_admin') ? [['label' => 'Master penomoran', 'url' => route('workspace.core.numbering-rules')]] : []),
+                    ['label' => 'Master wilayah', 'url' => route('workspace.settings.hris.regions'), 'permission' => 'view_hris_regions'],
                 ]]] : []),
                 ...((auth()->user()?->can('view_system_health') || auth()->user()?->hasRole('super_admin')
                     || auth()->user()?->can('manage_workspace_branding') || auth()->user()?->can('manage_workspace_modules')
