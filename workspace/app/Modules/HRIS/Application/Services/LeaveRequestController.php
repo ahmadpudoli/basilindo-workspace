@@ -117,6 +117,9 @@ class LeaveRequestController extends Controller
         $disk = Storage::disk(config('filesystems.default', 's3'));
         $hasSupportingDocument = filled($leaveRequest->supporting_document_id) && $disk->exists((string) $leaveRequest->supporting_document_id);
         $supportingMimeType = $hasSupportingDocument ? ($disk->mimeType((string) $leaveRequest->supporting_document_id) ?: 'application/octet-stream') : null;
+        if ($hasSupportingDocument && strtolower(pathinfo((string) $leaveRequest->supporting_document_id, PATHINFO_EXTENSION)) === 'pdf') {
+            $supportingMimeType = 'application/pdf';
+        }
         $canPreviewSupportingDocument = $supportingMimeType === 'application/pdf' || str_starts_with((string) $supportingMimeType, 'image/');
         return view('modules.hris-leave-show-detail', compact('leaveRequest', 'hasSupportingDocument', 'supportingMimeType', 'canPreviewSupportingDocument', 'detailContext', 'showRequesterActions'));
     }
@@ -249,6 +252,9 @@ class LeaveRequestController extends Controller
             $hasSupportingDocument = $hasSupportingDocumentReference && $disk->exists((string) $leaveRequest->supporting_document_id);
             $supportingDocumentMissing = $hasSupportingDocumentReference && !$hasSupportingDocument;
             $supportingMimeType = $hasSupportingDocument ? ($disk->mimeType((string) $leaveRequest->supporting_document_id) ?: 'application/octet-stream') : null;
+            if ($hasSupportingDocument && strtolower(pathinfo((string) $leaveRequest->supporting_document_id, PATHINFO_EXTENSION)) === 'pdf') {
+                $supportingMimeType = 'application/pdf';
+            }
             $canPreviewSupportingDocument = $supportingMimeType === 'application/pdf' || str_starts_with((string) $supportingMimeType, 'image/');
             $requestNumber = 'Nomor dibuat saat dikirim';
             return view('modules.hris-leave-form-layout', compact('employee', 'year', 'quota', 'usedLeave', 'sickDays', 'hrApprovers', 'requestNumber', 'collectiveHolidays', 'blockedHolidays', 'leaveRequest', 'hasSupportingDocument', 'hasSupportingDocumentReference', 'supportingDocumentMissing', 'supportingMimeType', 'canPreviewSupportingDocument'));
@@ -265,6 +271,9 @@ class LeaveRequestController extends Controller
         $hasSupportingDocument = $hasSupportingDocumentReference && $disk->exists((string) $leaveRequest->supporting_document_id);
         $supportingDocumentMissing = $hasSupportingDocumentReference && !$hasSupportingDocument;
         $supportingMimeType = $hasSupportingDocument ? ($disk->mimeType((string) $leaveRequest->supporting_document_id) ?: 'application/octet-stream') : null;
+        if ($hasSupportingDocument && strtolower(pathinfo((string) $leaveRequest->supporting_document_id, PATHINFO_EXTENSION)) === 'pdf') {
+            $supportingMimeType = 'application/pdf';
+        }
         $canPreviewSupportingDocument = $supportingMimeType === 'application/pdf' || str_starts_with((string) $supportingMimeType, 'image/');
         $blockedHolidays = HrisHoliday::query()->where('is_active', true)->forCompany((int) $employee->company_id)->whereYear('holiday_date', $year)->orderBy('holiday_date')->get(['holiday_date', 'name', 'type']);
         $requestNumber = $leaveRequest->request_number ?: 'Nomor dibuat saat dikirim';

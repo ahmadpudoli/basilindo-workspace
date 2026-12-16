@@ -15,7 +15,7 @@
     <section class="card border-0 shadow-sm claim-detail-expenses"><div class="card-header bg-white border-0 d-flex flex-wrap justify-content-between align-items-center gap-2"><div><h2 class="h6 mb-1">Rincian biaya</h2><p class="small text-secondary mb-0">{{ $claim->expenseItems->count() }} rincian pengeluaran</p></div><span class="badge rounded-pill bg-primary-subtle text-primary">{{ $claim->currency }} {{ number_format((float) $claim->amount, 2, ',', '.') }}</span></div><div class="table-responsive"><table class="table align-middle mb-0 claim-detail-table"><thead><tr><th>#</th><th>Tanggal nota</th><th>Tanggal kegiatan</th><th>Kategori</th><th>Deskripsi</th><th class="text-end">Nominal</th><th class="text-center">Bukti</th></tr></thead><tbody>
     @foreach($claim->expenseItems as $item)
         @php($proofs = $item->attachments)
-        @php($previewAttachments = $proofs->values()->map(fn ($proof, $index): array => ['label' => 'Lampiran '.($index + 1), 'name' => $proof->original_name ?: 'Lampiran bukti', 'mime' => $proof->mime_type, 'url' => route('workspace.hris.claims.expense-items.attachments.show', ['claim' => $claim, 'item' => $item, 'attachment' => $proof, 'preview' => 1])])->all())
+        @php($previewAttachments = $proofs->values()->map(fn ($proof, $index): array => ['label' => 'Lampiran '.($index + 1), 'name' => $proof->original_name ?: 'Lampiran bukti', 'mime' => $proof->mime_type, 'url' => route('workspace.hris.claims.expense-items.attachments.show', ['claim' => $claim, 'item' => $item, 'attachment' => $proof, 'preview' => 1]), 'downloadUrl' => route('workspace.hris.claims.expense-items.attachments.show', ['claim' => $claim, 'item' => $item, 'attachment' => $proof])])->all())
         <tr>
             <td><span class="claim-detail-line-number">{{ $item->line_number }}</span></td>
             <td class="text-nowrap">{{ $item->receipt_date?->format('d/m/Y') ?: '—' }}</td>
@@ -82,7 +82,7 @@
         <div class="modal-body">
             <div class="claim-verification-grid">
                 <section class="claim-verification-details"><h3 class="h6 mb-3">Rincian biaya</h3><dl class="claim-verification-list" data-claim-detail-preview-fields></dl></section>
-                <section class="claim-verification-document"><div class="claim-image-viewer" data-claim-image-viewer><ul class="nav nav-tabs mb-3" data-claim-detail-preview-tabs role="tablist" aria-label="Lampiran bukti"></ul><div class="claim-image-zoom-toolbar" data-claim-image-zoom-toolbar hidden><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-out aria-label="Perkecil gambar">−</button><span data-claim-zoom-level aria-live="polite">100%</span><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-in aria-label="Perbesar gambar">+</button><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-reset>Sesuaikan</button></div><div class="claim-preview-frame-container" data-claim-preview-panel aria-busy="false"><iframe class="claim-attachment-preview-frame" data-claim-detail-preview-frame title="Preview Bukti Nota" referrerpolicy="no-referrer"></iframe><div class="claim-preview-loading" data-claim-preview-loading role="status" aria-live="polite" hidden><span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span>Memuat lampiran…</span></div><div class="claim-preview-load-error" data-claim-preview-load-error role="alert" hidden>Lampiran membutuhkan waktu terlalu lama untuk dimuat. Pilih tab lagi untuk mencoba kembali.</div></div></div></section>
+                <section class="claim-verification-document"><div class="claim-image-viewer" data-claim-image-viewer><ul class="nav nav-tabs mb-3" data-claim-detail-preview-tabs role="tablist" aria-label="Lampiran bukti"></ul><div class="claim-image-zoom-toolbar" data-claim-image-zoom-toolbar hidden><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-out aria-label="Perkecil gambar">−</button><span data-claim-zoom-level aria-live="polite">100%</span><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-in aria-label="Perbesar gambar">+</button><button type="button" class="btn btn-sm btn-outline-secondary" data-claim-zoom-reset>Sesuaikan</button></div><div class="claim-preview-frame-container" data-claim-preview-panel aria-busy="false"><iframe class="claim-attachment-preview-frame" data-claim-detail-preview-frame title="Preview Bukti Nota" referrerpolicy="no-referrer"></iframe><div data-claim-detail-pdf-host hidden></div><div class="claim-preview-loading" data-claim-preview-loading role="status" aria-live="polite" hidden><span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span>Memuat lampiran…</span></div><div class="claim-preview-load-error" data-claim-preview-load-error role="alert" hidden>Lampiran membutuhkan waktu terlalu lama untuk dimuat. Pilih tab lagi untuk mencoba kembali.</div></div></div></section>
             </div>
         </div>
     </div></div>
@@ -91,14 +91,20 @@
 document.addEventListener('DOMContentLoaded', () => {
     const backLink = [...document.querySelectorAll('.claim-detail-hero a')].find((link) => link.textContent.trim() === 'Kembali');
     if (backLink) backLink.href = @json($backUrl);
+    const paymentProofButton = document.querySelector('[data-claim-payment-proof-preview]');
+    if (paymentProofButton) {
+        paymentProofButton.dataset.claimPaymentProofMime = @json(strtolower(pathinfo((string) $claim->payment_proof_object_key, PATHINFO_EXTENSION)) === 'pdf' ? 'application/pdf' : 'image/jpeg');
+        paymentProofButton.dataset.claimPaymentProofDownload = @json(route('workspace.hris.claims.payment-proof', ['claim' => $claim, 'download' => 1]));
+    }
     const modal = document.getElementById('claim-detail-preview-modal');
     const frame = modal?.querySelector('[data-claim-detail-preview-frame]');
+    const pdfHost = modal?.querySelector('[data-claim-detail-pdf-host]');
     const fields = modal?.querySelector('[data-claim-detail-preview-fields]');
     const tabs = modal?.querySelector('[data-claim-detail-preview-tabs]');
     const previewPanel = modal?.querySelector('[data-claim-preview-panel]');
     const loadingIndicator = modal?.querySelector('[data-claim-preview-loading]');
     const loadError = modal?.querySelector('[data-claim-preview-load-error]');
-    if (!modal || !frame || !fields || !tabs || !previewPanel || !loadingIndicator || !loadError || !window.bootstrap?.Modal) return;
+    if (!modal || !frame || !pdfHost || !fields || !tabs || !previewPanel || !loadingIndicator || !loadError || !window.bootstrap?.Modal) return;
     let activeAttachments = [];
     let loadTimeout = null;
     const setPreviewLoading = (loading) => {
@@ -129,8 +135,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const isImage = String(attachment.mime || '').toLowerCase().startsWith('image/');
         const isPdf = String(attachment.mime || '').toLowerCase() === 'application/pdf' || /\.pdf(?:$|[?#])/i.test(attachment.url || '');
         frame.title = `${isImage ? 'Preview gambar' : (isPdf ? 'Preview PDF' : 'Preview lampiran')} ${attachment.label}`;
-        setPreviewLoading(true);
-        frame.src = isPdf ? `${attachment.url}#toolbar=1&navpanes=0&view=FitH` : attachment.url;
+        if (isPdf) {
+            setPreviewLoading(false);
+            frame.src = 'about:blank';
+            frame.hidden = true;
+            pdfHost.hidden = false;
+            window.workspacePdfViewer.mount(pdfHost, attachment.url, attachment.downloadUrl || attachment.url);
+        } else {
+            window.workspacePdfViewer.destroy(pdfHost.firstElementChild);
+            pdfHost.replaceChildren();
+            pdfHost.hidden = true;
+            frame.hidden = false;
+            setPreviewLoading(true);
+            frame.src = attachment.url;
+        }
         const terms = [...fields.querySelectorAll('dt')];
         const nameTerm = terms.find((term) => term.textContent === 'Nama file');
         const nameValue = nameTerm?.nextElementSibling;
@@ -145,8 +163,20 @@ document.addEventListener('DOMContentLoaded', () => {
             tabs.replaceChildren();
             tabs.classList.add('d-none');
             frame.title = 'Preview bukti pembayaran';
-            setPreviewLoading(true);
-            frame.src = paymentProofTrigger.dataset.claimPaymentProofPreview;
+            if (paymentProofTrigger.dataset.claimPaymentProofMime === 'application/pdf') {
+                setPreviewLoading(false);
+                frame.src = 'about:blank';
+                frame.hidden = true;
+                pdfHost.hidden = false;
+                window.workspacePdfViewer.mount(pdfHost, paymentProofTrigger.dataset.claimPaymentProofPreview, paymentProofTrigger.dataset.claimPaymentProofDownload || paymentProofTrigger.dataset.claimPaymentProofPreview);
+            } else {
+                window.workspacePdfViewer.destroy(pdfHost.firstElementChild);
+                pdfHost.replaceChildren();
+                pdfHost.hidden = true;
+                frame.hidden = false;
+                setPreviewLoading(true);
+                frame.src = paymentProofTrigger.dataset.claimPaymentProofPreview;
+            }
             window.bootstrap.Modal.getOrCreateInstance(modal).show();
             return;
         }
@@ -182,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
         selectAttachment(0);
         window.bootstrap.Modal.getOrCreateInstance(modal).show();
     });
-    modal.addEventListener('hidden.bs.modal', () => { setPreviewLoading(false); frame.src = 'about:blank'; modal.classList.remove('is-payment-proof'); modal.querySelector('.claim-verification-details').classList.remove('d-none'); tabs.classList.remove('d-none'); tabs.replaceChildren(); activeAttachments = []; document.getElementById('claim-detail-preview-title').textContent = 'Preview Bukti Nota'; frame.title = 'Preview Bukti Nota'; });
+    modal.addEventListener('hidden.bs.modal', () => { setPreviewLoading(false); window.workspacePdfViewer.destroy(pdfHost.firstElementChild); pdfHost.replaceChildren(); pdfHost.hidden = true; frame.src = 'about:blank'; frame.hidden = false; modal.classList.remove('is-payment-proof'); modal.querySelector('.claim-verification-details').classList.remove('d-none'); tabs.classList.remove('d-none'); tabs.replaceChildren(); activeAttachments = []; document.getElementById('claim-detail-preview-title').textContent = 'Preview Bukti Nota'; frame.title = 'Preview Bukti Nota'; });
 });
 </script>
 @endsection

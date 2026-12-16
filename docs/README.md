@@ -31,6 +31,7 @@ Dokumentasi ini menjadi sumber kebenaran proyek selain kode. Agen wajib membaca 
 - [Requirement notifikasi perangkat dan badge Workspace](requirements/workspace-web-push-notifications.md)
 - [Requirement Basilindo Workspace modular monolith](requirements/workspace-modular-monolith.md)
 - [Requirement zoom gambar pada modal preview Workspace](requirements/workspace-image-preview.md)
+- [Requirement viewer PDF Workspace](requirements/workspace-pdf-preview.md)
 - [Requirement tampilan mobile popup dokumen](requirements/workspace-document-preview-mobile.md)
 - [Batas unggah file Workspace](requirements/workspace-file-upload-limits.md)
 - [Requirement projection application access](requirements/application-access-projection.md)

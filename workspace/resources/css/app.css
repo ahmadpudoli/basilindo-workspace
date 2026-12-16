@@ -103,6 +103,15 @@ a:hover { color: var(--workspace-primary); }
 .workspace-preview-stage { align-items: center; background: #f2f4f7; display: flex; justify-content: center; min-height: min(68vh, 720px); overflow: auto; padding: 18px; }
 .workspace-preview-stage iframe { background: #fff; border: 0; height: min(68vh, 720px); min-height: 520px; width: 100%; }
 .workspace-preview-stage img { display: block; max-height: min(68vh, 720px); max-width: 100%; object-fit: contain; }
+.workspace-preview-stage [data-workspace-preview-pdf]:not([hidden]) { align-self: stretch; display: flex; flex: 1 1 auto; min-height: 0; width: 100%; }
+.workspace-pdf-viewer { background: #eef2f6; display: flex; flex-direction: column; height: min(70vh, 820px); min-height: 360px; width: 100%; }
+.workspace-pdf-toolbar { align-items: center; background: #fff; border-bottom: 1px solid #dce4ed; display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: .5rem; justify-content: space-between; padding: .5rem .75rem; }
+.workspace-pdf-page-controls, .workspace-pdf-zoom-controls { align-items: center; display: inline-flex; gap: .45rem; }
+.workspace-pdf-toolbar [data-pdf-page-status], .workspace-pdf-toolbar [data-pdf-zoom-label] { color: #50647d; font-size: .82rem; min-width: 4.5rem; text-align: center; }
+.workspace-pdf-pages { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 12px; text-align: center; }
+.workspace-pdf-page { background: #fff; box-shadow: 0 2px 10px rgba(20, 39, 66, .16); max-width: none; }
+.workspace-pdf-error { background: #fff; color: #a12835; padding: 1rem; }
+@media (max-width: 767.98px) { .workspace-pdf-viewer { height: 70vh; min-height: 280px; } .workspace-preview-modal .workspace-pdf-viewer { height: 100%; min-height: 0; } .workspace-pdf-toolbar { gap: .35rem; padding: .4rem; } .workspace-pdf-toolbar .btn { padding: .35rem .5rem; } .workspace-pdf-pages { padding: 8px; } }
 .workspace-preview-loading { color: var(--workspace-muted); font-size: .86rem; padding: 60px 20px; }
 .workspace-preview-modal .modal-content { overflow: hidden; }
 .workspace-preview-modal .modal-footer { background: var(--workspace-surface); }
@@ -2604,6 +2613,8 @@ html[data-theme="dark"] .workspace-audit-sidebar .workspace-audit-panel { backgr
 .claim-verification-document .claim-attachment-preview-frame { flex: 1; height: min(74vh, 860px); min-height: 420px; }
 .claim-preview-frame-container { display: grid; flex: 1; min-height: 420px; position: relative; }
 .claim-preview-frame-container > * { grid-area: 1 / 1; }
+.claim-preview-frame-container > [data-claim-detail-pdf-host]:not([hidden]), .claim-preview-frame-container > [data-approval-claim-pdf-host]:not([hidden]) { display: flex; min-height: 0; overflow: hidden; }
+.claim-preview-frame-container [data-claim-detail-pdf-host] .workspace-pdf-viewer, .claim-preview-frame-container [data-approval-claim-pdf-host] .workspace-pdf-viewer { height: 100%; min-height: 0; }
 .claim-preview-frame-container[aria-busy="true"] .claim-attachment-preview-frame { visibility: hidden; }
 .claim-preview-loading, .claim-preview-load-error { align-items: center; background: rgba(248, 250, 252, .96); color: #475569; display: flex; gap: .65rem; justify-content: center; min-height: 100%; padding: 1rem; text-align: center; }
 .claim-preview-loading[hidden], .claim-preview-load-error[hidden] { display: none; }

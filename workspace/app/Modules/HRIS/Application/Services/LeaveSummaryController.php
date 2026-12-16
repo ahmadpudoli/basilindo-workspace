@@ -24,6 +24,9 @@ class LeaveSummaryController extends Controller
         $supportingMimeType = $hasSupportingDocument
             ? ($disk->mimeType((string) $leaveRequest->supporting_document_id) ?: 'application/octet-stream')
             : null;
+        if ($hasSupportingDocument && strtolower(pathinfo((string) $leaveRequest->supporting_document_id, PATHINFO_EXTENSION)) === 'pdf') {
+            $supportingMimeType = 'application/pdf';
+        }
         $canPreviewSupportingDocument = $supportingMimeType === 'application/pdf'
             || str_starts_with((string) $supportingMimeType, 'image/');
         $detailContext = 'summary';

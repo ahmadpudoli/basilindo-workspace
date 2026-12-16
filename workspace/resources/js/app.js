@@ -455,6 +455,141 @@ window.workspaceRenderPdfThumbnail = async (blob) => {
     }
 };
 
+const workspacePdfModule = Promise.all([
+    import('pdfjs-dist'),
+    import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+]).then(([pdfjsLib, workerModule]) => {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerModule.default;
+    return pdfjsLib;
+});
+const workspacePdfViewers = new WeakMap();
+window.workspacePdfViewer = {
+    mount(host, url, downloadUrl = url) {
+        if (!host || !url) return null;
+        this.destroy(host.firstElementChild);
+        host.replaceChildren();
+        const viewer = document.createElement('section');
+        viewer.className = 'workspace-pdf-viewer';
+        viewer.dataset.workspacePdfViewer = '';
+        viewer.dataset.pdfUrl = url;
+        viewer.dataset.downloadUrl = downloadUrl;
+        viewer.setAttribute('aria-label', 'Pratinjau PDF');
+        viewer.innerHTML = '<div class="workspace-pdf-toolbar" role="toolbar" aria-label="Kontrol PDF"><div class="workspace-pdf-page-controls"><button type="button" class="btn btn-sm btn-outline-secondary" data-pdf-previous aria-label="Halaman sebelumnya" disabled>‹</button><span data-pdf-page-status aria-live="polite">Memuat PDF…</span><button type="button" class="btn btn-sm btn-outline-secondary" data-pdf-next aria-label="Halaman berikutnya" disabled>›</button></div><div class="workspace-pdf-zoom-controls"><button type="button" class="btn btn-sm btn-outline-secondary" data-pdf-zoom-out aria-label="Perkecil PDF" disabled>−</button><span data-pdf-zoom-label>100%</span><button type="button" class="btn btn-sm btn-outline-secondary" data-pdf-zoom-in aria-label="Perbesar PDF" disabled>+</button></div><a class="btn btn-sm btn-outline-primary" data-pdf-download>Unduh</a></div><div class="workspace-pdf-pages" data-pdf-page-viewport tabindex="0" aria-label="Halaman PDF"></div><div class="workspace-pdf-error" data-pdf-error role="alert" hidden>PDF tidak dapat ditampilkan. Silakan unduh file untuk membukanya.</div>';
+        host.append(viewer);
+        if (host.closest('.modal.show')) this.load(viewer, url, downloadUrl);
+        return viewer;
+    },
+    async load(container, url, downloadUrl = url) {
+        if (!container || !url) return;
+        this.destroy(container);
+        const viewer = {
+            token: 0, document: null, task: null, renderTask: null,
+            page: 1, zoom: 1, baseScale: 1,
+        };
+        workspacePdfViewers.set(container, viewer);
+        const viewport = container.querySelector('[data-pdf-page-viewport]');
+        const status = container.querySelector('[data-pdf-page-status]');
+        const zoomLabel = container.querySelector('[data-pdf-zoom-label]');
+        const error = container.querySelector('[data-pdf-error]');
+        const resetControl = (selector) => {
+            const control = container.querySelector(selector);
+            if (!control) return null;
+            const replacement = control.cloneNode(true);
+            control.replaceWith(replacement);
+            return replacement;
+        };
+        const previous = resetControl('[data-pdf-previous]');
+        const next = resetControl('[data-pdf-next]');
+        const zoomOut = resetControl('[data-pdf-zoom-out]');
+        const zoomIn = resetControl('[data-pdf-zoom-in]');
+        const download = container.querySelector('[data-pdf-download]');
+        if (!viewport || !status || !zoomLabel || !error) return;
+        if (download) download.href = downloadUrl;
+        error.textContent = 'PDF tidak dapat ditampilkan. Silakan unduh file untuk membukanya.';
+        error.hidden = true;
+        viewport.replaceChildren();
+        status.textContent = 'Memuat PDF…';
+        try {
+            const pdfjsLib = await workspacePdfModule;
+            if (workspacePdfViewers.get(container) !== viewer) return;
+            viewer.task = pdfjsLib.getDocument({ url, withCredentials: true });
+            viewer.document = await viewer.task.promise;
+            const renderPage = async () => {
+                if (workspacePdfViewers.get(container) !== viewer) return;
+                viewer.renderTask?.cancel();
+                const token = ++viewer.token;
+                const page = await viewer.document.getPage(viewer.page);
+                if (workspacePdfViewers.get(container) !== viewer || token !== viewer.token) return;
+                const naturalViewport = page.getViewport({ scale: 1 });
+                viewer.baseScale = Math.max(.35, Math.min(2, (viewport.clientWidth - 24) / naturalViewport.width));
+                const pageViewport = page.getViewport({ scale: viewer.baseScale * viewer.zoom });
+                const outputScale = Math.min(window.devicePixelRatio || 1, 2);
+                const canvas = document.createElement('canvas');
+                canvas.className = 'workspace-pdf-page';
+                canvas.width = Math.ceil(pageViewport.width * outputScale);
+                canvas.height = Math.ceil(pageViewport.height * outputScale);
+                canvas.style.width = `${pageViewport.width}px`;
+                canvas.style.height = `${pageViewport.height}px`;
+                viewport.replaceChildren(canvas);
+                viewer.renderTask = page.render({ canvas, canvasContext: canvas.getContext('2d'), viewport: pageViewport, transform: outputScale === 1 ? null : [outputScale, 0, 0, outputScale, 0, 0] });
+                try {
+                    await viewer.renderTask.promise;
+                } catch (renderError) {
+                    if (renderError?.name !== 'RenderingCancelledException') throw renderError;
+                }
+                if (workspacePdfViewers.get(container) !== viewer || token !== viewer.token) return;
+                status.textContent = `Halaman ${viewer.page} dari ${viewer.document.numPages}`;
+                zoomLabel.textContent = `${Math.round(viewer.zoom * 100)}%`;
+                if (previous) previous.disabled = viewer.page <= 1;
+                if (next) next.disabled = viewer.page >= viewer.document.numPages;
+                if (zoomOut) zoomOut.disabled = viewer.zoom <= .5;
+                if (zoomIn) zoomIn.disabled = viewer.zoom >= 2.5;
+                container.dispatchEvent(new CustomEvent('workspace:pdf-loaded', { bubbles: true }));
+            };
+            previous?.addEventListener('click', () => { if (viewer.page > 1) { viewer.page--; viewport.scrollTop = 0; renderPage().catch(() => { error.hidden = false; }); } });
+            next?.addEventListener('click', () => { if (viewer.page < viewer.document.numPages) { viewer.page++; viewport.scrollTop = 0; renderPage().catch(() => { error.hidden = false; }); } });
+            zoomOut?.addEventListener('click', () => { viewer.zoom = Math.max(.5, viewer.zoom / 1.2); renderPage().catch(() => { error.hidden = false; }); });
+            zoomIn?.addEventListener('click', () => { viewer.zoom = Math.min(2.5, viewer.zoom * 1.2); renderPage().catch(() => { error.hidden = false; }); });
+            await renderPage();
+            let observedWidth = viewport.clientWidth;
+            viewer.resizeObserver = new ResizeObserver(() => {
+                if (!viewer.document || viewport.clientWidth === observedWidth) return;
+                observedWidth = viewport.clientWidth;
+                renderPage().catch(() => { error.hidden = false; });
+            });
+            viewer.resizeObserver.observe(viewport);
+        } catch (loadError) {
+            if (workspacePdfViewers.get(container) !== viewer) return;
+            console.error('Gagal merender PDF di viewer aplikasi.', loadError);
+            status.textContent = 'PDF tidak dapat dimuat';
+            error.hidden = false;
+            const fallback = document.createElement('a');
+            fallback.className = 'btn btn-primary btn-sm';
+            fallback.href = downloadUrl;
+            fallback.textContent = 'Unduh PDF';
+            error.append(' ', fallback);
+            container.dispatchEvent(new CustomEvent('workspace:pdf-loaded', { bubbles: true }));
+        }
+    },
+    destroy(container) {
+        const viewer = workspacePdfViewers.get(container);
+        if (!viewer) return;
+        workspacePdfViewers.delete(container);
+        viewer.renderTask?.cancel();
+        viewer.resizeObserver?.disconnect();
+        viewer.task?.destroy().catch(() => {});
+        container.querySelector('[data-pdf-page-viewport]')?.replaceChildren();
+    },
+};
+document.addEventListener('shown.bs.modal', (event) => {
+    event.target.querySelectorAll('[data-workspace-pdf-viewer][data-pdf-url]').forEach((container) => {
+        window.workspacePdfViewer.load(container, container.dataset.pdfUrl, container.dataset.downloadUrl || container.dataset.pdfUrl);
+    });
+});
+document.addEventListener('hidden.bs.modal', (event) => {
+    event.target.querySelectorAll('[data-workspace-pdf-viewer]').forEach((container) => window.workspacePdfViewer.destroy(container));
+});
+
 // Inline Blade widgets use Bootstrap's modal/dropdown API as well.
 window.bootstrap = bootstrap;
 
@@ -1337,6 +1472,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const previewModalElement = document.querySelector('#workspacePreviewModal');
     const previewStage = document.querySelector('[data-workspace-preview-stage]');
     const previewFrame = previewStage?.querySelector('[data-workspace-preview-frame]');
+    const previewPdf = previewStage?.querySelector('[data-workspace-preview-pdf]');
     const previewTitle = document.querySelector('#workspacePreviewTitle');
     const previewNumber = previewModalElement?.querySelector('[data-workspace-preview-number]');
     const previewFallback = document.querySelector('[data-workspace-preview-fallback]');
@@ -1344,11 +1480,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.addEventListener('click', (event) => {
         const trigger = event.target.closest('[data-workspace-preview]');
-        if (!trigger || !previewModal || !previewStage || !previewFrame) return;
+        if (!trigger || !previewModal || !previewStage || !previewFrame || !previewPdf) return;
 
         event.preventDefault();
         const url = trigger.dataset.previewUrl || trigger.href;
-        const mime = trigger.dataset.previewType || '';
+        const mime = (trigger.dataset.previewType || '').split(';', 1)[0].trim().toLowerCase();
         const title = trigger.dataset.previewTitle || 'Dokumen pendukung';
         const leaveRequestMatch = title.match(/^Dokumen pendukung\s+(.+)$/);
         previewTitle.textContent = trigger.dataset.previewHeading || (leaveRequestMatch ? 'Dokumen pendukung' : title);
@@ -1358,15 +1494,29 @@ document.addEventListener('DOMContentLoaded', () => {
             previewNumber.hidden = !requestNumber;
         }
         previewFallback.href = trigger.dataset.previewFallbackUrl || url;
+        previewFallback.hidden = false;
         previewStage.querySelector('.workspace-preview-unavailable')?.remove();
         previewFrame.hidden = false;
+        previewPdf.hidden = true;
         previewFrame.title = `Preview dokumen: ${title}`;
         previewFrame.onload = hideLoading;
         showLoading('Memuat dokumen...');
 
-        if (mime === 'application/pdf') {
+        if (mime === 'application/pdf' || mime === 'application/x-pdf' || /\.pdf(?:$|[?#])/i.test(url)) {
+            previewFallback.hidden = true;
             previewFrame.title = `Preview PDF: ${title}`;
-            previewFrame.src = `${url}#toolbar=1&view=FitH`;
+            previewFrame.hidden = true;
+            previewPdf.hidden = false;
+            const downloadUrl = trigger.dataset.previewFallbackUrl || url;
+            const viewer = previewPdf.querySelector('[data-workspace-pdf-viewer]');
+            if (viewer) {
+                viewer.dataset.pdfUrl = url;
+                viewer.dataset.downloadUrl = downloadUrl;
+                viewer.querySelector('[data-pdf-download]')?.setAttribute('href', downloadUrl);
+                viewer.querySelector('[data-pdf-page-status]')?.replaceChildren('Memuat PDF…');
+                viewer.querySelector('[data-pdf-error]')?.setAttribute('hidden', '');
+                viewer.addEventListener('workspace:pdf-loaded', hideLoading, { once: true });
+            }
         } else if (mime.startsWith('image/')) {
             previewFrame.src = url;
         } else {
@@ -1386,6 +1536,10 @@ document.addEventListener('DOMContentLoaded', () => {
             previewFrame.onload = null;
             previewFrame.src = 'about:blank';
             previewFrame.hidden = false;
+        }
+        if (previewPdf) {
+            window.workspacePdfViewer.destroy(previewPdf.querySelector('[data-workspace-pdf-viewer]'));
+            previewPdf.hidden = true;
         }
         previewStage?.querySelector('.workspace-preview-unavailable')?.remove();
         if (previewFallback) previewFallback.removeAttribute('href');

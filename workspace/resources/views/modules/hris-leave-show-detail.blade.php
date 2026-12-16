@@ -99,7 +99,10 @@
             <div class="modal fade" id="supporting-document-modal" tabindex="-1" aria-labelledby="supporting-document-title" aria-hidden="true">
                 <div class="modal-dialog modal-xl modal-dialog-centered"><div class="modal-content">@include('modules.partials.workspace-modal-header', ['title' => 'Dokumen pendukung', 'titleId' => 'supporting-document-title', 'number' => $leaveRequest->request_number, 'icon' => 'document', 'titleClass' => 'h6'])<div class="modal-body p-0" style="min-height:70vh">
                     @if ($supportingMimeType === 'application/pdf')
-                        <iframe src="{{ route('workspace.hris.leave-requests.supporting-document', [$leaveRequest, 'preview' => 1]) }}" title="Dokumen pendukung" style="width:100%;height:70vh;border:0"></iframe>
+                        @include('modules.partials.pdf-viewer', [
+                            'url' => route('workspace.hris.leave-requests.supporting-document', [$leaveRequest, 'preview' => 1]),
+                            'downloadUrl' => route('workspace.hris.leave-requests.supporting-document', $leaveRequest),
+                        ])
                     @else
                         @include('modules.partials.image-zoom-viewer', ['src' => route('workspace.hris.leave-requests.supporting-document', [$leaveRequest, 'preview' => 1]), 'title' => 'Dokumen pendukung'])
                     @endif

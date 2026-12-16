@@ -140,6 +140,9 @@ class HrisOperationsController extends Controller
         $supportingDisk = Storage::disk(config('filesystems.default', 's3'));
         $hasSupportingDocument = $type !== 'claim' && filled($model->supporting_document_id) && $supportingDisk->exists((string) $model->supporting_document_id);
         $supportingMimeType = $hasSupportingDocument ? ($supportingDisk->mimeType((string) $model->supporting_document_id) ?: 'application/octet-stream') : null;
+        if ($hasSupportingDocument && strtolower(pathinfo((string) $model->supporting_document_id, PATHINFO_EXTENSION)) === 'pdf') {
+            $supportingMimeType = 'application/pdf';
+        }
         $canPreviewSupportingDocument = $supportingMimeType === 'application/pdf' || str_starts_with((string) $supportingMimeType, 'image/');
         $approvalTimeline = collect();
         if ($type === 'claim') {

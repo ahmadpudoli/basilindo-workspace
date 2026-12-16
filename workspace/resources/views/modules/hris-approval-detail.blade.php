@@ -244,6 +244,8 @@
                 const modal = document.getElementById('approval-claim-receipt-modal');
                 if (!modal) return;
                 const frame = modal.querySelector('[data-approval-claim-frame]');
+                const pdfHost = modal.querySelector('[data-approval-claim-pdf-host]') || document.createElement('div');
+                if (!pdfHost.isConnected) { pdfHost.dataset.approvalClaimPdfHost = ''; pdfHost.hidden = true; frame.after(pdfHost); }
                 const fields = modal.querySelector('[data-approval-claim-item-fields]');
                 const tabs = modal.querySelector('[data-approval-claim-tabs]');
                 const panel = modal.querySelector('[data-approval-claim-panel]');
@@ -267,7 +269,22 @@
                     loading.hidden = false;
                     error.hidden = true;
                     frame.title = `Preview ${attachment.label}`;
-                    frame.src = attachment.url;
+                    const isPdf = String(attachment.mime || '').toLowerCase() === 'application/pdf' || /\.pdf(?:$|[?#])/i.test(attachment.url || '');
+                    if (isPdf) {
+                        window.clearTimeout(loadTimer);
+                        panel.setAttribute('aria-busy', 'false');
+                        loading.hidden = true;
+                        frame.src = 'about:blank';
+                        frame.hidden = true;
+                        pdfHost.hidden = false;
+                        window.workspacePdfViewer.mount(pdfHost, attachment.url, attachment.downloadUrl || attachment.url);
+                    } else {
+                        window.workspacePdfViewer.destroy(pdfHost.firstElementChild);
+                        pdfHost.replaceChildren();
+                        pdfHost.hidden = true;
+                        frame.hidden = false;
+                        frame.src = attachment.url;
+                    }
                     const nameTerm = [...fields.querySelectorAll('dt')].find((term) => term.textContent === 'Nama file');
                     if (nameTerm?.nextElementSibling) nameTerm.nextElementSibling.textContent = attachment.name || attachment.label;
                     loadTimer = window.setTimeout(() => { if (token === loadToken && panel.getAttribute('aria-busy') === 'true') { loading.hidden = true; error.hidden = false; panel.setAttribute('aria-busy', 'false'); } }, 20000);
@@ -306,7 +323,7 @@
                     fields.replaceChildren(...details.flatMap(([label, value]) => { const dt = document.createElement('dt'); dt.className = 'claim-verification-label'; dt.textContent = label; const dd = document.createElement('dd'); dd.className = 'claim-verification-value'; dd.textContent = value || '—'; return [dt, dd]; }));
                     if (attachments.length) selectAttachment(0);
                 }));
-                modal.addEventListener('hidden.bs.modal', () => { ++loadToken; window.clearTimeout(loadTimer); frame.src = 'about:blank'; tabs.replaceChildren(); attachments = []; loading.hidden = true; error.hidden = true; panel.setAttribute('aria-busy', 'false'); });
+                modal.addEventListener('hidden.bs.modal', () => { ++loadToken; window.clearTimeout(loadTimer); window.workspacePdfViewer.destroy(pdfHost.firstElementChild); pdfHost.replaceChildren(); pdfHost.hidden = true; frame.src = 'about:blank'; frame.hidden = false; tabs.replaceChildren(); attachments = []; loading.hidden = true; error.hidden = true; panel.setAttribute('aria-busy', 'false'); });
             });
         </script>
     @endif
@@ -318,7 +335,10 @@
                     @include('modules.partials.workspace-modal-header', ['title' => 'Dokumen pendukung', 'titleId' => 'approval-supporting-document-title', 'number' => $model->request_number, 'icon' => 'document', 'titleClass' => 'h6'])
                     <div class="modal-body p-0" style="min-height: 70vh">
                         @if ($supportingMimeType === 'application/pdf')
-                            <iframe src="{{ route('workspace.hris.supporting-document', ['type' => $type, 'id' => $model->getKey(), 'step' => $step, 'preview' => 1, 'history' => $isHistoryOnly ? 1 : null]) }}" title="Dokumen pendukung" style="width: 100%; height: 70vh; border: 0"></iframe>
+                            @include('modules.partials.pdf-viewer', [
+                                'url' => route('workspace.hris.supporting-document', ['type' => $type, 'id' => $model->getKey(), 'step' => $step, 'preview' => 1, 'history' => $isHistoryOnly ? 1 : null]),
+                                'downloadUrl' => route('workspace.hris.supporting-document', ['type' => $type, 'id' => $model->getKey(), 'step' => $step, 'history' => $isHistoryOnly ? 1 : null]),
+                            ])
                         @else
                             @include('modules.partials.image-zoom-viewer', ['src' => route('workspace.hris.supporting-document', ['type' => $type, 'id' => $model->getKey(), 'step' => $step, 'preview' => 1, 'history' => $isHistoryOnly ? 1 : null]), 'title' => 'Dokumen pendukung'])
                         @endif

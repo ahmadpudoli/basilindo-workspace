@@ -166,6 +166,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const cameraModal = document.getElementById('claim-camera-modal');
     const attachmentPreviewModal = document.getElementById('claim-attachment-preview-modal');
     const attachmentPreviewFrame = attachmentPreviewModal?.querySelector('[data-claim-preview-frame]');
+    const attachmentPreviewPdfHost = attachmentPreviewModal?.querySelector('[data-claim-preview-pdf-host]') || document.createElement('div');
+    if (attachmentPreviewModal && !attachmentPreviewPdfHost.isConnected) { attachmentPreviewPdfHost.dataset.claimPreviewPdfHost = ''; attachmentPreviewPdfHost.hidden = true; attachmentPreviewFrame?.after(attachmentPreviewPdfHost); }
     const attachmentPreviewDetails = attachmentPreviewModal?.querySelector('[data-claim-preview-details]');
     const cameraVideo = cameraModal?.querySelector('[data-claim-camera-video]');
     const cameraError = cameraModal?.querySelector('[data-claim-camera-error]');
@@ -258,7 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     list.querySelectorAll('.claim-item').forEach((row) => { if (row.dataset.hasExistingAttachment === 'true' && !row.querySelector('[data-claim-existing-attachment]')) renderAttachment(row); });
     cameraModal?.addEventListener('hidden.bs.modal', stopCamera);
-    attachmentPreviewModal?.addEventListener('hidden.bs.modal', () => { if (attachmentPreviewFrame) attachmentPreviewFrame.src = 'about:blank'; });
+    attachmentPreviewModal?.addEventListener('hidden.bs.modal', () => { window.workspacePdfViewer.destroy(attachmentPreviewPdfHost.firstElementChild); attachmentPreviewPdfHost.replaceChildren(); attachmentPreviewPdfHost.hidden = true; if (attachmentPreviewFrame) { attachmentPreviewFrame.src = 'about:blank'; attachmentPreviewFrame.hidden = false; } });
     cameraModal?.querySelector('[data-take-claim-photo]')?.addEventListener('click', () => {
         if (!cameraVideo?.videoWidth || !activeCameraInput) return;
         const canvas = document.createElement('canvas'); canvas.width = cameraVideo.videoWidth; canvas.height = cameraVideo.videoHeight;
@@ -315,7 +317,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 const description = document.createElement('dd'); description.className = 'claim-verification-value'; description.textContent = value;
                 return [term, description];
             }));
-            attachmentPreviewFrame.src = previewUrl;
+            const previewFilename = previewControl?.dataset.previewFilename || attachmentPreview?.dataset.fileName || '';
+            const isPdf = /\.pdf(?:$|[?#])/i.test(previewFilename) || /\.pdf(?:$|[?#])/i.test(previewUrl);
+            if (isPdf) {
+                attachmentPreviewFrame.src = 'about:blank';
+                attachmentPreviewFrame.hidden = true;
+                attachmentPreviewPdfHost.hidden = false;
+                let downloadUrl = previewUrl;
+                try { const parsedDownloadUrl = new URL(previewUrl, window.location.href); parsedDownloadUrl.searchParams.delete('preview'); downloadUrl = parsedDownloadUrl.href; } catch { /* Blob URLs can be used as the direct download target. */ }
+                const pdfViewer = window.workspacePdfViewer.mount(attachmentPreviewPdfHost, previewUrl, downloadUrl);
+                if (pdfViewer && previewUrl.startsWith('blob:')) pdfViewer.querySelector('[data-pdf-download]')?.setAttribute('download', previewFilename || 'dokumen.pdf');
+            } else {
+                window.workspacePdfViewer.destroy(attachmentPreviewPdfHost.firstElementChild);
+                attachmentPreviewPdfHost.replaceChildren();
+                attachmentPreviewPdfHost.hidden = true;
+                attachmentPreviewFrame.hidden = false;
+                attachmentPreviewFrame.src = previewUrl;
+            }
             bootstrap.Modal.getOrCreateInstance(attachmentPreviewModal).show();
         }
     });

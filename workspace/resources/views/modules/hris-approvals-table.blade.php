@@ -117,7 +117,10 @@
                                         ])
                                         <div class="modal-body p-0" style="min-height:70vh">
                                             @if ($row['supporting_mime_type'] === 'application/pdf')
-                                                <iframe src="{{ route('workspace.hris.supporting-document', ['type' => $row['type'], 'id' => $item->getKey(), 'step' => $row['step'], 'preview' => 1]) }}" title="Dokumen pendukung" style="width:100%;height:70vh;border:0"></iframe>
+                                                @include('modules.partials.pdf-viewer', [
+                                                    'url' => route('workspace.hris.supporting-document', ['type' => $row['type'], 'id' => $item->getKey(), 'step' => $row['step'], 'preview' => 1]),
+                                                    'downloadUrl' => route('workspace.hris.supporting-document', ['type' => $row['type'], 'id' => $item->getKey(), 'step' => $row['step']]),
+                                                ])
                                             @else
                                                 @include('modules.partials.image-zoom-viewer', [
                                                     'src' => route('workspace.hris.supporting-document', ['type' => $row['type'], 'id' => $item->getKey(), 'step' => $row['step'], 'preview' => 1]),
