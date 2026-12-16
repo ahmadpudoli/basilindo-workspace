@@ -33,6 +33,7 @@ Menyediakan inbox terpadu berisi tugas aktif dan riwayat pengajuan HRIS yang per
 - Preset yang diterapkan harus tetap memakai identitas presetnya di request server; Bulan Lalu memakai bulan kalender sebelumnya, Tahun Ini memakai 1 Januari sampai hari ini, dan Tahun Lalu memakai 1 Januari sampai 31 Desember tahun sebelumnya.
 - Input rentang menampilkan pilihan sementara segera setelah preset/rentang dipilih; tombol Terapkan tetap menjadi satu-satunya pemicu request. Header panel filter mobile mempertahankan sudut atas membulat saat popover terbuka.
 - Pada layar mobile, date picker tampil sebagai dialog tetap tepat di pusat viewport (tidak mengikuti posisi input maupun menggeser pusat karena navbar), dengan backdrop; scroll halaman terkunci saat dialog terbuka, sementara preset dan kalender dapat digulir di dalam dialog.
+- Dialog date picker dan backdrop tetap tersembunyi saat halaman/filter dimuat atau viewport berubah; dialog hanya terbuka setelah pengguna memilih field rentang tanggal.
 - Pada Safari iOS, dialog pertama kali dibuka harus langsung memakai layout dialog mobile penuh yang sama seperti pembukaan berikutnya; dialog tidak boleh sempat tertinggal pada posisi popover preset di tepi layar.
 - Tombol `OK` pada dialog mobile hanya menerapkan rentang ke input filter lalu menutup dialog; pencarian hanya berjalan setelah tombol `Terapkan` pada panel filter ditekan. `Batal`, Escape, dan klik backdrop membatalkan perubahan sementara.
 - Pada desktop, date picker tetap memakai perilaku `Terapkan` yang langsung menjalankan filter.

@@ -2430,6 +2430,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!popup) return;
             const applyButton = popup.querySelector('.applyBtn');
             if (applyButton) applyButton.textContent = isMobileDateRange() ? 'OK' : 'Terapkan';
+            if (!pickerInstance.isShowing) {
+                popup.classList.remove('workspace-mobile-open');
+                popup.removeAttribute('role');
+                popup.removeAttribute('aria-modal');
+                popup.removeAttribute('aria-label');
+                document.body.classList.remove('workspace-date-range-dialog-open');
+                document.documentElement.classList.remove('workspace-date-range-dialog-open');
+                return;
+            }
             if (!isMobileDateRange()) {
                 popup.classList.remove('workspace-mobile-open');
                 popup.removeAttribute('role');

@@ -758,6 +758,7 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Badge header timeline detail persetujuan mengikuti status aktual pengajuan dan label aktivitas menunjukkan keputusan beserta tahapnya.
 - [x] Tab Pengajuan Saya memiliki pembatas visual antar kategori, state aktif jelas, dan tetap dapat digeser pada layar mobile.
 - [x] Filter Pengajuan Saya memakai Date Range Picker v4.0.2 yang dibundel lokal, tanpa CDN/jQuery/Moment; preset tanggal, dua kalender berdampingan dengan lebar memadai di desktop dan satu kalender ber-navigasi di mobile, Terapkan, default Bulan Ini, sinkronisasi AJAX/query string, validasi server, dialog mobile dengan margin aman, serta posisi yang konsisten sejak pembukaan pertama Safari iOS.
+- [x] Dialog dan backdrop date range mobile tetap tertutup pada pemuatan halaman, pembukaan panel filter, dan perubahan viewport; hanya interaksi pengguna pada field tanggal yang membukanya.
 - [x] Tabel inbox approval memakai style dan modifier lebar kolom sejak render awal; kolom Aksi cukup untuk seluruh tombol tanpa membuat tabel melebar di desktop.
 - [x] Inbox Persetujuan HRIS menyediakan tampilan Tabel/Kartu di desktop dan mobile; default tabel, scroll horizontal pada layar sempit, preferensi tersimpan, tetap berlaku saat konten diperbarui AJAX, dan kartu tersusun ringkas dalam grid responsif. (Requirement: `requirements/hris-approval-inbox-display.md`)
 - [x] Ringkasan cuti menyediakan pilihan tampilan Tabel/Kartu dengan preferensi browser dan kartu responsif. (Requirement: `requirements/hris-leave-summary.md`)
@@ -798,6 +799,7 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Consumer dan tabel legacy project-management dipensiunkan dari File Organizer
 
 - [x] Akun `admin@example.com` dibuat sebagai `super_admin` dan ditandai sebagai system account
+- [x] Pengembangan lokal dapat diuji di Android melalui kabel USB menggunakan ADB reverse untuk Laravel dan Vite.
 - [x] System account tidak dapat dihapus melalui policy, model, atau database trigger
 - [x] Tabel `saved_searches` yang belum memiliki consumer dihapus melalui migration reversible
 - [x] Audit tabel database terhadap consumer aplikasi dan konfigurasi framework

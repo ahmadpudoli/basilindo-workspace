@@ -49,6 +49,10 @@ mengarah ke object storage private.
 
 URL development utama: `http://localhost:8080`.
 
+## Uji di Android melalui USB
+
+Hubungkan ponsel dengan kabel USB, aktifkan USB debugging, lalu izinkan komputer pada dialog di ponsel. Jalankan `connect-mobile-usb.bat` dari root repository untuk meneruskan port Laravel `8080` dan Vite `5173` ke perangkat. Pastikan kedua server lokal berjalan, lalu buka Chrome Android ke `http://localhost:8080`. Penerusan port perlu diaktifkan ulang setelah kabel dilepas atau perangkat terputus.
+
 ## Boundary modul
 
 Source code modul berada di `app/Modules/`:
