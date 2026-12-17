@@ -4,7 +4,12 @@
 - [x] Avatar nama orang memakai helper bersama untuk inisial dua kata; nama pengguna dan karyawan dinormalisasi spasinya pada insert/update model. (Requirement: `requirements/workspace-person-name-formatting.md`)
 - [x] Pengajuan lembur yang disetujui dapat dicetak dari Ringkasan Lembur, Pengajuan Lembur, dan halaman detail dengan policy scope perusahaan dan audit event. (Requirement: `requirements/hris-overtime-print.md`)
 - [x] Preview cetak lembur menonjolkan total durasi dengan badge dan membedakan Hari Kerja (hijau) dari Hari Libur (merah), termasuk saat dicetak. (Requirement: `requirements/hris-overtime-print.md`)
+- [x] Cetakan lembur memuat status pencatatan payroll, tanggal pencatatan, nama periode, dan rentang periodenya. (Requirement: `requirements/hris-overtime-print.md`)
+- [x] Ringkasan dan payroll pada cetakan lembur digabung dalam satu panel informasi compact dengan pengaturan cetak hemat ruang. (Requirement: `requirements/hris-overtime-print.md`)
+- [x] Kop cetak lembur menampilkan logo perusahaan tersimpan di samping nama melalui endpoint privat terotorisasi. (Requirement: `requirements/hris-overtime-print.md`)
 - [x] Pengajuan Cuti & Sakit berstatus disetujui dapat dicetak dari daftar, ringkasan, dan halaman detail melalui pratinjau bergaya reimbursement (A4/Letter/Legal/A3), lembar persetujuan, serta halaman lampiran gambar/PDF dengan authorization scope perusahaan dan audit event. (Requirement: `requirements/hris-leave-print.md`)
+- [x] Kop cetak Cuti & Sakit menampilkan logo perusahaan tersimpan di samping nama melalui endpoint privat terotorisasi. (Requirement: `requirements/hris-leave-print.md`)
+- [x] Cetakan Cuti & Sakit memakai tata letak compact untuk kop, ringkasan, tabel tanggal, dan persetujuan; ruang halaman utama dimaksimalkan dan lampiran tetap berada di halaman lanjutan. (Requirement: `requirements/hris-leave-print.md`)
 - [x] Footer tombol Batal dan OK DateRangePicker mobile sejajar kanan dan memakai ukuran konsisten dengan tombol dialog datepicker tunggal. (Requirement: `requirements/workspace-shared-date-range-picker.md`)
 - [x] Semua field pemicu kalender tanggal bersama bersifat `readonly`, mencegah keyboard virtual di mobile pada seluruh halaman termasuk field dinamis; kalender dan validasi tetap berfungsi. (Requirement: `requirements/workspace-mobile-date-input.md`)
 - [x] Menu sidebar HRIS memakai ikon SVG unik yang sesuai konteks untuk setiap grup dan item. (Requirement: `requirements/hris-sidebar-contextual-icons.md`)
@@ -127,6 +132,8 @@
 - [x] Halaman cetak reimbursement menyediakan pilihan A4, Letter, Legal, dan A3; preview seluruh lembar dan ukuran cetak mengikuti pilihan aktif.
 - [x] Detail pembayaran pada dokumen cetak dikelompokkan di dalam panel informasi pengajuan dan status pembayaran ditampilkan dengan badge berwarna sesuai status.
 - [x] Dokumen cetak reimbursement menampilkan status pembayaran, detail pembayaran sesuai permission, dan bukti pembayaran sebagai lampiran terakhir bila tersedia.
+- [x] Kop cetak reimbursement menampilkan logo perusahaan tersimpan di samping nama melalui endpoint privat terotorisasi. (Requirement: `requirements/hris-reimbursement.md`)
+- [x] Cetakan reimbursement memaksimalkan ruang halaman dengan ringkasan, tabel, panel, dan blok persetujuan yang lebih compact namun tetap terbaca. (Requirement: `requirements/hris-claim-print-a4-preview.md`)
 - [x] Panel konteks pengajuan pada detail reimbursement memakai aksen pastel, hierarki informasi yang jelas, dan tata letak compact tanpa kotak per field.
 - [x] Popup preview bukti pembayaran menggunakan satu kolom dengan lebar proporsional dan tinggi viewer yang menyesuaikan viewport.
 - [x] Popup preview bukti pembayaran menggunakan satu kolom dengan lebar proporsional dan tinggi viewer yang menyesuaikan viewport.
@@ -1013,6 +1020,8 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Bukti reimbursement baru memakai prefix MinIO `hris/claim-reimbursement/` dan sementara `temp/claim-reimbursement/`; cleanup tetap mencakup prefix sementara lama, sedangkan object permanen lama tetap dapat dibaca.
 - [x] Menu aksi baris draft klaim menampilkan Edit draft dan Hapus draft dengan pemeriksaan authorization yang sama seperti endpoint.
 - [x] Daftar kerja klaim pribadi menjalankan pencarian/filter saat Terapkan atau Enter, Reset default, sorting, jumlah baris, dan pagination melalui AJAX tanpa reload penuh; loading/error tampil di kartu tabel dan state query/history tetap tersinkron.
+- [x] Menu aksi pada tabel klaim konsisten memakai dropdown aksi global saat load awal dan setelah filter AJAX; reimbursement approved yang sudah disetujui Finance menampilkan Cetak dokumen sesuai policy print.
+- [x] Daftar klaim merender satu pemicu menu aksi per baris; skrip lama yang menyisipkan menu kedua dihapus dan aksi draft dipertahankan dalam menu server-rendered.
 - [x] Filter Jenis pengajuan hanya tampil pada tab Semua; tab Reimbursement dan Cash Advance mempertahankan jenis aktif lewat hidden field saat Terapkan dan Reset.
 - [x] Menu dropdown filter klaim tampil utuh di atas kartu tabel dan tidak terpotong oleh overflow panel.
 - [x] Filter tab Reimbursement pada desktop lebar memberi ruang lebih pada Nama/nomor dan menata tanggal periode serta pilihan jumlah baris dengan lebar proporsional di baris kedua.

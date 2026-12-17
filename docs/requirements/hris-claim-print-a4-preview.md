@@ -19,3 +19,5 @@ Pratinjau pada halaman cetak reimbursement harus terlihat seperti lembar kertas 
 ## Implementasi
 
 Gunakan ukuran A4 sebagai default dan perbarui lebar serta tinggi eksplisit setiap lembar preview (termasuk PDF), tinggi area cetak, serta descriptor `@page size` ketika pilihan atau ukuran viewport berubah. Area konten cetak dihitung dari tinggi kertas dikurangi margin atas/bawah 14 mm. Isi ringkasan dipadatkan agar blok persetujuan tetap muat pada halaman pertama.
+
+Tipografi, padding ringkasan, jarak antarpanel, tabel, dan blok tanda tangan menggunakan tata letak compact yang tetap mudah dibaca dan memanfaatkan area halaman.

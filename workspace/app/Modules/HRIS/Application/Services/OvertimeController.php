@@ -174,6 +174,7 @@ class OvertimeController extends Controller
             'employee.company',
             'employee.organizationUnit',
             'entries',
+            'entries.payrollRecords.period',
             'approvalEvents.actor',
             'project.company',
             'project.clients',
