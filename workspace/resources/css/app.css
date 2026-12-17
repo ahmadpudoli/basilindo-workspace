@@ -3907,3 +3907,10 @@ html[data-theme="dark"] .payroll-audit-empty strong { color: #e1eaf5; }
 .workspace-region-code-group > .form-control:last-child { border-radius: 0 .5rem .5rem 0; }
 .workspace-region-code-group:has(> .workspace-region-code-prefix[hidden]) > .form-control { border-radius: .5rem; }
 .workspace-region-code-prefix[hidden] { display: none !important; }
+
+/* Prevent Safari on iPhone from zooming when a small form control receives focus. */
+@media (max-width: 991.98px) {
+    body :is(input:not([type]), input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="tel"], input[type="url"], input[type="date"], input[type="datetime-local"], input[type="time"], input[type="month"], input[type="week"], textarea, select) {
+        font-size: 16px !important;
+    }
+}

@@ -45,6 +45,7 @@ Dokumentasi ini menjadi sumber kebenaran proyek selain kode. Agen wajib membaca 
 - [Requirement locale tanggal dan waktu Workspace](requirements/workspace-date-locale.md)
 - [Requirement DateRangePicker bersama Workspace](requirements/workspace-shared-date-range-picker.md)
 - [Requirement input tanggal mobile tanpa keyboard virtual](requirements/workspace-mobile-date-input.md)
+- [Requirement ukuran font kontrol form pada perangkat mobile](requirements/workspace-mobile-input-font-size.md)
 - [Requirement identitas aplikasi Workspace](requirements/workspace-branding-settings.md)
 - [Log varian logo aplikasi dan identitas loading](logs/2026-12-15-workspace-branding-logo-variants.md)
 - [Requirement company visibility scope](requirements/company-visibility-scope.md)

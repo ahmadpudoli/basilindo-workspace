@@ -12,6 +12,7 @@
 - [x] Cetakan Cuti & Sakit memakai tata letak compact untuk kop, ringkasan, tabel tanggal, dan persetujuan; ruang halaman utama dimaksimalkan dan lampiran tetap berada di halaman lanjutan. (Requirement: `requirements/hris-leave-print.md`)
 - [x] Footer tombol Batal dan OK DateRangePicker mobile sejajar kanan dan memakai ukuran konsisten dengan tombol dialog datepicker tunggal. (Requirement: `requirements/workspace-shared-date-range-picker.md`)
 - [x] Semua field pemicu kalender tanggal bersama bersifat `readonly`, mencegah keyboard virtual di mobile pada seluruh halaman termasuk field dinamis; kalender dan validasi tetap berfungsi. (Requirement: `requirements/workspace-mobile-date-input.md`)
+- [x] Kontrol input teks, textarea, dan select memakai font 16px sampai breakpoint 991.98px untuk mencegah auto-zoom Safari iOS; pinch zoom tetap tersedia. (Requirement: `requirements/workspace-mobile-input-font-size.md`)
 - [x] Menu sidebar HRIS memakai ikon SVG unik yang sesuai konteks untuk setiap grup dan item. (Requirement: `requirements/hris-sidebar-contextual-icons.md`)
 - [x] Ikon kilau generik pada judul form dan kartu pintasan Pengaturan diganti dengan penanda sesuai konteks (branding, perusahaan, pengguna, wilayah, dokumen, dan operasional). (Requirement: `requirements/workspace-contextual-page-icons.md`)
 - [x] Ikon kilau generik pada judul form dan kartu pintasan Pengaturan diganti dengan penanda sesuai konteks (branding, perusahaan, pengguna, wilayah, dokumen, dan operasional). (Requirement: `requirements/workspace-contextual-page-icons.md`)
