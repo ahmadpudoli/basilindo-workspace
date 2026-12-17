@@ -1,4 +1,4 @@
-<td class="workspace-table-actions text-end">
+<td class="workspace-table-actions text-end" data-label="Aksi">
     @php($employeeHasRelations = $employee->leave_requests_count || $employee->subordinates_count)
     <button class="btn workspace-table-action-toggle" type="button" data-workspace-table-action-toggle data-menu-id="employee-action-menu-{{ $employee->getKey() }}" aria-controls="employee-action-menu-{{ $employee->getKey() }}" aria-haspopup="true" aria-expanded="false" aria-label="Aksi karyawan {{ $employee->full_name }}">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>

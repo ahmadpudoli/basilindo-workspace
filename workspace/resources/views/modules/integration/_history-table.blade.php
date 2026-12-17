@@ -9,8 +9,12 @@
         return route('workspace.core.integration').'?'.http_build_query($query);
     };
 @endphp
+<div class="d-flex justify-content-end align-items-center gap-2 px-3 pt-3">
+    <span class="small text-secondary">Tampilan</span>
+    <div class="workspace-table-view-toggle" role="group" aria-label="Tampilan tabel"><button type="button" class="btn btn-sm btn-outline-primary active" data-workspace-table-view="table" aria-pressed="true">Tabel</button><button type="button" class="btn btn-sm btn-outline-primary" data-workspace-table-view="card" aria-pressed="false">Kartu</button></div>
+</div>
 <div class="integration-table-toolbar"><div><strong>{{ number_format($runs->total()) }}</strong><span>riwayat sinkronisasi</span></div><span class="integration-table-range">Menampilkan {{ $runs->firstItem() ?: 0 }}–{{ $runs->lastItem() ?: 0 }} dari {{ $runs->total() }}</span></div>
-<div class="table-responsive"><table class="table table-hover workspace-data-table workspace-data-table--integration mb-0"><thead><tr>
+<div class="table-responsive"><table class="table table-hover workspace-data-table workspace-data-table--integration integration-history-table mb-0"><thead><tr>
     @foreach($sortColumns as $column => $label)
         @php($active = request('sort', 'created_at') === $column)
         @php($indicator = $active ? (request('direction', 'desc') === 'asc' ? '↑' : '↓') : '↕')

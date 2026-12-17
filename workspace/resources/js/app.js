@@ -721,6 +721,43 @@ const decorateMobilePagination = (scope = document) => {
     });
 };
 
+const applyWorkspaceTableView = (scope = document) => {
+    const roots = [];
+    if (scope instanceof Element && scope.matches('[data-workspace-table-view-root]')) roots.push(scope);
+    roots.push(...(scope.querySelectorAll?.('[data-workspace-table-view-root]') || []));
+    roots.forEach((root) => {
+        const container = root.closest('[data-workspace-ajax-table-container]');
+        if (!container) return;
+        const storageKey = root.dataset.workspaceTableViewStorage;
+        let layout = 'table';
+        try { layout = window.localStorage.getItem(storageKey) || 'table'; } catch (_) { /* Use the table layout if storage is unavailable. */ }
+        container.dataset.approvalsLayout = layout === 'card' ? 'card' : 'table';
+        root.querySelectorAll('[data-workspace-table-view]').forEach((button) => {
+            const selected = button.dataset.workspaceTableView === container.dataset.approvalsLayout;
+            button.setAttribute('aria-pressed', String(selected));
+            button.classList.toggle('active', selected);
+        });
+    });
+};
+
+const initializeWorkspaceTableView = () => applyWorkspaceTableView();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeWorkspaceTableView, { once: true });
+else initializeWorkspaceTableView();
+document.addEventListener('click', (event) => {
+    const button = event.target.closest?.('[data-workspace-table-view]');
+    const root = button?.closest('[data-workspace-table-view-root]');
+    const container = root?.closest('[data-workspace-ajax-table-container]');
+    if (!button || !root || !container || !['table', 'card'].includes(button.dataset.workspaceTableView)) return;
+    const layout = button.dataset.workspaceTableView;
+    container.dataset.approvalsLayout = layout;
+    try { window.localStorage.setItem(root.dataset.workspaceTableViewStorage, layout); } catch (_) { /* The view remains selectable for this page. */ }
+    root.querySelectorAll('[data-workspace-table-view]').forEach((item) => {
+        const selected = item.dataset.workspaceTableView === layout;
+        item.setAttribute('aria-pressed', String(selected));
+        item.classList.toggle('active', selected);
+    });
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     initializeWorkspaceDateInputs();
     decorateMobilePagination();
@@ -2084,6 +2121,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const ajaxTableContainer = link.closest('[data-workspace-ajax-table-container]');
         const isAjaxTableLink = (link.matches('.workspace-sort-link, [data-workspace-ajax-sort]') && (leaveTableCard || ajaxTableContainer))
             || (link.closest('.pagination') && (leaveTableCard || ajaxTableContainer))
+            || (link.hasAttribute('data-workspace-ajax-filter-link') && ajaxTableContainer)
             || (link.hasAttribute('data-workspace-ajax-reset') && link.closest('[data-workspace-ajax-filter]'));
         if (isAjaxTableLink) return;
         const isFileDownload = link.hasAttribute('download')
@@ -2517,40 +2555,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         syncLayoutButtons();
     }
-
-    const applyWorkspaceTableView = (scope = document) => {
-        const roots = [];
-        if (scope instanceof Element && scope.matches('[data-workspace-table-view-root]')) roots.push(scope);
-        roots.push(...(scope.querySelectorAll?.('[data-workspace-table-view-root]') || []));
-        roots.forEach((root) => {
-            const container = root.closest('[data-workspace-ajax-table-container]');
-            if (!container) return;
-            const storageKey = root.dataset.workspaceTableViewStorage;
-            let layout = 'table';
-            try { layout = window.localStorage.getItem(storageKey) || 'table'; } catch (_) { /* Use the table layout if storage is unavailable. */ }
-            container.dataset.approvalsLayout = layout === 'card' ? 'card' : 'table';
-            root.querySelectorAll('[data-workspace-table-view]').forEach((button) => {
-                const selected = button.dataset.workspaceTableView === container.dataset.approvalsLayout;
-                button.setAttribute('aria-pressed', String(selected));
-                button.classList.toggle('active', selected);
-            });
-        });
-    };
-    applyWorkspaceTableView();
-    document.addEventListener('click', (event) => {
-        const button = event.target.closest?.('[data-workspace-table-view]');
-        const root = button?.closest('[data-workspace-table-view-root]');
-        const container = root?.closest('[data-workspace-ajax-table-container]');
-        if (!button || !root || !container || !['table', 'card'].includes(button.dataset.workspaceTableView)) return;
-        const layout = button.dataset.workspaceTableView;
-        container.dataset.approvalsLayout = layout;
-        try { window.localStorage.setItem(root.dataset.workspaceTableViewStorage, layout); } catch (_) { /* The view remains selectable for this page. */ }
-        root.querySelectorAll('[data-workspace-table-view]').forEach((item) => {
-            const selected = item.dataset.workspaceTableView === layout;
-            item.setAttribute('aria-pressed', String(selected));
-            item.classList.toggle('active', selected);
-        });
-    });
 
     const holidayLayoutRoot = document.querySelector('[data-workspace-holiday-layout-root]');
     const holidayTable = document.querySelector('[data-workspace-ajax-table-container][data-table-owner="hris-holidays"]');
@@ -3024,7 +3028,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const displayUrl = new URL(url);
             displayUrl.searchParams.delete('partial');
             displayUrl.searchParams.delete('table');
-            url.searchParams.set('table', tableRoot.dataset.tableKey || 'eligible');
+            url.searchParams.set('table', tableRoot.dataset.tableParam || tableRoot.dataset.tableKey || 'eligible');
             url.searchParams.set('partial', '1');
             requestController?.abort();
             const currentRequest = new AbortController();
@@ -3079,6 +3083,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 updatePayrollMetrics(payload);
                 loadingStatus?.remove();
                 container.innerHTML = payload.html;
+                if (tableRoot.dataset.tableKey === 'email-queue') {
+                    const resultCount = container.querySelector('.queue-result-count')?.textContent;
+                    const resultTarget = tableRoot.querySelector('[data-email-queue-result-count]');
+                    if (resultCount && resultTarget) resultTarget.textContent = resultCount;
+                }
                 applyWorkspaceTableView(container);
                 if (tableRoot.dataset.tableKey === 'leave-requests') prepareLeaveRequestView();
                 decorateMobilePagination(container);
@@ -3109,11 +3118,43 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (sortField) sortField.value = displayUrl.searchParams.get('sort') || 'created_at';
                     if (directionField) directionField.value = displayUrl.searchParams.get('direction') || 'desc';
                 }
-                if (['numbering-rules', 'roles', 'users'].includes(tableRoot.dataset.tableKey)) {
+                if (['numbering-rules', 'roles', 'users', 'announcements', 'integration', 'queue-jobs', 'email-queue', 'hris-employees', 'companies', 'vendors'].includes(tableRoot.dataset.tableKey)) {
                     const sortField = filter.querySelector('[name="sort"]');
                     const directionField = filter.querySelector('[name="direction"]');
-                    if (sortField) sortField.value = displayUrl.searchParams.get('sort') || (tableRoot.dataset.tableKey === 'numbering-rules' ? 'company_id' : 'name');
-                    if (directionField) directionField.value = displayUrl.searchParams.get('direction') || 'asc';
+                    if (sortField) sortField.value = displayUrl.searchParams.get('sort') || (tableRoot.dataset.tableKey === 'numbering-rules' ? 'company_id' : tableRoot.dataset.tableKey === 'announcements' ? 'starts_at' : ['integration', 'queue-jobs', 'email-queue'].includes(tableRoot.dataset.tableKey) ? (tableRoot.dataset.tableKey === 'integration' ? 'created_at' : 'queued_at') : ['hris-employees', 'companies', 'vendors'].includes(tableRoot.dataset.tableKey) ? 'created_at' : 'name');
+                    if (directionField) directionField.value = displayUrl.searchParams.get('direction') || (['announcements', 'integration', 'queue-jobs', 'email-queue', 'hris-employees', 'companies', 'vendors'].includes(tableRoot.dataset.tableKey) ? 'desc' : 'asc');
+                    if (tableRoot.dataset.tableKey === 'email-queue') {
+                        const perPageField = filter.querySelector('[name="per_page"]');
+                        if (perPageField) perPageField.value = displayUrl.searchParams.get('per_page') || '10';
+                        const activeStatus = displayUrl.searchParams.get('status') || '';
+                        tableRoot.querySelectorAll('.queue-kpi-card[data-workspace-ajax-filter-link]').forEach((card) => {
+                            const cardStatus = [...card.classList].find((className) => className.startsWith('queue-kpi-') && !className.startsWith('queue-kpi-card'))?.replace('queue-kpi-', '') || '';
+                            card.classList.toggle('is-selected', cardStatus === activeStatus);
+                            const nextUrl = new URL(displayUrl);
+                            if (activeStatus === cardStatus) nextUrl.searchParams.delete('status');
+                            else nextUrl.searchParams.set('status', cardStatus);
+                            nextUrl.searchParams.set('page', '1');
+                            card.href = `${nextUrl.pathname}${nextUrl.search}`;
+                        });
+                    }
+                    if (tableRoot.dataset.tableKey === 'companies') {
+                        const limitField = filter.querySelector('[name="limit"]');
+                        if (limitField) limitField.value = displayUrl.searchParams.get('limit') || '10';
+                    }
+                    if (tableRoot.dataset.tableKey === 'vendors') {
+                        const limitField = filter.querySelector('[name="limit"]');
+                        if (limitField) limitField.value = displayUrl.searchParams.get('limit') || '10';
+                    }
+                }
+                if (tableRoot.dataset.tableKey === 'hris-payroll-periods') {
+                    const sortField = filter.querySelector('[name="period_sort"]');
+                    const directionField = filter.querySelector('[name="period_direction"]');
+                    const pageField = filter.querySelector('[name="period_page"]');
+                    const limitField = filter.querySelector('[name="limit"]');
+                    if (sortField) sortField.value = displayUrl.searchParams.get('period_sort') || 'start_date';
+                    if (directionField) directionField.value = displayUrl.searchParams.get('period_direction') || 'desc';
+                    if (pageField) pageField.value = displayUrl.searchParams.get('period_page') || '1';
+                    if (limitField) limitField.value = displayUrl.searchParams.get('limit') || '10';
                 }
                 if (clientMode) renderClientTable(displayUrl);
                 syncOvertimeSortHeaders(displayUrl);
@@ -3180,6 +3221,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tableRoot.addEventListener('click', (event) => {
             const reset = event.target.closest('[data-workspace-ajax-reset]');
             const sort = event.target.closest('[data-workspace-ajax-sort], .workspace-sort-link');
+            const filterLink = event.target.closest('[data-workspace-ajax-filter-link]');
             const clientPage = event.target.closest('[data-payroll-client-page]');
             if (clientMode && (reset || sort || clientPage)) {
                 event.preventDefault();
@@ -3190,11 +3232,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             const page = event.target.closest('[data-workspace-ajax-table-container] .pagination a[href]');
-            const link = reset || sort || page;
+            const link = reset || sort || page || filterLink;
             if (!link) return;
             event.preventDefault();
             if (reset) {
-                if (['roles', 'users', 'leave-requests', 'leave-summary', 'hris-overtime', 'hris-overtime-summary', 'hris-holidays', 'hris-claims', 'hris-claim-summary', 'hris-approvals', 'hris-my-approvals', 'hris-regions', 'numbering-rules'].includes(tableRoot.dataset.tableKey)) {
+                if (['roles', 'users', 'announcements', 'queue-jobs', 'email-queue', 'hris-employees', 'companies', 'vendors', 'hris-payroll-periods', 'leave-requests', 'leave-summary', 'hris-overtime', 'hris-overtime-summary', 'hris-holidays', 'hris-claims', 'hris-claim-summary', 'hris-approvals', 'hris-my-approvals', 'hris-regions', 'numbering-rules'].includes(tableRoot.dataset.tableKey)) {
                     loadTable(reset.href);
                     return;
                 }

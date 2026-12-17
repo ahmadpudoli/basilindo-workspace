@@ -58,9 +58,8 @@
             </div>
             <div class="alert alert-danger d-none mt-3 mb-0" role="alert" data-workspace-ajax-error></div>
         </form>
-    </div>
-
-    <div data-workspace-ajax-table-container data-table-owner="announcements">
-        @include('modules.core.announcements-table')
+        <div class="workspace-table-card" data-workspace-ajax-table-container data-table-owner="announcements" data-workspace-table-view-root data-workspace-table-view-storage="workspace.core.announcements.layout">
+            @include('modules.core.announcements-table-ajax')
+        </div>
     </div>
 @endsection

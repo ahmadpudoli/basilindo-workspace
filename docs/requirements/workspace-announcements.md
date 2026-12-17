@@ -29,6 +29,8 @@ Admin dapat mengatur penerima pengumuman secara independen berdasarkan sasaran p
 - Konten rich text selalu disanitasi dengan allowlist saat disimpan dan ditampilkan; tautan tindakan hanya URL HTTP/HTTPS tervalidasi.
 - Controller/service memeriksa permission dan sasaran sebelum membaca atau mengubah status pengumuman. Admin dapat mengelola pengumuman, pengguna biasa hanya melihat pengumuman yang cocok dengan audience.
 - List admin memakai pagination server-side pilihan 10/25/50/100, filter/status/search, sorting query string, AJAX partial, loading/error state, dan GET fallback sesuai standar tabel Workspace.
+- Daftar admin mengirim pencarian/filter hanya saat Terapkan/Enter; Reset, limit, sorting, dan pagination memakai AJAX tanpa reload, mempertahankan URL/history, serta menyinkronkan field sortir setelah fragment diperbarui.
+- Daftar admin memakai popup aksi global untuk Ubah/Arsipkan dan pilihan tampilan Tabel/Kartu tersimpan per halaman. Kartu berlabel mempertahankan status, sasaran, permission, dan aksi.
 - Halaman daftar pengumuman memakai tombol aksi ukuran `sm`, panel filter dengan `.workspace-list-filter-form` dan padding global, serta tombol Reset/Terapkan ukuran `sm` di dalam `.workspace-filter-actions` dengan style global.
 - Header daftar tidak menampilkan tombol Kembali; aksi Buat Pengumuman tampil sebagai tombol `sm` dengan ikon tambah, sudut membulat, dan bayangan ringan.
 - Form buat dan ubah pengumuman dibagi menjadi dua kolom pada layar lebar: konten di kolom kiri dan sasaran/jadwal di kolom kanan; pada layar kecil kedua kolom ditumpuk menjadi satu.

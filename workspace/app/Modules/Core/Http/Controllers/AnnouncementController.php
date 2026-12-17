@@ -80,7 +80,7 @@ class AnnouncementController extends Controller
 
         $viewData = compact('announcements', 'sort', 'direction', 'perPage', 'audienceLabels');
         if ($request->query('partial') === '1') {
-            return response()->json(['html' => view('modules.core.announcements-table', $viewData)->render()]);
+            return response()->json(['html' => view('modules.core.announcements-table-ajax', $viewData)->render()]);
         }
 
         return view('modules.core.announcements-index', $viewData);

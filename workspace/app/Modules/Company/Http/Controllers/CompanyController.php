@@ -37,14 +37,13 @@ class CompanyController extends Controller
             ->when($status, fn ($q) => $q->where('status', $status))
             ->when($roles, fn ($q) => $q->where(function ($roleQuery) use ($roles): void { foreach ($roles as $role) $roleQuery->orWhereJsonContains('roles', $role); }))
             ->orderBy($sort, $direction)
+            ->orderByDesc('id')
             ->paginate($perPage)
             ->appends($request->except('partial'));
 
         if ($request->boolean('partial')) {
             return response()->json([
-                'head' => view('modules.company._company-table-head', compact('sort', 'direction'))->render(),
-                'body' => view('modules.company._company-table-body', compact('companies'))->render(),
-                'pagination' => view('modules.company._company-pagination', compact('companies'))->render(),
+                'html' => view('modules.company._company-table-content', compact('companies', 'sort', 'direction'))->render(),
             ]);
         }
 

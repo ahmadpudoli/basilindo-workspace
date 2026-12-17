@@ -13,10 +13,11 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
+use Illuminate\Http\JsonResponse;
 
 class QueueJobController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         Gate::authorize('view_queue_jobs');
         $filters = $request->validate([
@@ -28,7 +29,9 @@ class QueueJobController extends Controller
             'per_page' => ['nullable', 'integer', Rule::in([10, 25, 50, 100])],
             'sort' => ['nullable', Rule::in(['job_name', 'queue_name', 'status', 'queued_at', 'started_at', 'finished_at', 'attempts'])],
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'partial' => ['nullable', Rule::in(['1'])],
         ]);
+        unset($filters['partial']);
         $filters = array_merge(['q' => '', 'queue' => '', 'status' => '', 'from' => '', 'until' => ''], $filters);
         foreach (['q', 'queue', 'status', 'from', 'until'] as $key) {
             $filters[$key] = (string) ($filters[$key] ?? '');
@@ -50,7 +53,7 @@ class QueueJobController extends Controller
         $queues = QueueJobLog::query()->whereNotNull('queue_name')->where('queue_name', '<>', '')
             ->distinct()->orderBy('queue_name')->pluck('queue_name');
         $defaultQueue = (string) config('queue.connections.'.config('queue.default').'.queue', 'default');
-        return view('modules.core.queue-jobs', [
+        $viewData = [
             'jobs' => $jobs,
             'filters' => $filters,
             'perPage' => $perPage,
@@ -61,7 +64,13 @@ class QueueJobController extends Controller
             'totalCount' => (clone $filteredQuery)->count(),
             'queueSize' => Queue::size($defaultQueue),
             'queueName' => $defaultQueue,
-        ]);
+            'statusLabels' => ['queued' => 'Dalam antrean', 'processing' => 'Diproses', 'succeeded' => 'Berhasil', 'failed' => 'Gagal'],
+            'statusStyles' => ['queued' => 'queue', 'processing' => 'processing', 'succeeded' => 'success', 'failed' => 'failed'],
+        ];
+        if ($request->query('partial') === '1') {
+            return response()->json(['html' => view('modules.core.queue-jobs-table', $viewData)->render()]);
+        }
+        return view('modules.core.queue-jobs-v2', $viewData);
     }
 
     public function retry(QueueJobLog $queueJobLog, AuditLogger $audit): RedirectResponse

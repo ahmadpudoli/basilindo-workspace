@@ -8,6 +8,7 @@ use Core\Models\Company;
 use Core\Models\User;
 use Core\Models\Vendor;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -15,7 +16,7 @@ use Illuminate\View\View;
 
 class VendorController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         Gate::authorize('viewAny', Vendor::class);
         $sortColumns = ['name', 'code', 'vendor_company_id', 'company_id', 'tax_identifier', 'status', 'created_at'];
@@ -37,7 +38,12 @@ class VendorController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        return view('modules.company.vendors', compact('vendors', 'companies', 'companyIds', 'status', 'perPage', 'sort', 'direction'));
+        $data = compact('vendors', 'companies', 'companyIds', 'status', 'perPage', 'sort', 'direction');
+        if ($request->boolean('partial')) {
+            return response()->json(['html' => view('modules.company._vendor-table-content', $data)->render()]);
+        }
+
+        return view('modules.company.vendors-ajax', $data);
     }
 
     public function create(Request $request): View

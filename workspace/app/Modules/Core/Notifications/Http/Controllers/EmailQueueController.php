@@ -9,6 +9,7 @@ use App\Modules\Core\Notifications\Models\EmailNotificationLog;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -50,7 +51,7 @@ class EmailQueueController extends Controller
         return back()->with('error', 'Email tidak dapat diantrikan ulang karena statusnya sudah berubah atau percobaan maksimal belum tercapai.');
     }
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         Gate::authorize('view_email_queue');
         $statuses = ['queued', 'processing', 'sent', 'failed'];
@@ -81,9 +82,8 @@ class EmailQueueController extends Controller
         if ($filters['status'] !== '') $query->where('status', $filters['status']);
         if ($filters['from'] !== '') $query->whereDate('queued_at', '>=', $filters['from']);
         if ($filters['until'] !== '') $query->whereDate('queued_at', '<=', $filters['until']);
-        $totalCount = (clone $query)->reorder()->count();
-
-        return view('modules.core.email-queue', [
+        $resultCount = (clone $query)->reorder()->count();
+        $data = [
             'logs' => $query->paginate($perPage)->withQueryString(),
             'status' => $filters['status'],
             'filters' => $filters,
@@ -91,8 +91,15 @@ class EmailQueueController extends Controller
             'perPage' => $perPage,
             'sort' => $sort,
             'direction' => $direction,
-            'totalCount' => $totalCount,
+            'totalCount' => EmailNotificationLog::query()->count(),
+            'resultCount' => $resultCount,
             'counts' => EmailNotificationLog::query()->selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status'),
-        ]);
+        ];
+
+        if ($request->boolean('partial')) {
+            return response()->json(['html' => view('modules.core.partials.email-queue-table', $data)->render()]);
+        }
+
+        return view('modules.core.email-queue', $data);
     }
 }

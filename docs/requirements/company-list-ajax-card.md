@@ -1,0 +1,17 @@
+# Requirement daftar Perusahaan
+
+## Tujuan
+
+Pengguna yang berwenang mengelola master perusahaan dengan daftar yang responsif dan tetap menjaga batas visibilitas perusahaan.
+
+## Acceptance criteria
+
+- Pencarian, filter jenis, klasifikasi, peran, status, Reset, jumlah baris, sorting, dan pagination memperbarui hasil melalui AJAX tanpa reload penuh.
+- Filter hanya dikirim saat Terapkan atau Enter; Reset memuat default melalui AJAX dan mengatur ulang seluruh kontrol termasuk multiselect.
+- Request `partial=1` mengembalikan JSON `{ "html": "..." }`; GET biasa tetap merender halaman penuh.
+- Loading tampil di kartu tabel, error ditampilkan, request lama dibatalkan, dan query string/browser history memulihkan keadaan daftar.
+- Jumlah baris memakai pilihan 10/25/50/100 dan divalidasi server-side.
+- Sorting server-side memakai whitelist dan arah sort ditunjukkan pada header.
+- Aksi baris memakai popup menu global, mempertahankan kebijakan perusahaan terintegrasi, serta authorization show/edit/archive yang berlaku.
+- Mode Tabel/Kartu tersimpan per halaman. Kartu responsif dan tetap menampilkan logo, nama, kode, jenis, klasifikasi, status, dan aksi.
+- Daftar tetap memakai `Company::visibleTo` dan `viewAny` authorization.

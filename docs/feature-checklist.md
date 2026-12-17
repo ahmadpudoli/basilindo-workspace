@@ -113,6 +113,7 @@
 - [-] `APP_BUILD_ID` dibaca langsung dari `workspace/.env` melalui `docker compose --env-file workspace/.env`, menjadi suffix nama asset sebelum ekstensi, dan dicatat pada label/environment semua image Workspace; service tools wajib menyalin asset ke host sebelum Nginx me-mount hasil sync read-only. Asset statis `public/vendor` ikut dalam image Nginx. Verifikasi runtime di host masih perlu dilakukan. (Requirement: `requirements/workspace-docker-asset-sync.md`)
 - [x] Log Laravel pada aplikasi, queue worker, dan scheduler memakai file harian dengan retensi default 30 hari; output rekonsiliasi Odoo scheduler juga dipisah per tanggal dan dibersihkan sesuai retensi. (Requirement: `requirements/daily-container-logs.md`; verifikasi runtime masih perlu dilakukan)
 - [x] Halaman Integrasi Odoo memakai header dan KPI compact, filter floating label, tabel/pagination global, sorting/filter AJAX dengan validasi server, serta mempertahankan permission dan aksi sync. (Requirement: `requirements/integration-dashboard-ui.md`; verifikasi browser pending)
+- [x] Riwayat Integrasi Odoo mempertahankan filter, Reset, limit, sorting, dan pagination via AJAX dengan loading/error; aksi koneksi/sync berada pada popup menu sesuai permission dan daftar memiliki mode Tabel/Kartu tersimpan. (Requirement: `requirements/integration-dashboard-ui.md`; GET fallback tetap tersedia)
 - [-] Core menyediakan halaman Kesehatan Sistem berpermission, diagnostik DB/Redis/MinIO/worker/scheduler, aksi Web Push uji ke `admin@basilindo.co.id` dengan hasil di dalam panelnya, panel/tombol bergradien berikon dengan Uji Semua Koneksi terpusat di bawah Uji Web Push, serta kedua aksi memakai AJAX tanpa reload dengan loading/error. Verifikasi browser/runtime dan penerimaan perangkat masih pending. (Requirement: `requirements/system-health-page.md`)
 - [x] Akses HTTP ke `103.126.9.124` diarahkan ke Basilindo Workspace via PHP-FPM; konfigurasi virtual host Odoo tidak berubah dan aset publik berasal dari image Workspace.
 - [x] Catatan deployment memuat perintah migrasi Laravel di container aplikasi, pemeriksaan status, dan larangan reset database production.
@@ -442,6 +443,7 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Normalisasi account perorangan mengikuti parent company Odoo, menyimpan alamat account/perusahaan, dan mendukung banyak person pada perusahaan yang sama
 - [x] Daftar CRM Account memiliki filter tipe/status/perusahaan, pagination 10/25/50/100, sorting server-side, serta menampilkan kontak dan perusahaan terkait
 - [x] Core memiliki monitor queue/job dengan status antre, proses, berhasil, gagal, pagination, dan error log
+- [x] Monitor Queue & Job Core memakai filter/status/pagination/sorting AJAX dengan loading/error, popup aksi Detail/Antrikan ulang sesuai permission, dan mode Tabel/Kartu tersimpan dengan kartu berlabel. (Requirement: `requirements/core-queue-jobs-list.md`; GET fallback tetap tersedia)
 
 - [x] Company management (Group, anak perusahaan, client/vendor sebagai role)
 - [x] Project management
@@ -828,6 +830,7 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Consumer dan tabel legacy project-management dipensiunkan dari File Organizer
 
 - [x] Akun `admin@example.com` dibuat sebagai `super_admin` dan ditandai sebagai system account
+- [x] Daftar admin Pengumuman memakai filter, Reset, limit, sorting, dan pagination AJAX dengan loading/error; aksi Ubah/Arsipkan memakai popup menu global dan tampilan Tabel/Kartu tersimpan dengan kartu berlabel responsif. (Requirement: `requirements/workspace-announcements.md`; GET fallback tetap tersedia)
 - [x] Pengembangan lokal dapat diuji di Android melalui kabel USB menggunakan ADB reverse untuk Laravel dan Vite.
 - [x] System account tidak dapat dihapus melalui policy, model, atau database trigger
 - [x] Tabel `saved_searches` yang belum memiliki consumer dihapus melalui migration reversible
@@ -1064,3 +1067,8 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Daftar Pengajuan Lembur menyediakan mode Tabel/Kartu dan menyimpan pilihan tampilan pengguna.
 - [x] Pengaturan Akun menyediakan bagian Sesi Aktif di bawah Preferensi Notifikasi; pengguna melihat sesi aktif miliknya dan dapat mencabut satu sesi lain atau semua sesi lain dengan audit event.
 - [x] Daftar Master Penomoran memakai AJAX untuk pencarian/filter, reset, sorting, jumlah baris, dan pagination dengan loading/error; aksi baris memakai popup menu global dan mode Tabel/Kartu tersimpan. (Requirement: `requirements/core-numbering-rules-list.md`; GET fallback tetap tersedia)
+- [x] Daftar Antrean Email memakai AJAX untuk pencarian/filter, reset, sorting, jumlah baris, dan pagination dengan loading/error; aksi baris memakai popup menu global dan mode Tabel/Kartu tersimpan tanpa menampilkan body email. (Requirement: `requirements/core-email-queue-list.md`; GET fallback tetap tersedia)
+- [x] Daftar Karyawan HRIS memakai AJAX untuk filter nama/NIP, perusahaan, status, reset, sorting, jumlah baris, dan pagination dengan loading/error; aksi memakai popup menu global dan mode Tabel/Kartu tersimpan sesuai scope perusahaan. (Requirement: `requirements/hris-employee-list-ajax-display.md`; GET fallback tetap tersedia)
+- [x] Daftar Perusahaan memakai AJAX untuk pencarian, filter, reset, jumlah baris, sorting, dan pagination dengan loading/error; aksi memakai popup menu global, mode Tabel/Kartu tersimpan, serta scope dan authorization tetap berlaku. (Requirement: `requirements/company-list-ajax-card.md`; GET fallback tetap tersedia)
+- [x] Daftar Vendor memakai AJAX untuk pencarian, filter perusahaan/status, reset, jumlah baris, sorting, dan pagination dengan loading/error; aksi memakai popup menu global sesuai policy dan mode Tabel/Kartu tersimpan berlabel. (Requirement: `requirements/company-vendor-list-ajax-card.md`; GET fallback tetap tersedia)
+- [x] Daftar Periode Penggajian HRIS memakai filter, Reset, jumlah baris, sorting, dan pagination AJAX dengan loading/error; Detail/Cetak/Edit memakai popup menu sesuai izin/status serta mode Tabel/Kartu tersimpan. (Requirement: `requirements/hris-payroll-period-list-ajax-card.md`; GET fallback tetap tersedia)

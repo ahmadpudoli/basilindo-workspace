@@ -4,10 +4,9 @@
 @php
     $statusLabels = ['queued' => 'Dalam antrean', 'processing' => 'Diproses', 'sent' => 'Terkirim', 'failed' => 'Gagal'];
     $statusStyles = ['queued' => 'queue', 'processing' => 'processing', 'sent' => 'success', 'failed' => 'failed'];
-    $sortUrl = fn (string $column) => route('workspace.core.email-queue', array_merge($filters, ['per_page' => $perPage, 'sort' => $column, 'direction' => $sort === $column && $direction === 'asc' ? 'desc' : 'asc']));
 @endphp
 
-<section class="queue-monitor-page email-queue-page">
+<section class="queue-monitor-page email-queue-page" data-workspace-ajax-table data-table-key="email-queue">
     <header class="queue-monitor-header">
         <div class="queue-monitor-heading">
             <span class="queue-monitor-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
@@ -16,29 +15,36 @@
         <div class="queue-monitor-live"><span class="queue-live-dot"></span><div><small>Total tercatat</small><strong>{{ number_format($totalCount) }} email</strong></div><span class="queue-live-count">{{ number_format((int) ($counts['queued'] ?? 0)) }} antrean</span></div>
     </header>
 
+    @if(false)
     <div class="queue-kpi-grid">
         @foreach($statusLabels as $key => $label)
-            <a class="queue-kpi-card queue-kpi-{{ $statusStyles[$key] }} {{ $filters['status'] === $key ? 'is-selected' : '' }}" href="{{ route('workspace.core.email-queue', array_merge($filters, ['status' => $filters['status'] === $key ? '' : $key, 'page' => 1, 'per_page' => $perPage])) }}">
+            <a class="queue-kpi-card queue-kpi-{{ $statusStyles[$key] }} {{ $filters['status'] === $key ? 'is-selected' : '' }}" data-workspace-ajax-filter-link href="{{ route('workspace.core.email-queue', array_merge($filters, ['status' => $filters['status'] === $key ? '' : $key, 'page' => 1, 'per_page' => $perPage])) }}">
                 <span class="queue-kpi-mark" aria-hidden="true">{{ ['queued' => '…', 'processing' => '↻', 'sent' => '✓', 'failed' => '!'][$key] }}</span>
                 <span class="queue-kpi-copy"><small>{{ $label }}</small><strong>{{ number_format((int) ($counts[$key] ?? 0)) }}</strong></span>
                 <span class="queue-kpi-caption">email <span aria-hidden="true">↗</span></span>
             </a>
         @endforeach
     </div>
+    @endif
 
-    <form method="GET" action="{{ route('workspace.core.email-queue') }}" class="workspace-list-filter-form workspace-list-filter-form--contained queue-filter-panel">
+    <form method="GET" action="{{ route('workspace.core.email-queue') }}" class="workspace-list-filter-form workspace-list-filter-form--contained queue-filter-panel" data-workspace-ajax-filter>
         <input type="hidden" name="sort" value="{{ $sort }}"><input type="hidden" name="direction" value="{{ $direction }}">
-        <div class="queue-filter-title"><div><span class="queue-filter-kicker">PENCARIAN</span><strong>Filter antrean email</strong></div><span class="queue-result-count">{{ number_format($totalCount) }} hasil</span></div>
+        <div class="queue-filter-title"><div><span class="queue-filter-kicker">PENCARIAN</span><strong>Filter antrean email</strong></div><span class="queue-result-count" data-email-queue-result-count>{{ number_format($resultCount) }} hasil</span></div>
         <div class="queue-filter-fields email-queue-filter-fields">
             <label class="queue-filter-search"><span>Cari email</span><input type="search" name="q" value="{{ $filters['q'] }}" class="form-control" placeholder="Penerima, subjek, template..."></label>
             <label><span>Status</span><select name="status" class="form-select"><option value="">Semua status</option>@foreach($statusLabels as $key => $label)<option value="{{ $key }}" @selected($filters['status'] === $key)>{{ $label }}</option>@endforeach</select></label>
             <label><span>Dari tanggal</span><input type="date" name="from" value="{{ $filters['from'] }}" class="form-control"></label>
             <label><span>Sampai tanggal</span><input type="date" name="until" value="{{ $filters['until'] }}" class="form-control"></label>
             <label class="queue-filter-limit"><span>Tampilan</span><select name="per_page" class="form-select">@foreach([10, 25, 50, 100] as $size)<option value="{{ $size }}" @selected($perPage === $size)>{{ $size }} baris</option>@endforeach</select></label>
-            <div class="queue-filter-actions"><a href="{{ route('workspace.core.email-queue') }}" class="btn btn-sm btn-light">Reset</a><button type="submit" class="btn btn-sm btn-primary">Terapkan filter</button></div>
+            <div class="queue-filter-actions"><a href="{{ route('workspace.core.email-queue') }}" class="btn btn-sm btn-light" data-workspace-ajax-reset>Reset</a><button type="submit" class="btn btn-sm btn-primary">Terapkan filter</button></div>
         </div>
     </form>
 
+    <div class="alert alert-danger d-none" data-workspace-ajax-error role="alert"></div>
+    <section class="queue-log-panel" data-workspace-ajax-table-container data-table-owner="email-queue">
+        @include('modules.core.partials.email-queue-table')
+    </section>
+    @if(false)
     <section class="queue-log-panel">
         <div class="queue-log-heading"><div><span class="queue-filter-kicker">AKTIVITAS</span><h2>Log pengiriman email</h2><p>Body email tersimpan terenkripsi dan tidak ditampilkan di halaman monitor.</p></div>@can('view_queue_jobs')<a class="btn btn-sm btn-outline-primary" href="{{ route('workspace.core.queue-jobs') }}">Log job umum <span aria-hidden="true">↗</span></a>@endcan</div>
         <div class="table-responsive">
@@ -93,6 +99,7 @@
         </div>
         <footer class="queue-log-footer"><span>Menampilkan {{ $logs->firstItem() ?? 0 }}–{{ $logs->lastItem() ?? 0 }} dari {{ number_format($logs->total()) }} email</span>{{ $logs->links() }}</footer>
     </section>
+    @endif
 </section>
 
 <div class="modal fade queue-job-detail-modal" id="emailLogDetailModal" tabindex="-1" aria-labelledby="emailLogDetailTitle" aria-hidden="true">
@@ -110,7 +117,6 @@
 @endsection
 
 @push('scripts')
-@include('modules.partials.queue-action-menu-script')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const modal = document.getElementById('emailLogDetailModal');

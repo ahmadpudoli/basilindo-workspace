@@ -1,8 +1,9 @@
 @extends('layouts.app', ['title' => 'Perusahaan'])
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4"><div><h1 class="h3 mb-1">Perusahaan</h1><p class="text-secondary mb-0">Kelola master perusahaan dan scope akses.</p></div><a href="{{ route('workspace.company.create') }}" class="btn btn-primary">Tambah perusahaan</a></div>
-<div data-company-index>
-    <form method="GET" class="card card-body border-0 shadow-sm mb-3 workspace-list-filter-form workspace-company-filter-form" data-company-search>
+<div class="workspace-company-index" data-workspace-ajax-table data-table-key="companies">
+    <form method="GET" action="{{ route('workspace.company.companies') }}" class="card card-body border-0 shadow-sm mb-3 workspace-list-filter-form workspace-company-filter-form" data-workspace-ajax-filter>
+        <input type="hidden" name="sort" value="{{ $sort }}"><input type="hidden" name="direction" value="{{ $direction }}">
         <div class="row g-2 align-items-end workspace-company-filter-row">
             <div class="col-md-3"><div class="workspace-floating-field"><input name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari nama atau kode perusahaan"><label class="form-label">Pencarian</label></div></div>
             <div class="col-md-1"><div class="workspace-floating-field"><select name="entity_type" class="form-select"><option value="">Semua jenis</option><option value="group" @selected($entityType === 'group')>Group</option><option value="company" @selected($entityType === 'company')>Company</option></select><label class="form-label">Jenis</label></div></div>
@@ -10,12 +11,10 @@
             <div class="col-md-2 workspace-company-filter-role"><div class="workspace-floating-field"><div class="workspace-dropdown-multiselect dropdown" data-searchable-dropdown><button type="button" class="form-select text-start workspace-dropdown-trigger" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Filter peran perusahaan"><span data-dropdown-label>Semua peran</span></button><div class="dropdown-menu workspace-dropdown-menu p-2"><input type="search" class="form-control form-control-sm mb-2" placeholder="Cari peran..." data-dropdown-search><div class="workspace-dropdown-options"><label class="workspace-dropdown-option" data-dropdown-option><input type="checkbox" name="roles[]" value="operating_company" data-dropdown-item data-dropdown-value="Operasional" @checked(in_array('operating_company', $roles, true))><span>Perusahaan operasional</span></label><label class="workspace-dropdown-option" data-dropdown-option><input type="checkbox" name="roles[]" value="client" data-dropdown-item data-dropdown-value="Client" @checked(in_array('client', $roles, true))><span>Client</span></label><label class="workspace-dropdown-option" data-dropdown-option><input type="checkbox" name="roles[]" value="vendor" data-dropdown-item data-dropdown-value="Vendor" @checked(in_array('vendor', $roles, true))><span>Vendor</span></label><label class="workspace-dropdown-option" data-dropdown-option><input type="checkbox" name="roles[]" value="partner" data-dropdown-item data-dropdown-value="Partner" @checked(in_array('partner', $roles, true))><span>Partner</span></label></div></div></div><label class="form-label">Peran</label></div></div>
             <div class="col-md-1"><div class="workspace-floating-field"><select name="status" class="form-select"><option value="">Semua</option><option value="active" @selected($status === 'active')>Aktif</option><option value="inactive" @selected($status === 'inactive')>Nonaktif</option></select><label class="form-label">Status</label></div></div>
             <div class="col-md-1"><div class="workspace-floating-field"><select name="limit" class="form-select" aria-label="Jumlah per halaman"><option value="10" @selected($perPage === 10)>10</option><option value="25" @selected($perPage === 25)>25</option><option value="50" @selected($perPage === 50)>50</option><option value="100" @selected($perPage === 100)>100</option></select><label class="form-label">Jumlah</label></div></div>
-            <div class="col-md-2 d-grid workspace-company-filter-actions"><div class="workspace-filter-actions"><a href="{{ route('workspace.company.companies') }}" class="btn btn-sm btn-outline-secondary">Reset</a><button class="btn btn-sm btn-primary" type="submit">Terapkan</button></div></div>
+            <div class="col-md-2 d-grid workspace-company-filter-actions"><div class="workspace-filter-actions"><a href="{{ route('workspace.company.companies') }}" class="btn btn-sm btn-outline-secondary" data-workspace-ajax-reset>Reset</a><button class="btn btn-sm btn-primary" type="submit">Terapkan</button></div></div>
         </div>
     </form>
-    <div class="card border-0 shadow-sm">
-        <div class="table-responsive"><table class="table align-middle mb-0">@include('modules.company._company-table-head', ['sort' => $sort, 'direction' => $direction])@include('modules.company._company-table-body')</table></div>
-        <div class="card-footer bg-white" data-company-pagination>@include('modules.company._company-pagination')</div>
-    </div>
+    <div class="alert alert-danger d-none" data-workspace-ajax-error role="alert"></div>
+    <div data-workspace-ajax-table-container data-table-owner="companies">@include('modules.company._company-table-content', ['companies' => $companies, 'sort' => $sort, 'direction' => $direction])</div>
 </div>
 @endsection
