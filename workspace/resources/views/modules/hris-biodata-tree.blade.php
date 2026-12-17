@@ -31,6 +31,7 @@
         <div class="p-3 p-md-4">
             <form method="POST" action="{{ route('workspace.hris.biodata.update') }}" data-client-validation="hris-profile" novalidate>
                 @csrf @method('PUT')
+                <p class="hris-biodata-required-hint"><span class="workspace-required-indicator" aria-hidden="true">*</span> wajib diisi setelah kelompok kontak darurat atau domisili mulai dilengkapi.</p>
                 <div class="row g-3">
                     <div class="col-md-6"><div class="workspace-floating-field"><input class="form-control" name="phone" type="tel" inputmode="numeric" maxlength="14" pattern="08[0-9]{8,12}" placeholder="08xxxxxxxxxx" value="{{ old('phone', $employee->phone) }}" autocomplete="tel-national"><label class="form-label">Nomor HP</label></div>@error('phone')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
                     <div class="col-md-6"><div class="workspace-floating-field"><input class="form-control" name="emergency_contact_name" maxlength="150" value="{{ old('emergency_contact_name', $employee->emergency_contact_name) }}"><label class="form-label">Nama kontak darurat <span class="workspace-required-indicator" data-required-indicator="emergency_contact_name" aria-hidden="true" hidden>*</span></label></div>@error('emergency_contact_name')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
@@ -76,8 +77,14 @@
     const syncRequiredIndicators=()=>{
         const emergencyRequired=emergencyNames.some((name)=>Boolean(form.elements.namedItem(name)?.value.trim()));
         const regionRequired=Boolean(form.elements.namedItem('address_line')?.value.trim())||regionNames.some((name)=>Boolean(form.elements.namedItem(name)?.value));
-        emergencyNames.forEach((name)=>{const marker=form.querySelector(`[data-required-indicator="${name}"]`); if(marker)marker.hidden=!emergencyRequired;});
-        [...regionNames,'address_line'].forEach((name)=>{const marker=form.querySelector(`[data-required-indicator="${name}"]`); if(marker)marker.hidden=!regionRequired;});
+        const syncFields=(names,required)=>names.forEach((name)=>{
+            const field=form.elements.namedItem(name);
+            const marker=form.querySelector(`[data-required-indicator="${name}"]`);
+            if(marker)marker.hidden=!required;
+            if(field){field.required=required;field.setAttribute('aria-required',String(required));}
+        });
+        syncFields(emergencyNames,emergencyRequired);
+        syncFields([...regionNames,'address_line'],regionRequired);
     };
     form.addEventListener('input',syncRequiredIndicators); form.addEventListener('change',syncRequiredIndicators); syncRequiredIndicators();
     const selects = Object.fromEntries(['province','city','district','village'].map((level) => [level, form.querySelector(`[data-region-level="${level}"]`)]));

@@ -7,13 +7,27 @@
     <div class="card-body">
         <h2 class="h6 mb-3">{{ $editing ? 'Ubah nama wilayah' : 'Tambah wilayah manual' }}</h2>
         @if($editing)
-            <form method="POST" action="{{ route('workspace.settings.hris.regions.update', $editing) }}" data-client-validation="region-master-edit">@csrf @method('PUT')
+            @php($codeSegments = explode('.', $editing->code))
+            @php($codeSuffix = array_pop($codeSegments))
+            @php($codePrefix = $editing->parent_code ? $editing->parent_code.'.' : '')
+            @php($codeLength = $editing->level === 'village' ? 4 : 2)
+            <form method="POST" action="{{ route('workspace.settings.hris.regions.update', $editing) }}" data-client-validation="region-master-edit" data-region-edit-code-prefix="{{ $codePrefix }}" data-region-edit-code-length="{{ $codeLength }}">@csrf @method('PUT')<input type="hidden" name="level" value="{{ $editing->level }}"><input type="hidden" name="parent_code" value="{{ $editing->parent_code }}">
                 <div class="row g-3 align-items-end">
-                    <div class="col-12 col-sm-6 col-xl-3"><div class="workspace-floating-field"><input class="form-control" value="{{ $editing->code }}" readonly><label class="form-label">Kode wilayah</label></div></div>
+                    <div class="col-12 col-sm-6 col-xl-3"><div class="workspace-floating-field"><div class="input-group workspace-region-code-group"><span class="input-group-text workspace-region-code-prefix">{{ $codePrefix ?: 'Kode provinsi' }}</span><input class="form-control" data-region-edit-code-suffix maxlength="{{ $codeLength }}" value="{{ old('code_suffix', $codeSuffix) }}" required inputmode="numeric" autocomplete="off"><input type="hidden" name="code" value="{{ old('code', $editing->code) }}"></div><label class="form-label">Kode wilayah</label></div><div class="form-text">Prefix parent dikunci; isi {{ $codeLength }} angka sesuai tingkat wilayah.</div></div>
                     <div class="col-12 col-sm-6 col-xl-3"><div class="workspace-floating-field"><input class="form-control" value="{{ ['province' => 'Provinsi', 'city' => 'Kabupaten/Kota', 'district' => 'Kecamatan', 'village' => 'Desa/Kelurahan'][$editing->level] }}" readonly><label class="form-label">Tingkat wilayah</label></div></div>
                     <div class="col-12 col-sm-6 col-xl-4"><div class="workspace-floating-field"><input class="form-control" name="name" maxlength="150" required value="{{ old('name', $editing->name) }}"><label class="form-label">Nama wilayah</label></div></div>
                     <div class="col-12 col-sm-6 col-xl-2 d-flex gap-2"><button class="btn btn-primary">Simpan</button><a class="btn btn-outline-secondary" href="{{ route('workspace.settings.hris.regions') }}">Batal</a></div>
                 </div>
+                @if($editing->parent_path)
+                    <section class="hris-region-edit-parent mt-3" aria-label="Hierarki wilayah induk">
+                        <div class="hris-region-edit-parent-heading">Wilayah induk <span>Hierarki hingga tingkat Provinsi</span></div>
+                        <div class="hris-region-edit-parent-path">
+                            @foreach($editing->parent_path as $ancestor)
+                                <div class="hris-region-parent-item"><span class="badge rounded-pill text-bg-light hris-region-parent-level">{{ ['province' => 'Provinsi', 'city' => 'Kabupaten/Kota', 'district' => 'Kecamatan', 'village' => 'Desa/Kelurahan'][$ancestor['level']] ?? $ancestor['level'] }}</span><span class="hris-region-parent-name">{{ $ancestor['name'] }}</span></div>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
                 @if($editing->level === 'village')
                     <div class="row g-3 mt-1"><div class="col-md-6"><div class="workspace-floating-field"><input class="form-control" name="postal_codes" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="Contoh: 12345"><label class="form-label">Tambah kode pos</label></div></div><div class="col-md-6 form-text align-self-center">Masukkan satu kode pos yang terdiri dari tepat 5 angka. Kode pos tersimpan tidak dihapus saat nama wilayah diubah.</div></div>
                 @endif
@@ -59,6 +73,17 @@
 document.querySelectorAll('input[name="postal_codes"]').forEach((input) => input.addEventListener('input', () => {
     input.value=input.value.replace(/[^0-9]/g,'').slice(0,5);
 }));
+document.querySelectorAll('form[data-client-validation="region-master-edit"]').forEach((form) => {
+    const suffix=form.querySelector('[data-region-edit-code-suffix]');
+    const code=form.elements.code;
+    const syncCode=()=>{
+        const length=Number(form.dataset.regionEditCodeLength||2);
+        suffix.value=suffix.value.replace(/[^0-9]/g,'').slice(0,length);
+        code.value=`${form.dataset.regionEditCodePrefix||''}${suffix.value}`;
+    };
+    suffix.addEventListener('input',syncCode);
+    syncCode();
+});
 document.querySelectorAll('form[data-client-validation="region-master-create"]').forEach((form) => {
     const level=form.elements.level;
     const postal=form.elements.postal_codes;
@@ -159,6 +184,8 @@ document.querySelectorAll('form[data-client-validation^="region-master"]').forEa
         if (level!=='province' && (!parent.value.trim() || (code.value && !code.value.startsWith(`${parent.value.trim()}.`)))) { parentInput?.classList.add('is-invalid'); const error=document.createElement('div'); error.className='invalid-feedback d-block client-validation-error'; error.textContent='Pilih induk wilayah sesuai tingkat sebelum mengisi kode.'; parentInput?.closest('.workspace-floating-field')?.append(error); first ||= parentInput; }
         const postals=form.elements.postal_codes; if (postals.value.trim() && level!=='village') { postals.classList.add('is-invalid'); const error=document.createElement('div'); error.className='invalid-feedback d-block client-validation-error'; error.textContent='Kode pos hanya dapat ditambahkan pada desa/kelurahan.'; postals.closest('.workspace-floating-field')?.append(error); first ||= postals; } else if (postals.value.trim() && !/^[0-9]{5}$/.test(postals.value)) { postals.classList.add('is-invalid'); const error=document.createElement('div'); error.className='invalid-feedback d-block client-validation-error'; error.textContent='Kode pos harus berisi tepat 5 angka tanpa karakter lain.'; postals.closest('.workspace-floating-field')?.append(error); first ||= postals; }
     } else {
+        const editSuffix=form.querySelector('[data-region-edit-code-suffix]');
+        if(editSuffix){const expected=Number(form.dataset.regionEditCodeLength||2);if(!new RegExp(`^\\d{${expected}}$`).test(editSuffix.value)){editSuffix.classList.add('is-invalid');const error=document.createElement('div');error.className='invalid-feedback d-block client-validation-error';error.textContent=`Kode wilayah harus terdiri dari tepat ${expected} angka.`;editSuffix.closest('.workspace-floating-field')?.append(error);first ||= editSuffix;}}
         const name=form.elements.name; if (name.value.trim().length > 150) { name.classList.add('is-invalid'); const error=document.createElement('div'); error.className='invalid-feedback d-block client-validation-error'; error.textContent='Nama wilayah maksimal 150 karakter.'; name.closest('.workspace-floating-field')?.append(error); first ||= name; }
         const postal=form.elements.postal_codes; if (postal && postal.value.trim() && !/^[0-9]{5}$/.test(postal.value)) { postal.classList.add('is-invalid'); const error=document.createElement('div'); error.className='invalid-feedback d-block client-validation-error'; error.textContent='Kode pos harus berisi tepat 5 angka tanpa karakter lain.'; postal.closest('.workspace-floating-field')?.append(error); first ||= postal; }
     }

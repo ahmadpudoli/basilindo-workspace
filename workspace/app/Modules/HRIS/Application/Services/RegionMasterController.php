@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class RegionMasterController extends Controller
@@ -27,7 +28,7 @@ class RegionMasterController extends Controller
         $direction = $request->string('direction')->toString() === 'desc' ? 'desc' : 'asc';
         $level = in_array($request->string('level')->toString(), self::LEVELS, true) ? $request->string('level')->toString() : '';
         $status = in_array($request->string('status')->toString(), ['active', 'inactive', 'all'], true) ? $request->string('status')->toString() : 'active';
-        $query = Region::query()->with(['aliases', 'postalCodes'])->leftJoin('regions as parents', 'parents.code', '=', 'regions.parent_code')
+        $query = Region::query()->with(['aliases', 'postalCodes', 'parent.parent.parent'])->leftJoin('regions as parents', 'parents.code', '=', 'regions.parent_code')
             ->select('regions.*', 'parents.name as parent_name')
             ->when($request->filled('q'), function ($builder) use ($request): void {
                 $term = '%'.trim($request->string('q')->toString()).'%';
@@ -42,7 +43,9 @@ class RegionMasterController extends Controller
             ->when($status === 'inactive', fn ($builder) => $builder->where('regions.is_active', false));
         $sortColumn = $sort === 'parent_name' ? 'parents.name' : 'regions.'.$sort;
         $regions = $query->orderBy($sortColumn, $direction)->orderBy('regions.code')->paginate($perPage)->withQueryString();
-        $editing = $request->filled('edit') ? Region::query()->with(['postalCodes', 'aliases'])->findOrFail($request->string('edit')->toString()) : null;
+        $regions->getCollection()->each(fn (Region $region) => $region->setAttribute('parent_path', $this->parentPath($region)));
+        $editing = $request->filled('edit') ? Region::query()->with(['postalCodes', 'aliases', 'parent.parent.parent'])->findOrFail($request->string('edit')->toString()) : null;
+        if ($editing) $editing->setAttribute('parent_path', $this->parentPath($editing));
         $tableData = compact('regions', 'perPage', 'sort', 'direction', 'level', 'status');
         if ($request->boolean('partial')) return response()->json(['html' => view('modules.partials.hris-region-master-table', $tableData)->render()]);
         $provinces = Region::query()->where('level', 'province')->where('is_active', true)->orderBy('name')->get(['code', 'name']);
@@ -67,17 +70,34 @@ class RegionMasterController extends Controller
     public function update(Request $request, Region $region, AuditLogger $audit): RedirectResponse
     {
         $this->authorizePermission($request, 'manage_hris_regions');
-        $data = $request->validate(['name' => ['required', 'string', 'max:150'], 'postal_codes' => ['nullable', 'string', 'max:5', 'regex:/^\\d{5}$/']]);
+        $data = $this->validatedRegion($request, $region);
+        if ($data['level'] !== $region->level || ($data['parent_code'] ?? null) !== $region->parent_code) {
+            throw ValidationException::withMessages(['code' => 'Tingkat dan wilayah induk tidak dapat diubah saat mengedit kode.']);
+        }
+        if ($data['code'] !== $region->code && $region->children()->exists()) {
+            throw ValidationException::withMessages(['code' => 'Kode wilayah tidak dapat diubah selama masih memiliki wilayah turunan.']);
+        }
+        $postalCodes = $data['postal_codes'] ?? '';
+        unset($data['postal_codes'], $data['level'], $data['parent_code']);
         $name = trim($data['name']);
         if ($name === '') throw ValidationException::withMessages(['name' => 'Nama wilayah wajib diisi.']);
-        $before = $region->only(['name', 'is_active']);
+        $before = $region->only(['code', 'name', 'is_active']);
         $oldName = $region->name;
-        DB::connection('core')->transaction(function () use ($region, $name, $oldName, $data, $audit, $before): void {
+        $oldCode = $region->code;
+        DB::connection('core')->transaction(function () use ($region, $name, $oldName, $oldCode, $data, $postalCodes, $audit, $before): void {
+            if ($data['code'] !== $oldCode) {
+                $region->code = $data['code'];
+                $region->save();
+                $region->refresh();
+                foreach (['province_code', 'city_code', 'district_code', 'village_code'] as $column) {
+                    DB::connection('core')->update("UPDATE hris_employees SET {$column} = ? WHERE {$column} = ?", [$data['code'], $oldCode]);
+                }
+            }
             $region->update(['name' => $name]);
             if (mb_strtolower($oldName) !== mb_strtolower($name)) {
                 RegionAlias::query()->firstOrCreate(['region_code' => $region->code, 'alias_type' => 'name', 'alias_value' => $oldName], ['source_name' => 'Pengelolaan admin', 'source_version' => 'manual']);
             }
-            $this->addPostalCodes($region, $data['postal_codes'] ?? '');
+            $this->addPostalCodes($region, $postalCodes);
             $audit->recordChange('hris.region.updated', $region, $before, $region->fresh()->only(array_keys($before)));
         });
         return redirect()->route('workspace.settings.hris.regions', ['edit' => $region->code])->with('status', 'Nama wilayah berhasil diperbarui.');
@@ -171,15 +191,21 @@ class RegionMasterController extends Controller
         return response()->json(['data' => RegionPostalCode::query()->where('region_code', $village->code)->where('is_active', true)->orderBy('postal_code')->get(['postal_code'])]);
     }
 
-    private function validatedRegion(Request $request): array
+    private function validatedRegion(Request $request, ?Region $region = null): array
     {
         $data = $request->validate([
-            'code' => ['required', 'string', 'max:20', 'regex:/^\\d{2}(?:\\.\\d{2}){0,2}(?:\\.\\d{4})?$/'],
-            'level' => ['required', 'in:province,city,district,village'],
+            'code' => ['required', 'string', 'max:20', 'regex:/^\\d{2}(?:\\.\\d{2}){0,2}(?:\\.\\d{4})?$/', Rule::unique('core.regions', 'code')->ignore($region?->code, 'code')],
+            'level' => [$region ? 'nullable' : 'required', 'in:province,city,district,village'],
             'parent_code' => ['nullable', 'string', 'max:20'],
             'name' => ['required', 'string', 'max:150'],
             'postal_codes' => ['nullable', 'string', 'max:5', 'regex:/^\\d{5}$/'],
-        ]);
+        ], ['code.unique' => 'Kode wilayah sudah digunakan. Pilih kode lain.']);
+        // Edit tidak boleh mengganti level atau parent. Ambil keduanya dari record
+        // route agar field tersembunyi/browser tidak menjadi sumber relasi.
+        if ($region) {
+            $data['level'] = $region->level;
+            $data['parent_code'] = $region->parent_code;
+        }
         $data['code'] = trim($data['code']);
         $data['name'] = trim($data['name']);
         if ($data['name'] === '') throw ValidationException::withMessages(['name' => 'Nama wilayah wajib diisi.']);
@@ -190,8 +216,10 @@ class RegionMasterController extends Controller
         if ($expectedParent === null) {
             $data['parent_code'] = null;
         } else {
-            $parent = Region::query()->whereKey($data['parent_code'] ?? '')->where('level', $expectedParent)->where('is_active', true)->first();
-            if (! $parent || ! str_starts_with($data['code'], $parent->code.'.')) throw ValidationException::withMessages(['parent_code' => 'Pilih induk aktif yang sesuai dengan kode wilayah.']);
+            $parentQuery = Region::query()->whereKey($data['parent_code'] ?? '')->where('level', $expectedParent);
+            if (! $region) $parentQuery->where('is_active', true);
+            $parent = $parentQuery->first();
+            if (! $parent || ! str_starts_with($data['code'], $parent->code.'.')) throw ValidationException::withMessages(['code' => 'Kode wilayah harus diawali prefix parent yang sesuai.']);
             $data['parent_code'] = $parent->code;
         }
         return $data;
@@ -207,6 +235,17 @@ class RegionMasterController extends Controller
             if (! preg_match('/^\\d{5}$/', $code)) throw ValidationException::withMessages(['postal_codes' => 'Kode pos harus berisi tepat 5 angka tanpa karakter lain.']);
             RegionPostalCode::query()->firstOrCreate(['region_code' => $region->code, 'postal_code' => $code], ['source_name' => 'Pengelolaan admin', 'source_version' => 'manual']);
         }
+    }
+
+    private function parentPath(Region $region): array
+    {
+        $path = [];
+        $parent = $region->parent;
+        while ($parent) {
+            $path[] = ['level' => $parent->level, 'name' => $parent->name];
+            $parent = $parent->parent;
+        }
+        return array_reverse($path);
     }
 
     private function ancestorsActive(Region $region): bool

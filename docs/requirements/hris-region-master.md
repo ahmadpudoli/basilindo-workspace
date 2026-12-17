@@ -40,6 +40,8 @@ Impor awal berupa perintah Artisan agar file besar (lebih dari 83 ribu baris) ti
 - Kode pos dan tingkat bawah bersumber dari workbook 2024; data perlu pemutakhiran sumber berkala.
 - Form tambah wilayah hanya menampilkan dan mengirim field kode pos ketika tingkat Desa/Kelurahan dipilih; untuk Provinsi, Kabupaten/Kota, dan Kecamatan field tersebut tersembunyi, dinonaktifkan, dan tidak dapat disimpan.
 - Kode wilayah pada form tambah hanya menerima angka dan titik. Kode induk dipilih lewat dropdown hierarkis: Kabupaten/Kota memilih Provinsi; Kecamatan memilih Provinsi lalu Kabupaten/Kota; Desa/Kelurahan memilih Provinsi, Kabupaten/Kota, lalu Kecamatan. Server tetap memverifikasi bahwa kode induk adalah parent langsung dengan tingkat yang sesuai.
+- Pada form ubah, segmen kode dapat diedit mengikuti panjang tingkat wilayah yang sama dengan form tambah; prefix parent tetap terkunci. Kode wajib unik secara global, termasuk terhadap wilayah nonaktif, dan perubahan kode ditolak bila wilayah masih memiliki turunan. Referensi alias, kode pos, dan alamat karyawan dipertahankan saat kode leaf berubah.
+- Aksi Ubah dari tabel AJAX membuka halaman form penuh tanpa parameter `partial`, sambil mempertahankan filter pencarian/tingkat/status yang sedang dipakai.
 - Prefix kode wilayah yang berasal dari kode parent tampil di awal input dan tidak dapat diubah; pengguna hanya dapat mengisi segmen kode turunannya.
 - Prefix parent yang terkunci diberi latar berwarna lembut dan keterangan pada field agar berbeda jelas dari bagian kode yang dapat diisi.
 - Sebelum tingkat atau parent dipilih, field kode menampilkan kotak petunjuk saja (`Pilih tingkat`/`Pilih parent`) tanpa input segmen disabled; setelah parent tersedia, prefix dan input segmen muncul berdampingan.

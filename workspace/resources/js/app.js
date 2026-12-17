@@ -226,6 +226,7 @@ const initializeWorkspaceDateInputs = (scope = document) => {
         const visible = document.createElement('input');
         visible.type = 'text';
         visible.className = 'form-control workspace-localized-date-input';
+        visible.readOnly = true;
         visible.placeholder = ' ';
         visible.autocomplete = 'off';
         visible.setAttribute('role', 'combobox');
@@ -1193,6 +1194,13 @@ document.addEventListener('DOMContentLoaded', () => {
             input.inputMode = 'numeric';
             input.autocomplete = 'off';
             input.placeholder = 'dd/mm/yyyy';
+            const mobileDateQuery = window.matchMedia('(max-width: 768px)');
+            const syncMobileDateInputMode = () => {
+                input.readOnly = mobileDateQuery.matches;
+                input.inputMode = mobileDateQuery.matches ? 'none' : 'numeric';
+            };
+            syncMobileDateInputMode();
+            mobileDateQuery.addEventListener('change', syncMobileDateInputMode);
             input.value = formatWorkspaceDate(hidden.value);
             input.setAttribute('aria-label', input.getAttribute('aria-label') || 'Tanggal (dd/mm/yyyy)');
             dateControl?.classList.add('workspace-date-control');
@@ -1215,6 +1223,15 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             input.addEventListener('input', sync);
             input.addEventListener('blur', sync);
+            input.addEventListener('click', () => {
+                if (!mobileDateQuery.matches) return;
+                try {
+                    if (typeof hidden.showPicker === 'function') hidden.showPicker();
+                    else hidden.click();
+                } catch (error) {
+                    hidden.click();
+                }
+            });
         });
     };
 
@@ -2501,6 +2518,34 @@ document.addEventListener('DOMContentLoaded', () => {
         syncLayoutButtons();
     }
 
+    const applyWorkspaceTableView = (scope = document) => {
+        const roots = [];
+        if (scope instanceof Element && scope.matches('[data-workspace-table-view-root]')) roots.push(scope);
+        roots.push(...(scope.querySelectorAll?.('[data-workspace-table-view-root]') || []));
+        roots.forEach((root) => {
+            const container = root.closest('[data-workspace-ajax-table-container]');
+            if (!container) return;
+            const storageKey = root.dataset.workspaceTableViewStorage;
+            let layout = 'table';
+            try { layout = window.localStorage.getItem(storageKey) || 'table'; } catch (_) { /* Use the table layout if storage is unavailable. */ }
+            container.dataset.approvalsLayout = layout === 'card' ? 'card' : 'table';
+            root.querySelectorAll('[data-workspace-table-view]').forEach((button) => {
+                button.setAttribute('aria-pressed', String(button.dataset.workspaceTableView === container.dataset.approvalsLayout));
+            });
+        });
+    };
+    applyWorkspaceTableView();
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest?.('[data-workspace-table-view]');
+        const root = button?.closest('[data-workspace-table-view-root]');
+        const container = root?.closest('[data-workspace-ajax-table-container]');
+        if (!button || !root || !container || !['table', 'card'].includes(button.dataset.workspaceTableView)) return;
+        const layout = button.dataset.workspaceTableView;
+        container.dataset.approvalsLayout = layout;
+        try { window.localStorage.setItem(root.dataset.workspaceTableViewStorage, layout); } catch (_) { /* The view remains selectable for this page. */ }
+        root.querySelectorAll('[data-workspace-table-view]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+    });
+
     const holidayLayoutRoot = document.querySelector('[data-workspace-holiday-layout-root]');
     const holidayTable = document.querySelector('[data-workspace-ajax-table-container][data-table-owner="hris-holidays"]');
     if (holidayLayoutRoot && holidayTable) {
@@ -3003,6 +3048,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 updatePayrollMetrics(payload);
                 loadingStatus?.remove();
                 container.innerHTML = payload.html;
+                applyWorkspaceTableView(container);
                 if (tableRoot.dataset.tableKey === 'leave-requests') prepareLeaveRequestView();
                 decorateMobilePagination(container);
                 if (loadingStatus) container.append(loadingStatus);

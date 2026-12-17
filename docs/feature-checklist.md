@@ -1,4 +1,6 @@
 # Feature Checklist
+- [x] Footer tombol Batal dan OK DateRangePicker mobile sejajar kanan dan memakai ukuran konsisten dengan tombol dialog datepicker tunggal. (Requirement: `requirements/workspace-shared-date-range-picker.md`)
+- [x] Semua field pemicu kalender tanggal bersama bersifat `readonly`, mencegah keyboard virtual di mobile pada seluruh halaman termasuk field dinamis; kalender dan validasi tetap berfungsi. (Requirement: `requirements/workspace-mobile-date-input.md`)
 - [x] Menu sidebar HRIS memakai ikon SVG unik yang sesuai konteks untuk setiap grup dan item. (Requirement: `requirements/hris-sidebar-contextual-icons.md`)
 - [x] Ikon kilau generik pada judul form dan kartu pintasan Pengaturan diganti dengan penanda sesuai konteks (branding, perusahaan, pengguna, wilayah, dokumen, dan operasional). (Requirement: `requirements/workspace-contextual-page-icons.md`)
 - [x] Ikon kilau generik pada judul form dan kartu pintasan Pengaturan diganti dengan penanda sesuai konteks (branding, perusahaan, pengguna, wilayah, dokumen, dan operasional). (Requirement: `requirements/workspace-contextual-page-icons.md`)
@@ -8,6 +10,13 @@
 - [x] Input manual kode pos Master wilayah hanya menerima satu kode tepat 5 angka tanpa karakter lain; server dan importer memvalidasi panjang tepat 5 digit.
 - [x] Field kode pos pada form tambah Master wilayah hanya ditampilkan dan diaktifkan untuk tingkat Desa/Kelurahan.
 - [x] Kode wilayah hanya menerima angka dan titik; pilihan kode induk bertingkat mengikuti Provinsi → Kabupaten/Kota → Kecamatan, prefix parent terkunci, dan relasi divalidasi di server.
+- [x] Form ubah wilayah mengikuti aturan pembentukan kode form tambah dengan prefix parent terkunci, validasi kode unik global di server/database, serta preservasi referensi saat kode leaf diubah.
+- [x] Aksi Ubah pada tabel AJAX wilayah membuka halaman form, bukan respons JSON partial, dan mempertahankan filter aktif.
+- [x] Tabel Master Wilayah menampilkan rantai parent lengkap dari Provinsi sampai parent langsung; tersedia tampilan Tabel/Kartu responsif dengan pilihan tersimpan dan dipertahankan selama AJAX.
+- [x] Kolom Wilayah induk memisahkan badge tingkat dan nama parent pada baris berbeda, dengan pembungkusan nama yang nyaman dibaca di mobile.
+- [x] Form edit wilayah menampilkan informasi seluruh parent hingga Provinsi dalam panel ringkas.
+- [x] Biodata menampilkan legenda bintang merah; indikator, `required`, dan `aria-required` mengikuti validasi kondisional kontak darurat serta domisili.
+- [x] Ikon dekoratif judul berulang di halaman Master Wilayah dihilangkan beserta ruang kosongnya.
 - [x] Form tambah Master wilayah menampilkan tingkat dan pilihan parent lebih dahulu, lalu Kode wilayah dan Nama wilayah sebagai dua field terakhir.
 - [x] Prefix parent pada kode wilayah diberi latar berwarna lembut dan keterangan, sedangkan segmen turunannya tetap dapat diisi.
 - [x] Sebelum parent dipilih, kode wilayah menampilkan kotak petunjuk parent saja; prefix parent dan input segmen tampil berdampingan setelah pilihan tersedia.
