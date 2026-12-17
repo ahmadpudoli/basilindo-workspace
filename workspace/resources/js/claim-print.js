@@ -129,7 +129,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 link.textContent = ' Buka file PDF';
                 status.append(link);
             }
-            console.error('Gagal merender PDF lampiran reimbursement.', error);
+            console.error('Gagal merender PDF lampiran untuk dokumen cetak.', error);
         }
     }
     if (!printButton) return;

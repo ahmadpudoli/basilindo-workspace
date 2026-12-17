@@ -3,8 +3,9 @@
 namespace App\Modules\HRIS\Domain\Models;
 
 use Core\Models\Company;
-use Core\Models\User;
 use Core\Models\OrganizationUnit;
+use Core\Models\TextNormalizer;
+use Core\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -22,6 +23,11 @@ class Employee extends Model
     public $incrementing = false;
 
     protected $fillable = ['company_id', 'organization_unit_id', 'user_id', 'employee_number', 'full_name', 'email', 'phone', 'job_title', 'manager_id', 'hire_date', 'status', 'emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relationship', 'address_line', 'province_code', 'city_code', 'district_code', 'village_code', 'postal_code'];
+
+    public function setFullNameAttribute(?string $value): void
+    {
+        $this->attributes['full_name'] = TextNormalizer::normalizeWhitespace($value);
+    }
 
     protected function casts(): array { return ['hire_date' => 'date']; }
 

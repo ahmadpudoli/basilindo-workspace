@@ -12,6 +12,7 @@ Fitur ini dimiliki platform Core dan diakses melalui **Pengaturan → Integrasi 
 - scheduler hanya dispatch job sinkronisasi melalui queue; service sync dijalankan oleh queue worker;
 - job sinkronisasi menggunakan queue bernama odoo-sync;
 - initial sync dan incremental sync melalui queue;
+- initial sync manual dan incremental sync scheduler menggunakan kelas job serta queue `odoo-sync` yang sama dan diserialisasi agar tidak saling menimpa;
 - projection `res_partner`, `crm_lead`, dan `project_project` ke database Workspace;
 - projection `res_company` dan mapping manual `res_company` Odoo ke `core_companies` Workspace;
 - normalisasi runtime berbasis upsert untuk pipeline CRM ke satu tabel `crm_opportunities` dengan `record_type` `lead` atau `opportunity`;
@@ -19,12 +20,16 @@ Fitur ini dimiliki platform Core dan diakses melalui **Pengaturan → Integrasi 
 - external reference berdasarkan source system, database, entity type, dan external ID;
 - riwayat proses dan error tanpa menyimpan credential atau isi sensitif;
 - scheduler dapat diaktifkan melalui `ODOO_SYNC_ENABLED`;
-- command scheduler sinkronisasi Odoo berjalan setiap lima menit; heartbeat kesehatan scheduler tetap berjalan setiap menit;
+- setiap tick scheduler (setiap menit) mencoba dispatch job incremental Odoo; heartbeat kesehatan juga berjalan setiap menit;
 - output command pemicu scheduler ditambahkan ke file harian
   `storage/logs/integration-sync-odoo-scheduler-YYYY-MM-DD.log`; setiap baris
   stdout command diawali timestamp `[YYYY-MM-DD HH:MM:SS]` agar pesan dispatch
   dan kegagalan command mudah direkonsiliasi;
 - transaksi HRIS tetap menjadi source of truth Workspace.
+- Cursor incremental mengonversi waktu mulai run completed terakhir dari zona waktu aplikasi ke UTC sebelum dibandingkan dengan `write_date` Odoo (timestamp UTC tanpa zona waktu). Query mengulang rentang 15 menit secara inklusif dan idempotent untuk menangkap perubahan batas maupun perubahan yang terlewat saat perbaikan cursor.
+- Run dengan satu atau lebih kegagalan record tidak memajukan cursor sukses; scheduler mencoba ulang perubahan dari cursor sukses sebelumnya.
+- Resolver mapping CRM memvalidasi keberadaan akun/contact lokal yang dirujuk; referensi usang dipulihkan dari projection Odoo sebelum peluang di-upsert.
+- Nama pada `core_companies` dengan `entity_type=company` dan `classification=internal` dikelola lokal dan tidak ditimpa oleh nilai nama dari Odoo; projection/reference Odoo tetap diperbarui.
 
 ## Kebijakan data integrasi
 
@@ -37,6 +42,21 @@ Fitur ini dimiliki platform Core dan diakses melalui **Pengaturan → Integrasi 
 ## Boundary
 
 Odoo adalah source of truth CRM/Sales/Project. Workspace hanya menyimpan projection referensi untuk kebutuhan pemilihan project dan konteks pengajuan. Tidak ada INSERT, UPDATE, atau DELETE ke database Odoo.
+
+## Alur teknis dengan bahasa sederhana
+
+Initial dan incremental memakai job serta queue yang sama. Bedanya hanya cara memilih record Odoo yang dibaca:
+
+1. Tombol **Mulai initial sync** mengirim `RunOdooReferenceSync(full: true)` ke queue `odoo-sync`. Scheduler setiap menit mengirim job yang sama dengan `full: false`.
+2. Worker mengambil job dan menjalankan `OdooReferenceSyncService`. Middleware mencegah initial dan incremental berjalan bersamaan.
+3. **Initial sync** membaca semua record Odoo yang aktif untuk perusahaan, partner/contact, opportunity/pipeline, dan project. Setiap record disimpan atau diperbarui berdasarkan identitas eksternal Odoo, jadi initial sync dapat dijalankan ulang tanpa membuat duplikat.
+4. **Incremental sync** hanya membaca record dengan `write_date` pada atau setelah cursor. Cursor diambil dari waktu mulai run sukses terakhir, ditafsirkan dalam zona waktu aplikasi, dikonversi ke UTC, lalu dimundurkan 15 menit. Karena query memakai batas inklusif (`>=`), record di sekitar batas dapat dibaca lagi; upsert membuat pengulangan itu aman.
+5. Contoh: cursor run sukses pukul 16.45 WIB dikonversi menjadi 09.45 UTC lalu dimundurkan ke 09.30 UTC. Perubahan Odoo dengan `write_date` 09.41 UTC akan diambil.
+6. Record yang lolos seleksi menjalani jalur projection dan normalisasi yang sama pada kedua mode. Perubahan stage opportunity, misalnya, dipetakan dari stage Odoo ke stage Workspace lalu meng-update opportunity yang sudah memiliki external reference.
+7. Jika semua record berhasil, run berstatus `completed` dan menjadi dasar cursor berikutnya. Jika ada record gagal, run berstatus `failed`, error dicatat, dan cursor sukses tidak maju agar rentang tersebut dicoba lagi.
+8. Untuk perusahaan internal yang dipetakan, nama lokal Workspace tetap dipertahankan. Nama Odoo tetap diperbarui pada projection/reference Odoo, tetapi tidak mengganti `core_companies.name`.
+
+Record yang saat ini diarsipkan/nonaktif di Odoo tidak termasuk query sinkronisasi karena sumber hanya membaca record aktif.
 
 ## Acceptance criteria
 
@@ -55,4 +75,8 @@ Odoo adalah source of truth CRM/Sales/Project. Workspace hanya menyimpan project
 13. Command scheduler tidak menjalankan service sinkronisasi secara langsung; command hanya dispatch RunOdooReferenceSync dan queue worker menjalankannya.
 14. Job sync incremental dan full tidak boleh berjalan bersamaan dengan jenis yang sama karena job memiliki unique lock.
 15. Output command scheduler Odoo ditambahkan ke file log khusus, bukan dibuang ke `NUL`; file tersebut menunjukkan hasil dispatch command, sedangkan hasil pemrosesan sync dicatat oleh queue job/worker.
-16. Evaluasi jadwal sinkronisasi Odoo dilakukan setiap lima menit; command hanya dispatch job dan tidak menjalankan proses sinkronisasi berat pada proses scheduler.
+16. Scheduler mencoba dispatch incremental Odoo setiap menit; command hanya dispatch job dan tidak menjalankan proses sinkronisasi berat pada proses scheduler.
+17. Initial sync dan scheduler menjalankan `RunOdooReferenceSync` pada queue `odoo-sync`; full vs incremental hanya menentukan rentang record, sedangkan normalisasi/upsert dan penanganan error menggunakan pipeline service yang sama.
+18. Run gagal/parsial tidak menjadi cursor incremental. Run sukses berikutnya mengulang timestamp batas sebelumnya untuk menghindari record yang berubah pada presisi waktu yang sama atau saat run sebelumnya berlangsung.
+19. Sinkronisasi company tidak menulis `display_name` Odoo ke `core_companies.name` untuk perusahaan internal; seluruh projection Odoo tetap menyimpan nama dari sumber.
+20. Perubahan `write_date` Odoo dalam jendela incremental UTC diambil dan memperbarui record lokal yang sama melalui external reference, tanpa membuat duplikat.

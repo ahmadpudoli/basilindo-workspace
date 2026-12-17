@@ -213,6 +213,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/workspace/hris/leave-requests/{leaveRequest}', [LeaveRequestController::class, 'resubmit'])->name('workspace.hris.leave-requests.resubmit');
     Route::delete('/workspace/hris/leave-requests/{leaveRequest}', [LeaveRequestController::class, 'destroy'])->name('workspace.hris.leave-requests.destroy');
     Route::get('/workspace/hris/leave-requests/{leaveRequest}/supporting-document', [LeaveRequestController::class, 'supportingDocument'])->name('workspace.hris.leave-requests.supporting-document');
+    Route::get('/workspace/hris/leave-requests/{leaveRequest}/print', [LeaveRequestController::class, 'print'])->name('workspace.hris.leave-requests.print');
     Route::get('/workspace/hris/leave-requests/{leaveRequest}', [LeaveRequestController::class, 'show'])->name('workspace.hris.leave-requests.show');
     Route::get('/workspace/hris/overtime', [OvertimeController::class, 'index'])->name('workspace.hris.overtime');
     Route::get('/workspace/hris/holidays', [HrisHolidayController::class, 'index'])->name('workspace.hris.holidays');
@@ -236,6 +237,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/workspace/hris/payroll/periods/{period}/close', [OvertimePayrollController::class, 'closePeriod'])->name('workspace.hris.payroll.periods.close');
     Route::post('/workspace/hris/payroll/periods/{period}/reopen', [OvertimePayrollController::class, 'reopenPeriod'])->name('workspace.hris.payroll.periods.reopen');
     Route::get('/workspace/hris/overtime-summary/{overtimeRequest}', [OvertimeController::class, 'show'])->name('workspace.hris.overtime-summary.show');
+    Route::get('/workspace/hris/overtime/{overtimeRequest}/print', [OvertimeController::class, 'print'])->name('workspace.hris.overtime.print');
     Route::get('/workspace/hris/overtime/create', [OvertimeController::class, 'create'])->name('workspace.hris.overtime.create');
     Route::post('/workspace/hris/overtime', [OvertimeController::class, 'store'])->name('workspace.hris.overtime.store');
     Route::get('/workspace/hris/overtime/{overtimeRequest}/edit', [OvertimeController::class, 'edit'])->name('workspace.hris.overtime.edit');

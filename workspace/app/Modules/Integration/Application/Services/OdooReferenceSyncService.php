@@ -4,18 +4,30 @@ namespace App\Modules\Integration\Application\Services;
 
 use App\Modules\Integration\Domain\Models\IntegrationSyncRun;
 use Core\Models\Company;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
 
 class OdooReferenceSyncService
 {
+    private const INCREMENTAL_CURSOR_OVERLAP_MINUTES = 15;
+
     public function __construct(private readonly OdooPostgresDataSource $source) {}
 
     public function run(bool $full = false): IntegrationSyncRun
     {
         $run = IntegrationSyncRun::create(['source_system' => 'odoo', 'sync_type' => $full ? 'initial' : 'incremental', 'status' => 'running', 'started_at' => now()]);
-        $cursor = $full ? null : DB::connection('core')->table('integration_sync_runs')->where('source_system', 'odoo')->where('status', 'completed')->max('finished_at');
+        $lastSuccessfulStartedAt = $full ? null : DB::connection('core')->table('integration_sync_runs')
+            ->where('source_system', 'odoo')
+            ->where('status', 'completed')
+            ->max('started_at');
+        $cursor = $lastSuccessfulStartedAt
+            ? Carbon::parse($lastSuccessfulStartedAt, config('app.timezone'))
+                ->subMinutes(self::INCREMENTAL_CURSOR_OVERLAP_MINUTES)
+                ->utc()
+                ->format('Y-m-d H:i:s')
+            : null;
         $counts = ['processed_count' => 0, 'created_count' => 0, 'updated_count' => 0, 'failed_count' => 0];
         $activePipelineExternalIds = [];
 
@@ -51,7 +63,15 @@ class OdooReferenceSyncService
             if ($full) {
                 $this->reconcileDeletedPipelineItems($activePipelineExternalIds);
             }
-            $run->update([...$counts, 'status' => 'completed', 'finished_at' => now(), 'message' => 'Projection referensi Odoo berhasil diperbarui.']);
+            $hasFailures = $counts['failed_count'] > 0;
+            $run->update([
+                ...$counts,
+                'status' => $hasFailures ? 'failed' : 'completed',
+                'finished_at' => now(),
+                'message' => $hasFailures
+                    ? 'Sinkronisasi selesai sebagian; terdapat '.$counts['failed_count'].' record gagal dan cursor tidak dimajukan.'
+                    : 'Projection referensi Odoo berhasil diperbarui.',
+            ]);
         } catch (Throwable $exception) {
             $run->update([...$counts, 'status' => 'failed', 'finished_at' => now(), 'message' => Str::limit($exception->getMessage(), 1000)]);
         }
@@ -225,7 +245,19 @@ class OdooReferenceSyncService
             ? (string) $reference->local_id
             : null;
         if ($reference?->local_entity_type === 'crm_contact' && $reference->local_id) {
-            return DB::connection('crm')->table('contacts')->where('id', $reference->local_id)->value('account_id');
+            $contactAccountId = DB::connection('crm')->table('contacts')
+                ->where('id', $reference->local_id)
+                ->whereExists(fn ($query) => $query->selectRaw('1')
+                    ->from('accounts')
+                    ->whereColumn('accounts.id', 'contacts.account_id')
+                    ->whereNull('accounts.deleted_at'))
+                ->value('account_id');
+            if ($contactAccountId !== null) {
+                return (string) $contactAccountId;
+            }
+        }
+        if ($existingAccountId !== null && ! DB::connection('crm')->table('accounts')->where('id', $existingAccountId)->whereNull('deleted_at')->exists()) {
+            $existingAccountId = null;
         }
         $projection = $core->table('integration_reference_records')->where([
             'source_system' => 'odoo',
@@ -279,7 +311,7 @@ class OdooReferenceSyncService
         }
         $accountId = $partyCompanyId
             ? DB::connection('crm')->table('accounts')->where('party_company_id', $partyCompanyId)->value('id')
-            : DB::connection('crm')->table('accounts')->where(['company_id' => $companyId, 'name' => $accountName])->value('id');
+            : DB::connection('crm')->table('accounts')->where(['company_id' => $companyId, 'name' => $accountName])->whereNull('deleted_at')->value('id');
         if (! $accountId) {
             $accountId = (string) Str::uuid();
             DB::connection('crm')->table('accounts')->insert([
@@ -547,6 +579,7 @@ class OdooReferenceSyncService
 
     private function syncCompanyIntegrationMetadata(int $companyId, string $externalId): void
     {
+        // The local company record owns its name; Odoo references update integration metadata only.
         Company::query()->whereKey($companyId)->update($this->integrationValues($externalId));
     }
 

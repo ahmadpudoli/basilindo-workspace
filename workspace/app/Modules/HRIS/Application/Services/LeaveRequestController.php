@@ -124,17 +124,55 @@ class LeaveRequestController extends Controller
         return view('modules.hris-leave-show-detail', compact('leaveRequest', 'hasSupportingDocument', 'supportingMimeType', 'canPreviewSupportingDocument', 'detailContext', 'showRequesterActions'));
     }
 
+    public function print(Request $request, LeaveRequestModel $leaveRequest, AuditLogger $audit): View
+    {
+        Gate::authorize('print', $leaveRequest);
+        abort_unless($leaveRequest->status === 'approved', 404);
+        $leaveRequest->load(['employee.company', 'dates', 'approvalEvents.actor']);
+        $audit->record('hris.leave_request.printed', $leaveRequest, (int) $leaveRequest->company_id, ['date_count' => $leaveRequest->dates->count()]);
+        $disk = Storage::disk(config('filesystems.default', 's3'));
+        $attachment = null;
+        $objectKey = (string) $leaveRequest->supporting_document_id;
+        if (filled($objectKey) && $disk->exists($objectKey)) {
+            $mimeType = strtolower((string) ($disk->mimeType($objectKey) ?: 'application/octet-stream'));
+            if (strtolower(pathinfo($objectKey, PATHINFO_EXTENSION)) === 'pdf') $mimeType = 'application/pdf';
+            if (in_array($mimeType, ['application/pdf', 'image/jpeg', 'image/png'], true)) {
+                $attachment = [
+                    'mime_type' => $mimeType,
+                    'url' => route('workspace.hris.leave-requests.supporting-document', [
+                        'leaveRequest' => $leaveRequest,
+                        'preview' => 1,
+                        'print' => 1,
+                    ]),
+                ];
+            }
+        }
+
+        return view('modules.hris-leave-print', [
+            'leaveRequest' => $leaveRequest,
+            'printedBy' => $request->user()->name,
+            'printedAt' => now()->timezone(config('app.timezone')),
+            'approvalEvents' => $leaveRequest->approvalEvents->where('action', 'approve'),
+            'attachment' => $attachment,
+        ]);
+    }
+
     public function supportingDocument(Request $request, LeaveRequestModel $leaveRequest, AuditLogger $audit): StreamedResponse
     {
-        Gate::authorize('view', $leaveRequest);
+        Gate::authorize($request->boolean('print') ? 'print' : 'view', $leaveRequest);
         abort_unless(filled($leaveRequest->supporting_document_id), 404);
 
         $disk = Storage::disk(config('filesystems.default', 's3'));
         $objectKey = (string) $leaveRequest->supporting_document_id;
         abort_unless($disk->exists($objectKey), 404);
+        if ($request->boolean('print')) {
+            $mimeType = strtolower((string) ($disk->mimeType($objectKey) ?: 'application/octet-stream'));
+            if (strtolower(pathinfo($objectKey, PATHINFO_EXTENSION)) === 'pdf') $mimeType = 'application/pdf';
+            abort_unless(in_array($mimeType, ['application/pdf', 'image/jpeg', 'image/png'], true), 404);
+        }
         $stream = $disk->readStream($objectKey);
         abort_unless(is_resource($stream), 404);
-        $audit->record($request->boolean('preview') ? 'hris.leave_supporting_document.previewed' : 'hris.leave_supporting_document.downloaded', $leaveRequest, (int) $leaveRequest->company_id, ['preview' => $request->boolean('preview')]);
+        $audit->record($request->boolean('print') ? 'hris.leave_supporting_document.print_previewed' : ($request->boolean('preview') ? 'hris.leave_supporting_document.previewed' : 'hris.leave_supporting_document.downloaded'), $leaveRequest, (int) $leaveRequest->company_id, ['preview' => $request->boolean('preview'), 'print' => $request->boolean('print')]);
 
         $extension = pathinfo($objectKey, PATHINFO_EXTENSION) ?: 'bin';
         $headers = [

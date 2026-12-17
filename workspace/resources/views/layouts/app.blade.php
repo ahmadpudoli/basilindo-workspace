@@ -192,8 +192,8 @@
             'Leaderboard' => 'leaderboard', 'Status & prioritas' => 'settings', 'Ringkasan pengaturan' => 'dashboard', 'Identitas aplikasi' => 'identity', 'Modul aktif' => 'toggle', 'Role & permission' => 'permissions', 'Kategori biaya reimbursement' => 'document', 'Dokumen' => 'document', 'Upload dokumen' => 'upload', 'Hari Libur' => 'calendar',
             'Tipe dokumen' => 'document-type', 'Verifikasi' => 'verification', 'Bundel' => 'bundle', 'Karyawan' => 'users', 'Daftar Karyawan' => 'users', 'Biodata' => 'users', 'Cuti & sakit' => 'calendar', 'Cuti & Sakit' => 'calendar', 'Lembur' => 'calendar', 'Reimbursement & cash advance' => 'document', 'Reimbursement & Cash Advance' => 'document', 'Pengaturan HRIS' => 'hris', 'Semua modul' => 'grid',
         ];
-        $userName = auth()->user()?->name ?: auth()->user()?->email;
-        $userInitial = $userName ? mb_strtoupper(mb_substr($userName, 0, 1)) : 'B';
+        $userName = \App\Support\NameFormatter::normalize(auth()->user()?->name ?: auth()->user()?->email);
+        $userInitial = \App\Support\NameFormatter::initials($userName, 2, 'B');
         $userProfilePhoto = auth()->check()
             ? \Illuminate\Support\Facades\DB::table('account_profile_photos')->where('user_id', auth()->id())->first(['object_key'])
             : null;

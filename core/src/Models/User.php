@@ -24,6 +24,11 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $hidden = ['password', 'remember_token'];
 
+    public function setNameAttribute(?string $value): void
+    {
+        $this->attributes['name'] = TextNormalizer::normalizeWhitespace($value);
+    }
+
     protected static function booted(): void
     {
         static::deleting(function (self $user): void {

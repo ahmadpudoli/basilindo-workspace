@@ -4,7 +4,7 @@
     <article class="payroll-audit-event payroll-audit-event--{{ $eventTone }}">
         <span class="payroll-audit-event-marker" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m7 12 3.2 3.2L17.5 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <div class="payroll-audit-event-main">
-            <div class="payroll-audit-event-heading"><div>@if($event->event === 'period_closed')<span class="payroll-audit-event-status-badge is-closed">{{ $event->label }}</span>@else<h3>{{ $event->label }}</h3>@endif<span class="payroll-audit-actor"><span aria-hidden="true">{{ mb_strtoupper(mb_substr($event->actor_name, 0, 1)) }}</span>{{ $event->actor_name }}</span></div><time datetime="{{ $event->created_at }}">{{ \Illuminate\Support\Carbon::parse($event->created_at)->timezone(config('app.timezone'))->format('d/m/Y H:i') }}</time></div>
+            <div class="payroll-audit-event-heading"><div>@if($event->event === 'period_closed')<span class="payroll-audit-event-status-badge is-closed">{{ $event->label }}</span>@else<h3>{{ $event->label }}</h3>@endif<span class="payroll-audit-actor"><span aria-hidden="true">{{ \App\Support\NameFormatter::initials($event->actor_name, 2, '?') }}</span>{{ \App\Support\NameFormatter::normalize($event->actor_name) }}</span></div><time datetime="{{ $event->created_at }}">{{ \Illuminate\Support\Carbon::parse($event->created_at)->timezone(config('app.timezone'))->format('d/m/Y H:i') }}</time></div>
             @if($event->details)<p class="payroll-audit-event-detail">{{ $event->details }}</p>@endif
             @if($event->entry_details->isNotEmpty())
                 <details class="payroll-audit-details">

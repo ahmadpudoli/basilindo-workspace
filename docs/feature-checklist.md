@@ -1,4 +1,10 @@
 # Feature Checklist
+- [x] Kartu pintasan Pengumuman memakai ikon SVG panah diagonal yang valid, bukan karakter mojibake. (Requirement: `requirements/workspace-contextual-page-icons.md`)
+- [x] Nama perusahaan terintegrasi dapat diedit jika entitasnya perusahaan internal; sinkronisasi Odoo mempertahankan nama lokal Basilindo sebagai prioritas. (Requirement: `requirements/company-internal-name-odoo-mapping.md`)
+- [x] Avatar nama orang memakai helper bersama untuk inisial dua kata; nama pengguna dan karyawan dinormalisasi spasinya pada insert/update model. (Requirement: `requirements/workspace-person-name-formatting.md`)
+- [x] Pengajuan lembur yang disetujui dapat dicetak dari Ringkasan Lembur, Pengajuan Lembur, dan halaman detail dengan policy scope perusahaan dan audit event. (Requirement: `requirements/hris-overtime-print.md`)
+- [x] Preview cetak lembur menonjolkan total durasi dengan badge dan membedakan Hari Kerja (hijau) dari Hari Libur (merah), termasuk saat dicetak. (Requirement: `requirements/hris-overtime-print.md`)
+- [x] Pengajuan Cuti & Sakit berstatus disetujui dapat dicetak dari daftar, ringkasan, dan halaman detail melalui pratinjau bergaya reimbursement (A4/Letter/Legal/A3), lembar persetujuan, serta halaman lampiran gambar/PDF dengan authorization scope perusahaan dan audit event. (Requirement: `requirements/hris-leave-print.md`)
 - [x] Footer tombol Batal dan OK DateRangePicker mobile sejajar kanan dan memakai ukuran konsisten dengan tombol dialog datepicker tunggal. (Requirement: `requirements/workspace-shared-date-range-picker.md`)
 - [x] Semua field pemicu kalender tanggal bersama bersifat `readonly`, mencegah keyboard virtual di mobile pada seluruh halaman termasuk field dinamis; kalender dan validasi tetap berfungsi. (Requirement: `requirements/workspace-mobile-date-input.md`)
 - [x] Menu sidebar HRIS memakai ikon SVG unik yang sesuai konteks untuk setiap grup dan item. (Requirement: `requirements/hris-sidebar-contextual-icons.md`)
@@ -407,9 +413,12 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 
 - [x] CRM minimum memiliki configurable pipeline stage, closing status, board drag-and-drop, dan konteks client/Sales/project untuk HRIS
 - [x] Integration MVP memiliki koneksi Odoo PostgreSQL read-only, external reference, projection, queue sync, scheduler, riwayat sinkronisasi, dan normalisasi upsert CRM/project berbasis company mapping
+- [x] Initial sync manual dan incremental scheduler memakai job/queue Odoo yang sama dan terserialisasi; cursor waktu lokal dikonversi ke UTC dan memakai overlap inklusif 15 menit, sedangkan run parsial tidak memajukan cursor. Nama perusahaan internal lokal tetap diprioritaskan. (Requirement: `requirements/integration-odoo-readonly.md`)
+- [x] Dokumentasi Integrasi Odoo menjelaskan alur initial dan incremental, queue bersama, konversi UTC/overlap 15 menit, upsert, retry saat error, serta pengecualian nama perusahaan internal. (Requirement: `requirements/integration-odoo-readonly.md`)
+- [x] Resolver peluang Odoo mengabaikan external reference CRM yang menunjuk akun lokal terhapus dan membangun ulang mapping dari projection sebelum menyimpan peluang. (Requirement: `requirements/integration-odoo-readonly.md`)
 - [x] Output command scheduler `integration:sync-odoo` memakai file harian ber-retensi dan setiap baris output command diawali timestamp; hasil pemrosesan tetap ditelusuri melalui log/status queue job. (Requirement: `requirements/integration-odoo-readonly.md`)
 - [x] Scheduler sinkronisasi Odoo hanya dispatch job dan queue worker menjalankan service sync dengan proteksi unique lock
-- [x] Jadwal dispatch sinkronisasi Odoo berjalan setiap lima menit; heartbeat scheduler kesehatan tetap setiap menit. (Requirement: `requirements/integration-odoo-readonly.md`)
+- [x] Setiap tick scheduler per menit mencoba dispatch sinkronisasi Odoo; heartbeat scheduler kesehatan juga berjalan setiap menit. (Requirement: `requirements/integration-odoo-readonly.md`)
 - [x] Job asynchronous memiliki queue name eksplisit per domain dan group worker development terdaftar eksplisit di `composer queue-all`
 - [x] Infrastruktur Web Push lintas modul berada di Core Notifications, sedangkan pemicu notifikasi tetap dimiliki modul bisnis
 - [x] Infrastruktur Web Push lintas modul berada di Core Notifications, sedangkan pemicu notifikasi tetap dimiliki modul bisnis

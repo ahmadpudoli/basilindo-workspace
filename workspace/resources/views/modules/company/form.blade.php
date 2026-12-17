@@ -5,8 +5,9 @@
 @php($selectedVisibilityCompanies = old('visibility_company_ids', $company->exists ? $company->operationalVisibility->pluck('id')->all() : []))
 @php($hasVendorRelations = $hasVendorRelations ?? false)
 @php($isIntegrated = (bool) $company->is_integrated || filled($company->source_system))
+@php($nameIsLocked = $isIntegrated && !($company->entity_type === 'company' && $company->classification === 'internal'))
 <div class="mb-4"><div class="text-uppercase text-secondary small fw-semibold mb-2">Company management</div><h1 class="h3 mb-1">{{ $company->exists ? 'Edit perusahaan' : 'Tambah perusahaan' }}</h1><p class="text-secondary mb-0">Kelola struktur group dan perusahaan internal dalam Basilindo Workspace.</p></div>
-@if($isIntegrated)<div class="alert alert-info">Data identitas dan atribut sumber Odoo dikunci. Field konfigurasi lokal Workspace masih dapat diperbarui.</div>@endif
+@if($isIntegrated)<div class="alert alert-info">Atribut sumber Odoo dikunci. Nama perusahaan internal dikelola secara lokal; field konfigurasi Workspace lainnya mengikuti aturan integrasi.</div>@endif
 <form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="card border-0 shadow-sm workspace-company-form" data-client-validation="company" novalidate>
     <div class="card-body">
         @csrf @if(($method ?? 'POST') === 'PUT') @method('PUT') @endif
@@ -30,7 +31,7 @@
             </div>
         </div>
         <div class="row g-3">
-            <div class="col-md-6"><label class="form-label">Nama *</label><input name="name" value="{{ old('name', $company->name) }}" class="form-control @error('name') is-invalid @enderror" @readonly($isIntegrated)>@error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+            <div class="col-md-6"><label class="form-label">Nama *</label><input name="name" value="{{ old('name', $company->name) }}" class="form-control @error('name') is-invalid @enderror" @readonly($nameIsLocked)>@error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
             <div class="col-md-6"><label class="form-label">Kode *</label><input name="code" value="{{ old('code', $company->code) }}" class="form-control @error('code') is-invalid @enderror" @readonly($isIntegrated)>@error('code')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
             <div class="col-md-6"><label class="form-label">Klasifikasi *</label>@if($hasVendorRelations || $isIntegrated)<input type="hidden" name="classification" value="{{ $company->classification }}">@endif<select name="classification" class="form-select @error('classification') is-invalid @enderror" @disabled($hasVendorRelations || $isIntegrated)><option value="">Pilih klasifikasi</option><option value="internal" @selected(old('classification', $company->classification) === 'internal')>Internal</option><option value="external" @selected(old('classification', $company->classification) === 'external')>External</option></select>@error('classification')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
             <div class="col-md-6" data-company-role-control>

@@ -1,6 +1,6 @@
 @php($hasChildren = $node['children'] !== [])
-@php($nameParts = collect(preg_split('/\s+/', trim($node['employee']->full_name)))->filter())
-@php($initials = $nameParts->take(2)->map(fn ($part) => strtoupper(substr($part, 0, 1)))->implode(''))
+@php($employeeName = \App\Support\NameFormatter::normalize($node['employee']->full_name))
+@php($initials = \App\Support\NameFormatter::initials($employeeName, 2, '?'))
 @php($jobTitle = filled($node['employee']->job_title) ? $node['employee']->job_title : 'Jabatan belum diatur')
 
 @if($hasChildren)
@@ -8,7 +8,7 @@
         <summary class="workspace-org-node {{ $node['is_current'] ? 'is-current' : '' }}">
             <span class="workspace-org-avatar" aria-hidden="true">{{ $initials }}</span>
             <span class="workspace-org-node-main">
-                <strong>{{ $node['employee']->full_name }}</strong>
+                <strong>{{ $employeeName }}</strong>
                 <small><span>{{ $jobTitle }}</span><span class="workspace-org-node-number">NIP {{ $node['employee']->employee_number }}</span></small>
             </span>
             <span class="workspace-org-expand-label">Buka</span>
@@ -26,7 +26,7 @@
     <div class="workspace-org-node {{ $node['is_current'] ? 'is-current' : '' }}">
         <span class="workspace-org-avatar" aria-hidden="true">{{ $initials }}</span>
         <span class="workspace-org-node-main">
-            <strong>{{ $node['employee']->full_name }}</strong>
+            <strong>{{ $employeeName }}</strong>
             <small><span>{{ $jobTitle }}</span><span class="workspace-org-node-number">NIP {{ $node['employee']->employee_number }}</span></small>
         </span>
         @if($node['is_current'])

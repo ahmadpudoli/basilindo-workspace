@@ -85,7 +85,7 @@ Schedule::command('workspace:cleanup-scheduler-logs')->dailyAt('02:30')->without
 Schedule::command('workspace:cleanup-temp-uploads')->hourly();
 Schedule::command('hris:cleanup-claim-temp-uploads')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('integration:sync-odoo')
-    ->everyFiveMinutes()
+    ->everyMinute()
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/integration-sync-odoo-scheduler-'.now()->format('Y-m-d').'.log'))
     ->when(fn (): bool => (bool) env('ODOO_SYNC_ENABLED', false));

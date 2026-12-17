@@ -41,6 +41,11 @@ docs/test
 !/docs/requirements/hris-overtime-mobile-input-dialog.md
 !/docs/requirements/hris-claim-mobile-date-picker-dialog.md
 !/docs/requirements/hris-region-master.md
+!/docs/requirements/hris-leave-print.md
+!/docs/requirements/hris-overtime-print.md
+!/docs/requirements/workspace-person-name-formatting.md
+!/docs/requirements/workspace-contextual-page-icons.md
+!/docs/requirements/workspace-contextual-page-icons.md
 !/docs/requirements/hris-sidebar-contextual-icons.md
 !/docs/requirements/workspace-ip-nginx-route.md
 !/docs/logs/
@@ -53,6 +58,11 @@ docs/test
 !/docs/logs/2026-12-14-workspace-card-view-typography.md
 !/docs/logs/2026-12-14-hris-overtime-mobile-input-dialog.md
 !/docs/logs/2026-12-14-hris-claim-mobile-date-picker-dialog.md
+!/docs/logs/2026-12-17-hris-leave-print.md
+!/docs/logs/2026-12-17-hris-overtime-print.md
+!/docs/logs/2026-12-17-workspace-person-name-formatting.md
+!/docs/logs/2026-12-17-workspace-announcement-shortcut-icon.md
+!/docs/logs/2026-12-17-workspace-announcement-shortcut-icon.md
 !/docs/logs/2026-12-15-workspace-branding-logo-variants.md
 !/docs/logs/2026-12-15-hris-sidebar-contextual-icons.md
 !/docs/logs/2026-12-15-hris-region-master-implementation.md

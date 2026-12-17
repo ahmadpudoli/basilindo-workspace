@@ -8,6 +8,7 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
 
 class RunOdooReferenceSync implements ShouldQueue, ShouldBeUnique
@@ -28,6 +29,15 @@ class RunOdooReferenceSync implements ShouldQueue, ShouldBeUnique
         return $this->full
             ? 'integration:odoo-reference-sync:full'
             : 'integration:odoo-reference-sync:incremental';
+    }
+
+    public function middleware(): array
+    {
+        return [
+            (new WithoutOverlapping('integration:odoo-reference-sync'))
+                ->releaseAfter(30)
+                ->expireAfter($this->uniqueFor),
+        ];
     }
 
     public function handle(OdooReferenceSyncService $service): void

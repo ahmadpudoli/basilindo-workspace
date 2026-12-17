@@ -17,6 +17,11 @@
             </p>
         </div>
         <div class="d-flex gap-2">
+            @if ($leaveRequest->status === 'approved')
+                @can('print', $leaveRequest)
+                    <a href="{{ route('workspace.hris.leave-requests.print', $leaveRequest) }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><svg class="me-1" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 8V3.5h10V8M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6.5H7V14Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M17.5 11.5h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Cetak dokumen</a>
+                @endcan
+            @endif
             @if ($showRequesterActions && $leaveRequest->status === 'needs_revision')
                 <a href="{{ route('workspace.hris.leave-requests.edit', $leaveRequest) }}" class="btn btn-primary btn-sm">Revisi pengajuan</a>
             @endif

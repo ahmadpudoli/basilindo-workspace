@@ -76,8 +76,8 @@
             <div class="workspace-readonly-field">
                 @forelse($hrApprovers as $approver)
                     <div class="d-flex align-items-center gap-2">
-                        <span class="workspace-approval-avatar">{{ strtoupper(substr($approver->user?->name ?? '?', 0, 1)) }}</span>
-                        <span><strong>{{ $approver->user?->name ?? 'Pengguna tidak ditemukan' }}</strong><small class="d-block">{{ $approver->user?->email }}</small></span>
+                        <span class="workspace-approval-avatar">{{ \App\Support\NameFormatter::initials($approver->user?->name, 2, '?') }}</span>
+                        <span><strong>{{ \App\Support\NameFormatter::normalize($approver->user?->name) ?: 'Pengguna tidak ditemukan' }}</strong><small class="d-block">{{ $approver->user?->email }}</small></span>
                     </div>
                 @empty
                     <span class="text-danger">Approver HR belum dikonfigurasi untuk perusahaan ini.</span>

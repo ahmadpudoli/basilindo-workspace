@@ -21,6 +21,13 @@ class LeaveRequestPolicy
             || (int) $request->created_by === (int) $user->getKey()
             || (int) $request->employee?->user_id === (int) $user->getKey();
     }
+    public function print(User $user, LeaveRequest $request): bool
+    {
+        if ($request->status !== 'approved') return false;
+        if ($this->viewOwner($user, $request)) return true;
+        return $user->hasRole('super_admin')
+            || ($user->can('print_hris_leave') && $user->companies()->whereKey($request->company_id)->exists());
+    }
     public function create(User $user): bool { return $user->hasRole('super_admin') || $user->can('create_leave_request'); }
     public function update(User $user, LeaveRequest $request): bool
     {

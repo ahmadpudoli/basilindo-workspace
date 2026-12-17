@@ -99,7 +99,12 @@ class CompanyController extends Controller
         $data = $request->validated();
         $isIntegrated = (bool) $company->is_integrated || filled($company->source_system);
         if ($isIntegrated) {
-            $data = Arr::only($data, ['roles', 'parent_company_id', 'status', 'logo', 'visibility_company_ids']);
+            $canRenameInternalCompany = $company->entity_type === 'company' && $company->classification === 'internal';
+            $allowedFields = ['roles', 'parent_company_id', 'status', 'logo', 'visibility_company_ids'];
+            if ($canRenameInternalCompany) {
+                $allowedFields[] = 'name';
+            }
+            $data = Arr::only($data, $allowedFields);
         }
         $entityType = $data['entity_type'] ?? $company->entity_type;
         $hasRolesInput = array_key_exists('roles', $data) || $request->boolean('roles_present');

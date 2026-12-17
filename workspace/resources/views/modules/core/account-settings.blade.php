@@ -1,6 +1,8 @@
 @extends('layouts.app', ['title' => 'Pengaturan Akun'])
 
 @section('content')
+@php($normalizedUserName = \App\Support\NameFormatter::normalize($user->name ?: $user->email))
+@php($userInitials = \App\Support\NameFormatter::initials($normalizedUserName, 2, 'B'))
 <div class="container-fluid py-4 account-settings-page">
     <header class="account-settings-heading">
         <span class="account-settings-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c.7-3.4 3.1-5.2 7-5.2s6.3 1.8 7 5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 4v4m-2-2h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
@@ -35,7 +37,7 @@
                 <span class="account-settings-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 21h8m-4-4v4M7 9h10m-10 3h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
                 <span><strong>Sesi Aktif</strong><small>Perangkat dan akses akun</small></span>
                 </a>
-                <div class="account-settings-nav-account"><span class="account-settings-avatar">@if($profilePhotoUrl)<img src="{{ $profilePhotoUrl }}" alt="" class="account-settings-avatar-photo">@else{{ mb_strtoupper(mb_substr($user->name ?? $user->email, 0, 1)) }}@endif</span><span><strong>{{ $user->name ?? 'Akun Workspace' }}</strong><small>{{ $user->email }}</small></span></div>
+                <div class="account-settings-nav-account"><span class="account-settings-avatar">@if($profilePhotoUrl)<img src="{{ $profilePhotoUrl }}" alt="" class="account-settings-avatar-photo">@else{{ $userInitials }}@endif</span><span><strong>{{ $normalizedUserName ?: 'Akun Workspace' }}</strong><small>{{ $user->email }}</small></span></div>
               </nav>
             </div>
         </aside>
@@ -51,12 +53,12 @@
                     <div class="account-summary-section">
                         <div class="account-summary-profile">
                             <span class="account-summary-avatar-frame">
-                                <img class="account-summary-avatar-photo" data-account-photo-preview alt="Foto profil {{ $user->name ?: $user->email }}" @if($profilePhotoUrl) src="{{ $profilePhotoUrl }}" @else hidden @endif>
-                                <span class="account-summary-avatar" data-account-photo-fallback @if($profilePhotoUrl) hidden @endif>{{ mb_strtoupper(mb_substr($user->name ?? $user->email, 0, 1)) }}</span>
+                                <img class="account-summary-avatar-photo" data-account-photo-preview alt="Foto profil {{ $normalizedUserName }}" @if($profilePhotoUrl) src="{{ $profilePhotoUrl }}" @else hidden @endif>
+                                <span class="account-summary-avatar" data-account-photo-fallback @if($profilePhotoUrl) hidden @endif>{{ $userInitials }}</span>
                             </span>
                             <div class="account-summary-profile-main">
                                 <span class="account-summary-label">PROFIL PENGGUNA</span>
-                                <h3>{{ $user->name ?: 'Nama belum diatur' }}</h3>
+                                <h3>{{ $normalizedUserName ?: 'Nama belum diatur' }}</h3>
                                 <p>{{ $user->email }}</p>
                             </div>
                             <span class="account-summary-status"><i></i>Akun aktif</span>

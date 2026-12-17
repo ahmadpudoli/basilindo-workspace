@@ -72,7 +72,7 @@
         <div class="workspace-leave-section-heading"><div><span class="workspace-step-number">6</span><div><h2>Informasi HR</h2><p>Approver HR memproses pengajuan setelah disetujui atasan.</p></div></div></div>
         <div class="workspace-approval-panel {{ $hasHrApprover ? '' : 'is-missing' }}">
             @forelse($hrApprovers as $approver)
-                <div class="workspace-approval-person"><span class="workspace-approval-avatar">{{ strtoupper(substr($approver->user?->name ?? '?', 0, 1)) }}</span><span><strong>{{ $approver->user?->name ?? 'Pengguna tidak ditemukan' }}</strong><small>{{ $approver->user?->email }}</small></span></div>
+                <div class="workspace-approval-person"><span class="workspace-approval-avatar">{{ \App\Support\NameFormatter::initials($approver->user?->name, 2, '?') }}</span><span><strong>{{ \App\Support\NameFormatter::normalize($approver->user?->name) ?: 'Pengguna tidak ditemukan' }}</strong><small>{{ $approver->user?->email }}</small></span></div>
             @empty
                 <span class="text-danger">Approver HR belum dikonfigurasi untuk perusahaan ini.</span>
             @endforelse

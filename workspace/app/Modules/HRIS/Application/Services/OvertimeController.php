@@ -3,6 +3,7 @@
 namespace App\Modules\HRIS\Application\Services;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use App\Modules\HRIS\Domain\Models\Employee;
 use App\Modules\HRIS\Domain\Models\OvertimeRequest;
 use App\Modules\HRIS\Domain\Models\OvertimeRequestEntry;
@@ -162,6 +163,31 @@ class OvertimeController extends Controller
             'referenceClient' => $referenceClient,
             'referenceOwner' => $referenceOwner,
             'backUrl' => $backUrl,
+        ]);
+    }
+
+    public function print(Request $request, OvertimeRequest $overtimeRequest, AuditLogger $audit): View
+    {
+        Gate::authorize('print', $overtimeRequest);
+        abort_unless($overtimeRequest->status === 'approved', 404);
+        $overtimeRequest->load([
+            'employee.company',
+            'employee.organizationUnit',
+            'entries',
+            'approvalEvents.actor',
+            'project.company',
+            'project.clients',
+            'opportunity.company',
+            'opportunity.account',
+        ]);
+        $audit->record('hris.overtime.printed', $overtimeRequest, (int) $overtimeRequest->company_id, ['entry_count' => $overtimeRequest->entries->count()]);
+
+        return view('modules.hris-overtime-print', [
+            'item' => $overtimeRequest,
+            'printedBy' => $request->user()->name ?? 'Pengguna Workspace',
+            'printedAt' => now(config('app.timezone')),
+            'approvalEvents' => $overtimeRequest->approvalEvents->where('action', 'approve'),
+            'returnUrl' => $request->query('return'),
         ]);
     }
 
