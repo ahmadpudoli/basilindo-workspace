@@ -16,3 +16,4 @@ Admin dapat mencari dan mengelola pengguna Workspace melalui daftar yang respons
 - Aksi baris menggunakan popup menu global. Edit dan Arsipkan tetap mengikuti User policy; akun sistem atau akun dengan role terkunci `super_admin` tidak dapat diubah maupun diarsipkan. Role tersebut tidak tersedia untuk assignment, form menjelaskan pembatasan ini, dan server menolak request langsung.
 - Mode Tabel/Kartu responsif tersedia, pilihan disimpan per halaman, dan tetap aktif setelah pembaruan AJAX.
 - Kartu berlabel menampilkan nama, email, karyawan, role, perusahaan yang dapat diakses, status, dan aksi.
+- Dalam kartu, field Karyawan dan Status membentang penuh; garis pemisah field tidak terpotong di tengah kartu.

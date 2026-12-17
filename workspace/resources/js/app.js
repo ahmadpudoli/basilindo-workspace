@@ -3118,11 +3118,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (sortField) sortField.value = displayUrl.searchParams.get('sort') || 'created_at';
                     if (directionField) directionField.value = displayUrl.searchParams.get('direction') || 'desc';
                 }
-                if (['numbering-rules', 'roles', 'users', 'announcements', 'integration', 'queue-jobs', 'email-queue', 'hris-employees', 'companies', 'vendors'].includes(tableRoot.dataset.tableKey)) {
+                if (['numbering-rules', 'roles', 'users', 'announcements', 'integration', 'queue-jobs', 'email-queue', 'hris-employees', 'companies', 'vendors', 'hris-settings', 'hris-workflow', 'hris-expense-categories', 'audit-log'].includes(tableRoot.dataset.tableKey)) {
                     const sortField = filter.querySelector('[name="sort"]');
                     const directionField = filter.querySelector('[name="direction"]');
-                    if (sortField) sortField.value = displayUrl.searchParams.get('sort') || (tableRoot.dataset.tableKey === 'numbering-rules' ? 'company_id' : tableRoot.dataset.tableKey === 'announcements' ? 'starts_at' : ['integration', 'queue-jobs', 'email-queue'].includes(tableRoot.dataset.tableKey) ? (tableRoot.dataset.tableKey === 'integration' ? 'created_at' : 'queued_at') : ['hris-employees', 'companies', 'vendors'].includes(tableRoot.dataset.tableKey) ? 'created_at' : 'name');
-                    if (directionField) directionField.value = displayUrl.searchParams.get('direction') || (['announcements', 'integration', 'queue-jobs', 'email-queue', 'hris-employees', 'companies', 'vendors'].includes(tableRoot.dataset.tableKey) ? 'desc' : 'asc');
+                    if (sortField) sortField.value = displayUrl.searchParams.get('sort') || ({'numbering-rules':'company_id',announcements:'starts_at',integration:'created_at','queue-jobs':'queued_at','email-queue':'queued_at','hris-employees':'created_at',companies:'created_at',vendors:'created_at','hris-settings':'effective_from','hris-workflow':'company_id','hris-expense-categories':'sort_order','audit-log':'created_at'}[tableRoot.dataset.tableKey] || 'name');
+                    if (directionField) directionField.value = displayUrl.searchParams.get('direction') || (['announcements', 'integration', 'queue-jobs', 'email-queue', 'hris-employees', 'companies', 'vendors', 'hris-settings', 'audit-log'].includes(tableRoot.dataset.tableKey) ? 'desc' : 'asc');
                     if (tableRoot.dataset.tableKey === 'email-queue') {
                         const perPageField = filter.querySelector('[name="per_page"]');
                         if (perPageField) perPageField.value = displayUrl.searchParams.get('per_page') || '10';
@@ -3236,7 +3236,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!link) return;
             event.preventDefault();
             if (reset) {
-                if (['roles', 'users', 'announcements', 'queue-jobs', 'email-queue', 'hris-employees', 'companies', 'vendors', 'hris-payroll-periods', 'leave-requests', 'leave-summary', 'hris-overtime', 'hris-overtime-summary', 'hris-holidays', 'hris-claims', 'hris-claim-summary', 'hris-approvals', 'hris-my-approvals', 'hris-regions', 'numbering-rules'].includes(tableRoot.dataset.tableKey)) {
+                if (['roles', 'users', 'announcements', 'queue-jobs', 'email-queue', 'hris-employees', 'companies', 'vendors', 'hris-payroll-periods', 'hris-settings', 'hris-workflow', 'hris-expense-categories', 'audit-log', 'leave-requests', 'leave-summary', 'hris-overtime', 'hris-overtime-summary', 'hris-holidays', 'hris-claims', 'hris-claim-summary', 'hris-approvals', 'hris-my-approvals', 'hris-regions', 'numbering-rules'].includes(tableRoot.dataset.tableKey)) {
                     loadTable(reset.href);
                     return;
                 }

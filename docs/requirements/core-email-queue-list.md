@@ -14,4 +14,6 @@ Admin memantau riwayat pengiriman email notifikasi dan melakukan retry email gag
 - Sorting server-side memakai kolom whitelist dan arah sorting terlihat pada header.
 - Aksi baris memakai menu global `.workspace-table-action-toggle`/`.workspace-table-action-menu`; detail tidak menampilkan body email dan retry tetap memerlukan permission `retry_queue_jobs` serta konfirmasi.
 - Mode Tabel/Kartu responsif memakai handler global, label field pada kartu, dan preferensi tersimpan per halaman.
+- Dalam mode Kartu, separator setiap field membentang selebar kartu; isi subjek tetap boleh membungkus tanpa membatasi lebar sel.
+- Status, percobaan, waktu antrean, dan waktu terkirim ditampilkan dalam dua kolom agar kartu lebih ringkas, termasuk pada layar kecil.
 - Authorization `view_email_queue`, filter query, perlindungan data email, dan aturan transaksi retry tetap berlaku.

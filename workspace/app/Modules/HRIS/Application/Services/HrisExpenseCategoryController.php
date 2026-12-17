@@ -5,6 +5,7 @@ namespace App\Modules\HRIS\Application\Services;
 use App\Http\Controllers\Controller;
 use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use App\Modules\HRIS\Domain\Models\HrisExpenseCategory;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -12,7 +13,7 @@ use Illuminate\View\View;
 
 class HrisExpenseCategoryController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $this->authorize($request, 'view_hris_expense_categories');
         $perPage = in_array($request->integer('per_page', 10), [10, 25, 50, 100], true) ? $request->integer('per_page', 10) : 10;
@@ -28,7 +29,9 @@ class HrisExpenseCategoryController extends Controller
         $editing = null;
         if ($request->filled('edit')) $editing = HrisExpenseCategory::query()->findOrFail($request->string('edit')->toString());
 
-        return view('modules.hris-expense-categories', compact('categories', 'editing', 'perPage', 'sort', 'direction', 'status'));
+        $viewData = compact('categories', 'editing', 'perPage', 'sort', 'direction', 'status');
+        if ($request->boolean('partial')) return response()->json(['html' => view('modules.partials.hris-expense-categories-table', $viewData)->render()]);
+        return view('modules.hris-expense-categories', $viewData);
     }
 
     public function store(Request $request, AuditLogger $audit): RedirectResponse

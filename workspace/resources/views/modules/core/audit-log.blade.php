@@ -9,46 +9,29 @@
     </div>
 </div>
 
-<form method="GET" class="card border-0 shadow-sm mb-3 workspace-list-filter-form workspace-audit-filter-card" data-filter-panel>
+<section class="workspace-table-card" data-workspace-ajax-table data-table-key="audit-log">
+<form method="GET" action="{{ route('workspace.core.audit-log') }}" class="workspace-list-filter-form workspace-audit-filter-card" data-workspace-ajax-filter>
     <div class="card-body">
         <div class="workspace-audit-filter-heading">
             <div><span class="workspace-form-kicker">Penyaringan</span><strong class="d-block">Cari aktivitas</strong></div>
         </div>
         <div class="workspace-audit-filter-grid">
-            <div class="workspace-audit-filter-search"><label class="form-label" for="audit-q">Pencarian</label><input id="audit-q" name="q" value="{{ $filters['q'] }}" class="form-control" placeholder="Aksi, route, atau IP address"></div>
-            <div><label class="form-label" for="audit-module">Modul</label><select id="audit-module" name="module" class="form-select"><option value="">Semua modul</option>@foreach($modules as $module)<option value="{{ $module }}" @selected($filters['module'] === $module)>{{ str($module)->headline() }}</option>@endforeach</select></div>
-            <div><label class="form-label" for="audit-actor">Pengguna</label><select id="audit-actor" name="actor_id" class="form-select"><option value="">Semua pengguna</option>@foreach($users as $user)<option value="{{ $user->id }}" @selected((string) $filters['actor_id'] === (string) $user->id)>{{ $user->name }}</option>@endforeach</select></div>
-            <div><label class="form-label" for="audit-from">Dari tanggal</label><input id="audit-from" type="date" name="from" value="{{ $filters['from'] }}" class="form-control"></div>
-            <div><label class="form-label" for="audit-until">Sampai tanggal</label><input id="audit-until" type="date" name="until" value="{{ $filters['until'] }}" class="form-control"></div>
-            <div><label class="form-label" for="audit-per-page">Baris per halaman</label><select id="audit-per-page" name="per_page" class="form-select"><option value="10" @selected($perPage === 10)>10</option><option value="25" @selected($perPage === 25)>25</option><option value="50" @selected($perPage === 50)>50</option><option value="100" @selected($perPage === 100)>100</option></select></div>
-            <div class="workspace-audit-filter-submit"><div class="workspace-filter-actions workspace-audit-filter-actions"><a href="{{ route('workspace.core.audit-log') }}" class="btn btn-sm btn-outline-secondary">Reset</a><button class="btn btn-primary btn-sm" type="submit">Terapkan</button></div></div>
+            <div class="workspace-audit-filter-search"><div class="workspace-floating-field"><input id="audit-q" name="q" value="{{ $filters['q'] }}" class="form-control" placeholder="Aksi, route, atau IP address"><label class="form-label" for="audit-q">Pencarian</label></div></div>
+            <div><div class="workspace-floating-field"><select id="audit-module" name="module" class="form-select"><option value="">Semua modul</option>@foreach($modules as $module)<option value="{{ $module }}" @selected($filters['module'] === $module)>{{ str($module)->headline() }}</option>@endforeach</select><label class="form-label" for="audit-module">Modul</label></div></div>
+            <div><div class="workspace-floating-field"><select id="audit-actor" name="actor_id" class="form-select"><option value="">Semua pengguna</option>@foreach($users as $user)<option value="{{ $user->id }}" @selected((string) $filters['actor_id'] === (string) $user->id)>{{ $user->name }}</option>@endforeach</select><label class="form-label" for="audit-actor">Pengguna</label></div></div>
+            <div class="workspace-audit-range-field"><div class="workspace-date-range" data-workspace-date-range data-period="{{ $period }}" data-start="{{ $filters['from'] }}" data-end="{{ $filters['until'] }}"><div class="workspace-floating-field"><input id="audit-date-range" class="form-control" type="text" value="{{ \Illuminate\Support\Carbon::parse($filters['from'])->format('d/m/Y') }} - {{ \Illuminate\Support\Carbon::parse($filters['until'])->format('d/m/Y') }}" placeholder=" " readonly autocomplete="off" data-workspace-date-range-trigger aria-haspopup="dialog" aria-expanded="false" aria-label="Periode tanggal"><label class="form-label" for="audit-date-range">Periode tanggal</label></div><input type="hidden" name="period" value="{{ $period }}" data-workspace-date-range-period><input type="hidden" name="from" value="{{ $filters['from'] }}" data-workspace-date-range-start><input type="hidden" name="until" value="{{ $filters['until'] }}" data-workspace-date-range-end></div></div>
+            <div><div class="workspace-floating-field"><select id="audit-per-page" name="per_page" class="form-select"><option value="10" @selected($perPage === 10)>10</option><option value="25" @selected($perPage === 25)>25</option><option value="50" @selected($perPage === 50)>50</option><option value="100" @selected($perPage === 100)>100</option></select><label class="form-label" for="audit-per-page">Baris per halaman</label></div></div>
+            <div class="workspace-audit-filter-submit"><div class="workspace-filter-actions workspace-audit-filter-actions"><a href="{{ route('workspace.core.audit-log', ['from' => $filters['from'], 'until' => $filters['until']]) }}" class="btn btn-sm btn-outline-secondary" data-workspace-ajax-reset>Reset</a><button class="btn btn-primary btn-sm" type="submit">Terapkan</button></div></div>
+            <input type="hidden" name="sort" value="{{ $sort }}"><input type="hidden" name="direction" value="{{ $direction }}">
         </div>
     </div>
 </form>
 
-<div class="card border-0 shadow-sm overflow-hidden">
-    <div class="table-responsive">
-        <table class="table table-sm align-middle mb-0">
-            <thead><tr><th>Waktu</th><th>Pengguna</th><th>Modul / aksi</th><th>Perangkat</th><th>IP</th><th class="text-end">Detail</th></tr></thead>
-            <tbody>
-            @forelse($events as $event)
-                <tr>
-                    <td class="text-nowrap">{{ $event->created_at?->format('d/m/Y H:i:s') }}</td>
-                    <td><strong>{{ $event->actor?->name ?: 'Sistem / anonim' }}</strong><small class="d-block text-secondary">{{ $event->actor?->email ?: '—' }}</small></td>
-                    <td><span class="badge text-bg-light border">{{ str($event->module ?: 'system')->headline() }}</span><div class="small mt-1">{{ $event->action }}</div></td>
-                    <td><span class="small">{{ $event->device ?: '—' }}</span><small class="d-block text-secondary text-truncate" style="max-width:180px" title="{{ $event->user_agent }}">{{ $event->user_agent ?: '—' }}</small></td>
-                    <td class="text-nowrap">{{ $event->ip_address ?: '—' }}</td>
-                    <td class="workspace-table-actions text-end"><button type="button" class="btn btn-sm btn-outline-primary workspace-audit-detail-button" data-bs-toggle="modal" data-bs-target="#audit-detail-{{ $event->id }}">Lihat detail</button></td>
-                </tr>
-            @empty
-                <tr><td colspan="6" class="text-center text-secondary py-5">Belum ada audit event yang sesuai.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </div>
-    <div class="card-footer bg-white workspace-list-pagination"><div class="workspace-pagination-summary">Menampilkan <strong>{{ $events->firstItem() ?? 0 }}</strong>&ndash;<strong>{{ $events->lastItem() ?? 0 }}</strong> dari <strong>{{ $events->total() }}</strong> event</div>{{ $events->onEachSide(1)->links() }}</div>
-</div>
+<div class="alert alert-danger d-none mx-3 mb-3" data-workspace-ajax-error role="alert"></div>
+<div data-workspace-ajax-table-container data-table-owner="audit-log">@include('modules.partials.core-audit-log-table', ['events' => $events, 'sort' => $sort, 'direction' => $direction])@include('modules.partials.core-audit-log-modals', ['events' => $events])</div>
+</section>
 
+@if(false)
 @foreach($events as $event)
     @php
         $oldJson = json_encode($event->old_values ?? new \stdClass(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -81,4 +64,5 @@
         </div>
     </div>
 @endforeach
+@endif
 @endsection

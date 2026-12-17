@@ -10,9 +10,12 @@
 
 ## Verifikasi
 
-- Pemeriksaan kode dan `git diff --check` dilakukan.
-- Test aplikasi dan verifikasi browser belum dijalankan.
+- Perbaikan lanjutan mode Kartu: semua sel dibuat selebar kartu, termasuk sel subjek yang sebelumnya dibatasi `max-width`; separator kini membentang ke tepi kartu.
+- Perapihan lanjutan: status, percobaan, waktu antrean, dan waktu terkirim memakai dua kolom, tetap dua kolom di layar kecil.
+- Verifikasi browser mengonfirmasi setiap sel memiliki lebar 340.9 px pada kartu selebar 342.7 px dan separator terlihat pada semua baris field kecuali aksi terakhir.
+- Pemeriksaan `git diff --check` dilakukan.
+- Test aplikasi tidak dijalankan.
 
 ## Risiko tersisa
 
-- Tampilan akhir dan perilaku interaksi masih perlu dikonfirmasi pada browser aplikasi.
+- Tidak ada risiko visual yang diketahui; verifikasi dilakukan pada kartu yang tampil di browser.

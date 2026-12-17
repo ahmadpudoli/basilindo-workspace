@@ -48,6 +48,7 @@ docs/test
 !/docs/requirements/company-list-ajax-card.md
 !/docs/requirements/company-vendor-list-ajax-card.md
 !/docs/requirements/hris-payroll-period-list-ajax-card.md
+!/docs/requirements/hris-settings-and-audit-list-ajax-card.md
 !/docs/requirements/core-queue-jobs-list.md
 !/docs/requirements/hris-leave-print.md
 !/docs/requirements/hris-overtime-print.md
@@ -85,6 +86,7 @@ docs/test
 !/docs/logs/2026-12-17-company-list-ajax-card.md
 !/docs/logs/2026-12-17-company-vendor-list-ajax-card.md
 !/docs/logs/2026-12-17-hris-payroll-period-list-ajax-card.md
+!/docs/logs/2026-12-17-hris-settings-audit-lists-ajax-card.md
 !/docs/logs/2026-12-17-core-role-list-ajax-card.md
 !/docs/logs/2026-12-17-core-numbering-rules-ajax.md
 !/docs/logs/2026-12-14-hris-leave-requests-card-type-size.md
@@ -205,4 +207,5 @@ readme-deployment.txt
 !/docs/logs/2026-12-16-workspace-pdf-preview-all-dialogs.md
 !/docs/requirements/workspace-pdf-preview.md
 !/docs/logs/2026-12-16-hris-my-approvals-date-dialog-auto-open.md
+!/docs/logs/2026-12-18-hris-region-cards-two-columns.md
 !/docs/logs/2026-12-16-hris-my-approvals-date-dialog-auto-open.md

@@ -8,14 +8,15 @@ use App\Modules\HRIS\Domain\Models\HrisWorkflowApprover;
 use Carbon\CarbonImmutable;
 use Core\Models\Company;
 use Core\Models\User;
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class HrisSettingsController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $this->authorizeSettings($request, 'view_hris_settings');
         $perPage = in_array((int) $request->integer('per_page', 10), [10, 25, 50, 100], true) ? (int) $request->integer('per_page', 10) : 10;
@@ -26,9 +27,12 @@ class HrisSettingsController extends Controller
             ->when($status === 'active', fn ($query) => $query->whereNull('archived_at')->where('is_active', true))
             ->when($status === 'inactive', fn ($query) => $query->whereNull('archived_at')->where('is_active', false))
             ->when($status === 'archived', fn ($query) => $query->whereNotNull('archived_at'))
-            ->orderBy($sort, $direction)->paginate($perPage)->withQueryString();
+            ->orderBy($sort, $direction)->orderBy('id')->paginate($perPage)->withQueryString();
         $companies = Company::query()->operationalFor($request->user())->orderBy('name')->get();
-        return view('modules.hris-settings-index', ['settings' => $settings, 'companies' => $companies, 'users' => User::query()->orderBy('name')->get(), 'workflowApprovers' => HrisWorkflowApprover::with(['company', 'user'])->whereIn('company_id', $companies->pluck('id'))->where('workflow_key', 'leave_sick')->where('step', 'hr')->where('is_active', true)->orderBy('company_id')->get(), 'editing' => null, 'perPage' => $perPage]);
+        $viewData = ['settings' => $settings, 'companies' => $companies, 'perPage' => $perPage, 'sort' => $sort, 'direction' => $direction];
+        if ($request->boolean('partial')) return response()->json(['html' => view('modules.partials.hris-settings-table', $viewData)->render()]);
+        $viewData += ['users' => User::query()->orderBy('name')->get(), 'workflowApprovers' => HrisWorkflowApprover::with(['company', 'user'])->whereIn('company_id', $companies->pluck('id'))->where('workflow_key', 'leave_sick')->where('step', 'hr')->where('is_active', true)->orderBy('company_id')->get(), 'editing' => null];
+        return view('modules.hris-settings-index', $viewData);
     }
 
     public function store(Request $request): RedirectResponse
@@ -41,22 +45,26 @@ class HrisSettingsController extends Controller
         return redirect()->route('workspace.settings.hris', ['status' => $normalized['is_active'] ? 'active' : 'inactive'])->with('status', 'Parameter HRIS berhasil disimpan.');
     }
 
-    public function workflow(Request $request): View
+    public function workflow(Request $request): View|JsonResponse
     {
         $this->authorizeSettings($request, 'view_hris_workflow');
         $companies = Company::query()->operationalFor($request->user())->orderBy('name')->get();
+        $perPage = $this->workflowPerPage($request);
+        $workflowApprovers = $this->workflowQuery($request, $companies)->paginate($perPage)->withQueryString();
+        if ($request->boolean('partial')) return response()->json(['html' => view('modules.partials.hris-workflow-active-table', ['workflowApprovers' => $workflowApprovers])->render()]);
         $availableCompanies = $this->availableWorkflowCompanies($companies);
-        return view('modules.hris-workflow-settings-paginated', [
+        $viewData = [
             'companies' => $companies,
             'availableCompanies' => $availableCompanies,
             'users' => User::query()->orderBy('name')->get(),
-            'workflowApprovers' => $this->workflowQuery($request, $companies)->paginate($this->workflowPerPage($request))->withQueryString(),
-            'perPage' => $this->workflowPerPage($request),
+            'workflowApprovers' => $workflowApprovers,
+            'perPage' => $perPage,
             'filter' => $request->string('workflow')->toString(),
             'search' => $request->string('q')->toString(),
             'approverFilter' => $request->integer('approver_id') ?: null,
             'editingApprover' => null,
-        ]);
+        ];
+        return view('modules.hris-workflow-settings-paginated', $viewData);
     }
 
     public function workflowEdit(Request $request, HrisWorkflowApprover $approver): View
@@ -85,7 +93,7 @@ class HrisSettingsController extends Controller
         $this->authorizeSettings($request, 'update_hris_settings');
         abort_unless($this->visibleSettings($request)->whereKey($setting->getKey())->exists(), 404);
         $companies = Company::query()->operationalFor($request->user())->orderBy('name')->get();
-        return view('modules.hris-settings-index', ['settings' => $this->visibleSettings($request)->whereKey($setting->getKey())->paginate(10), 'companies' => $companies, 'users' => User::query()->orderBy('name')->get(), 'workflowApprovers' => collect(), 'editing' => $setting, 'perPage' => 10]);
+        return view('modules.hris-settings-index', ['settings' => $this->visibleSettings($request)->whereKey($setting->getKey())->paginate(10), 'companies' => $companies, 'users' => User::query()->orderBy('name')->get(), 'workflowApprovers' => collect(), 'editing' => $setting, 'perPage' => 10, 'sort' => 'effective_from', 'direction' => 'desc']);
     }
 
     public function update(Request $request, HrisSetting $setting): RedirectResponse

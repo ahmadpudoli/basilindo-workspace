@@ -26,6 +26,7 @@ Menyediakan referensi wilayah Indonesia yang dikelola di Workspace untuk biodata
 9. Form tambah dan ubah wilayah membungkus field menjadi satu atau dua kolom pada layar kecil/menengah dan memakai lima kolom hanya pada layar ekstra lebar; label dan kontrol tidak bertumpuk atau terpotong.
 10. Field manual kode pos hanya menerima satu kode pos tepat 5 digit tanpa karakter lain; aturan ini divalidasi di client dan server. Data impor tetap dapat memuat satu kode pos pada setiap baris wilayah.
 11. Feedback status sukses pada Master Wilayah hanya dirender sekali oleh layout Workspace.
+12. Mode Kartu menampilkan Kode/Nama wilayah, Tingkat/Wilayah induk, dan Status/Jumlah kode pos sebagai pasangan dua kolom dengan separator yang menyatu selebar kartu; layar ponsel beralih ke satu kolom.
 
 ## Catatan implementasi
 
