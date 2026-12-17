@@ -41,6 +41,8 @@ docs/test
 !/docs/requirements/hris-overtime-mobile-input-dialog.md
 !/docs/requirements/hris-claim-mobile-date-picker-dialog.md
 !/docs/requirements/hris-region-master.md
+!/docs/requirements/core-numbering-rules-list.md
+!/docs/requirements/core-user-list.md
 !/docs/requirements/hris-leave-print.md
 !/docs/requirements/hris-overtime-print.md
 !/docs/requirements/workspace-person-name-formatting.md
@@ -66,6 +68,11 @@ docs/test
 !/docs/logs/2026-12-15-workspace-branding-logo-variants.md
 !/docs/logs/2026-12-15-hris-sidebar-contextual-icons.md
 !/docs/logs/2026-12-15-hris-region-master-implementation.md
+!/docs/logs/2026-12-17-core-role-list-ajax-card.md
+!/docs/logs/2026-12-17-core-user-list-ajax-card.md
+!/docs/logs/2026-12-17-core-role-super-admin-lock.md
+!/docs/logs/2026-12-17-core-role-list-ajax-card.md
+!/docs/logs/2026-12-17-core-numbering-rules-ajax.md
 !/docs/logs/2026-12-14-hris-leave-requests-card-type-size.md
 !/docs/logs/2026-12-15-account-profile-photo.md
 !/docs/logs/2026-12-04-workspace-announcements.md

@@ -52,7 +52,8 @@
         </form>
     </div>
 </div>@endcan
-<form method="GET" class="workspace-list-filter-form card card-body border-0 shadow-sm mb-3">
+<form method="GET" action="{{ route('workspace.core.numbering-rules') }}" class="workspace-list-filter-form card card-body border-0 shadow-sm mb-3" data-workspace-ajax-table data-workspace-ajax-filter data-table-key="numbering-rules" data-table-label="Master Penomoran">
+    <div class="alert alert-danger d-none mb-3" data-workspace-ajax-error role="alert"></div>
     <input type="hidden" name="sort" value="{{ $sort }}">
     <input type="hidden" name="direction" value="{{ $direction }}">
     <div class="row g-2 align-items-end">
@@ -114,10 +115,16 @@
                 <label for="numbering-limit" class="form-label">Baris</label>
             </div>
         </div>
-        <div class="col-md-2"><div class="workspace-filter-actions"><a href="{{ route('workspace.core.numbering-rules') }}" class="btn btn-outline-secondary">Reset</a><button type="submit" class="btn workspace-filter-apply">Terapkan</button></div></div>
+        <div class="col-md-2"><div class="workspace-filter-actions"><a href="{{ route('workspace.core.numbering-rules', ['limit' => 10, 'sort' => 'company_id', 'direction' => 'asc']) }}" class="btn btn-outline-secondary" data-workspace-ajax-reset>Reset</a><button type="submit" class="btn workspace-filter-apply">Terapkan</button></div></div>
     </div>
 </form>
+<div class="workspace-table-card" data-workspace-ajax-table-container data-table-owner="numbering-rules" data-workspace-table-view-root data-workspace-table-view-storage="workspace.core.numbering-rules.layout">
+    <div class="d-flex justify-content-end align-items-center gap-2 px-3 pt-3">
+        <span class="small text-secondary">Tampilan</span>
+        <div class="workspace-table-view-toggle" role="group" aria-label="Tampilan tabel"><button type="button" class="btn btn-sm btn-outline-primary active" data-workspace-table-view="table" aria-pressed="true">Tabel</button><button type="button" class="btn btn-sm btn-outline-primary" data-workspace-table-view="card" aria-pressed="false">Kartu</button></div>
+    </div>
 <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th><a href="{{ $sortLink('company_id') }}" class="text-decoration-none text-reset">Perusahaan @if($sort==='company_id'){{ $direction==='asc'?'↑':'↓' }}@endif</a></th><th><a href="{{ $sortLink('form_key') }}" class="text-decoration-none text-reset">Form @if($sort==='form_key'){{ $direction==='asc'?'↑':'↓' }}@endif</a></th><th><a href="{{ $sortLink('format') }}" class="text-decoration-none text-reset">Format @if($sort==='format'){{ $direction==='asc'?'↑':'↓' }}@endif</a></th><th><a href="{{ $sortLink('counter_scope') }}" class="text-decoration-none text-reset">Counter @if($sort==='counter_scope'){{ $direction==='asc'?'↑':'↓' }}@endif</a></th><th><a href="{{ $sortLink('is_active') }}" class="text-decoration-none text-reset">Status @if($sort==='is_active'){{ $direction==='asc'?'↑':'↓' }}@endif</a></th><th>Counter terakhir</th><th class="text-end">Aksi</th></tr></thead><tbody>@forelse($rules as $rule)<tr><td>{{ $rule->company?->name }}</td><td><strong>{{ $rule->name }}</strong><br><code>{{ $rule->form_key }}</code></td><td><code>{{ $rule->format }}</code></td><td>{{ $counterScopes[$rule->counter_scope] ?? $rule->counter_scope }}</td><td>{{ $rule->is_active?'Aktif':'Nonaktif' }}</td><td>{{ max(0, (int) $rule->next_number - 1) }}</td><td class="text-end text-nowrap"><a href="{{ request()->fullUrlWithQuery(['edit' => $rule->id]) }}" class="btn btn-sm btn-outline-primary">Edit</a> <form method="POST" action="{{ route('workspace.core.numbering-rules.update',$rule) }}" class="d-inline">@csrf @method('PUT')<input type="hidden" name="name" value="{{ $rule->name }}"><input type="hidden" name="format" value="{{ $rule->format }}"><input type="hidden" name="counter_scope" value="{{ $rule->counter_scope }}"><input type="hidden" name="is_active" value="{{ $rule->is_active?0:1 }}"><button class="btn btn-sm btn-outline-secondary">{{ $rule->is_active?'Nonaktifkan':'Aktifkan' }}</button></form></td></tr>@empty<tr><td colspan="7" class="text-center text-secondary py-4">Belum ada master penomoran.</td></tr>@endforelse</tbody></table></div><div class="card-footer bg-white d-flex justify-content-between align-items-center"><span class="small text-secondary">Menampilkan {{ $rules->firstItem()??0 }}–{{ $rules->lastItem()??0 }} dari {{ $rules->total() }} data</span>{{ $rules->onEachSide(1)->links() }}</div></div>
+</div>
 @if($editRule)
 <div class="modal show d-block" id="editRuleModal" tabindex="-1" style="background:rgba(0,0,0,.45)" aria-labelledby="editRuleTitle" aria-modal="true" role="dialog">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">

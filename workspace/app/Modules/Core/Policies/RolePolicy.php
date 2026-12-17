@@ -34,12 +34,14 @@ class RolePolicy
 
     public function update(AuthUser $authUser, Role $role): bool
     {
-        return $this->canManageSettings($authUser) || $authUser->can('update_role');
+        return $role->name !== 'super_admin'
+            && ($this->canManageSettings($authUser) || $authUser->can('update_role'));
     }
 
     public function delete(AuthUser $authUser, Role $role): bool
     {
-        return $this->canManageSettings($authUser) || $authUser->can('delete_role');
+        return $role->name !== 'super_admin'
+            && ($this->canManageSettings($authUser) || $authUser->can('delete_role'));
     }
 
     public function restore(AuthUser $authUser, Role $role): bool

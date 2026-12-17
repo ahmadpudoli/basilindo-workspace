@@ -5,7 +5,7 @@
         <table class="table workspace-data-table align-middle mb-0 hris-region-master-table">
             <thead><tr>
                 @foreach(['code' => 'Kode', 'name' => 'Nama wilayah', 'level' => 'Tingkat', 'parent_name' => 'Wilayah induk'] as $column => $label)
-                    <th><a class="workspace-sort-link" href="{{ request()->fullUrlWithQuery(['sort' => $column, 'direction' => $sort === $column && $direction === 'asc' ? 'desc' : 'asc', 'page' => 1]) }}">{{ $label }} {!! $sort === $column ? ($direction === 'asc' ? '↑' : '↓') : '' !!}</a></th>
+                    <th><a class="workspace-sort-link" data-workspace-ajax-sort href="{{ request()->fullUrlWithQuery(['sort' => $column, 'direction' => $sort === $column && $direction === 'asc' ? 'desc' : 'asc', 'page' => 1]) }}">{{ $label }} <span aria-hidden="true">{!! $sort === $column ? ($direction === 'asc' ? '↑' : '↓') : '↕' !!}</span></a></th>
                 @endforeach
                 <th>Status</th>
                 <th>Kode pos</th>

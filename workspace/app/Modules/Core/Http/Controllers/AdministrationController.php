@@ -56,7 +56,7 @@ class AdministrationController extends Controller
         abort_unless(auth()->user()?->hasRole('super_admin') || auth()->user()?->can('access_settings'), 403);
     }
 
-    public function users(Request $request): View
+    public function users(Request $request): View|JsonResponse
     {
         Gate::authorize('viewAny', User::class);
         $search = $request->string('q')->trim()->toString();
@@ -74,7 +74,11 @@ class AdministrationController extends Controller
             ->orderBy('name')->paginate($perPage)->withQueryString();
 
         $employeesByUserId = Employee::query()->whereIn('user_id', $users->getCollection()->pluck('id'))->get()->keyBy('user_id');
-        return view('modules.core.users', compact('users', 'search', 'selectedRoles', 'status', 'perPage', 'sort', 'direction', 'employeesByUserId') + ['roles' => Role::query()->orderBy('name')->get(['name'])]);
+        $viewData = compact('users', 'search', 'selectedRoles', 'status', 'perPage', 'sort', 'direction', 'employeesByUserId') + ['roles' => Role::query()->orderBy('name')->get(['name'])];
+        if ($request->query('partial') === '1') {
+            return response()->json(['html' => view('modules.core.users-table', $viewData)->render()]);
+        }
+        return view('modules.core.users-v2', $viewData);
     }
     public function userCreate(): View { Gate::authorize('create', User::class); return view('modules.core.user-form', $this->userFormData()); }
     public function userStore(Request $request, AuditLogger $audit): RedirectResponse
@@ -88,12 +92,12 @@ class AdministrationController extends Controller
         $user = User::create($data); if ($roles) $user->syncRoles($roles); if ($permissions) $user->syncPermissions($permissions); $user->companies()->sync(array_fill_keys($companyIds, ['scope_role' => 'member'])); $this->syncEmployee($user, $employeeId); $audit->record('user.created', $user, null, ['role_count' => count($roles), 'company_count' => count($companyIds)], null, $this->userSnapshot($user));
         return redirect()->route('workspace.core.users')->with('status', 'Pengguna berhasil dibuat.');
     }
-    public function userEdit(User $user): View { Gate::authorize('view', $user); return view('modules.core.user-form', $this->userFormData($user) + ['action' => route('workspace.core.users.update', $user), 'method' => 'PUT']); }
+    public function userEdit(User $user): View { Gate::authorize('update', $user); return view('modules.core.user-form', $this->userFormData($user) + ['action' => route('workspace.core.users.update', $user), 'method' => 'PUT']); }
     public function userUpdate(Request $request, User $user, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('update', $user);
         $data = $request->validate(['name' => 'required|string|max:255', 'email' => ['required', 'email', 'max:255', $this->uniqueUserEmail($user)], 'password' => 'nullable|string|min:8|confirmed', 'roles' => 'nullable|array', 'roles.*' => $this->modelExistsRule(Role::class, 'name'), 'company_ids' => 'nullable|array', 'company_ids.*' => ['integer', $this->modelExistsRule(Company::class, 'id')->where(fn ($query) => $query->where('entity_type', 'company')->where('classification', 'internal')->where('status', 'active'))], 'permissions' => 'nullable|array', 'permissions.*' => $this->modelExistsRule(Permission::class, 'name')]);
-        if (! $user->isProtectedSystemAccount() && in_array('super_admin', $data['roles'] ?? [], true)) throw ValidationException::withMessages(['roles' => 'Role super_admin hanya boleh digunakan oleh akun sistem.']);
+        if (in_array('super_admin', $data['roles'] ?? [], true)) throw ValidationException::withMessages(['roles' => 'Role super_admin hanya boleh digunakan oleh akun sistem.']);
         $employeeId = $request->validate(['employee_id' => $this->employeeRule($user)])['employee_id'] ?? null;
         $roles = $data['roles'] ?? []; $companyIds = $data['company_ids'] ?? []; $permissions = $data['permissions'] ?? [];
         unset($data['roles'], $data['company_ids'], $data['permissions']); if (filled($data['password'] ?? null)) $data['password'] = PasswordInput::combine($data['email'], $data['password']); else { unset($data['password']); if (strtolower($data['email']) !== strtolower($user->email)) throw ValidationException::withMessages(['password' => 'Password baru wajib diisi saat email diubah.']); }
@@ -155,14 +159,14 @@ class AdministrationController extends Controller
         return redirect()->route('workspace.core.roles')->with('status', "Role {$role->name} berhasil disalin menjadi {$copy->name}.");
     }
 
-    public function roleEdit(Role $role): View { Gate::authorize('view', $role); return view('modules.core.role-form', ['role' => $role, 'permissions' => Permission::query()->orderBy('name')->get()]); }
+    public function roleEdit(Role $role): View { Gate::authorize('update', $role); return view('modules.core.role-form', ['role' => $role, 'permissions' => Permission::query()->orderBy('name')->get()]); }
     public function roleUpdate(Request $request, Role $role, AuditLogger $audit): RedirectResponse { Gate::authorize('update', $role); $before = $this->roleSnapshot($role); $data = $request->validate(['name' => ['required', 'string', 'max:255', $this->uniqueRoleName($role)], 'guard_name' => 'required|string|max:50', 'permissions' => 'nullable|array', 'permissions.*' => ['string', $this->modelExistsRule(Permission::class, 'name')]]); $permissions = $data['permissions'] ?? []; unset($data['permissions']); if ($role->name === 'super_admin') { $data['name'] = 'super_admin'; $data['guard_name'] = 'web'; } $role->update($data); if ($role->name === 'super_admin') $role->syncPermissions(Permission::all()); else $role->syncPermissions($permissions); $audit->recordChange('core.role.updated', $role, $before, $this->roleSnapshot($role)); return redirect()->route('workspace.core.roles')->with('status', 'Role berhasil diperbarui.'); }
     public function roleDestroy(Role $role, AuditLogger $audit): RedirectResponse { Gate::authorize('delete', $role); abort_if($role->name === 'super_admin', 403, 'Role super_admin tidak dapat dihapus.'); $before = $this->roleSnapshot($role); $role->delete(); $audit->recordChange('core.role.deleted', $role, $before, ['deleted_at' => now()->toIso8601String()]); return back()->with('status', 'Role berhasil dihapus.'); }
 
     private function userFormData(?User $user = null): array
     {
         $employees = Employee::query()->with('company')->where(function ($query) use ($user): void { $query->whereNull('user_id'); if ($user) $query->orWhere('user_id', $user->getKey()); })->visibleTo(auth()->user())->orderBy('full_name')->get();
-        $roles = Role::query()->when(! $user?->isProtectedSystemAccount(), fn ($query) => $query->where('name', '!=', 'super_admin'))->orderBy('name')->get();
+        $roles = Role::query()->where('name', '!=', 'super_admin')->orderBy('name')->get();
         return ['user' => $user, 'roles' => $roles, 'permissions' => Permission::query()->orderBy('name')->get(), 'companies' => Company::query()->where('entity_type', 'company')->where('classification', 'internal')->where('status', 'active')->orderBy('name')->get(), 'employees' => $employees];
     }
 

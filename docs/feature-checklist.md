@@ -13,6 +13,7 @@
 - [x] Footer tombol Batal dan OK DateRangePicker mobile sejajar kanan dan memakai ukuran konsisten dengan tombol dialog datepicker tunggal. (Requirement: `requirements/workspace-shared-date-range-picker.md`)
 - [x] Semua field pemicu kalender tanggal bersama bersifat `readonly`, mencegah keyboard virtual di mobile pada seluruh halaman termasuk field dinamis; kalender dan validasi tetap berfungsi. (Requirement: `requirements/workspace-mobile-date-input.md`)
 - [x] Kontrol input teks, textarea, dan select memakai font 16px sampai breakpoint 991.98px untuk mencegah auto-zoom Safari iOS; pinch zoom tetap tersedia. (Requirement: `requirements/workspace-mobile-input-font-size.md`)
+- [x] Master Wilayah memperbarui filter, Reset, sorting, jumlah baris, dan pagination melalui AJAX dengan loading/error state tanpa reload; handler pagination didelegasikan karena tabel berada di luar form filter. (Requirement: `requirements/hris-region-master.md`, `requirements/workspace-ui-pagination.md`)
 - [x] Menu sidebar HRIS memakai ikon SVG unik yang sesuai konteks untuk setiap grup dan item. (Requirement: `requirements/hris-sidebar-contextual-icons.md`)
 - [x] Ikon kilau generik pada judul form dan kartu pintasan Pengaturan diganti dengan penanda sesuai konteks (branding, perusahaan, pengguna, wilayah, dokumen, dan operasional). (Requirement: `requirements/workspace-contextual-page-icons.md`)
 - [x] Ikon kilau generik pada judul form dan kartu pintasan Pengaturan diganti dengan penanda sesuai konteks (branding, perusahaan, pengguna, wilayah, dokumen, dan operasional). (Requirement: `requirements/workspace-contextual-page-icons.md`)
@@ -362,8 +363,9 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Project Management memiliki board ticket dan timeline berbasis route Blade
 - [x] Core memiliki halaman pengguna dan role dengan policy authorization dan pembuatan user tervalidasi
 - [x] Core User CRUD memiliki edit, update, role assignment, dan safe archive untuk non-system account
+- [x] Daftar Pengguna Core memakai AJAX untuk filter, Reset, jumlah baris, sorting, dan pagination dengan loading/error; aksi memakai popup menu sesuai permission dan mode Tabel/Kartu tersimpan dengan kartu responsif berlabel. Akun sistem/role `super_admin` terkunci dari edit/arsip dan assignment role ditolak server. (Requirement: `requirements/core-user-list.md`; GET fallback tetap tersedia)
 - [x] Core Role CRUD memiliki create, edit, update, delete terproteksi, aksi Copy definisi role/permission, dan perlindungan super_admin
-- [x] Core Role list memakai tabel dan dropdown aksi global, pencarian/filter/reset/sorting/pagination AJAX, serta aksi Copy dengan dialog konfirmasi yang menyalin guard dan permission tanpa assignment pengguna; hapus juga meminta konfirmasi dan `super_admin` tidak dapat disalin/dihapus.
+- [x] Core Role list memakai pencarian/filter/reset/sorting/pagination AJAX dengan loading/error, dropdown aksi global, serta pilihan Tabel/Kartu tersimpan dengan kartu compact berlabel yang mempertahankan status/aksi; aksi Copy memakai dialog konfirmasi dan menyalin guard serta permission tanpa assignment pengguna; role `super_admin` terkunci dari edit, hapus, dan salin.
 - [x] Form Role mengelompokkan permission HRIS berdasarkan fitur halaman dan mengurutkan permission CRUD per resource
 - [x] Panel permission Role dan Edit Pengguna compact serta expandable per fitur untuk seluruh modul
 - [x] Company memiliki CRUD Vendor dengan scope company, policy, validasi, dan soft delete
@@ -1061,3 +1063,4 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Filter tanggal Pengajuan Lembur memakai date range picker global dengan default satu bulan berjalan penuh.
 - [x] Daftar Pengajuan Lembur menyediakan mode Tabel/Kartu dan menyimpan pilihan tampilan pengguna.
 - [x] Pengaturan Akun menyediakan bagian Sesi Aktif di bawah Preferensi Notifikasi; pengguna melihat sesi aktif miliknya dan dapat mencabut satu sesi lain atau semua sesi lain dengan audit event.
+- [x] Daftar Master Penomoran memakai AJAX untuk pencarian/filter, reset, sorting, jumlah baris, dan pagination dengan loading/error; aksi baris memakai popup menu global dan mode Tabel/Kartu tersimpan. (Requirement: `requirements/core-numbering-rules-list.md`; GET fallback tetap tersedia)

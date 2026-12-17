@@ -7,6 +7,7 @@ use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use Core\Models\Company;
 use Core\Models\NumberingRule;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -18,7 +19,7 @@ class NumberingRuleController extends Controller
         abort_unless($request->user()->hasRole('super_admin') || $request->user()->can($permission), 403);
     }
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $this->authorize($request, 'view_numbering_rules');
         $companies = Company::query()->operationalFor($request->user())->orderBy('name')->get();
@@ -32,7 +33,11 @@ class NumberingRuleController extends Controller
         $rules = NumberingRule::query()->whereIn('company_id', $companies->pluck('id'))->with('company')->when($request->filled('q'), fn ($q) => $q->where(fn ($nested) => $nested->where('name', 'ilike', '%'.trim($request->q).'%')->orWhere('form_key', 'ilike', '%'.trim($request->q).'%')->orWhere('format', 'ilike', '%'.trim($request->q).'%')))->when($companyIds->isNotEmpty(), fn ($q) => $q->whereIn('company_id', $companyIds))->when($formKeys->isNotEmpty(), fn ($q) => $q->whereIn('form_key', $formKeys))->orderBy($sort, $direction)->paginate($perPage)->withQueryString();
         $formCatalog = $catalog;
         $editRule = $request->filled('edit') ? NumberingRule::query()->whereIn('company_id', $companies->pluck('id'))->find($request->integer('edit')) : null;
-        return view('modules.core.numbering-rules-v3', compact('rules', 'companies', 'formCatalog', 'perPage', 'sort', 'direction', 'editRule', 'companyIds', 'formKeys'));
+        $viewData = compact('rules', 'companies', 'formCatalog', 'perPage', 'sort', 'direction', 'editRule', 'companyIds', 'formKeys');
+        if ($request->query('partial') === '1') {
+            return response()->json(['html' => view('modules.core.numbering-rules-table', $viewData)->render()]);
+        }
+        return view('modules.core.numbering-rules-v3', $viewData);
     }
 
     public function store(Request $request, AuditLogger $audit): RedirectResponse

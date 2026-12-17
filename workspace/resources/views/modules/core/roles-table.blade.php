@@ -1,7 +1,11 @@
 @php($sortUrl = fn (string $column) => request()->fullUrlWithQuery(['sort' => $column, 'direction' => $sort === $column && $direction === 'asc' ? 'desc' : 'asc', 'page' => 1]))
-<section class="workspace-table-card">
+<section class="roles-table-content">
+    <div class="d-flex justify-content-end align-items-center gap-2 px-3 pt-3">
+        <span class="small text-secondary">Tampilan</span>
+        <div class="workspace-table-view-toggle" role="group" aria-label="Tampilan tabel"><button type="button" class="btn btn-sm btn-outline-primary active" data-workspace-table-view="table" aria-pressed="true">Tabel</button><button type="button" class="btn btn-sm btn-outline-primary" data-workspace-table-view="card" aria-pressed="false">Kartu</button></div>
+    </div>
     <div class="table-responsive">
-        <table class="table align-middle mb-0 workspace-data-table">
+        <table class="table align-middle mb-0 workspace-data-table roles-table">
             <thead>
                 <tr>
                     <th scope="col"><a class="workspace-sort-link {{ $sort === 'name' ? 'active' : '' }}" href="{{ $sortUrl('name') }}" data-workspace-ajax-sort aria-sort="{{ $sort === 'name' ? ($direction === 'asc' ? 'ascending' : 'descending') : 'none' }}">Nama role <span aria-hidden="true">{{ $sort === 'name' ? ($direction === 'asc' ? '↑' : '↓') : '↕' }}</span></a></th>
@@ -12,11 +16,14 @@
             </thead>
             <tbody>
                 @forelse($roles as $role)
-                    <tr>
-                        <td><span class="fw-semibold">{{ $role->name }}</span>@if($role->name === 'super_admin') <span class="badge rounded-pill text-bg-primary ms-1">Sistem</span>@endif</td>
-                        <td class="text-end">{{ number_format($role->users_count, 0, ',', '.') }}</td>
-                        <td><code class="workspace-code">{{ $role->guard_name }}</code></td>
-                        <td class="workspace-table-actions text-end">
+                    <tr data-role-row>
+                        <td data-label="Nama role"><span class="fw-semibold">{{ $role->name }}</span>@if($role->name === 'super_admin') <span class="badge rounded-pill text-bg-primary ms-1">Sistem</span>@endif</td>
+                        <td data-label="Pengguna" class="text-end">{{ number_format($role->users_count, 0, ',', '.') }}</td>
+                        <td data-label="Guard"><code class="workspace-code">{{ $role->guard_name }}</code></td>
+                        <td data-label="Aksi" class="workspace-table-actions text-end">
+                            @if($role->name === 'super_admin')
+                                <span class="badge text-bg-secondary" title="Role sistem tidak dapat dihapus. Role super_admin tidak dapat diubah.">Terkunci</span>
+                            @else
                             <button class="btn workspace-table-action-toggle" type="button" data-workspace-table-action-toggle data-menu-id="role-action-menu-{{ $role->getKey() }}" aria-controls="role-action-menu-{{ $role->getKey() }}" aria-haspopup="true" aria-expanded="false" aria-label="Aksi role {{ $role->name }}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
                             <div id="role-action-menu-{{ $role->getKey() }}" class="dropdown-menu dropdown-menu-end workspace-table-action-menu" role="menu" hidden>
                                 @can('update', $role)
@@ -33,6 +40,7 @@
                                     @endif
                                 @endcan
                             </div>
+                            @endif
                         </td>
                     </tr>
                 @empty

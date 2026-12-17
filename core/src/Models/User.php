@@ -56,7 +56,9 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isProtectedSystemAccount(): bool
     {
-        return (bool) $this->is_system_account || strtolower((string) $this->email) === 'admin@example.com';
+        return (bool) $this->is_system_account
+            || strtolower((string) $this->email) === 'admin@example.com'
+            || $this->hasRole('super_admin');
     }
 
     public function projects(): BelongsToMany

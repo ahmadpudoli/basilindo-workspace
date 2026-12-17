@@ -23,7 +23,6 @@
         </div>
         <div class="alert alert-danger d-none mt-3 mb-0" role="alert" data-workspace-ajax-error></div>
     </form>
+    <div class="workspace-table-card" data-workspace-ajax-table-container data-table-owner="roles" data-workspace-table-view-root data-workspace-table-view-storage="workspace.core.roles.layout">@include('modules.core.roles-table')</div>
 </div>
-
-<div data-workspace-ajax-table-container data-table-owner="roles">@include('modules.core.roles-table')</div>
 @endsection

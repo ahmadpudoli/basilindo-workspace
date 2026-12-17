@@ -124,7 +124,7 @@
                             @foreach($roles as $role)<label class="workspace-dropdown-option" data-dropdown-option><input type="checkbox" name="roles[]" value="{{ $role->name }}" @checked(in_array($role->name, $selectedRoles, true)) @disabled($isProtectedSystemUser) data-dropdown-item><span>{{ $role->name }}</span></label>@endforeach
                         </div>
                     </div>
-                    <div class="form-text">Pilih satu atau beberapa role dari daftar.</div>
+                    <div class="form-text">Pilih satu atau beberapa role dari daftar. Role <code>super_admin</code> khusus akun sistem dan tidak dapat diberikan melalui form ini.</div>
                 </div>
             </div>
 

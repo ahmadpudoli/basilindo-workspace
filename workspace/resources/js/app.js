@@ -2530,7 +2530,9 @@ document.addEventListener('DOMContentLoaded', () => {
             try { layout = window.localStorage.getItem(storageKey) || 'table'; } catch (_) { /* Use the table layout if storage is unavailable. */ }
             container.dataset.approvalsLayout = layout === 'card' ? 'card' : 'table';
             root.querySelectorAll('[data-workspace-table-view]').forEach((button) => {
-                button.setAttribute('aria-pressed', String(button.dataset.workspaceTableView === container.dataset.approvalsLayout));
+                const selected = button.dataset.workspaceTableView === container.dataset.approvalsLayout;
+                button.setAttribute('aria-pressed', String(selected));
+                button.classList.toggle('active', selected);
             });
         });
     };
@@ -2543,7 +2545,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const layout = button.dataset.workspaceTableView;
         container.dataset.approvalsLayout = layout;
         try { window.localStorage.setItem(root.dataset.workspaceTableViewStorage, layout); } catch (_) { /* The view remains selectable for this page. */ }
-        root.querySelectorAll('[data-workspace-table-view]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        root.querySelectorAll('[data-workspace-table-view]').forEach((item) => {
+            const selected = item.dataset.workspaceTableView === layout;
+            item.setAttribute('aria-pressed', String(selected));
+            item.classList.toggle('active', selected);
+        });
     });
 
     const holidayLayoutRoot = document.querySelector('[data-workspace-holiday-layout-root]');
@@ -2740,6 +2746,31 @@ document.addEventListener('DOMContentLoaded', () => {
         const error = tableRoot.querySelector('[data-workspace-ajax-error]');
         let loadingStatus = tableRoot.querySelector('[data-workspace-ajax-loading]');
         if (!filter || !container) return;
+        if (tableRoot.dataset.tableKey === 'numbering-rules') {
+            const table = container.querySelector('table');
+            if (table) {
+                table.classList.add('workspace-data-table', 'numbering-rules-table');
+                table.querySelectorAll('thead th a[href]').forEach((link) => { link.classList.add('workspace-sort-link'); link.dataset.workspaceAjaxSort = ''; });
+                const labels = [...table.querySelectorAll('thead th')].map((cell) => cell.textContent.trim());
+                table.querySelectorAll('tbody tr').forEach((row) => {
+                    if (row.cells.length !== labels.length) return;
+                    row.dataset.numberingRuleRow = '';
+                    [...row.cells].forEach((cell, index) => { cell.dataset.label = labels[index]; });
+                    const actionCell = row.cells[labels.length - 1];
+                    const existingForm = actionCell.querySelector('form');
+                    const existingLink = actionCell.querySelector('a');
+                    if (!existingForm && !existingLink || actionCell.querySelector('[data-workspace-table-action-toggle]')) return;
+                    const wrapper = document.createElement('div'); wrapper.className = 'workspace-table-action';
+                    const id = `numbering-rule-actions-${row.rowIndex}`;
+                    const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'btn workspace-table-action-toggle'; toggle.dataset.workspaceTableActionToggle = ''; toggle.dataset.menuId = id; toggle.setAttribute('aria-controls', id); toggle.setAttribute('aria-haspopup', 'true'); toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-label', 'Aksi aturan penomoran');
+                    toggle.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+                    const menu = document.createElement('div'); menu.id = id; menu.className = 'dropdown-menu dropdown-menu-end workspace-table-action-menu'; menu.setAttribute('role', 'menu'); menu.hidden = true;
+                    if (existingLink) { existingLink.className = 'dropdown-item'; existingLink.setAttribute('role', 'menuitem'); menu.append(existingLink); }
+                    if (existingForm) { existingForm.className = 'm-0'; const button = existingForm.querySelector('button'); if (button) { button.className = 'dropdown-item'; button.type = 'submit'; button.setAttribute('role', 'menuitem'); } menu.append(existingForm); }
+                    wrapper.append(toggle, menu); actionCell.replaceChildren(wrapper);
+                });
+            }
+        }
         let prepareLeaveRequestView = () => {};
         if (tableRoot.dataset.tableKey === 'leave-requests') {
             const storageKey = 'workspace.hris.leave-requests.layout';
@@ -3078,6 +3109,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (sortField) sortField.value = displayUrl.searchParams.get('sort') || 'created_at';
                     if (directionField) directionField.value = displayUrl.searchParams.get('direction') || 'desc';
                 }
+                if (['numbering-rules', 'roles', 'users'].includes(tableRoot.dataset.tableKey)) {
+                    const sortField = filter.querySelector('[name="sort"]');
+                    const directionField = filter.querySelector('[name="direction"]');
+                    if (sortField) sortField.value = displayUrl.searchParams.get('sort') || (tableRoot.dataset.tableKey === 'numbering-rules' ? 'company_id' : 'name');
+                    if (directionField) directionField.value = displayUrl.searchParams.get('direction') || 'asc';
+                }
                 if (clientMode) renderClientTable(displayUrl);
                 syncOvertimeSortHeaders(displayUrl);
                 if (updateHistory) window.history.pushState({}, '', displayUrl.pathname + displayUrl.search);
@@ -3157,7 +3194,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!link) return;
             event.preventDefault();
             if (reset) {
-                if (['roles', 'leave-requests', 'leave-summary', 'hris-overtime', 'hris-overtime-summary', 'hris-holidays', 'hris-claims', 'hris-claim-summary', 'hris-approvals', 'hris-my-approvals'].includes(tableRoot.dataset.tableKey)) {
+                if (['roles', 'users', 'leave-requests', 'leave-summary', 'hris-overtime', 'hris-overtime-summary', 'hris-holidays', 'hris-claims', 'hris-claim-summary', 'hris-approvals', 'hris-my-approvals', 'hris-regions', 'numbering-rules'].includes(tableRoot.dataset.tableKey)) {
                     loadTable(reset.href);
                     return;
                 }
@@ -3213,6 +3250,22 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tableRoot.dataset.tableKey === 'hris-holidays') {
             document.addEventListener('click', (event) => {
                 const tableLink = event.target.closest('[data-workspace-ajax-table-container][data-table-owner="hris-holidays"] .pagination a[href], [data-workspace-ajax-table-container][data-table-owner="hris-holidays"] .workspace-sort-link');
+                if (!tableLink) return;
+                event.preventDefault();
+                loadTable(tableLink.href);
+            });
+        }
+        if (tableRoot.dataset.tableKey === 'hris-regions') {
+            document.addEventListener('click', (event) => {
+                const tableLink = event.target.closest('[data-workspace-ajax-table-container][data-table-owner="hris-regions"] .pagination a[href], [data-workspace-ajax-table-container][data-table-owner="hris-regions"] .workspace-sort-link');
+                if (!tableLink) return;
+                event.preventDefault();
+                loadTable(tableLink.href);
+            });
+        }
+        if (tableRoot.dataset.tableKey === 'numbering-rules') {
+            document.addEventListener('click', (event) => {
+                const tableLink = event.target.closest('[data-workspace-ajax-table-container][data-table-owner="numbering-rules"] .pagination a[href], [data-workspace-ajax-table-container][data-table-owner="numbering-rules"] .workspace-sort-link');
                 if (!tableLink) return;
                 event.preventDefault();
                 loadTable(tableLink.href);

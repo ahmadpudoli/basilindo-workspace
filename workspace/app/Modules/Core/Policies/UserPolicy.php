@@ -32,7 +32,8 @@ class UserPolicy
 
     public function update(AuthUser $authUser, ?User $target = null): bool
     {
-        return $this->canManageSettings($authUser) || $authUser->can('update_user');
+        return ! $target?->isProtectedSystemAccount()
+            && ($this->canManageSettings($authUser) || $authUser->can('update_user'));
     }
 
     public function delete(AuthUser $authUser, User $target): bool

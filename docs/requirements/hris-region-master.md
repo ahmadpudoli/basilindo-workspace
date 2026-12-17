@@ -21,7 +21,7 @@ Menyediakan referensi wilayah Indonesia yang dikelola di Workspace untuk biodata
 4a. Rekonsiliasi lintas versi mencatat alias kode lama-ke-baru, termasuk perubahan wilayah Papua; data yang belum tervalidasi dikarantina dan tidak otomatis diaktifkan.
 5. Master dapat dipakai untuk dropdown alamat berjenjang pada biodata karyawan; endpoint hanya mengembalikan wilayah aktif pada tingkat yang diminta dan sesuai parent.
 6. Akses kelola master memakai permission granular dan pemeriksaan server-side; super_admin mendapat akses melalui mekanisme role yang ada.
-7. Daftar mengikuti tabel global Workspace, filter/pagination/sorting AJAX serta pilihan 10/25/50/100.
+7. Daftar mengikuti tabel global Workspace; filter, Reset, sorting, perubahan jumlah baris, dan pagination memperbarui data melalui AJAX tanpa reload, dengan loading dan error state serta state URL/history yang tetap sinkron. Delegasi pagination tetap berfungsi meski kartu tabel berada di luar form filter. Pilihan jumlah baris 10/25/50/100.
 8. Form tambah/ubah, filter, dan teks judul memakai tipografi global Workspace tanpa aturan lokal yang mengubah font atau jarak huruf seluruh blok; tombol Reset dan Terapkan memakai layout aksi filter global dengan jarak antar tombol dan radius penuh.
 9. Form tambah dan ubah wilayah membungkus field menjadi satu atau dua kolom pada layar kecil/menengah dan memakai lima kolom hanya pada layar ekstra lebar; label dan kontrol tidak bertumpuk atau terpotong.
 10. Field manual kode pos hanya menerima satu kode pos tepat 5 digit tanpa karakter lain; aturan ini divalidasi di client dan server. Data impor tetap dapat memuat satu kode pos pada setiap baris wilayah.

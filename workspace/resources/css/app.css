@@ -3914,3 +3914,54 @@ html[data-theme="dark"] .payroll-audit-empty strong { color: #e1eaf5; }
         font-size: 16px !important;
     }
 }
+[data-table-owner="numbering-rules"][data-approvals-layout="card"] .numbering-rules-table { display: block; min-width: 0; width: 100%; }
+[data-table-owner="numbering-rules"][data-approvals-layout="card"] .numbering-rules-table thead { display: none; }
+[data-table-owner="numbering-rules"][data-approvals-layout="card"] .numbering-rules-table tbody { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); padding: 12px; }
+[data-table-owner="numbering-rules"][data-approvals-layout="card"] .numbering-rules-table tbody tr[data-numbering-rule-row] { background: #fff; border: 1px solid #e5eaf2; border-radius: 12px; box-shadow: 0 3px 10px rgba(15,23,42,.04); display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); overflow: visible; }
+[data-table-owner="numbering-rules"][data-approvals-layout="card"] .numbering-rules-table tbody tr[data-numbering-rule-row] td { border: 0; border-bottom: 1px solid #edf1f5; display: flex; flex-direction: column; font-size: .85rem; gap: 3px; min-width: 0; overflow-wrap: anywhere; padding: 9px 10px; white-space: normal; }
+[data-table-owner="numbering-rules"][data-approvals-layout="card"] .numbering-rules-table tbody tr[data-numbering-rule-row] td::before { color: #748197; content: attr(data-label); font-size: .68rem; font-weight: 700; }
+[data-table-owner="numbering-rules"][data-approvals-layout="card"] .numbering-rules-table tbody tr[data-numbering-rule-row] td:nth-child(3),
+[data-table-owner="numbering-rules"][data-approvals-layout="card"] .numbering-rules-table tbody tr[data-numbering-rule-row] td:nth-child(6),
+[data-table-owner="numbering-rules"][data-approvals-layout="card"] .numbering-rules-table tbody tr[data-numbering-rule-row] td:last-child { grid-column: 1 / -1; }
+[data-table-owner="numbering-rules"][data-approvals-layout="card"] .numbering-rules-table tbody tr[data-numbering-rule-row] td:last-child { align-items: center; border-bottom: 0; flex-direction: row; justify-content: space-between; }
+[data-table-owner="numbering-rules"][data-approvals-layout="card"] .numbering-rules-table tbody tr:not([data-numbering-rule-row]) { display: block; grid-column: 1 / -1; }
+@media (max-width: 575.98px) { [data-table-owner="numbering-rules"][data-approvals-layout="card"] .numbering-rules-table tbody { grid-template-columns: minmax(0,1fr); } [data-table-owner="numbering-rules"][data-approvals-layout="card"] .numbering-rules-table tbody tr[data-numbering-rule-row] { grid-template-columns: minmax(0,1fr); } }
+[data-table-owner="roles"][data-approvals-layout="card"] .roles-table { display: block; min-width: 0; width: 100%; }
+[data-table-owner="roles"][data-approvals-layout="card"] .roles-table thead { display: none; }
+[data-table-owner="roles"][data-approvals-layout="card"] .roles-table tbody { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); padding: 8px; }
+[data-table-owner="roles"][data-approvals-layout="card"] .roles-table tbody tr[data-role-row] { align-content: start; background: #fff; border: 1px solid #e5eaf2; border-radius: 10px; box-shadow: 0 3px 10px rgba(15,23,42,.04); display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); overflow: visible; }
+[data-table-owner="roles"][data-approvals-layout="card"] .roles-table tbody tr[data-role-row] td { align-items: flex-start; border: 0; border-bottom: 1px solid #edf1f5; display: flex; flex-direction: column; font-size: .8rem; gap: 3px; min-width: 0; overflow-wrap: anywhere; padding: 7px 9px; white-space: normal; }
+[data-table-owner="roles"][data-approvals-layout="card"] .roles-table tbody tr[data-role-row] td::before { color: #748197; content: attr(data-label); font-size: .68rem; font-weight: 700; }
+[data-table-owner="roles"][data-approvals-layout="card"] .roles-table tbody tr[data-role-row] td:first-child,
+[data-table-owner="roles"][data-approvals-layout="card"] .roles-table tbody tr[data-role-row] td:last-child { grid-column: 1 / -1; }
+[data-table-owner="roles"][data-approvals-layout="card"] .roles-table tbody tr[data-role-row] td:last-child { align-items: center; border-bottom: 0; flex-direction: row; justify-content: space-between; }
+[data-table-owner="roles"][data-approvals-layout="card"] .roles-table tbody tr:not([data-role-row]) { display: block; grid-column: 1 / -1; }
+@media (max-width: 575.98px) { [data-table-owner="roles"][data-approvals-layout="card"] .roles-table tbody { grid-template-columns: minmax(0,1fr); } [data-table-owner="roles"][data-approvals-layout="card"] .roles-table tbody tr[data-role-row] { grid-template-columns: minmax(0,1fr); } }
+[data-table-owner="users"][data-approvals-layout="card"] .workspace-users-table { display: block; min-width: 0; width: 100%; }
+[data-table-owner="users"][data-approvals-layout="card"] .workspace-users-table thead { display: none; }
+[data-table-owner="users"][data-approvals-layout="card"] .workspace-users-table tbody { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); padding: 10px; }
+[data-table-owner="users"][data-approvals-layout="card"] .workspace-users-table tbody tr[data-user-row] { align-content: start; background: #fff; border: 1px solid #e5eaf2; border-radius: 11px; box-shadow: 0 3px 10px rgba(15,23,42,.04); display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); overflow: visible; }
+[data-table-owner="users"][data-approvals-layout="card"] .workspace-users-table tbody tr[data-user-row] td { align-items: flex-start; border: 0; border-bottom: 1px solid #edf1f5; display: flex; flex-direction: column; font-size: .82rem; gap: 3px; min-width: 0; overflow-wrap: anywhere; padding: 8px 10px; white-space: normal; }
+[data-table-owner="users"][data-approvals-layout="card"] .workspace-users-table tbody tr[data-user-row] td::before { color: #748197; content: attr(data-label); font-size: .66rem; font-weight: 700; line-height: 1.3; }
+[data-table-owner="users"][data-approvals-layout="card"] .workspace-users-table tbody tr[data-user-row] td:nth-child(4),
+[data-table-owner="users"][data-approvals-layout="card"] .workspace-users-table tbody tr[data-user-row] td:nth-child(5),
+[data-table-owner="users"][data-approvals-layout="card"] .workspace-users-table tbody tr[data-user-row] td:last-child { grid-column: 1 / -1; }
+[data-table-owner="users"][data-approvals-layout="card"] .workspace-users-table tbody tr[data-user-row] td:last-child { align-items: center; border-bottom: 0; flex-direction: row; justify-content: space-between; }
+[data-table-owner="users"][data-approvals-layout="card"] .workspace-users-table tbody tr:not([data-user-row]) { display: block; grid-column: 1 / -1; }
+@media (max-width: 575.98px) { [data-table-owner="users"][data-approvals-layout="card"] .workspace-users-table tbody { grid-template-columns: minmax(0,1fr); } [data-table-owner="users"][data-approvals-layout="card"] .workspace-users-table tbody tr[data-user-row] { grid-template-columns: minmax(0,1fr); } }
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table { min-width: 1120px; table-layout: fixed; width: 100%; }
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table th { overflow-wrap: anywhere; white-space: normal; }
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table th:nth-child(1),
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table td:nth-child(1) { width: 14%; }
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table th:nth-child(2),
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table td:nth-child(2) { overflow-wrap: anywhere; width: 18%; word-break: break-word; }
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table th:nth-child(3),
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table td:nth-child(3) { width: 13%; }
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table th:nth-child(4),
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table td:nth-child(4) { width: 12%; }
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table th:nth-child(5),
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table td:nth-child(5) { overflow-wrap: anywhere; width: 23%; }
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table th:nth-child(6),
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table td:nth-child(6) { width: 12%; }
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table th:nth-child(7),
+[data-table-owner="users"][data-approvals-layout="table"] .workspace-users-table td:nth-child(7) { width: 8%; }
