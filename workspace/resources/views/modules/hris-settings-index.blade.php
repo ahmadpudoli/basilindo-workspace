@@ -87,23 +87,23 @@
         </div>
     </div>
 </div>
-<section class="workspace-table-card" data-workspace-ajax-table data-table-key="hris-settings">
-    <form method="GET" action="{{ route('workspace.settings.hris') }}" class="workspace-list-filter-form" data-workspace-ajax-filter>
+<div data-workspace-ajax-table data-table-key="hris-settings">
+    <form method="GET" action="{{ route('workspace.settings.hris') }}" class="workspace-list-filter-form workspace-users-filter-form card card-body border-0 shadow-sm mb-3" data-workspace-ajax-filter>
         <div class="row g-2 align-items-end">
             <div class="col-md-5"><div class="workspace-floating-field"><input name="q" value="{{ request('q') }}" class="form-control" placeholder="Nama parameter"><label class="form-label">Cari parameter</label></div></div>
             <div class="col-md-3"><div class="workspace-floating-field"><select name="status" class="form-select"><option value="active" @selected(request('status', 'active') === 'active')>Aktif</option><option value="inactive" @selected(request('status') === 'inactive')>Nonaktif</option><option value="archived" @selected(request('status') === 'archived')>Diarsipkan</option><option value="all" @selected(request('status') === 'all')>Semua</option></select><label class="form-label">Status</label></div></div>
             <div class="col-md-2"><div class="workspace-floating-field"><select name="per_page" class="form-select">@foreach([10,25,50,100] as $limit)<option value="{{ $limit }}" @selected($perPage === $limit)>{{ $limit }}</option>@endforeach</select><label class="form-label">Baris</label></div></div>
-            <div class="col-md-2"><div class="workspace-filter-actions"><a href="{{ route('workspace.settings.hris') }}" class="btn btn-sm btn-outline-secondary" data-workspace-ajax-reset>Reset</a><button class="btn btn-sm btn-primary" type="submit">Terapkan</button></div></div>
+            <div class="col-md-2"><div class="workspace-filter-actions"><a href="{{ route('workspace.settings.hris', ['status' => 'active', 'per_page' => 10, 'sort' => 'effective_from', 'direction' => 'desc']) }}" class="btn btn-outline-secondary" data-workspace-ajax-reset>Reset</a><button class="btn workspace-filter-apply" type="submit">Terapkan</button></div></div>
             <input type="hidden" name="sort" value="{{ $sort }}"><input type="hidden" name="direction" value="{{ $direction }}">
         </div>
+        <div class="alert alert-danger d-none mt-3 mb-0" data-workspace-ajax-error role="alert"></div>
     </form>
-    <div class="alert alert-danger d-none mx-3 mb-3" data-workspace-ajax-error role="alert"></div>
-    <div data-workspace-ajax-table-container data-table-owner="hris-settings">@include('modules.partials.hris-settings-table', ['settings' => $settings, 'companies' => $companies, 'sort' => $sort, 'direction' => $direction])</div>
-</section>
+    <div class="workspace-table-card" data-workspace-ajax-table-container data-table-owner="hris-settings">@include('modules.partials.hris-settings-table', ['settings' => $settings, 'companies' => $companies, 'sort' => $sort, 'direction' => $direction])</div>
+</div>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const labels = @json($parameterLabels);
-    const table = document.querySelector('.card table');
+    const table = document.querySelector('[data-table-owner="hris-settings"] table');
     if (!table) return;
     table.querySelector('thead th:nth-child(2)')?.replaceChildren(document.createTextNode('Nama parameter / kode'));
     table.querySelectorAll('tbody tr').forEach((row) => {

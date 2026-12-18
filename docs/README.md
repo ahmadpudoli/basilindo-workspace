@@ -65,6 +65,8 @@ Dokumentasi ini menjadi sumber kebenaran proyek selain kode. Agen wajib membaca 
 - [Requirement daftar Antrean Email Core](requirements/core-email-queue-list.md)
 - [Log pekerjaan](logs/)
 - [Optimasi daftar Antrean Email Core](logs/2026-12-17-core-email-queue-list-ajax-card.md)
+- [Panel responsif tabel Queue & Job](logs/2026-12-18-core-queue-jobs-mobile-table-panel.md)
+- [Empty state Persetujuan HRIS dan tombol mode tampilan](logs/2026-12-18-hris-approval-empty-state-table-view-buttons.md)
 - [Optimasi daftar Karyawan HRIS](logs/2026-12-17-hris-employee-list-ajax-card.md)
 - [Optimasi daftar Perusahaan](logs/2026-12-17-company-list-ajax-card.md)
 - [Optimasi daftar Vendor](logs/2026-12-17-company-vendor-list-ajax-card.md)

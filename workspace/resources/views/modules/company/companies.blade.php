@@ -1,6 +1,6 @@
 @extends('layouts.app', ['title' => 'Perusahaan'])
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4"><div><h1 class="h3 mb-1">Perusahaan</h1><p class="text-secondary mb-0">Kelola master perusahaan dan scope akses.</p></div><a href="{{ route('workspace.company.create') }}" class="btn btn-primary">Tambah perusahaan</a></div>
+<div class="d-flex justify-content-between align-items-center gap-3 mb-4"><div><h1 class="h3 mb-1">Perusahaan</h1><p class="text-secondary mb-0">Kelola master perusahaan dan scope akses.</p></div><a href="{{ route('workspace.company.create') }}" class="workspace-primary-action workspace-primary-action--compact" aria-label="Tambah perusahaan"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V6.5A1.5 1.5 0 0 1 5.5 5H14v15M4 20h16M8 9h2m-2 4h2m-2 4h2m9-10v6m-3-3h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 5V3.75A.75.75 0 0 1 14.75 3H18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Tambah</span></a></div>
 <div class="workspace-company-index" data-workspace-ajax-table data-table-key="companies">
     <form method="GET" action="{{ route('workspace.company.companies') }}" class="card card-body border-0 shadow-sm mb-3 workspace-list-filter-form workspace-company-filter-form" data-workspace-ajax-filter>
         <input type="hidden" name="sort" value="{{ $sort }}"><input type="hidden" name="direction" value="{{ $direction }}">

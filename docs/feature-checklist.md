@@ -445,6 +445,21 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Daftar CRM Account memiliki filter tipe/status/perusahaan, pagination 10/25/50/100, sorting server-side, serta menampilkan kontak dan perusahaan terkait
 - [x] Core memiliki monitor queue/job dengan status antre, proses, berhasil, gagal, pagination, dan error log
 - [x] Monitor Queue & Job Core memakai filter/status/pagination/sorting AJAX dengan loading/error, popup aksi Detail/Antrikan ulang sesuai permission, dan mode Tabel/Kartu tersimpan dengan kartu berlabel. (Requirement: `requirements/core-queue-jobs-list.md`; GET fallback tetap tersedia)
+- [x] Empty state mode Kartu pada inbox Persetujuan HRIS membentang selebar kontainer; seluruh pemilih Tabel/Kartu menggunakan class tombol global dengan state visual konsisten. (Requirement: `requirements/hris-approval-inbox-display.md`, `requirements/workspace-table-view-toggle.md`)
+- [x] Panel tabel Queue & Job menjaga lebar viewport perangkat kecil; overflow kolom dibatasi ke area scroll di dalam panel. (Requirement: `requirements/core-queue-jobs-list.md`)
+- [x] Kontainer Queue & Job menetapkan `min-width: 0` pada item grid agar minimum lebar tabel tidak memperlebar halaman; scroll tetap hanya berada di dalam pembungkus tabel. (Requirement: `requirements/core-queue-jobs-list.md`)
+- [x] Filter tanggal Queue & Job menggunakan DateRangePicker bersama; Reset dan Terapkan memakai class aksi filter global dan Reset membersihkan nilai rentang serta kontrol pemicunya. (Requirement: `requirements/core-queue-jobs-list.md`)
+- [x] Lebar kolom Queue & Job ditetapkan sesuai jenis data dan ID panjang membungkus di dalam sel agar tidak menimpa kolom lain. (Requirement: `requirements/core-queue-jobs-list.md`)
+- [x] Pemilih Tabel/Kartu Queue & Job memakai class global `.workspace-table-view-button` tanpa style Bootstrap lokal yang menimpa tampilannya. (Requirement: `requirements/workspace-table-view-toggle.md`)
+- [x] Toolbar Tabel/Kartu pada semua halaman Core dan HRIS yang diminta mengikuti style global; filter Parameter HRIS memakai panel seperti daftar Pengguna; teks panjang tabel dibungkus agar tidak melewati sel. (Requirement: `requirements/workspace-table-view-toggle.md`, `requirements/core-queue-jobs-list.md`)
+- [x] Semua pemilih Tabel/Kartu memakai tombol global ukuran sm dengan ikon mode yang konsisten dan toolbar ringkas. (Requirement: `requirements/workspace-table-view-toggle.md`)
+- [x] Mode Tabel di mobile menghormati lebar minimum tabel yang didefinisikan per halaman, sehingga kolom tidak tertekan dan isi tidak terurai sempit; scroll tetap pada pembungkus tabel. (Requirement: `requirements/workspace-table-view-toggle.md`)
+- [x] Halaman Integrasi membatasi lebar item grid dan tabel supaya viewport tidak bergeser; overflow tabel ditangani pembungkus `.table-responsive`. (Requirement: `requirements/workspace-table-view-toggle.md`)
+- [x] Mode Kartu mengesampingkan minimum lebar tabel pada aturan mobile dan membatasi grid beserta kartu ke lebar kontainer; termasuk Parameter HRIS. (Requirement: `requirements/workspace-table-view-toggle.md`)
+- [x] Kartu Queue & Job memakai sel selebar penuh, label/nilai ringkas sejajar, dan garis pemisah yang tidak terputus; aksi tidak membungkus label per karakter. (Requirement: `requirements/core-queue-jobs-list.md`)
+- [x] Tombol menu Aksi Integrasi memakai modifier global untuk label agar chevron tetap sejajar pada satu baris. (Requirement: `requirements/integration-dashboard-ui.md`)
+- [x] Semua toolbar Tabel/Kartu memakai komponen visual global yang sama seperti Persetujuan Saya; handler bersama memberi `.workspace-table-view-button` ke semua tombol, termasuk toolbar khusus HRIS. (Requirement: `requirements/workspace-table-view-toggle.md`)
+- [x] Semua toolbar Tabel/Kartu memakai komponen visual global yang sama seperti Persetujuan Saya; handler bersama memberi `.workspace-table-view-button` ke semua tombol, termasuk toolbar khusus HRIS. (Requirement: `requirements/workspace-table-view-toggle.md`)
 
 - [x] Company management (Group, anak perusahaan, client/vendor sebagai role)
 - [x] Project management
@@ -1074,3 +1089,11 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Daftar Vendor memakai AJAX untuk pencarian, filter perusahaan/status, reset, jumlah baris, sorting, dan pagination dengan loading/error; aksi memakai popup menu global sesuai policy dan mode Tabel/Kartu tersimpan berlabel. (Requirement: `requirements/company-vendor-list-ajax-card.md`; GET fallback tetap tersedia)
 - [x] Daftar Periode Penggajian HRIS memakai filter, Reset, jumlah baris, sorting, dan pagination AJAX dengan loading/error; Detail/Cetak/Edit memakai popup menu sesuai izin/status serta mode Tabel/Kartu tersimpan. (Requirement: `requirements/hris-payroll-period-list-ajax-card.md`; GET fallback tetap tersedia)
 - [x] Daftar Parameter HRIS, Konfigurasi Workflow aktif, Kategori Biaya HRIS, dan Audit Trail memakai filter, Reset, sorting, jumlah baris, serta pagination AJAX dengan loading/error; aksi memakai popup menu global dan mode Tabel/Kartu tersimpan. (Requirement: `requirements/hris-settings-and-audit-list-ajax-card.md`; GET fallback tetap tersedia)
+- [x] Panel filter daftar Workflow Approval HRIS memiliki garis batas yang tegas pada tampilan mobile.
+- [x] Panel filter daftar Workflow Approval HRIS memiliki garis batas yang tegas pada tampilan mobile.
+- [x] Panel filter Kategori Biaya HRIS memiliki jarak penempatan yang sama seperti daftar Workflow Approval HRIS.
+- [x] Panel filter Kategori Biaya HRIS memiliki margin 12 px di keempat sisi pada layar mobile.
+- [x] Panel filter Audit Trail dipisahkan dari kartu tabel dan diletakkan di atasnya tanpa memutus lingkup AJAX.
+- [x] Panel filter Perusahaan dapat dibuka dan ditutup di mobile meskipun form memiliki aturan display flex khusus.
+- [x] Tombol tambah pada daftar Perusahaan memakai style aksi utama ringkas, ikon kontekstual, dan label “Tambah”.
+- [x] Tombol tambah Vendor berada di sisi kanan header, ringkas, berikon kontekstual, dan berlabel “Tambah”.

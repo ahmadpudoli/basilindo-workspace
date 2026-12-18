@@ -15,14 +15,16 @@
                 <label class="queue-filter-search"><span>Cari job atau ID</span><input type="search" name="q" value="{{ $filters['q'] }}" class="form-control" placeholder="Nama job, ID job..."></label>
                 <label><span>Queue</span><select name="queue" class="form-select"><option value="">Semua queue</option>@foreach($queues as $queue)<option value="{{ $queue }}" @selected($filters['queue'] === $queue)>{{ $queue }}</option>@endforeach</select></label>
                 <label><span>Status</span><select name="status" class="form-select"><option value="">Semua status</option>@foreach($statusLabels as $key => $label)<option value="{{ $key }}" @selected($filters['status'] === $key)>{{ $label }}</option>@endforeach</select></label>
-                <label><span>Dari tanggal</span><input type="date" name="from" value="{{ $filters['from'] }}" class="form-control"></label>
-                <label><span>Sampai tanggal</span><input type="date" name="until" value="{{ $filters['until'] }}" class="form-control"></label>
+                <div class="workspace-date-range queue-filter-date-range" data-workspace-date-range data-period="custom" data-start="{{ $filters['from'] }}" data-end="{{ $filters['until'] }}">
+                    <div class="workspace-floating-field"><input id="queue-jobs-date-range" class="form-control" type="text" value="{{ $filters['from'] && $filters['until'] ? \Illuminate\Support\Carbon::parse($filters['from'])->format('d/m/Y').' - '.\Illuminate\Support\Carbon::parse($filters['until'])->format('d/m/Y') : '' }}" placeholder=" " readonly autocomplete="off" data-workspace-date-range-trigger aria-haspopup="dialog" aria-expanded="false" aria-label="Rentang tanggal"><label class="form-label" for="queue-jobs-date-range">Rentang tanggal</label></div>
+                    <input type="hidden" name="period" value="custom" data-workspace-date-range-period><input type="hidden" name="from" value="{{ $filters['from'] }}" data-workspace-date-range-start><input type="hidden" name="until" value="{{ $filters['until'] }}" data-workspace-date-range-end>
+                </div>
                 <label class="queue-filter-limit"><span>Tampilan</span><select name="per_page" class="form-select">@foreach([10, 25, 50, 100] as $size)<option value="{{ $size }}" @selected($perPage === $size)>{{ $size }} baris</option>@endforeach</select></label>
-                <div class="queue-filter-actions"><a href="{{ route('workspace.core.queue-jobs', ['per_page' => 10, 'sort' => 'queued_at', 'direction' => 'desc']) }}" class="btn btn-sm btn-light" data-workspace-ajax-reset>Reset</a><button type="submit" class="btn btn-sm btn-primary">Terapkan filter</button></div>
+                <div class="queue-filter-actions workspace-filter-actions"><a href="{{ route('workspace.core.queue-jobs', ['q' => '', 'queue' => '', 'status' => '', 'from' => '', 'until' => '', 'period' => 'custom', 'per_page' => 10, 'sort' => 'queued_at', 'direction' => 'desc']) }}" class="btn btn-sm btn-outline-secondary" data-workspace-ajax-reset>Reset</a><button type="submit" class="btn btn-sm btn-primary workspace-filter-apply">Terapkan</button></div>
             </div>
             <div class="alert alert-danger d-none mt-3 mb-0" role="alert" data-workspace-ajax-error></div>
         </form>
-        <div class="workspace-table-card queue-ajax-card mt-3" data-workspace-ajax-table-container data-table-owner="queue-jobs" data-workspace-table-view-root data-workspace-table-view-storage="workspace.core.queue-jobs.layout">@include('modules.core.queue-jobs-table')</div>
+        <div class="workspace-table-card workspace-table-card--queue-jobs queue-ajax-card mt-3" data-workspace-ajax-table-container data-table-owner="queue-jobs" data-workspace-table-view-root data-workspace-table-view-storage="workspace.core.queue-jobs.layout">@include('modules.core.queue-jobs-table')</div>
     </div>
     <p class="text-secondary small mt-3 mb-0">Riwayat eksekusi dicatat tanpa menyimpan payload sensitif.</p>
 </section>

@@ -9,7 +9,7 @@
     </div>
 </div>
 
-<section class="workspace-table-card" data-workspace-ajax-table data-table-key="audit-log">
+<div class="workspace-audit-log-list" data-workspace-ajax-table data-table-key="audit-log">
 <form method="GET" action="{{ route('workspace.core.audit-log') }}" class="workspace-list-filter-form workspace-audit-filter-card" data-workspace-ajax-filter>
     <div class="card-body">
         <div class="workspace-audit-filter-heading">
@@ -27,9 +27,11 @@
     </div>
 </form>
 
+<section class="workspace-table-card mt-3">
 <div class="alert alert-danger d-none mx-3 mb-3" data-workspace-ajax-error role="alert"></div>
 <div data-workspace-ajax-table-container data-table-owner="audit-log">@include('modules.partials.core-audit-log-table', ['events' => $events, 'sort' => $sort, 'direction' => $direction])@include('modules.partials.core-audit-log-modals', ['events' => $events])</div>
 </section>
+</div>
 
 @if(false)
 @foreach($events as $event)

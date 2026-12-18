@@ -721,7 +721,35 @@ const decorateMobilePagination = (scope = document) => {
     });
 };
 
+const decorateWorkspaceTableViewButtons = (scope = document) => {
+    const toggleScope = scope instanceof Element ? scope : document;
+    toggleScope.querySelectorAll?.('.workspace-table-view-toggle > button').forEach((button) => {
+        button.classList.add('workspace-table-view-button');
+        if (button.querySelector('svg')) return;
+        const mode = button.textContent.trim().toLowerCase().includes('tabel') ? 'table' : 'card';
+        const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        icon.setAttribute('viewBox', '0 0 24 24');
+        icon.setAttribute('fill', 'none');
+        icon.setAttribute('aria-hidden', 'true');
+        const addShape = (name, attributes) => {
+            const shape = document.createElementNS('http://www.w3.org/2000/svg', name);
+            Object.entries(attributes).forEach(([key, value]) => shape.setAttribute(key, value));
+            shape.setAttribute('stroke', 'currentColor');
+            shape.setAttribute('stroke-width', '1.7');
+            shape.setAttribute('stroke-linejoin', 'round');
+            icon.append(shape);
+        };
+        if (mode === 'table') addShape('path', { d: 'M4 5.5h16v13H4zM4 10h16M9 5.5v13' });
+        else {
+            addShape('rect', { x: '4', y: '4.5', width: '16', height: '6', rx: '1.5' });
+            addShape('rect', { x: '4', y: '13.5', width: '16', height: '6', rx: '1.5' });
+        }
+        button.prepend(icon);
+    });
+};
+
 const applyWorkspaceTableView = (scope = document) => {
+    decorateWorkspaceTableViewButtons(scope);
     const roots = [];
     if (scope instanceof Element && scope.matches('[data-workspace-table-view-root]')) roots.push(scope);
     roots.push(...(scope.querySelectorAll?.('[data-workspace-table-view-root]') || []));
@@ -2737,7 +2765,11 @@ document.addEventListener('DOMContentLoaded', () => {
         window.visualViewport?.addEventListener('resize', positionMobileDateRangePicker);
         picker.addEventListener('workspace:sync-date-range', () => {
             const start = workspaceDateFromIso(startField.value), end = workspaceDateFromIso(endField.value);
-            if (!start || !end) return;
+            if (!start || !end) {
+                input.value = '';
+                picker.dataset.period = periodField.value || 'custom'; picker.dataset.start = startField.value || ''; picker.dataset.end = endField.value || '';
+                return;
+            }
             pickerInstance.setStartDate(start); pickerInstance.setEndDate(end);
             input.value = `${workspaceDateLabel(startField.value)} - ${workspaceDateLabel(endField.value)}`;
             picker.dataset.period = periodField.value || 'month'; picker.dataset.start = startField.value; picker.dataset.end = endField.value;

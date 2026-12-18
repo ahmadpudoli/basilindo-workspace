@@ -1,7 +1,7 @@
 @extends('layouts.app', ['title' => 'Vendor'])
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><div class="text-uppercase text-secondary small fw-semibold mb-2">Company management</div><h1 class="h3 mb-1">Vendor</h1><p class="text-secondary mb-0">Kelola profil vendor dan perusahaan operasional yang menggunakannya.</p></div><a href="{{ route('workspace.company.vendors.create') }}" class="btn btn-primary">Tambah vendor</a></div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><div><div class="text-uppercase text-secondary small fw-semibold mb-2">Company management</div><h1 class="h3 mb-1">Vendor</h1><p class="text-secondary mb-0">Kelola profil vendor dan perusahaan operasional yang menggunakannya.</p></div><a href="{{ route('workspace.company.vendors.create') }}" class="workspace-primary-action workspace-primary-action--compact" aria-label="Tambah vendor"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 20V8.5l8.5-5 8.5 5V20M2.5 20h19M7 11h.01M12 11h.01M17 11h.01M7 15h.01M12 15h.01M17 15h.01M10 20v-2.5a2 2 0 0 1 4 0V20m4-13.4V3.5m-1.95 1.95h3.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tambah</span></a></div>
 <form method="GET" class="card card-body border-0 shadow-sm mb-3 workspace-list-filter-form workspace-vendor-filter-form">
     <div class="row g-2 align-items-end workspace-vendor-filter-row">
         <div class="col-md-5"><div class="workspace-floating-field"><input name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari nama atau kode vendor"><label class="form-label">Pencarian</label></div></div>

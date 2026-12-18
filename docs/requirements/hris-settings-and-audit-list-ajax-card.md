@@ -6,6 +6,7 @@
 - Tabel **Konfigurasi Workflow aktif** pada `/workspace/settings/hris/workflow`; formulir konfigurasi workflow tetap berfungsi seperti semula.
 - Kategori biaya pada `/workspace/settings/hris/expense-categories`.
 - Audit trail pada `/workspace/core/audit-log`.
+- Panel filter Audit Trail berada di luar kartu tabel dan tampil di atasnya; filter dan tabel tetap berada dalam satu root AJAX.
 
 ## Acceptance criteria
 
@@ -19,3 +20,6 @@
 - Di Audit Trail, kolom Modul/Aksi mendapat ruang yang cukup dan teks panjang membungkus di dalam kolom.
 - Filter tanggal Audit Trail memakai date range picker bersama dengan default Bulan Ini serta markup floating label global.
 - Filter, scope perusahaan, status arsip, dan perilaku CRUD yang ada tetap dipertahankan.
+- Panel filter daftar workflow HRIS memiliki garis batas yang tegas dan mudah dibedakan dari area tabel, termasuk pada layar mobile.
+- Panel filter Kategori Biaya HRIS ditempatkan dengan jarak atas yang sama seperti panel daftar Workflow Approval HRIS.
+- Pada layar mobile, panel filter Kategori Biaya HRIS memiliki margin 12 px di sisi atas, kanan, bawah, dan kiri.

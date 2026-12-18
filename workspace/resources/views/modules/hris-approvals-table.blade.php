@@ -26,8 +26,8 @@
         </div>
         <div class="workspace-table-view-toggle" role="group" aria-label="Pilihan tampilan antrian persetujuan">
             <span>Tampilan</span>
-            <button type="button" data-workspace-approval-inbox-layout="table" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5h16v13H4zM4 10h16M9 5.5v13" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Tabel</button>
-            <button type="button" data-workspace-approval-inbox-layout="card" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4.5" width="16" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13.5" width="16" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>Kartu</button>
+            <button type="button" class="workspace-table-view-button" data-workspace-approval-inbox-layout="table" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5h16v13H4zM4 10h16M9 5.5v13" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Tabel</button>
+            <button type="button" class="workspace-table-view-button" data-workspace-approval-inbox-layout="card" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4.5" width="16" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13.5" width="16" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>Kartu</button>
         </div>
         <div class="table-responsive workspace-approval-inbox-table-wrap">
             <table class="table align-middle mb-0 workspace-data-table workspace-data-table--approvals workspace-data-table--approval-inbox">
@@ -219,7 +219,7 @@
                             </div>
                         @endif
                     @empty
-                        <tr><td colspan="6" class="text-center text-secondary py-5">Tidak ada pengajuan yang menunggu tindakan Anda.</td></tr>
+                        <tr class="workspace-table-empty-row"><td colspan="6" class="text-center text-secondary py-5">Tidak ada pengajuan yang menunggu tindakan Anda.</td></tr>
                     @endforelse
                 </tbody>
             </table>

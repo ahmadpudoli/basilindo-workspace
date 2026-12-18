@@ -15,3 +15,5 @@ Pengguna yang berwenang mengelola master perusahaan dengan daftar yang responsif
 - Aksi baris memakai popup menu global, mempertahankan kebijakan perusahaan terintegrasi, serta authorization show/edit/archive yang berlaku.
 - Mode Tabel/Kartu tersimpan per halaman. Kartu responsif dan tetap menampilkan logo, nama, kode, jenis, klasifikasi, status, dan aksi.
 - Daftar tetap memakai `Company::visibleTo` dan `viewAny` authorization.
+- Pada layar mobile, panel filter dapat ditutup dan dibuka; aturan state tertutup tetap berlaku pada form filter dengan layout flex/grid khusus.
+- Aksi tambah perusahaan menggunakan tombol utama ringkas dengan ikon kontekstual dan label visual “Tambah”.

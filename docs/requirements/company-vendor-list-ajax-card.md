@@ -15,3 +15,4 @@ Pengguna yang berwenang menemukan dan mengelola vendor yang terhubung dengan per
 - Aksi Edit/Arsip berada dalam popup menu global dan hanya tersedia sesuai permission/policy.
 - Mode Tabel/Kartu responsif tersimpan per halaman dan kartu memberi label pada nama, kode, master vendor, perusahaan operasional, Tax ID, status, dan aksi.
 - `viewAny`, scope perusahaan vendor, serta policy show/update/delete tetap berlaku.
+- Tombol aksi tambah tetap berada di sisi kanan header pada layar mobile seperti daftar Perusahaan, memakai ikon kontekstual, style utama compact, dan label “Tambah”.
