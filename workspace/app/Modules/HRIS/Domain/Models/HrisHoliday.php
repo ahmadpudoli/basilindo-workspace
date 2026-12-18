@@ -127,7 +127,7 @@ class HrisHoliday extends Model
 
     public static function collectiveDaysForCompany(int $companyId, int $year): int
     {
-        return static::query()->where('is_active', true)->where('type', 'collective_leave')->where('deduct_annual_leave', true)
-            ->forCompany($companyId)->whereYear('holiday_date', $year)->distinct('holiday_date')->count('holiday_date');
+        // Keep the legacy flag for historical records, but collective leave no longer reduces annual leave quota.
+        return 0;
     }
 }

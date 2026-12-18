@@ -17,6 +17,7 @@ class LeaveRequestForm extends FormRequest
             'type' => ['required', 'in:leave,sick'],
             'dates' => ['required', 'array', 'min:1'],
             'dates.*' => ['required', 'date', 'distinct'],
+            'holiday_workday_exception' => ['nullable', 'boolean'],
             'reason' => ['required', 'string', 'max:2000'],
             'supporting_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120', 'required_if:type,sick'],
         ];
@@ -28,6 +29,7 @@ class LeaveRequestForm extends FormRequest
             'dates.required' => 'Pilih minimal satu tanggal pengajuan.',
             'dates.*.date' => 'Format tanggal pengajuan tidak valid.',
             'dates.*.distinct' => 'Tanggal pengajuan tidak boleh duplikat.',
+            'holiday_workday_exception.boolean' => 'Konfirmasi jadwal tugas pada hari libur tidak valid.',
             'supporting_document.required_if' => 'Surat pendukung wajib diunggah untuk pengajuan sakit.',
             'reason.required' => 'Alasan pengajuan wajib diisi.',
             'reason.max' => 'Alasan maksimal 2.000 karakter.',

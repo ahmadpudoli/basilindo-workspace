@@ -50,9 +50,43 @@
                             <div class="approval-leave-overview-item"><span class="approval-leave-overview-icon is-amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><small>Diajukan</small><strong>{{ ($model->submitted_at ?? $model->created_at)?->format('d M Y') ?? '-' }}</strong><span>{{ ($model->submitted_at ?? $model->created_at)?->format('H:i') ?? '' }} WIB</span></div></div>
                             <div class="approval-leave-overview-item"><span class="approval-leave-overview-icon is-green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>Status saat ini</small><strong>{{ $model->status_label ?? ucfirst(str_replace('_', ' ', $model->status ?? '-')) }}</strong><span>{{ $isHistoryOnly ? 'Anda pernah bertindak pada tahap '.$stage : 'Menunggu tahap '.$stage }}</span></div></div>
                         </div>
+                        @if ($type === 'leave' && $model->holiday_workday_exception)
+                            <div class="alert alert-warning py-2 mb-3">
+                                <strong>Perlu verifikasi jadwal.</strong>
+                                <span>Pemohon mengonfirmasi dijadwalkan bertugas pada tanggal libur berikut:</span>
+                                @if ($holidayWorkdayDates->isNotEmpty())
+                                    <ul class="mb-1 mt-1 ps-3">
+                                        @foreach ($holidayWorkdayDates as $holiday)
+                                            <li><strong>{{ $holiday->holiday_date?->format('d/m/Y') }}</strong> — {{ $holiday->name }}</li>
+                                        @endforeach
+                                    </ul>
+                                @else
+                                    <span> tanggal libur yang dipilih.</span>
+                                @endif
+                                <span>Periksa jadwal piket atau konfirmasi atasan sebelum memberi keputusan.</span>
+                            </div>
+                        @endif
                         <section class="approval-leave-dates-panel" aria-labelledby="approval-leave-dates-title">
                             <div class="approval-leave-section-heading"><span class="approval-leave-section-icon is-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h3 id="approval-leave-dates-title">Tanggal yang diajukan</h3><p>Periksa tanggal izin yang dimohon sebelum memberi keputusan.</p></div><span class="approval-leave-count">{{ $model->total_days ?? $model->dates->count() }} {{ ($model->total_days ?? $model->dates->count()) == 1 ? 'hari' : 'hari' }}</span></div>
-                            <div class="approval-leave-date-list">@forelse($model->dates as $date)<div class="approval-leave-date-item"><span class="approval-leave-date-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 13h2m4 0h2m-8 4h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><strong>{{ $date->leave_date?->format('d/m/Y') ?? '-' }}</strong><span>{{ $date->leave_date?->translatedFormat('l') ?? '' }}</span></div>@empty<div class="text-secondary small">Tanggal pengajuan tidak tersedia.</div>@endforelse</div>
+                            <div class="approval-leave-date-list">
+                                @forelse ($model->dates as $date)
+                                    @php
+                                        $holiday = $holidayWorkdayDates->get($date->leave_date?->toDateString());
+                                    @endphp
+                                    <div class="approval-leave-date-item">
+                                        <span class="approval-leave-date-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 13h2m4 0h2m-8 4h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                                        <strong>{{ $date->leave_date?->format('d/m/Y') ?? '-' }}</strong>
+                                        <span>
+                                            {{ $date->leave_date?->translatedFormat('l') ?? '' }}
+                                            @if ($holiday)
+                                                <span class="d-block text-warning-emphasis fw-semibold">Hari libur: {{ $holiday->name }} · Pemohon mengonfirmasi bertugas</span>
+                                            @endif
+                                        </span>
+                                    </div>
+                                @empty
+                                    <div class="text-secondary small">Tanggal pengajuan tidak tersedia.</div>
+                                @endforelse
+                            </div>
                         </section>
                         <section class="approval-leave-reason" aria-label="Alasan pengajuan"><span class="approval-leave-reason-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v10a1.5 1.5 0 0 1-1.5 1.5h-8L5 21v-3.5H5A1.5 1.5 0 0 1 3.5 16V6A1.5 1.5 0 0 1 5 4.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.5 9h9m-9 4h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><small>Alasan pengajuan</small><p>{{ $model->reason ?: 'Pemohon tidak menyertakan keterangan tambahan.' }}</p></div></section>
                     @endif

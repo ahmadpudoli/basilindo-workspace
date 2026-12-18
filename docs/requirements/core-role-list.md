@@ -11,6 +11,7 @@ Admin dapat menemukan role dengan cepat dan mengelola role melalui daftar tabel 
 - Pencarian, reset, sorting, pagination, dan perubahan jumlah baris memperbarui tabel melalui AJAX; endpoint mengembalikan `{ "html": "..." }` untuk `partial=1`, sambil mempertahankan state pada query string dan browser history.
 - Form filter mengikuti `.workspace-list-filter-form`; kartu tabel menggunakan `.workspace-table-card`, tabel `.workspace-data-table`, footer `.workspace-list-pagination`, dan error/loading state global.
 - Header kolom Nama role, Pengguna, dan Guard menyediakan sorting server-side dengan indikator arah yang terlihat.
+- Tombol tambah role berlabel “Tambah”, memakai gaya global gradient berikon peran/izin, dan berada di kanan blok judul/deskripsi.
 - Tabel menampilkan nama role, jumlah pengguna, guard, dan kolom aksi dalam keadaan responsif.
 - Pagination menampilkan ringkasan rentang baris dan total role.
 - Tombol Edit membuka form perubahan role/permission.

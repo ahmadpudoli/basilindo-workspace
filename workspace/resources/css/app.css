@@ -253,6 +253,8 @@ html[data-theme="dark"] .theme-icon-dark { display: block; }
 .workspace-leave-date-index { align-items: center; align-self: start; background: #eaf5ff; border-radius: 7px; color: var(--workspace-primary); display: inline-flex; flex: 0 0 28px; font-size: .78rem; font-weight: 700; height: 32px; justify-content: center; width: 28px; }
 .workspace-content form .workspace-leave-date-row > button[data-remove-leave-date] { align-self: start; height: 32px; min-height: 32px; padding-bottom: .3rem; padding-top: .3rem; }
 .workspace-leave-date-row input { max-width: 320px; }
+.workspace-holiday-workday-confirmation:not([hidden]) { background: #fff9eb; border: 1px solid #f2d28b; border-radius: 10px; padding: .65rem .75rem; }
+.workspace-holiday-workday-confirmation .form-check-label { color: #704e0a; font-size: .8rem; }
 .workspace-approval-avatar { align-items: center; background: #eaf5ff; border-radius: 50%; color: var(--workspace-primary); display: inline-flex; flex: 0 0 30px; font-size: .78rem; font-weight: 800; height: 30px; justify-content: center; width: 30px; }
 .workspace-workflow-card { border-left: 4px solid var(--workspace-primary); }
 .workspace-workflow-card { overflow: visible; }
@@ -533,6 +535,14 @@ h1, h2, h3, h4, h5, h6 { color: var(--workspace-ink); letter-spacing: -.02em; }
 .workspace-primary-action--compact { border-radius: 9px; gap: 7px; min-height: 38px; padding: 6px 11px; white-space: nowrap; }
 .workspace-primary-action--compact > svg { flex-basis: 18px; height: 18px; width: 18px; }
 .workspace-vendor-page-heading { min-width: 0; }
+.workspace-page-header-with-action { align-items: center; column-gap: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.workspace-page-header-copy { min-width: 0; }
+.workspace-page-header-with-action h1, .workspace-page-header-with-action p { min-width: 0; overflow-wrap: anywhere; }
+.workspace-page-header-with-action .workspace-primary-action, .workspace-page-header-with-action .leave-request-create-button, .workspace-page-header-with-action .workspace-overtime-create-button, .workspace-page-header-with-action .claims-create-dropdown { grid-column: 2; grid-row: 1; justify-self: end; }
+.workspace-holiday-page-heading { align-items: center; column-gap: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.workspace-holiday-page-copy { min-width: 0; }
+.workspace-holiday-page-heading h1, .workspace-holiday-page-heading p { min-width: 0; overflow-wrap: anywhere; }
+.workspace-holiday-page-heading .workspace-primary-action { grid-column: 2; grid-row: 1; }
 .workspace-list-filter-form { background: linear-gradient(145deg, #fff 0%, #fbfdff 100%) !important; border: 1px solid #d6e0ec !important; border-radius: 18px !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 8px 22px rgba(28,52,82,.09) !important; box-sizing: border-box; padding: 0 !important; }
 .workspace-auto-filter-panel:has(> form[action$="/workspace/settings/hris/workflow"]) { border: 2px solid #b9c9dc !important; border-radius: 14px !important; box-shadow: 0 3px 12px rgba(28,52,82,.08) !important; }
 .workspace-table-card[data-table-key="hris-expense-categories"] { margin-top: 1rem !important; }
@@ -2586,6 +2596,7 @@ html[data-theme="dark"] .workspace-audit-sidebar .workspace-audit-panel { backgr
 .workspace-revision-info-item + .workspace-revision-info-item { border-top: 1px solid #dceaf3; margin-top: 8px; padding-top: 8px; }
 .workspace-revision-info-item strong { color: #243f56; display: block; font-size: .78rem; margin-bottom: 2px; }
 .workspace-leave-detail-hero { align-items: end; display: flex; justify-content: space-between; margin-bottom: 24px; }
+.workspace-leave-detail-actions { align-self: flex-end; flex-wrap: wrap; justify-content: flex-end; }
 .workspace-leave-detail-summary { background: linear-gradient(135deg, #f0f8ff, #fbfdff); border: 1px solid #dbeaf5; border-radius: 16px; display: grid; gap: 1px; grid-template-columns: repeat(3, 1fr); margin-bottom: 24px; overflow: hidden; }
 .workspace-leave-detail-stat { background: rgba(255,255,255,.74); padding: 16px 20px; }
 .workspace-leave-detail-stat span, .workspace-leave-detail-stat small, .workspace-detail-reason > span { color: var(--workspace-muted); display: block; font-size: .74rem; }
@@ -4193,3 +4204,7 @@ html[data-theme="dark"] .payroll-audit-empty strong { color: #e1eaf5; }
 [data-table-owner="queue-jobs"][data-approvals-layout="card"] .queue-jobs-table tbody tr[data-queue-job-row] td:last-child .workspace-table-action { justify-self: end; }
 [data-table-owner="queue-jobs"][data-approvals-layout="card"] .queue-jobs-table tbody tr:not([data-queue-job-row]) { display: block; grid-column: 1 / -1; }
 @media (max-width: 575.98px) { [data-table-owner="queue-jobs"][data-approvals-layout="card"] .queue-jobs-table tbody { grid-template-columns: minmax(0,1fr); } [data-table-owner="queue-jobs"][data-approvals-layout="card"] .queue-jobs-table tbody tr[data-queue-job-row] { grid-template-columns: minmax(0,1fr); } }
+.workspace-content:has(form[data-client-validation="overtime-payroll-period"]) > .mb-4 { display: block; padding-left: 0; position: static; }
+.workspace-content:has(form[data-client-validation="overtime-payroll-period"]) > .mb-4::before { content: none; display: none; }
+.workspace-content:has(form[data-client-validation="hris-claim"]) > .mb-4 { display: block; padding-left: 0; position: static; }
+.workspace-content:has(form[data-client-validation="hris-claim"]) > .mb-4::before { content: none; display: none; }

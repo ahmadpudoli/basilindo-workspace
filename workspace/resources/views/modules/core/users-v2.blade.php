@@ -1,8 +1,10 @@
 @extends('layouts.app', ['title' => 'Pengguna'])
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-    <div><div class="text-uppercase text-secondary small fw-semibold mb-2">Pengaturan akun</div><h1 class="h3 mb-1">Pengguna &amp; akses</h1><p class="text-secondary mb-0">Kelola role, permission tambahan, dan scope perusahaan lintas modul.</p></div>
-    @can('create', \Core\Models\User::class)<a href="{{ route('workspace.core.users.create') }}" class="btn btn-primary">Tambah pengguna</a>@endcan
+<div class="mb-4">
+    <div class="workspace-page-header-with-action">
+        <div class="workspace-page-header-copy"><div class="text-uppercase text-secondary small fw-semibold mb-2">Pengaturan akun</div><h1 class="h3 mb-1">Pengguna &amp; akses</h1><p class="text-secondary mb-0">Kelola role, permission tambahan, dan scope perusahaan lintas modul.</p></div>
+        @can('create', \Core\Models\User::class)<a href="{{ route('workspace.core.users.create') }}" class="workspace-primary-action workspace-primary-action--compact" aria-label="Tambah pengguna"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 20v-1.5A4.5 4.5 0 0 1 8 14h2a4.5 4.5 0 0 1 4.5 4.5V20M18.5 8v6M15.5 11h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tambah</span></a>@endcan
+    </div>
 </div>
 <div data-workspace-ajax-table data-table-key="users">
     <form method="GET" action="{{ route('workspace.core.users') }}" class="workspace-list-filter-form workspace-users-filter-form card card-body border-0 shadow-sm mb-3" data-workspace-ajax-filter>

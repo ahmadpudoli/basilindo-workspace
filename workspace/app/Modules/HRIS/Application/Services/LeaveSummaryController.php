@@ -4,6 +4,7 @@ namespace App\Modules\HRIS\Application\Services;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Core\Application\Services\Audit\AuditLogger;
+use App\Modules\HRIS\Domain\Models\HrisHoliday;
 use App\Modules\HRIS\Domain\Models\LeaveRequest as LeaveRequestModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -17,6 +18,18 @@ class LeaveSummaryController extends Controller
         Gate::authorize('view', $leaveRequest);
         $audit->record('hris.leave_request.viewed', $leaveRequest, (int) $leaveRequest->company_id, ['view' => 'summary']);
         $leaveRequest->load(['employee.company', 'employee.organizationUnit', 'approvalEvents', 'dates']);
+        $requestedDates = $leaveRequest->dates
+            ->map(fn ($date): ?string => $date->leave_date?->toDateString())
+            ->filter()
+            ->values();
+        $holidayDates = $requestedDates->isEmpty()
+            ? collect()
+            : HrisHoliday::query()
+                ->where('is_active', true)
+                ->forCompany((int) $leaveRequest->company_id)
+                ->whereIn('holiday_date', $requestedDates)
+                ->get(['holiday_date', 'name'])
+                ->keyBy(fn (HrisHoliday $holiday): string => $holiday->holiday_date->toDateString());
 
         $disk = Storage::disk(config('filesystems.default', 's3'));
         $hasSupportingDocument = filled($leaveRequest->supporting_document_id)
@@ -39,6 +52,7 @@ class LeaveSummaryController extends Controller
             'canPreviewSupportingDocument',
             'detailContext',
             'showRequesterActions',
+            'holidayDates',
         ));
     }
 }

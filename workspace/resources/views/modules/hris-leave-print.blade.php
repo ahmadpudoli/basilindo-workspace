@@ -34,6 +34,7 @@
         table { width: 100%; border-collapse: collapse; }
         th, td { padding: 4px 6px; border: 1px solid #dbe3ee; text-align: left; }
         th { background: #f2f6fb; font-size: 10px; text-transform: uppercase; }
+        .print-holiday-info { color: #a15c00; }
         .signatures { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin-top: 6px; }
         .signature { display: grid; grid-template-rows: 16px 1fr auto auto; align-content: start; min-height: 105px; padding: 7px; border: 1px solid #dce5f0; border-radius: 8px; background: #fbfdff; }
         .signature-title { color: #66758c; font-size: 11px; font-weight: 700; line-height: 18px; text-transform: uppercase; letter-spacing: .4px; }
@@ -86,7 +87,7 @@
         </section>
         <section class="print-content-panel" data-print-flow-block><h3>Rincian tanggal {{ $leaveRequest->type === 'leave' ? 'cuti' : 'sakit' }}</h3>
             <table><thead><tr><th>No.</th><th>Tanggal</th><th>Keterangan</th></tr></thead><tbody>
-                @foreach($leaveRequest->dates as $index => $date)<tr><td>{{ $index + 1 }}</td><td>{{ $date->leave_date?->translatedFormat('d M Y') ?? '—' }}</td><td>{{ $leaveRequest->type === 'leave' ? 'Cuti' : 'Sakit' }}</td></tr>@endforeach
+                @foreach($leaveRequest->dates as $index => $date)@php($holidayInfo = $holidayDates->get($date->leave_date?->toDateString()))<tr><td>{{ $index + 1 }}</td><td>{{ $date->leave_date?->translatedFormat('d M Y') ?? '—' }}</td><td>{{ $leaveRequest->type === 'leave' ? 'Cuti' : 'Sakit' }}@if($holidayInfo)<br><span class="print-holiday-info">Hari libur: {{ $holidayInfo->name }}@if($leaveRequest->holiday_workday_exception) · Pemohon mengonfirmasi dijadwalkan bertugas.@endif</span>@endif</td></tr>@endforeach
             </tbody></table>
         </section>
         @php($managerApproval = $approvalEvents->where('step', 'manager')->last())

@@ -44,6 +44,7 @@ Dokumentasi ini menjadi sumber kebenaran proyek selain kode. Agen wajib membaca 
 - [Requirement pengumuman Workspace](requirements/workspace-announcements.md)
 - [Requirement locale tanggal dan waktu Workspace](requirements/workspace-date-locale.md)
 - [Requirement DateRangePicker bersama Workspace](requirements/workspace-shared-date-range-picker.md)
+- [Pengecualian tanggal libur pada pengajuan cuti/sakit HRIS](requirements/hris-leave-holiday-workday-exception.md)
 - [Requirement input tanggal mobile tanpa keyboard virtual](requirements/workspace-mobile-date-input.md)
 - [Requirement ukuran font kontrol form pada perangkat mobile](requirements/workspace-mobile-input-font-size.md)
 - [Requirement identitas aplikasi Workspace](requirements/workspace-branding-settings.md)

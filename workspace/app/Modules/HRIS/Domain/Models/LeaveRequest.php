@@ -15,8 +15,8 @@ class LeaveRequest extends Model
     protected $table = 'leave_requests';
     protected $keyType = 'string';
     public $incrementing = false;
-    protected $fillable = ['request_number', 'employee_id', 'company_id', 'type', 'status', 'total_days', 'reason', 'supporting_document_id', 'created_by', 'requester_user_id', 'submitted_at', 'revision_requested_by', 'revision_requested_role', 'revision_type', 'revision_reason', 'revision_requested_at', 'revision_submitted_at', 'revision_number'];
-    protected function casts(): array { return ['total_days' => 'integer', 'revision_number' => 'integer', 'submitted_at' => 'datetime', 'manager_approved_at' => 'datetime', 'hr_approved_at' => 'datetime', 'revision_requested_at' => 'datetime', 'revision_submitted_at' => 'datetime', 'cancelled_at' => 'datetime']; }
+    protected $fillable = ['request_number', 'employee_id', 'company_id', 'type', 'status', 'total_days', 'reason', 'supporting_document_id', 'created_by', 'requester_user_id', 'submitted_at', 'holiday_workday_exception', 'revision_requested_by', 'revision_requested_role', 'revision_type', 'revision_reason', 'revision_requested_at', 'revision_submitted_at', 'revision_number'];
+    protected function casts(): array { return ['total_days' => 'integer', 'holiday_workday_exception' => 'boolean', 'revision_number' => 'integer', 'submitted_at' => 'datetime', 'manager_approved_at' => 'datetime', 'hr_approved_at' => 'datetime', 'revision_requested_at' => 'datetime', 'revision_submitted_at' => 'datetime', 'cancelled_at' => 'datetime']; }
 
     protected static function booted(): void { static::creating(function (self $request): void { $request->id ??= (string) Str::ulid(); if ($request->status !== 'draft') $request->request_number ??= self::generateRequestNumber(); }); }
     public static function generateRequestNumber(): string { return 'HRIS-LEAVE-'.now()->format('Ymd').'-'.Str::upper(Str::random(10)); }

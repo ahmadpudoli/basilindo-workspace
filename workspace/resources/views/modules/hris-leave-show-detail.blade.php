@@ -1,12 +1,14 @@
 @extends('layouts.app', ['title' => 'Detail Cuti dan Sakit'])
 
 @section('content')
-    @php($statusClass = match ($leaveRequest->status) {
-        'approved' => 'success',
-        'rejected' => 'danger',
-        'needs_revision' => 'warning',
-        default => 'primary',
-    })
+    @php
+        $statusClass = match ($leaveRequest->status) {
+            'approved' => 'success',
+            'rejected' => 'danger',
+            'needs_revision' => 'warning',
+            default => 'primary',
+        };
+    @endphp
 
     <div class="workspace-leave-detail-hero">
         <div>
@@ -16,7 +18,7 @@
                 {{ $leaveRequest->type === 'leave' ? 'Cuti' : 'Sakit' }} · {{ $leaveRequest->employee?->full_name ?? '-' }}
             </p>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 workspace-leave-detail-actions">
             @if ($leaveRequest->status === 'approved')
                 @can('print', $leaveRequest)
                     <a href="{{ route('workspace.hris.leave-requests.print', $leaveRequest) }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><svg class="me-1" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 8V3.5h10V8M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6.5H7V14Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M17.5 11.5h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Cetak dokumen</a>
@@ -47,7 +49,22 @@
                     </div>
                     <div class="workspace-leave-date-list">
                         @forelse ($leaveRequest->dates as $index => $date)
-                            <div class="workspace-leave-date-item"><span>{{ $index + 1 }}</span><strong>{{ $date->leave_date?->format('d/m/Y') }}</strong><small>{{ $date->leave_date?->translatedFormat('l') }}</small></div>
+                            @php
+                                $holidayInfo = $holidayDates->get($date->leave_date?->toDateString());
+                            @endphp
+                            <div class="workspace-leave-date-item">
+                                <span>{{ $index + 1 }}</span>
+                                <strong>{{ $date->leave_date?->format('d/m/Y') }}</strong>
+                                <small>
+                                    {{ $date->leave_date?->translatedFormat('l') }}
+                                    @if ($holidayInfo)
+                                        <span class="d-block text-warning-emphasis fw-semibold">Hari libur: {{ $holidayInfo->name }}</span>
+                                        @if ($leaveRequest->holiday_workday_exception)
+                                            <span class="d-block text-info-emphasis fw-semibold">Pemohon mengonfirmasi bertugas/kerja</span>
+                                        @endif
+                                    @endif
+                                </small>
+                            </div>
                         @empty
                             <p class="text-secondary mb-0">Belum ada tanggal.</p>
                         @endforelse
@@ -68,7 +85,9 @@
             </section>
         </div>
         <div class="col-lg-5">
-            @php($timelineId = 'leave-approval-timeline-'.$leaveRequest->getKey())
+            @php
+                $timelineId = 'leave-approval-timeline-'.$leaveRequest->getKey();
+            @endphp
             <section class="card workspace-leave-detail-card workspace-leave-timeline-card h-100">
                 <h2 class="card-header p-0 mb-0">
                     <button class="workspace-leave-timeline-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#{{ $timelineId }}" aria-expanded="true" aria-controls="{{ $timelineId }}">

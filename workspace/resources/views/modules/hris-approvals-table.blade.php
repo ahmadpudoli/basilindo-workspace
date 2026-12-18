@@ -76,6 +76,7 @@
                                             <span class="badge rounded-pill">{{ $date->leave_date?->format('d/m/Y') ?? '-' }}</span>
                                         @endforeach
                                     </div>
+                                    @if ($item->holiday_workday_exception)<span class="badge text-bg-warning mt-1">Perlu cek jadwal hari libur</span>@endif
                                 @else
                                     <div>{{ $detail }}</div>
                                 @endif

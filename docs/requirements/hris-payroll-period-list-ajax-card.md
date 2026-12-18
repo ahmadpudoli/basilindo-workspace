@@ -15,3 +15,4 @@ Pengguna berwenang mengelola dan menemukan periode penggajian lembur tanpa reloa
 - Aksi Detail/Cetak/Edit berada dalam popup menu global; Edit hanya tersedia untuk periode terbuka dan pengguna yang boleh mengelola payroll.
 - Mode Tabel/Kartu responsif tersimpan per halaman, dengan label periode, perusahaan, rentang tanggal, status, dan aksi.
 - Otorisasi payroll, akses periode dalam scope, dan perilaku modal tambah/edit tidak berubah.
+- Header menempatkan tombol gradient “Buat Baru” berikon kalender di kanan blok judul/deskripsi; ikon dekoratif di sisi kiri blok judul dihilangkan.

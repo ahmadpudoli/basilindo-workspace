@@ -7,9 +7,11 @@
     $sortMark = fn (string $column): string => $sort === $column ? ($direction === 'asc' ? ' ↑' : ' ↓') : '';
     $typeLabels = ['directorate' => 'Direktorat', 'division' => 'Divisi', 'department' => 'Departemen', 'team' => 'Tim', 'unit' => 'Unit'];
 @endphp
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-    <div><div class="text-uppercase text-secondary small fw-semibold mb-2">Core · Master data</div><h1 class="h3 mb-1">Struktur organisasi</h1><p class="text-secondary mb-0">Kelola unit organisasi perusahaan operasional internal.</p></div>
-    @can('create', \Core\Models\OrganizationUnit::class)<a href="{{ route('workspace.core.organization-units.create') }}" class="btn btn-primary">Tambah unit</a>@endcan
+<div class="mb-4">
+    <div class="workspace-page-header-with-action">
+        <div class="workspace-page-header-copy"><div class="text-uppercase text-secondary small fw-semibold mb-2">Core · Master data</div><h1 class="h3 mb-1">Struktur organisasi</h1><p class="text-secondary mb-0">Kelola unit organisasi perusahaan operasional internal.</p></div>
+        @can('create', \Core\Models\OrganizationUnit::class)<a href="{{ route('workspace.core.organization-units.create') }}" class="workspace-primary-action workspace-primary-action--compact" aria-label="Tambah unit organisasi"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4" width="7" height="5" rx="1.4" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="15" width="7" height="5" rx="1.4" stroke="currentColor" stroke-width="1.7"/><path d="M7 9v3h10v3m-5-1.5v7m-3.5-3.5h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tambah</span></a>@endcan
+    </div>
 </div>
 <form method="GET" class="card card-body border-0 shadow-sm mb-3 workspace-list-filter-form">
     <div class="row g-2 align-items-end">

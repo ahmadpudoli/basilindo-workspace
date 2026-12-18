@@ -1,20 +1,22 @@
 @extends('layouts.app', ['title' => 'Pengumuman'])
 
 @section('content')
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-        <div>
-            <div class="text-uppercase text-secondary small fw-semibold mb-2">Core &amp; Pengaturan</div>
-            <h1 class="h3 mb-1">Pengumuman</h1>
-            <p class="text-secondary mb-0">Buat informasi terjadwal untuk pengguna Workspace dan modul terkait.</p>
-        </div>
-        @can('create_announcements')
-            <a href="{{ route('workspace.settings.announcements.create') }}" class="btn btn-sm btn-primary rounded-3 fw-semibold shadow-sm d-inline-flex align-items-center gap-2 px-3">
+    <div class="mb-4">
+        <div class="workspace-page-header-with-action">
+            <div class="workspace-page-header-copy">
+                <div class="text-uppercase text-secondary small fw-semibold mb-2">Core &amp; Pengaturan</div>
+                <h1 class="h3 mb-1">Pengumuman</h1>
+                <p class="text-secondary mb-0">Buat informasi terjadwal untuk pengguna Workspace dan modul terkait.</p>
+            </div>
+            @can('create_announcements')
+            <a href="{{ route('workspace.settings.announcements.create') }}" class="workspace-primary-action workspace-primary-action--compact">
                 <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-white bg-opacity-25 p-1">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                 </span>
-                Buat Pengumuman
+                <span>Buat Baru</span>
             </a>
-        @endcan
+            @endcan
+        </div>
     </div>
 
     <div data-workspace-ajax-table data-table-key="announcements">

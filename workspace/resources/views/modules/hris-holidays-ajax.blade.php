@@ -1,15 +1,17 @@
 @extends('layouts.app', ['title' => 'Hari Libur'])
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-    <div>
-        <div class="text-uppercase text-secondary small fw-semibold mb-2">Manajemen kehadiran</div>
-        <h1 class="h3 mb-1">Hari Libur</h1>
-        <p class="text-secondary mb-0">Kelola kalender libur dan cuti bersama berdasarkan cakupan perusahaan.</p>
+<div class="mb-4">
+    <div class="workspace-holiday-page-heading">
+        <div class="workspace-holiday-page-copy">
+            <div class="text-uppercase text-secondary small fw-semibold mb-2">Manajemen kehadiran</div>
+            <h1 class="h3 mb-1">Hari Libur</h1>
+            <p class="text-secondary mb-0">Kelola kalender libur dan cuti bersama berdasarkan cakupan perusahaan.</p>
+        </div>
+        @can('create', \App\Modules\HRIS\Domain\Models\HrisHoliday::class)
+            <a href="{{ route('workspace.hris.holidays.create') }}" class="workspace-primary-action workspace-primary-action--compact flex-shrink-0" aria-label="Tambah hari libur"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M12 12v6m-3-3h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Tambah</span></a>
+        @endcan
     </div>
-    @can('create', \App\Modules\HRIS\Domain\Models\HrisHoliday::class)
-        <a href="{{ route('workspace.hris.holidays.create') }}" class="btn btn-primary">Tambah hari libur</a>
-    @endcan
 </div>
 
 <form method="GET" action="{{ route('workspace.hris.holidays') }}" class="workspace-list-filter-form workspace-list-filter-form--compact mb-3" data-workspace-ajax-table data-table-key="hris-holidays" data-workspace-ajax-filter>

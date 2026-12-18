@@ -10,6 +10,7 @@ use App\Modules\HRIS\Domain\Models\ClaimExpenseAttachment;
 use App\Modules\HRIS\Domain\Models\ApprovalEvent;
 use App\Modules\HRIS\Domain\Models\Employee;
 use App\Modules\HRIS\Domain\Models\LeaveRequest;
+use App\Modules\HRIS\Domain\Models\HrisHoliday;
 use App\Modules\HRIS\Domain\Models\OvertimeRequest;
 use App\Modules\HRIS\Domain\Models\OvertimeRequestEntry;
 use App\Modules\HRIS\Domain\Models\HrisWorkflowApprover;
@@ -129,6 +130,22 @@ class HrisOperationsController extends Controller
             abort_unless($model->status === $expectedStatus, 404);
             $canAct = true;
         }
+        $holidayWorkdayDates = collect();
+        if ($type === 'leave' && $model->holiday_workday_exception) {
+            $requestedDateStrings = $model->dates
+                ->map(fn ($date) => $date->leave_date?->toDateString())
+                ->filter()
+                ->unique()
+                ->values();
+            if ($requestedDateStrings->isNotEmpty()) {
+                $holidayWorkdayDates = HrisHoliday::query()
+                    ->where('is_active', true)
+                    ->forCompany((int) $model->company_id)
+                    ->whereIn('holiday_date', $requestedDateStrings)
+                    ->get(['holiday_date', 'name'])
+                    ->keyBy(fn (HrisHoliday $holiday) => $holiday->holiday_date?->toDateString());
+            }
+        }
         $backUrl = route('workspace.hris.approvals');
         $returnUrl = $request->query('return');
         $returnPath = is_string($returnUrl) ? parse_url($returnUrl, PHP_URL_PATH) : null;
@@ -179,7 +196,7 @@ class HrisOperationsController extends Controller
         };
         $stage = match ($step) { 'manager' => 'Atasan', 'hr' => 'HR', 'finance' => 'Finance', 'final' => 'Approver final', default => ucfirst($step) };
 
-        return view('modules.hris-approval-detail', compact('model', 'type', 'step', 'stage', 'typeLabel', 'hasSupportingDocument', 'supportingMimeType', 'canPreviewSupportingDocument', 'approvalTimeline', 'backUrl', 'isHistoryOnly', 'canAct'));
+        return view('modules.hris-approval-detail', compact('model', 'type', 'step', 'stage', 'typeLabel', 'hasSupportingDocument', 'supportingMimeType', 'canPreviewSupportingDocument', 'approvalTimeline', 'backUrl', 'isHistoryOnly', 'canAct', 'holidayWorkdayDates'));
     }
 
     public function overtime(Request $request): View

@@ -33,6 +33,7 @@ Admin dapat mengatur penerima pengumuman secara independen berdasarkan sasaran p
 - Daftar admin memakai popup aksi global untuk Ubah/Arsipkan dan pilihan tampilan Tabel/Kartu tersimpan per halaman. Kartu berlabel mempertahankan status, sasaran, permission, dan aksi.
 - Halaman daftar pengumuman memakai tombol aksi ukuran `sm`, panel filter dengan `.workspace-list-filter-form` dan padding global, serta tombol Reset/Terapkan ukuran `sm` di dalam `.workspace-filter-actions` dengan style global.
 - Header daftar tidak menampilkan tombol Kembali; aksi Buat Pengumuman tampil sebagai tombol `sm` dengan ikon tambah, sudut membulat, dan bayangan ringan.
+- Tombol aksi pada header daftar menggunakan label `Buat Baru`, ikon tambah, style global `.workspace-primary-action workspace-primary-action--compact`, dan ditempatkan di sisi kanan blok judul/deskripsi secara responsif.
 - Form buat dan ubah pengumuman dibagi menjadi dua kolom pada layar lebar: konten di kolom kiri dan sasaran/jadwal di kolom kanan; pada layar kecil kedua kolom ditumpuk menjadi satu.
 - Form memakai Summernote dengan toolbar terbatas termasuk palet warna teks/highlight dan tiga dropdown multiselect searchable untuk sasaran perusahaan, role, dan modul.
 - Tombol Kembali, Batal, dan Simpan di form buat/ubah menggunakan ukuran `sm`; tombol Simpan tetap memiliki aksen visual.

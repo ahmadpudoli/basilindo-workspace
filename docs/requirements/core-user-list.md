@@ -17,3 +17,4 @@ Admin dapat mencari dan mengelola pengguna Workspace melalui daftar yang respons
 - Mode Tabel/Kartu responsif tersedia, pilihan disimpan per halaman, dan tetap aktif setelah pembaruan AJAX.
 - Kartu berlabel menampilkan nama, email, karyawan, role, perusahaan yang dapat diakses, status, dan aksi.
 - Dalam kartu, field Karyawan dan Status membentang penuh; garis pemisah field tidak terpotong di tengah kartu.
+- Tombol tambah berada di kanan blok judul/deskripsi, berlabel “Tambah”, memakai gaya global gradient, dan mempertahankan ikon pengguna-plus.

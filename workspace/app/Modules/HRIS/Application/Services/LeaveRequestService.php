@@ -26,13 +26,14 @@ class LeaveRequestService
                 ->unique()
                 ->sort()
                 ->values();
-            $this->validateDraftDates($employee, $dates->all());
+            $holidayWorkdayException = $this->validateDraftDates($employee, $dates->all(), null, filter_var($data['holiday_workday_exception'] ?? false, FILTER_VALIDATE_BOOLEAN));
             $request = LeaveRequest::create([
                 'request_number' => null,
                 'company_id' => $employee->company_id,
                 'employee_id' => $employee->getKey(),
                 'type' => $data['type'] ?? 'leave',
                 'total_days' => $dates->count(),
+                'holiday_workday_exception' => $holidayWorkdayException,
                 'reason' => $data['reason'] ?? null,
                 'supporting_document_id' => $data['supporting_document_id'] ?? null,
                 'requester_user_id' => $actorId,
@@ -53,11 +54,12 @@ class LeaveRequestService
                 ->unique()
                 ->sort()
                 ->values();
-            $this->validateDraftDates($employee, $dates->all(), $request->getKey());
+            $holidayWorkdayException = $this->validateDraftDates($employee, $dates->all(), $request->getKey(), filter_var($data['holiday_workday_exception'] ?? false, FILTER_VALIDATE_BOOLEAN));
 
             $request->update([
                 'type' => $data['type'] ?? $request->type,
                 'total_days' => $dates->count(),
+                'holiday_workday_exception' => $holidayWorkdayException,
                 'reason' => $data['reason'] ?? null,
                 'supporting_document_id' => $data['supporting_document_id'] ?? $request->supporting_document_id,
             ]);
@@ -88,7 +90,7 @@ class LeaveRequestService
             if ($parsedDates->contains(fn (CarbonImmutable $date): bool => $date->year !== $year)) {
                 throw ValidationException::withMessages(['dates' => 'Tanggal pengajuan harus berada pada tahun yang sama.']);
             }
-            $this->validateHolidayDates($employee, $dates->all(), $year);
+            $data['holiday_workday_exception'] = $this->validateHolidayDates($employee, $dates->all(), $year, filter_var($data['holiday_workday_exception'] ?? false, FILTER_VALIDATE_BOOLEAN));
 
             $dateOverlap = LeaveRequestDate::query()
                 ->whereIn('leave_date', $dates->all())
@@ -105,7 +107,7 @@ class LeaveRequestService
                 $this->validateSubmissionCutoff($employee, $year);
                 $quotaSetting = HrisSetting::resolveForYear($employee->company_id, 'hris.annual_leave_quota', $year);
                 if ($quotaSetting === null) throw ValidationException::withMessages(['dates' => "Kuota cuti untuk tahun {$year} belum dikonfigurasi. Hubungi administrator HRIS."]);
-                $quota = max(0, (int) $quotaSetting - HrisHoliday::collectiveDaysForCompany((int) $employee->company_id, $year));
+                $quota = max(0, (int) $quotaSetting);
                 $used = (int) LeaveRequestDate::query()->whereYear('leave_date', $year)->whereHas('leaveRequest', fn ($query) => $query->where('employee_id', $employee->getKey())->where('type', 'leave')->where('status', 'approved'))->count();
                 if ($used + $days > $quota) throw ValidationException::withMessages(['dates' => "Pengajuan melebihi sisa kuota cuti tahun {$year}."]);
             }
@@ -145,14 +147,14 @@ class LeaveRequestService
                 throw ValidationException::withMessages(['dates' => 'Tanggal pengajuan harus berada pada tahun yang sama.']);
             }
             $year = $parsedDates->first()->year;
-            $this->validateHolidayDates($employee, $dates->all(), $year);
+            $data['holiday_workday_exception'] = $this->validateHolidayDates($employee, $dates->all(), $year, filter_var($data['holiday_workday_exception'] ?? false, FILTER_VALIDATE_BOOLEAN));
             $overlap = LeaveRequestDate::query()->whereIn('leave_date', $dates->all())->where('leave_request_id', '!=', $request->getKey())->whereHas('leaveRequest', fn ($q) => $q->where('employee_id', $employee->getKey())->active())->exists();
             if ($overlap) throw new OverlappingLeaveRequest($this->overlapMessage($dates->all(), $employee->getKey(), $request->getKey()));
             if ($request->type === 'leave') {
                 $this->validateSubmissionCutoff($employee, $year);
                 $quotaSetting = HrisSetting::resolveForYear($employee->company_id, 'hris.annual_leave_quota', $year);
                 if ($quotaSetting === null) throw ValidationException::withMessages(['dates' => "Kuota cuti untuk tahun {$year} belum dikonfigurasi. Hubungi administrator HRIS."]);
-                $quota = max(0, (int) $quotaSetting - HrisHoliday::collectiveDaysForCompany((int) $employee->company_id, $year));
+                $quota = max(0, (int) $quotaSetting);
                 $used = (int) LeaveRequestDate::query()->whereYear('leave_date', $year)->where('leave_request_id', '!=', $request->getKey())->whereHas('leaveRequest', fn ($q) => $q->where('employee_id', $employee->getKey())->where('type', 'leave')->where('status', 'approved'))->count();
                 if ($used + $dates->count() > $quota) throw ValidationException::withMessages(['dates' => 'Pengajuan melebihi sisa kuota cuti.']);
             }
@@ -198,26 +200,30 @@ class LeaveRequestService
         }
     }
 
-    private function validateHolidayDates(Employee $employee, array $dates, int $year): void
+    private function validateHolidayDates(Employee $employee, array $dates, int $year, bool $holidayWorkdayException = false): bool
     {
         $holidays = HrisHoliday::query()->where('is_active', true)->forCompany((int) $employee->company_id)
             ->whereYear('holiday_date', $year)->whereIn('holiday_date', $dates)->orderBy('holiday_date')->get(['holiday_date', 'name']);
         if ($holidays->isEmpty()) {
-            return;
+            return false;
         }
 
         $details = $holidays->map(fn (HrisHoliday $holiday): string => $holiday->holiday_date->format('d/m/Y').' ('.$holiday->name.')')->implode(', ');
-        throw ValidationException::withMessages(['dates' => 'Tanggal berikut merupakan hari libur dan tidak dapat dipilih: '.$details.'.']);
+        if (! $holidayWorkdayException) {
+            throw ValidationException::withMessages(['holiday_workday_exception' => 'Konfirmasikan bahwa Anda dijadwalkan bertugas pada tanggal libur berikut: '.$details.'.']);
+        }
+
+        return true;
     }
 
-    private function validateDraftDates(Employee $employee, array $dates, ?string $ignoreRequestId = null): void
+    private function validateDraftDates(Employee $employee, array $dates, ?string $ignoreRequestId = null, bool $holidayWorkdayException = false): bool
     {
         if ($dates === []) {
-            return;
+            return false;
         }
 
         $year = CarbonImmutable::parse($dates[0])->year;
-        $this->validateHolidayDates($employee, $dates, $year);
+        $hasHolidayWorkdayException = $this->validateHolidayDates($employee, $dates, $year, $holidayWorkdayException);
 
         $conflicts = LeaveRequestDate::query()
             ->whereIn('leave_date', $dates)
@@ -227,6 +233,8 @@ class LeaveRequestService
         if ($conflicts) {
             throw new OverlappingLeaveRequest($this->overlapMessage($dates, $employee->getKey(), $ignoreRequestId));
         }
+
+        return $hasHolidayWorkdayException;
     }
 
     /**

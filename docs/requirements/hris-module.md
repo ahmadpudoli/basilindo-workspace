@@ -62,6 +62,8 @@ audit, dan layout aplikasi yang sudah tersedia.
 - Reimbursement dan cash advance menggunakan requirement khusus pada
   `requirements/hris-reimbursement.md`; reimbursement memiliki rincian biaya,
   approval Finance, threshold final per perusahaan, dan pembayaran terpisah.
+- Form Reimbursement menghilangkan ikon dekoratif otomatis di sisi kiri blok judul.
+- Header daftar Reimbursement & Cash Advance menempatkan tombol dropdown “Ajukan” di kanan blok judul/deskripsi; ikon plus dan pilihan jenis pengajuan tetap tersedia.
 - Notifikasi in-app dikirim dengan metadata ID saja; Web Push PWA memakai
   subscription browser terenkripsi, job queue, service worker, dan VAPID.
 - Pengajuan lembur merupakan laporan realisasi setelah pekerjaan selesai, dapat
@@ -85,6 +87,7 @@ audit, dan layout aplikasi yang sudah tersedia.
   siklus. Unit yang sudah dipakai karyawan dinonaktifkan, bukan dihapus.
 - Daftar unit mengikuti company scope, memiliki pencarian, filter perusahaan dan
   status, sorting server-side, serta pagination 10/25/50/100.
+- Tombol tambah unit memakai label “Tambah”, ikon struktur-plus dan gaya aksi global; posisi di kanan blok judul/deskripsi.
 
 ### Pengajuan Lembur
 
@@ -148,7 +151,7 @@ audit, dan layout aplikasi yang sudah tersedia.
 - Form create/edit lembur tidak memakai garis bawah pada tiap section; jarak setelah informasi nomor pengajuan dan setelah section jenis/lokasi dirapatkan agar tidak menyisakan ruang kosong berlebih.
 - Form create/edit lembur selalu menyediakan aksi Simpan draft. Pada pengajuan berstatus `needs_revision`, aksi ini menyimpan perubahan sambil mempertahankan status, alasan, dan metadata permintaan revisi; Kirim ulang revisi tetap menjadi aksi terpisah.
 - Tombol aksi footer form lembur (Batal, Simpan draft, dan Kirim) menggunakan ukuran small agar proporsional terhadap form.
-- Tombol Ajukan Lembur pada halaman daftar memakai ikon tambah yang mudah dikenali, gaya modern, dan state hover/focus yang terlihat.
+- Tombol Ajukan pada halaman daftar memakai ikon tambah yang mudah dikenali, gaya modern, dan state hover/focus yang terlihat; posisinya berada di kanan blok judul/deskripsi dengan teks yang membungkus pada layar sempit.
 - Urutan kolom tabel Cuti & Sakit menempatkan Nomor pengajuan sebelum Karyawan, dengan layout tabel native.
 
 - Pemohon memilih karyawan yang dapat diakses, jenis lembur internal atau

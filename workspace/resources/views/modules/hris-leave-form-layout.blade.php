@@ -4,6 +4,8 @@
 @php($hasHrApprover = $hrApprovers->isNotEmpty())
 @php($isDraft = isset($leaveRequest) && $leaveRequest->status === 'draft')
 @php($isRevision = isset($leaveRequest) && $leaveRequest->status === 'needs_revision')
+@php($collectiveHolidaysForInfo = $collectiveHolidays)
+@php($collectiveHolidays = collect())
 @if($isDraft || $isRevision)
     @php($dateRows = old('dates', $leaveRequest->dates->pluck('leave_date')->map(fn ($date) => $date->format('Y-m-d'))->all()))
 @endif
@@ -21,8 +23,10 @@
     <div class="workspace-leave-dates" data-date-list>@foreach($dateRows as $index => $date)<div class="workspace-leave-date-row" data-date-row><span class="workspace-leave-date-index">{{ $index + 1 }}</span><input type="date" name="dates[]" class="form-control" value="{{ $date }}" aria-label="Tanggal pengajuan {{ $index + 1 }}"><button type="button" class="btn btn-outline-secondary btn-sm" data-remove-leave-date>Hapus</button></div>@endforeach</div>
     @error('dates')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
     <div class="invalid-feedback d-block" data-date-error hidden></div>
-    <div class="form-text">Tanggal dapat diisi mundur. Hari libur tidak dapat dipilih. Untuk cuti, jumlah tanggal tidak boleh melebihi sisa kuota.</div>
-    @if($collectiveHolidays->isNotEmpty())<div class="accordion workspace-leave-holidays mt-3" id="leave-holidays-{{ $year }}"><div class="accordion-item"><h3 class="accordion-header" id="leave-holidays-heading-{{ $year }}"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#leave-holidays-panel-{{ $year }}" aria-expanded="false" aria-controls="leave-holidays-panel-{{ $year }}"><span><strong>Cuti bersama {{ $year }}</strong><small>{{ $collectiveHolidays->count() }} hari mengurangi kuota cuti tahunan</small></span></button></h3><div id="leave-holidays-panel-{{ $year }}" class="accordion-collapse collapse" aria-labelledby="leave-holidays-heading-{{ $year }}" data-bs-parent="#leave-holidays-{{ $year }}"><div class="accordion-body"><ul>@foreach($collectiveHolidays as $holiday)<li>{{ $holiday->holiday_date->format('d/m/Y') }} — {{ $holiday->name }}</li>@endforeach</ul><small>Total {{ $collectiveHolidays->count() }} hari telah mengurangi kuota cuti tahunan.</small></div></div></div></div>@endif
+    <div class="workspace-holiday-workday-confirmation mt-2" data-holiday-workday-confirmation hidden><div class="form-check"><input class="form-check-input" id="holiday-workday-exception" name="holiday_workday_exception" type="checkbox" value="1" @checked(old('holiday_workday_exception', isset($leaveRequest) && $leaveRequest->holiday_workday_exception))><label class="form-check-label fw-semibold" for="holiday-workday-exception">Saya dijadwalkan bertugas pada tanggal libur yang dipilih.</label></div><div class="form-text">Approver akan memeriksa jadwal piket atau konfirmasi atasan secara manual.</div>@error('holiday_workday_exception')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+    <div class="form-text">Tanggal dapat diisi mundur. Hari libur hanya dapat diajukan jika Anda dijadwalkan bertugas dan mengonfirmasi di atas. Untuk cuti, jumlah tanggal tidak boleh melebihi sisa kuota.</div>
+    @if($collectiveHolidaysForInfo->isNotEmpty())<div class="accordion workspace-leave-holidays mt-3" id="leave-holidays-info-{{ $year }}"><div class="accordion-item"><h3 class="accordion-header" id="leave-holidays-info-heading-{{ $year }}"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#leave-holidays-info-panel-{{ $year }}" aria-expanded="false" aria-controls="leave-holidays-info-panel-{{ $year }}"><span><strong>Cuti bersama {{ $year }}</strong><small>{{ $collectiveHolidaysForInfo->count() }} hari tidak mengurangi kuota cuti tahunan</small></span></button></h3><div id="leave-holidays-info-panel-{{ $year }}" class="accordion-collapse collapse" aria-labelledby="leave-holidays-info-heading-{{ $year }}" data-bs-parent="#leave-holidays-info-{{ $year }}"><div class="accordion-body"><ul>@foreach($collectiveHolidaysForInfo as $holiday)<li>{{ $holiday->holiday_date->format('d/m/Y') }} — {{ $holiday->name }}</li>@endforeach</ul><small>Cuti bersama tidak mengurangi kuota cuti tahunan.</small></div></div></div></div>@endif
+    {{-- Legacy collective-leave panel is intentionally suppressed; informational panel above reflects current quota policy. --}}
 </section>
 <section class="workspace-leave-section workspace-leave-reason-section"><div class="workspace-leave-section-heading"><h2>Alasan <span class="text-danger">*</span></h2></div><textarea name="reason" class="form-control" rows="4" maxlength="2000" placeholder="Tuliskan alasan pengajuan..." aria-describedby="reason-error">{{ old('reason', ($isDraft || $isRevision) ? $leaveRequest->reason : null) }}</textarea><div class="invalid-feedback d-block" id="reason-error" data-reason-error hidden></div></section>
 </div>
@@ -276,6 +280,18 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const selectedType = () => form.querySelector('[data-leave-type]:checked')?.value;
     const dateInputs = () => [...list.querySelectorAll('input[name="dates[]"]')];
+    const holidayWorkdayConfirmation = form.querySelector('[data-holiday-workday-confirmation]');
+    const holidayWorkdayCheckbox = form.querySelector('[name="holiday_workday_exception"]');
+    const syncHolidayWorkdayConfirmation = () => {
+        const hasHolidayDate = dateInputs().some((input) => input.value && holidayByDate.has(input.value));
+        holidayWorkdayConfirmation.hidden = !hasHolidayDate;
+        if (!hasHolidayDate) {
+            holidayWorkdayCheckbox.checked = false;
+            holidayWorkdayCheckbox.classList.remove('is-invalid');
+            holidayWorkdayCheckbox.setAttribute('aria-invalid', 'false');
+        }
+        return hasHolidayDate;
+    };
 
     const refresh = () => {
         dateInputs().forEach((input, index) => {
@@ -289,6 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
         form.querySelector('[data-supporting-required]').classList.toggle('d-none', !sick);
         form.querySelector('[data-quota-panel]').classList.toggle('opacity-50', sick);
         addButton.disabled = false;
+        syncHolidayWorkdayConfirmation();
     };
 
     const validate = () => {
@@ -302,6 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const values = dates.map((input) => input.value).filter(Boolean);
         const type = selectedType();
         const reason = reasonInput.value.trim();
+        const hasHolidayDate = syncHolidayWorkdayConfirmation();
 
         dates.forEach((input) => setError(input, ''));
         setMessage(dateError, '');
@@ -323,8 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (type === 'leave' && values.length > remaining) {
             fail(dates[remaining] || dates[0], `Jumlah tanggal tidak boleh melebihi sisa kuota (${remaining} hari).`, dateError);
         }
-        const holidayInput = dates.find((input) => input.value && holidayByDate.has(input.value));
-        if (holidayInput) fail(holidayInput, `Tanggal ${holidayInput.value} merupakan hari libur (${holidayByDate.get(holidayInput.value).name}) dan tidak dapat dipilih.`, dateError);
+        if (hasHolidayDate && !holidayWorkdayCheckbox.checked) fail(holidayWorkdayCheckbox, 'Konfirmasikan bahwa Anda dijadwalkan bertugas pada tanggal libur yang dipilih.', dateError);
 
         if (!reason) fail(reasonInput, 'Alasan pengajuan wajib diisi.', reasonError);
         if (reason.length > 2000) fail(reasonInput, 'Alasan maksimal 2.000 karakter.', reasonError);
@@ -406,16 +423,11 @@ document.addEventListener('DOMContentLoaded', () => {
         validate();
     }));
     form.addEventListener('input', (event) => {
-        if (event.target.matches('input[type="date"]') && holidayByDate.has(event.target.value)) {
-            const holiday = holidayByDate.get(event.target.value);
-            event.target.value = '';
-            setMessage(dateError, `Tanggal tersebut merupakan hari libur (${holiday.name}) dan tidak dapat dipilih.`);
-            return;
-        }
+        if (event.target.matches('input[type="date"]')) syncHolidayWorkdayConfirmation();
         if (event.target.matches('input[type="date"], [name="reason"], [data-supporting-document]')) validate();
     });
     form.addEventListener('change', (event) => {
-        if (event.target.matches('[name="dates[]"]')) validate();
+        if (event.target.matches('[name="dates[]"], [name="holiday_workday_exception"]')) validate();
     });
     form.addEventListener('submit', (event) => {
         const firstInvalid = validate();

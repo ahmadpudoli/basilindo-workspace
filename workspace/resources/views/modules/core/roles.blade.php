@@ -1,8 +1,10 @@
 @extends('layouts.app', ['title' => 'Role'])
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-    <div><div class="text-uppercase text-secondary small fw-semibold mb-2">Pengaturan akses</div><h1 class="h3 mb-1">Role dan permission</h1><p class="text-secondary mb-0">Kelola kelompok hak akses yang digunakan pengguna Workspace.</p></div>
-    @can('create', \Core\Models\Role::class)<a href="{{ route('workspace.core.roles.create') }}" class="btn btn-primary">Tambah role</a>@endcan
+<div class="mb-4">
+    <div class="workspace-page-header-with-action">
+        <div class="workspace-page-header-copy"><div class="text-uppercase text-secondary small fw-semibold mb-2">Pengaturan akses</div><h1 class="h3 mb-1">Role dan permission</h1><p class="text-secondary mb-0">Kelola kelompok hak akses yang digunakan pengguna Workspace.</p></div>
+        @can('create', \Core\Models\Role::class)<a href="{{ route('workspace.core.roles.create') }}" class="workspace-primary-action workspace-primary-action--compact" aria-label="Tambah role"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5 20 7v5.2c0 4.5-3.3 7.5-8 8.8-4.7-1.3-8-4.3-8-8.8V7l8-3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 8v7m-3.5-3.5h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Tambah</span></a>@endcan
+    </div>
 </div>
 
 <div data-workspace-ajax-table data-table-key="roles">

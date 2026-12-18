@@ -1097,3 +1097,26 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Panel filter Perusahaan dapat dibuka dan ditutup di mobile meskipun form memiliki aturan display flex khusus.
 - [x] Tombol tambah pada daftar Perusahaan memakai style aksi utama ringkas, ikon kontekstual, dan label �Tambah�.
 - [x] Tombol tambah Vendor berada di sisi kanan header, ringkas, berikon kontekstual, dan berlabel �Tambah�.
+- [x] Toggle mode daftar Cuti & Sakit memakai class dan handler global `.workspace-table-view-toggle` serta penyimpanan preferensi per halaman.
+- [x] Pengajuan cuti/sakit dapat memilih hari libur setelah checkbox jadwal tugas dikonfirmasi; flag tersimpan dan approver diberi peringatan pemeriksaan manual.
+- [x] Cuti bersama tidak mengurangi kuota cuti tahunan; pengaturan lama tetap tersimpan tetapi nonaktif pada form cuti bersama dan tidak dipakai untuk saldo, ringkasan, atau validasi pengajuan. (Requirement: `requirements/hris-holidays-list-display.md`; dasar: Pasal 118 ayat (6) UU No. 27 Tahun 2026)
+- [x] Kontrol pengurangan kuota pada form Hari Libur dinonaktifkan untuk semua jenis; saat edit, nilai legacy tetap dipertahankan di penyimpanan.
+- [x] Konfirmasi tugas pada hari libur tetap diteruskan oleh validasi server saat menyimpan atau mengirim revisi draft.
+- [x] Detail Ringkasan Cuti menandai tanggal yang bertepatan dengan hari libur, menampilkan nama hari libur, dan menunjukkan konfirmasi bertugas yang tersimpan.
+- [x] Tombol tambah Hari Libur memakai tombol aksi global berikon kalender, label ringkas “Tambah”, dan posisi di kanan judul pada tampilan penuh maupun respons AJAX.
+- [x] Tombol Kembali pada form Hari Libur memakai gaya aksi global berwarna dengan ikon panah.
+- [x] Dokumen cetak Cuti & Sakit menampilkan tanggal dan nama hari libur yang beririsan dengan pengajuan serta status konfirmasi bertugas.
+- [x] Grup tombol Cetak dokumen dan Kembali pada detail pengajuan cuti/sakit rata kanan pada desktop dan mobile.
+- [x] Tombol aksi pada daftar Cuti & Sakit memakai label “Ajukan” dan berada di kanan blok judul/deskripsi dengan layout responsif.
+- [x] Tombol Ajukan pada daftar Lembur memakai label singkat dan berada di kanan blok judul/deskripsi dengan layout responsif.
+- [x] Header Periode Penggajian memakai tombol “Buat Baru” di kanan blok judul/deskripsi dan tanpa ikon gambar di sisi kiri tombol.
+- [x] Tombol “Buat Baru” pada Penggajian Lembur memakai gradient dan ikon kalender-plus; ikon dekoratif di kiri blok judul dihilangkan.
+- [x] Tombol dropdown Buat Pengajuan pada daftar Reimbursement & Cash Advance menjadi “Ajukan” di kanan blok judul/deskripsi; ikon dan pilihan jenis tetap tersedia.
+- [x] Ikon dekoratif di sisi kiri judul form Reimbursement dihilangkan.
+- [x] Header daftar Karyawan menempatkan tombol berikon orang-plus di kanan blok judul/deskripsi dengan label “Tambah”.
+- [x] Tombol Tambah Pengguna pada daftar Core Users menjadi “Tambah”, memakai ikon pengguna-plus dan gaya gradient di kanan blok judul/deskripsi.
+- [x] Tombol tambah Role memakai label “Tambah”, ikon shield-plus, gaya gradient, dan posisi di kanan blok judul/deskripsi.
+- [x] Tombol tambah Unit Organisasi memakai label “Tambah”, ikon struktur-plus, gaya gradient, dan posisi di kanan blok judul/deskripsi.
+- [x] Pengumuman: aksi header daftar memakai tombol global compact `Buat Baru` berikon di sisi kanan judul/deskripsi.
+- [x] Detail persetujuan cuti/sakit menampilkan tanggal dan nama hari libur yang dikonfirmasi bertugas pada peringatan serta menandai tanggalnya di daftar pengajuan.
+- [x] Detail pengajuan pemohon memuat nama hari libur dan menandai tanggal yang dikonfirmasi pemohon tetap bertugas/kerja.

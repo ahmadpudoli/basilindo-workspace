@@ -39,6 +39,11 @@ class HrisHolidayController extends Controller
             ->when($searchKeyword !== '', fn ($query) => $query->where('name', 'ilike', '%'.$searchKeyword.'%'))
             ->orderBy($sort, $direction)->paginate($perPage)->withQueryString();
         HrisHoliday::loadCompanies($holidays->getCollection());
+        $holidays->getCollection()->each(function (HrisHoliday $holiday): void {
+            if ($holiday->type === 'collective_leave') {
+                $holiday->setAttribute('deduct_annual_leave', false);
+            }
+        });
 
         $viewData = [
             'holidays' => $holidays,
@@ -149,10 +154,6 @@ class HrisHolidayController extends Controller
         if ($companyIds === [] && ! $request->user()->hasRole('super_admin')) {
             throw \Illuminate\Validation\ValidationException::withMessages(['company_ids' => 'Pilih minimal satu perusahaan. Cakupan global hanya dapat digunakan oleh super admin.']);
         }
-        if ($data['type'] === 'collective_leave' && ! $request->boolean('deduct_annual_leave')) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['deduct_annual_leave' => 'Cuti bersama wajib mengurangi kuota cuti tahunan.']);
-        }
-
         $duplicate = HrisHoliday::query()->whereDate('holiday_date', $data['holiday_date'])->where('name', $data['name'])->when($holiday, fn ($query) => $query->where($holiday->getKeyName(), '!=', $holiday->getKey()))->where('is_active', true)->exists();
         if ($duplicate) {
             throw \Illuminate\Validation\ValidationException::withMessages(['name' => 'Hari libur dengan tanggal dan nama yang sama sudah tersedia.']);
@@ -160,7 +161,8 @@ class HrisHolidayController extends Controller
 
         unset($data['company_ids']);
         $data['is_global'] = $companyIds === [];
-        $data['deduct_annual_leave'] = $data['type'] === 'collective_leave' ? true : $request->boolean('deduct_annual_leave');
+        // The deduction control is frozen for all holiday types; retain legacy values on edit.
+        $data['deduct_annual_leave'] = $holiday?->deduct_annual_leave ?? false;
         $data['is_active'] = true;
         return [$data, $companyIds];
     }

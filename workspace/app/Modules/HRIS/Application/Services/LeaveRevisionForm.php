@@ -16,13 +16,14 @@ class LeaveRevisionForm extends FormRequest
             'type' => ['required', 'in:leave,sick'],
             'dates' => ['required', 'array', 'min:1'],
             'dates.*' => ['required', 'date', 'distinct'],
+            'holiday_workday_exception' => ['nullable', 'boolean'],
             'reason' => ['required', 'string', 'max:2000'],
             'supporting_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ];
     }
     public function messages(): array
     {
-        return ['dates.required' => 'Pilih minimal satu tanggal pengajuan.', 'dates.*.date' => 'Format tanggal pengajuan tidak valid.', 'dates.*.distinct' => 'Tanggal pengajuan tidak boleh duplikat.', 'reason.required' => 'Alasan pengajuan wajib diisi.', 'reason.max' => 'Alasan maksimal 2.000 karakter.'];
+        return ['dates.required' => 'Pilih minimal satu tanggal pengajuan.', 'dates.*.date' => 'Format tanggal pengajuan tidak valid.', 'dates.*.distinct' => 'Tanggal pengajuan tidak boleh duplikat.', 'holiday_workday_exception.boolean' => 'Konfirmasi jadwal tugas pada hari libur tidak valid.', 'reason.required' => 'Alasan pengajuan wajib diisi.', 'reason.max' => 'Alasan maksimal 2.000 karakter.'];
     }
 
     public function withValidator(Validator $validator): void

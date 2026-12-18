@@ -1920,7 +1920,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (selectedType === 'leave' && values.length > Number(form.dataset.remainingLeave || 0)) addError('dates', `Jumlah tanggal tidak boleh melebihi sisa kuota (${form.dataset.remainingLeave || 0} hari).`, dates[0]);
             const holidayInput = dates.find((input) => input.value && holidayDates.has(input.value));
-            if (holidayInput) addError(holidayInput.name, `Tanggal merupakan hari libur (${holidayDates.get(holidayInput.value).name}) dan tidak dapat dipilih.`, holidayInput);
+            const holidayWorkdayCheckbox = form.querySelector('[name="holiday_workday_exception"]');
+            if (holidayInput && !holidayWorkdayCheckbox?.checked) addError('holiday_workday_exception', 'Konfirmasikan bahwa Anda dijadwalkan bertugas pada tanggal libur yang dipilih.', holidayWorkdayCheckbox);
             if (!value('reason')) addError('reason', 'Alasan pengajuan wajib diisi.');
             if (value('reason').length > 2000) addError('reason', 'Alasan maksimal 2.000 karakter.');
             const file = field('supporting_document')?.files?.[0];
@@ -2809,44 +2810,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         let prepareLeaveRequestView = () => {};
         if (tableRoot.dataset.tableKey === 'leave-requests') {
-            const storageKey = 'workspace.hris.leave-requests.layout';
-            let layout = 'table';
-            try { layout = window.localStorage.getItem(storageKey) || 'table'; } catch (_) { /* Keep the default layout if storage is unavailable. */ }
             container.dataset.workspaceAjaxTableContainer = '';
             container.dataset.tableOwner = 'leave-requests';
-            container.dataset.approvalsLayout = layout === 'card' ? 'card' : 'table';
+            container.dataset.approvalsLayout = 'table';
             container.classList.remove('card', 'border-0', 'shadow-sm');
             container.classList.add('workspace-table-card', 'leave-request-table-card');
-            const syncButtons = () => container.querySelectorAll('[data-workspace-leave-request-layout]').forEach((button) => {
-                button.setAttribute('aria-pressed', String(button.dataset.workspaceLeaveRequestLayout === container.dataset.approvalsLayout));
-            });
             const ensureToolbar = () => {
-                if (!container.querySelector('[data-workspace-leave-request-layout-root]')) {
+                if (!container.querySelector('[data-workspace-table-view-root]')) {
                     const toolbar = document.createElement('div');
                     toolbar.className = 'workspace-table-view-toggle';
-                    toolbar.dataset.workspaceLeaveRequestLayoutRoot = '';
+                    toolbar.dataset.workspaceTableViewRoot = '';
+                    toolbar.dataset.workspaceTableViewStorage = 'workspace.hris.leave-requests.layout';
                     toolbar.setAttribute('role', 'group');
                     toolbar.setAttribute('aria-label', 'Pilihan tampilan daftar cuti dan sakit');
-                    toolbar.innerHTML = '<span>Tampilan</span><button type="button" data-workspace-leave-request-layout="table" aria-pressed="true">Tabel</button><button type="button" data-workspace-leave-request-layout="card" aria-pressed="false">Kartu</button>';
+                    toolbar.innerHTML = '<span>Tampilan</span><button type="button" data-workspace-table-view="table" aria-pressed="true">Tabel</button><button type="button" data-workspace-table-view="card" aria-pressed="false">Kartu</button>';
                     container.prepend(toolbar);
                 }
                 container.querySelector('.workspace-leave-request-table')?.classList.add('workspace-data-table');
                 container.querySelector('.card-footer')?.classList.remove('card-footer', 'bg-white');
-                syncButtons();
+                applyWorkspaceTableView(container);
             };
             prepareLeaveRequestView = () => {
                 ensureToolbar();
                 window.workspaceDecorateLeaveRequestTable?.(container);
             };
-            container.addEventListener('click', (event) => {
-                const button = event.target.closest('[data-workspace-leave-request-layout]');
-                if (!button || !container.contains(button)) return;
-                const selectedLayout = button.dataset.workspaceLeaveRequestLayout;
-                if (!['table', 'card'].includes(selectedLayout)) return;
-                container.dataset.approvalsLayout = selectedLayout;
-                try { window.localStorage.setItem(storageKey, selectedLayout); } catch (_) { /* The view toggle remains available for this page. */ }
-                syncButtons();
-            });
             prepareLeaveRequestView();
         }
         if (tableRoot.dataset.tableKey === 'hris-claims') {

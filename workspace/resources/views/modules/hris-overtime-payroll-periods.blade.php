@@ -4,15 +4,17 @@
 
 @section('content')
 @php($canManagePayroll = auth()->user()?->hasRole('super_admin') || auth()->user()?->can('manage_hris_payroll'))
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-    <div>
+<div class="mb-4">
+    <div class="workspace-page-header-with-action">
+    <div class="workspace-page-header-copy">
         <div class="text-uppercase text-secondary small fw-semibold mb-2">HRIS · Keuangan</div>
         <h1 class="h3 mb-1">Penggajian lembur</h1>
         <p class="text-secondary mb-0">Kelola periode penggajian dan pencatatan lembur yang telah disetujui.</p>
     </div>
     @if($canManagePayroll)
-        <button type="button" class="workspace-primary-action" data-bs-toggle="modal" data-bs-target="#payroll-period-modal"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Tambah pencatatan gajian</span></button>
+            <button type="button" class="workspace-primary-action" data-bs-toggle="modal" data-bs-target="#payroll-period-modal"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M12 12v6m-3-3h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Buat Baru</span></button>
     @endif
+</div>
 </div>
 
 <div class="alert alert-success d-none" role="status" aria-live="polite" data-payroll-period-status></div>

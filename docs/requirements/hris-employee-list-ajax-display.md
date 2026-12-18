@@ -15,3 +15,4 @@ Pengguna HRIS dapat menemukan karyawan dalam scope perusahaannya melalui daftar 
 - Semua aksi baris berada dalam popup menu global dan tunduk pada permission/policy yang sudah berlaku.
 - Mode Tabel/Kartu tersimpan per halaman; kartu responsif memberi label pada semua data dan tetap menyertakan status serta aksi.
 - Scope `Employee::visibleTo`, otorisasi `viewAny`, dan scope perusahaan pada data/detail karyawan tidak berubah.
+- Tombol tambah berada di kanan blok judul/deskripsi, berlabel “Tambah”, dan mempertahankan ikon orang-plus.

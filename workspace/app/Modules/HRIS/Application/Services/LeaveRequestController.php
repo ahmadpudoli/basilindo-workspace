@@ -89,12 +89,12 @@ class LeaveRequestController extends Controller
         $collectiveHolidays = collect();
         $collectiveDays = 0;
         foreach ($metricCompanyIds as $companyId) {
-            $companyCollectiveHolidays = HrisHoliday::query()->where('is_active', true)->where('type', 'collective_leave')->where('deduct_annual_leave', true)->forCompany((int) $companyId)->whereYear('holiday_date', $metricYear)->when($month, fn ($query) => $query->whereMonth('holiday_date', $month))->orderBy('holiday_date')->get(['holiday_date', 'name']);
+            $companyCollectiveHolidays = HrisHoliday::query()->where('is_active', true)->where('type', 'collective_leave')->forCompany((int) $companyId)->whereYear('holiday_date', $metricYear)->when($month, fn ($query) => $query->whereMonth('holiday_date', $month))->orderBy('holiday_date')->get(['holiday_date', 'name']);
             $collectiveDays += $companyCollectiveHolidays->unique(fn (HrisHoliday $holiday): string => $holiday->holiday_date->toDateString())->count();
             $collectiveHolidays = $collectiveHolidays->merge($companyCollectiveHolidays);
         }
         $collectiveHolidays = $collectiveHolidays->unique(fn (HrisHoliday $holiday): string => $holiday->holiday_date->toDateString())->sortBy('holiday_date')->values();
-        $quota = max(0, $baseQuota - $collectiveDays);
+        $quota = max(0, $baseQuota);
         $usedLeaveRequests = $metricEmployeeIds->isNotEmpty() ? LeaveRequestModel::query()->with(['dates' => fn ($query) => $query->whereYear('leave_date', $metricYear)->when($month, fn ($query) => $query->whereMonth('leave_date', $month))])->whereIn('employee_id', $metricEmployeeIds)->where('type', 'leave')->where('status', 'approved')->whereHas('dates', fn ($query) => $query->whereYear('leave_date', $metricYear)->when($month, fn ($query) => $query->whereMonth('leave_date', $month)))->orderByDesc('created_at')->get(['id', 'request_number', 'reason']) : collect();
         $usedLeave = (int) $usedLeaveRequests->sum(fn (LeaveRequestModel $leaveRequest): int => $leaveRequest->dates->count());
         $sickRequests = $metricEmployeeIds->isNotEmpty() ? LeaveRequestModel::query()->with(['dates' => fn ($query) => $query->whereYear('leave_date', $metricYear)->when($month, fn ($query) => $query->whereMonth('leave_date', $month))])->whereIn('employee_id', $metricEmployeeIds)->where('type', 'sick')->where('status', 'approved')->whereHas('dates', fn ($query) => $query->whereYear('leave_date', $metricYear)->when($month, fn ($query) => $query->whereMonth('leave_date', $month)))->orderByDesc('created_at')->get(['id', 'request_number', 'reason']) : collect();
@@ -110,6 +110,18 @@ class LeaveRequestController extends Controller
         Gate::authorize('viewOwner', $leaveRequest);
         $audit->record('hris.leave_request.viewed', $leaveRequest, (int) $leaveRequest->company_id, ['view' => 'detail']);
         $leaveRequest->load(['employee.company', 'approvalEvents', 'dates']);
+        $requestedDates = $leaveRequest->dates
+            ->map(fn (LeaveRequestDate $date): ?string => $date->leave_date?->toDateString())
+            ->filter()
+            ->values();
+        $holidayDates = $requestedDates->isEmpty()
+            ? collect()
+            : HrisHoliday::query()
+                ->where('is_active', true)
+                ->forCompany((int) $leaveRequest->company_id)
+                ->whereIn('holiday_date', $requestedDates)
+                ->get(['holiday_date', 'name'])
+                ->keyBy(fn (HrisHoliday $holiday): string => $holiday->holiday_date->toDateString());
         $detailContext = in_array($request->string('from')->toString(), ['summary', 'leave-requests', 'notification'], true)
             ? $request->string('from')->toString()
             : 'default';
@@ -121,7 +133,7 @@ class LeaveRequestController extends Controller
             $supportingMimeType = 'application/pdf';
         }
         $canPreviewSupportingDocument = $supportingMimeType === 'application/pdf' || str_starts_with((string) $supportingMimeType, 'image/');
-        return view('modules.hris-leave-show-detail', compact('leaveRequest', 'hasSupportingDocument', 'supportingMimeType', 'canPreviewSupportingDocument', 'detailContext', 'showRequesterActions'));
+        return view('modules.hris-leave-show-detail', compact('leaveRequest', 'holidayDates', 'hasSupportingDocument', 'supportingMimeType', 'canPreviewSupportingDocument', 'detailContext', 'showRequesterActions'));
     }
 
     public function print(Request $request, LeaveRequestModel $leaveRequest, AuditLogger $audit): View
@@ -129,6 +141,18 @@ class LeaveRequestController extends Controller
         Gate::authorize('print', $leaveRequest);
         abort_unless($leaveRequest->status === 'approved', 404);
         $leaveRequest->load(['employee.company', 'dates', 'approvalEvents.actor']);
+        $requestedDates = $leaveRequest->dates
+            ->map(fn (LeaveRequestDate $date): ?string => $date->leave_date?->toDateString())
+            ->filter()
+            ->values();
+        $holidayDates = $requestedDates->isEmpty()
+            ? collect()
+            : HrisHoliday::query()
+                ->where('is_active', true)
+                ->forCompany((int) $leaveRequest->company_id)
+                ->whereIn('holiday_date', $requestedDates)
+                ->get(['holiday_date', 'name'])
+                ->keyBy(fn (HrisHoliday $holiday): string => $holiday->holiday_date->toDateString());
         $audit->record('hris.leave_request.printed', $leaveRequest, (int) $leaveRequest->company_id, ['date_count' => $leaveRequest->dates->count()]);
         $disk = Storage::disk(config('filesystems.default', 's3'));
         $attachment = null;
@@ -154,6 +178,7 @@ class LeaveRequestController extends Controller
             'printedAt' => now()->timezone(config('app.timezone')),
             'approvalEvents' => $leaveRequest->approvalEvents->where('action', 'approve'),
             'attachment' => $attachment,
+            'holidayDates' => $holidayDates,
         ]);
     }
 
@@ -279,9 +304,9 @@ class LeaveRequestController extends Controller
         if ($leaveRequest->status === 'draft') {
             $year = now()->year;
             $baseQuota = (int) HrisSetting::resolveForYear($employee->company_id, 'hris.annual_leave_quota', $year, 12);
-            $collectiveHolidays = HrisHoliday::query()->where('is_active', true)->where('type', 'collective_leave')->where('deduct_annual_leave', true)->forCompany((int) $employee->company_id)->whereYear('holiday_date', $year)->orderBy('holiday_date')->get();
+            $collectiveHolidays = HrisHoliday::query()->where('is_active', true)->where('type', 'collective_leave')->forCompany((int) $employee->company_id)->whereYear('holiday_date', $year)->orderBy('holiday_date')->get();
             $blockedHolidays = HrisHoliday::query()->where('is_active', true)->forCompany((int) $employee->company_id)->whereYear('holiday_date', $year)->orderBy('holiday_date')->get(['holiday_date', 'name', 'type']);
-            $quota = max(0, $baseQuota - $collectiveHolidays->count());
+            $quota = max(0, $baseQuota);
             $usedLeave = (int) LeaveRequestDate::query()->whereYear('leave_date', $year)->whereHas('leaveRequest', fn ($q) => $q->where('employee_id', $employee->getKey())->where('type', 'leave')->where('status', 'approved'))->count();
             $sickDays = (int) LeaveRequestDate::query()->whereYear('leave_date', $year)->whereHas('leaveRequest', fn ($q) => $q->where('employee_id', $employee->getKey())->where('type', 'sick')->where('status', 'approved'))->count();
             $hrApprovers = HrisWorkflowApprover::query()->with('user')->forWorkflow((int) $employee->company_id, 'leave_sick', 'hr')->get();
@@ -299,8 +324,8 @@ class LeaveRequestController extends Controller
         }
         $year = $leaveRequest->dates->first()?->leave_date?->year ?? now()->year;
         $baseQuota = (int) HrisSetting::resolveForYear($employee->company_id, 'hris.annual_leave_quota', $year, 12);
-        $collectiveHolidays = HrisHoliday::query()->where('is_active', true)->where('type', 'collective_leave')->where('deduct_annual_leave', true)->forCompany((int) $employee->company_id)->whereYear('holiday_date', $year)->orderBy('holiday_date')->get();
-        $quota = max(0, $baseQuota - $collectiveHolidays->count());
+        $collectiveHolidays = HrisHoliday::query()->where('is_active', true)->where('type', 'collective_leave')->forCompany((int) $employee->company_id)->whereYear('holiday_date', $year)->orderBy('holiday_date')->get();
+        $quota = max(0, $baseQuota);
         $usedLeave = (int) LeaveRequestDate::query()->whereYear('leave_date', $year)->whereHas('leaveRequest', fn ($q) => $q->where('employee_id', $employee->getKey())->where('type', 'leave')->where('status', 'approved'))->count();
         $sickDays = (int) LeaveRequestDate::query()->whereYear('leave_date', $year)->whereHas('leaveRequest', fn ($q) => $q->where('employee_id', $employee->getKey())->where('type', 'sick')->where('status', 'approved'))->count();
         $hrApprovers = HrisWorkflowApprover::query()->with('user')->forWorkflow((int) $employee->company_id, 'leave_sick', 'hr')->get();
@@ -324,9 +349,9 @@ class LeaveRequestController extends Controller
         $employee = Employee::query()->with(['company', 'manager'])->where('user_id', $request->user()->getKey())->where('status', 'active')->firstOrFail();
         $year = now()->year;
         $baseQuota = (int) HrisSetting::resolveForYear($employee->company_id, 'hris.annual_leave_quota', $year, 12);
-        $collectiveHolidays = HrisHoliday::query()->where('is_active', true)->where('type', 'collective_leave')->where('deduct_annual_leave', true)->forCompany((int) $employee->company_id)->whereYear('holiday_date', $year)->orderBy('holiday_date')->get();
+        $collectiveHolidays = HrisHoliday::query()->where('is_active', true)->where('type', 'collective_leave')->forCompany((int) $employee->company_id)->whereYear('holiday_date', $year)->orderBy('holiday_date')->get();
         $blockedHolidays = HrisHoliday::query()->where('is_active', true)->forCompany((int) $employee->company_id)->whereYear('holiday_date', $year)->orderBy('holiday_date')->get(['holiday_date', 'name', 'type']);
-        $quota = max(0, $baseQuota - $collectiveHolidays->count());
+        $quota = max(0, $baseQuota);
         $usedLeave = (int) LeaveRequestDate::query()->whereYear('leave_date', $year)->whereHas('leaveRequest', fn ($q) => $q->where('employee_id', $employee->getKey())->where('type', 'leave')->where('status', 'approved'))->count();
         $sickDays = (int) LeaveRequestDate::query()->whereYear('leave_date', $year)->whereHas('leaveRequest', fn ($q) => $q->where('employee_id', $employee->getKey())->where('type', 'sick')->where('status', 'approved'))->count();
         $hrApprovers = HrisWorkflowApprover::query()->with('user')->forWorkflow((int) $employee->company_id, 'leave_sick', 'hr')->get();
