@@ -137,6 +137,20 @@
                         <p class="account-device-notification-status" data-web-push-status aria-live="polite">Memeriksa dukungan perangkat...</p>
                         <p class="account-device-notification-note">Izin notifikasi sistem dikelola melalui pengaturan browser atau perangkat. Preferensi email di bawah ini tidak mengubah pengaturan perangkat.</p>
                     </section>
+                    <section class="account-active-sessions mt-4" aria-labelledby="account-push-devices-title">
+                        <div class="account-active-sessions-heading"><div><h3 id="account-push-devices-title">Perangkat notifikasi aktif</h3><p>Push tetap dapat diterima setelah sesi login berakhir. Cabut perangkat yang tidak lagi Anda gunakan.</p></div></div>
+                        <div class="account-active-sessions-list" data-push-devices-list data-devices-url="{{ route('workspace.push.devices') }}" data-revoke-url="{{ route('workspace.account.push-device.revoke') }}" data-csrf="{{ csrf_token() }}">
+                            @forelse($pushDevices as $pushDevice)
+                                <article class="account-active-session-row">
+                                    <span class="account-active-session-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="6" y="3" width="12" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M10 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                                    <div class="account-active-session-details"><strong>{{ $pushDevice['device'] }}</strong><small>Terakhir digunakan {{ $pushDevice['last_used_at']?->timezone(config('app.timezone'))->format('d M Y, H:i') ?? 'belum tercatat' }}</small></div>
+                                    <form method="POST" action="{{ route('workspace.account.push-device.revoke') }}" data-confirm="Cabut notifikasi push pada perangkat ini?" data-confirm-action="Cabut perangkat"><input type="hidden" name="_token" value="{{ csrf_token() }}"><input type="hidden" name="subscription_id" value="{{ $pushDevice['id'] }}"><button type="submit" class="btn btn-sm btn-outline-danger">Cabut</button></form>
+                                </article>
+                            @empty
+                                <div class="account-active-sessions-empty">Belum ada perangkat notifikasi push aktif.</div>
+                            @endforelse
+                        </div>
+                    </section>
                     @include('modules.core.partials.notification-preferences-form')
                 @else
                     <section class="account-active-sessions" aria-labelledby="account-active-sessions-title">

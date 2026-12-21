@@ -50,7 +50,7 @@
     </section>
 
     <section class="hris-biodata-panel" aria-labelledby="hris-org-heading">
-        <div class="hris-biodata-panel-head"><h2 class="hris-biodata-panel-title" id="hris-org-heading">Struktur organisasi</h2><span class="hris-biodata-panel-note">Pilih nama untuk buka/tutup cabang</span></div>
+        <div class="hris-biodata-panel-head"><h2 class="hris-biodata-panel-title" id="hris-org-heading">Posisi dalam organisasi</h2><span class="hris-biodata-panel-note">Pilih nama untuk buka/tutup cabang</span></div>
         <div class="hris-biodata-tree-wrap"><div class="workspace-org-tree workspace-org-tree-root">@include('modules.partials.hris-employee-org-tree', ['node' => $organizationTree])</div></div>
     </section>
 </main>

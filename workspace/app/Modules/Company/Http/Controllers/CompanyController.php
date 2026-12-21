@@ -56,7 +56,7 @@ class CompanyController extends Controller
         Gate::authorize('create', Company::class);
         $data = $request->validated();
         $data['roles'] = ($data['entity_type'] ?? $company->entity_type) === 'group' ? ['group'] : array_values($data['roles'] ?? $company->roles ?? []);
-        $visibilityCompanyIds = $data['visibility_company_ids'] ?? [];
+        $visibilityCompanyIds = ($data['classification'] ?? null) === 'external' ? ($data['visibility_company_ids'] ?? []) : [];
         $logo = $data['logo'] ?? null;
         unset($data['logo']);
         unset($data['visibility_company_ids']);
@@ -112,7 +112,7 @@ class CompanyController extends Controller
             : ($hasRolesInput ? array_values($data['roles'] ?? []) : array_values($company->roles ?? []));
         $hasVisibilityInput = array_key_exists('visibility_company_ids', $data)
             || $request->boolean('visibility_company_ids_present');
-        $visibilityCompanyIds = $data['visibility_company_ids'] ?? [];
+        $visibilityCompanyIds = ($data['classification'] ?? $company->classification) === 'external' ? ($data['visibility_company_ids'] ?? []) : [];
         $logo = $data['logo'] ?? null;
         unset($data['logo']);
         unset($data['visibility_company_ids']);

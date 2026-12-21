@@ -12,6 +12,15 @@ use Illuminate\Validation\ValidationException;
 
 class AccountSessionController extends Controller
 {
+    public function revokePushDevice(Request $request, AuditLogger $audit): RedirectResponse
+    {
+        $data = $request->validate(['subscription_id' => ['required', 'integer']]);
+        $deleted = WebPushSubscription::query()->where('user_id', $request->user()->getKey())->whereKey($data['subscription_id'])->delete();
+        abort_unless($deleted > 0, 404);
+        $audit->record('notification.push_device_revoked', $request->user(), metadata: ['revoked_count' => 1]);
+        return redirect()->route('workspace.account.settings', ['section' => 'notifications'])->with('status', 'Perangkat notifikasi berhasil dicabut.');
+    }
+
     public function destroy(Request $request, AuditLogger $audit): RedirectResponse
     {
         $data = $request->validate(['session_id' => ['required', 'string', 'max:255']]);

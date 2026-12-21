@@ -2276,7 +2276,7 @@ html[data-theme="dark"] .workspace-dashboard-module-icon { background: color-mix
     .card-body { padding: 16px; }
     .table > :not(caption) > * > * { padding: 12px 13px; }
     .workspace-module-menu,
-    .workspace-notification-menu { inset: var(--workspace-topbar-height) 12px auto auto !important; left: auto !important; margin: 0 !important; max-height: calc(100dvh - var(--workspace-topbar-height) - 12px); max-width: calc(100vw - 24px); min-width: 0; position: fixed !important; right: 12px !important; top: var(--workspace-topbar-height) !important; transform: none !important; }
+    .workspace-notification-menu { margin-right: -25px !important; max-height: calc(100dvh - var(--workspace-topbar-height) - 24px); max-width: calc(100vw - 24px); min-width: 0; z-index: 2000 !important; }
     .workspace-module-menu { width: min(310px, calc(100vw - 24px)); }
     .workspace-notification-menu { overflow: hidden; width: min(360px, calc(100vw - 24px)); }
     .workspace-notification-list { max-height: calc(100dvh - var(--workspace-topbar-height) - 190px); }
@@ -3512,12 +3512,13 @@ html[data-theme="dark"] .workspace-audit-sidebar .workspace-audit-panel { backgr
 @media (max-width: 767.98px) { .account-settings-heading { padding: 18px; } .account-settings-layout { grid-template-columns: 1fr; } .account-settings-nav { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; } .account-settings-nav-label, .account-settings-nav-account { grid-column: 1 / -1; } .account-settings-nav-label { padding: 3px 7px; } .account-settings-nav-link { margin: 0; padding: 9px 8px; } .account-settings-nav-link strong { font-size: .72rem; } .account-settings-nav-link small { font-size: .62rem; } .account-settings-nav-account { margin-top: 3px; } .account-settings-content-heading { padding: 17px 18px 14px; } .account-settings-content-body { padding: 16px 18px 18px; } }
 @media (max-width: 420px) { .account-settings-nav { grid-template-columns: 1fr; } .account-settings-nav-label, .account-settings-nav-account { grid-column: auto; } }
 .account-active-sessions { display: grid; gap: 16px; }
+.account-device-notification + .account-active-sessions { margin-bottom: 24px; }
 .account-active-sessions-heading { align-items: center; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
 .account-active-sessions-heading h3 { color: #2b435b; font-size: .98rem; font-weight: 750; margin: 0 0 4px; }
 .account-active-sessions-heading p, .account-active-sessions-note { color: #74869a; font-size: .76rem; margin: 0; }
-.account-active-sessions-list { border: 1px solid #e2eaf2; border-radius: 14px; overflow: hidden; }
+.account-active-sessions-list { display: grid; gap: 8px; }
+.account-active-sessions-list > .account-active-session-row { border: 1px solid #e2eaf2; border-radius: 14px; }
 .account-active-session-row { align-items: center; background: #fff; display: flex; gap: 12px; min-width: 0; padding: 15px 17px; }
-.account-active-session-row + .account-active-session-row { border-top: 1px solid #e9eff5; }
 .account-active-session-icon { align-items: center; background: #edf6ff; border-radius: 11px; color: #2678b8; display: inline-flex; flex: 0 0 38px; height: 38px; justify-content: center; }
 .account-active-session-icon svg { height: 21px; width: 21px; }
 .account-active-session-details { display: grid; flex: 1; gap: 4px; min-width: 0; }

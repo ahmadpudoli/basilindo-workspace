@@ -4,6 +4,7 @@ namespace App\Modules\Core\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Core\Models\Company;
+use App\Modules\Core\Notifications\Models\WebPushSubscription;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -24,6 +25,12 @@ class AccountSettingsController extends Controller
             : $user->companies()->orderBy('name')->get(['companies.id', 'companies.name', 'companies.code', 'companies.entity_type', 'companies.status']);
 
         $sessions = collect();
+        $pushDevices = WebPushSubscription::query()->where('user_id', $user->getKey())->orderByDesc('last_used_at')->get()->map(function ($subscription): array {
+            $ua = (string) $subscription->user_agent;
+            $browser = match (true) { str_contains($ua, 'Edg/') => 'Microsoft Edge', str_contains($ua, 'Firefox/') => 'Mozilla Firefox', str_contains($ua, 'Chrome/') => 'Google Chrome', str_contains($ua, 'Safari/') => 'Safari', default => 'Browser tidak diketahui' };
+            $platform = match (true) { str_contains($ua, 'iPhone'), str_contains($ua, 'iPad') => 'iOS', str_contains($ua, 'Android') => 'Android', str_contains($ua, 'Windows') => 'Windows', str_contains($ua, 'Mac OS') => 'macOS', str_contains($ua, 'Linux') => 'Linux', default => 'Perangkat tidak diketahui' };
+            return ['id' => $subscription->getKey(), 'device' => $browser.' · '.$platform, 'last_used_at' => $subscription->last_used_at];
+        });
         $sessionManagementAvailable = config('session.driver') === 'database';
         if ($sessionManagementAvailable) {
             $sessionConnection = config('session.connection') ?: config('database.default');
@@ -68,6 +75,7 @@ class AccountSettingsController extends Controller
             'emailPreferenceCategories' => $categories,
             'emailPreferences' => $preferences,
             'sessions' => $sessions,
+            'pushDevices' => $pushDevices,
             'currentSessionId' => $request->session()->getId(),
             'sessionManagementAvailable' => $sessionManagementAvailable,
         ]);

@@ -33,16 +33,16 @@ PWA mengikuti jumlah belum dibaca tanpa memuat ulang halaman.
 - Menonaktifkan switch mencabut subscription aplikasi pada perangkat tersebut.
   Izin sistem/browser tidak dicabut oleh aplikasi dan tetap dapat dikelola pada
   pengaturan notifikasi perangkat.
-- Setiap subscription ditautkan ke ID sesi login perangkat yang terakhir
-  menyinkronkannya. Pengiriman hanya memilih subscription dengan sesi database
-  milik user tersebut yang masih ada dan aktivitasnya belum melewati lifetime
-  sesi; logout dan pencabutan sesi menghapus subscription terkait.
-- Subscription lama tanpa kaitan sesi tidak dikirimi push dan dibersihkan saat
-  pengiriman berikutnya. Jika session driver bukan database, Web Push dilewati
-  karena status sesi aktif tidak dapat diverifikasi.
-- Log diagnostik mencatat jumlah sesi aktif, jumlah subscription, jumlah yang
-  memenuhi syarat, dan jumlah yang kedaluwarsa/dibersihkan; log logout mencatat
-  jumlah subscription yang terhapus. Log tidak mencatat endpoint atau kunci.
+- Subscription perangkat tetap aktif setelah sesi login berakhir dan pengiriman
+  tidak bergantung pada keberadaan sesi database. Logout manual menghapus
+  subscription yang terakhir disinkronkan oleh sesi tersebut.
+- Pengaturan Akun menampilkan daftar perangkat/browser dengan subscription aktif
+  dan waktu terakhir digunakan. Pengguna dapat mencabut setiap perangkat; operasi
+  hanya dapat menghapus subscription milik akun yang sedang login.
+- Pencabutan sesi dari daftar sesi tetap menghapus subscription yang ditautkan ke
+  sesi tersebut. Pencabutan semua sesi lain juga menghapus subscription terkait.
+- Log diagnostik mencatat jumlah subscription yang dipilih dan hasil pencabutan;
+  log tidak mencatat endpoint atau kunci.
 - Saat halaman Workspace terbuka, badge header dan jumlah belum dibaca pada menu
   diperbarui berkala tanpa reload. Perubahan jumlah juga memperbarui Badging API
   bila browser/perangkat mendukungnya.

@@ -78,6 +78,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/user-guide/{module?}/{group?}/{feature?}', UserGuideController::class)->whereIn('module', ['company', 'hris'])->name('workspace.user-guide');
     Route::post('/workspace/account/sessions/revoke', [AccountSessionController::class, 'destroy'])->middleware('throttle:12,1')->name('workspace.account.sessions.revoke');
     Route::post('/workspace/account/sessions/revoke-others', [AccountSessionController::class, 'destroyOthers'])->middleware('throttle:6,1')->name('workspace.account.sessions.revoke-others');
+    Route::post('/workspace/account/notifications/push/revoke-device', [AccountSessionController::class, 'revokePushDevice'])->middleware('throttle:12,1')->name('workspace.account.push-device.revoke');
     Route::get('/workspace/core/audit-log', [AuditController::class, 'index'])->name('workspace.core.audit-log');
     Route::get('/workspace/core/organization-units', [OrganizationUnitController::class, 'index'])->name('workspace.core.organization-units');
     Route::get('/workspace/core/organization-units/create', [OrganizationUnitController::class, 'create'])->name('workspace.core.organization-units.create');
@@ -292,6 +293,7 @@ Route::middleware('auth')->group(function () {
     Route::redirect('/workspace/hris/settings', '/workspace/settings/hris')->name('workspace.hris.settings.legacy');
     Route::post('/workspace/hris/settings', [HrisSettingsController::class, 'store'])->name('workspace.hris.settings.store.legacy');
     Route::get('/workspace/notifications/push/config', [WebPushController::class, 'config'])->name('workspace.push.config');
+    Route::get('/workspace/notifications/push/devices', [WebPushController::class, 'devices'])->name('workspace.push.devices');
     Route::post('/workspace/notifications/push/subscriptions', [WebPushController::class, 'store'])->name('workspace.push.store');
     Route::delete('/workspace/notifications/push/subscriptions', [WebPushController::class, 'destroy'])->name('workspace.push.destroy');
 

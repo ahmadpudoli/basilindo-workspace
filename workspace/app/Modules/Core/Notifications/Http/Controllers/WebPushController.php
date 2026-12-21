@@ -8,6 +8,12 @@ use Illuminate\Http\Request;
 
 class WebPushController
 {
+    public function devices(Request $request): JsonResponse
+    {
+        $data = $request->validate(['endpoint' => ['nullable', 'url', 'max:2000']]);
+        return response()->json(['devices' => WebPushSubscription::query()->where('user_id', $request->user()->getKey())->orderByDesc('last_used_at')->get(['id', 'endpoint', 'user_agent', 'last_used_at'])->map(fn ($item) => ['id' => $item->getKey(), 'is_current' => filled($data['endpoint'] ?? null) && hash_equals((string) $item->endpoint, (string) $data['endpoint']), 'user_agent' => $item->user_agent, 'last_used_at' => $item->last_used_at?->toIso8601String()])]);
+    }
+
     public function config(): JsonResponse
     {
         return response()->json(['enabled' => filled(config('services.webpush.public_key')), 'publicKey' => config('services.webpush.public_key')]);

@@ -2,6 +2,8 @@ import './bootstrap';
 import * as bootstrap from 'bootstrap';
 import DateRangePicker from 'daterangepicker';
 
+
+
 document.querySelectorAll('[data-workspace-avatar-photo]').forEach((image) => {
     image.addEventListener('error', () => {
         image.hidden = true;
@@ -284,7 +286,7 @@ const initializeWorkspaceDateInputs = (scope = document) => {
         };
         const open = () => {
             close();
-            mobileDialog = Boolean(source.form?.matches('[data-leave-form], #overtime-form, #claim-form') && window.matchMedia('(max-width: 767.98px)').matches);
+            mobileDialog = Boolean(source.form?.matches('[data-leave-form], #overtime-form, #claim-form, [data-client-validation="employee"], [data-workspace-holiday-form], [data-workspace-announcement-form], [data-workspace-hris-settings-form]') && window.matchMedia('(max-width: 767.98px)').matches);
             pendingValue = source.value;
             pendingHasSelection = Boolean(source.value);
             const now = new Date();
@@ -363,9 +365,13 @@ const initializeWorkspaceDateInputs = (scope = document) => {
                     const applyTime = () => {
                         selected.hour = Number(hour.value);
                         selected.minute = Number(minute.value);
-                        source.value = workspaceDateInputValue(selected, true);
-                        source.dispatchEvent(new Event('input', { bubbles: true }));
-                        source.dispatchEvent(new Event('change', { bubbles: true }));
+                        if (mobileDialog) {
+                            if (pendingHasSelection) pendingValue = workspaceDateInputValue(selected, true);
+                        } else {
+                            source.value = workspaceDateInputValue(selected, true);
+                            source.dispatchEvent(new Event('input', { bubbles: true }));
+                            source.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
                     };
                     hour.addEventListener('change', applyTime);
                     minute.addEventListener('change', applyTime);
@@ -1105,6 +1111,68 @@ document.addEventListener('DOMContentLoaded', () => {
         toggle.checked = checked;
         toggle.disabled = disabled;
     });
+    let syncingPushDevices = false;
+    const refreshPushDevices = async () => {
+        if (syncingPushDevices) return;
+        syncingPushDevices = true;
+        const list = document.querySelector('[data-push-devices-list]');
+        if (!list) { syncingPushDevices = false; return; }
+        try {
+            const currentSubscription = await navigator.serviceWorker?.ready.then((registration) => registration.pushManager.getSubscription()).catch(() => null);
+            const devicesUrl = new URL(list.dataset.devicesUrl, window.location.origin);
+            if (currentSubscription) devicesUrl.searchParams.set('endpoint', currentSubscription.endpoint);
+            const response = await fetch(devicesUrl, { headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'same-origin' });
+            if (!response.ok) return;
+            const payload = await response.json();
+            const devices = payload.devices || [];
+            const currentDeviceActive = devices.some((device) => device.is_current);
+            const localSubscription = await navigator.serviceWorker?.ready.then((registration) => registration.pushManager.getSubscription()).catch(() => null);
+            if (localSubscription && !currentDeviceActive) {
+                await localSubscription.unsubscribe().catch(() => false);
+            }
+            if (pushToggles.length && pushToggles.some((toggle) => toggle.checked !== currentDeviceActive)) {
+                setPushToggles(currentDeviceActive);
+                setPushStatus(currentDeviceActive ? 'Aktif pada perangkat ini.' : 'Nonaktif pada perangkat ini.');
+            }
+            list.replaceChildren();
+            if (!devices.length) {
+                const empty = document.createElement('div');
+                empty.className = 'account-active-sessions-empty';
+                empty.textContent = 'Belum ada perangkat notifikasi push aktif.';
+                list.append(empty);
+                return;
+            }
+            devices.forEach((device) => {
+                const ua = device.user_agent || '';
+                const browser = /Edg\//.test(ua) ? 'Microsoft Edge' : /Firefox\//.test(ua) ? 'Mozilla Firefox' : /Chrome\//.test(ua) ? 'Google Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser tidak diketahui';
+                const platform = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Perangkat tidak diketahui';
+                const row = document.createElement('article'); row.className = 'account-active-session-row';
+                const icon = document.createElement('span'); icon.className = 'account-active-session-icon'; icon.setAttribute('aria-hidden', 'true'); icon.textContent = '▣';
+                const details = document.createElement('div'); details.className = 'account-active-session-details';
+                const name = document.createElement('strong'); name.textContent = `${browser} · ${platform}`;
+                if (device.is_current) { const badge = document.createElement('span'); badge.className = 'account-current-session-badge'; badge.textContent = 'Perangkat ini'; badge.style.marginLeft = '8px'; name.append(badge); }
+                const time = document.createElement('small'); time.textContent = `Terakhir digunakan ${device.last_used_at ? new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(device.last_used_at)) : 'belum tercatat'}`;
+                details.append(name, time);
+                const form = document.createElement('form'); form.method = 'POST'; form.action = list.dataset.revokeUrl;
+                const token = document.createElement('input'); token.type = 'hidden'; token.name = '_token'; token.value = list.dataset.csrf;
+                const id = document.createElement('input'); id.type = 'hidden'; id.name = 'subscription_id'; id.value = device.id;
+                const button = document.createElement('button'); button.type = 'submit'; button.className = 'btn btn-sm btn-outline-danger'; button.textContent = 'Cabut';
+                form.dataset.confirm = 'Cabut notifikasi push pada perangkat ini?'; form.dataset.confirmAction = 'Cabut perangkat';
+                form.append(token, id, button);
+                form.addEventListener('workspace:before-confirmed-submit', async (event) => {
+                    event.preventDefault();
+                    const body = new URLSearchParams(new FormData(form));
+                    const result = await fetch(form.action, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json', 'X-CSRF-TOKEN': list.dataset.csrf, 'X-Requested-With': 'XMLHttpRequest' }, body });
+                    if (result.ok) { await refreshPushDevices(); window.dispatchEvent(new Event('workspace-push-subscriptions-changed')); }
+                });
+                row.append(icon, details, form); list.append(row);
+            });
+        } catch (_) {} finally { syncingPushDevices = false; }
+    };
+    window.addEventListener('workspace-push-subscriptions-changed', refreshPushDevices);
+    window.addEventListener('storage', (event) => { if (event.key === 'workspace-push-subscriptions-changed') refreshPushDevices(); });
+    refreshPushDevices();
+    window.setInterval(() => { if (document.visibilityState === 'visible') refreshPushDevices(); }, 10000);
     const sendSubscription = async (method, subscription) => {
         const response = await fetch('/workspace/notifications/push/subscriptions', {
             method,
@@ -1136,18 +1204,26 @@ document.addEventListener('DOMContentLoaded', () => {
             const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
             const getSubscription = () => registration.pushManager.getSubscription();
             let subscription = await getSubscription();
-            let pushActive = Boolean(subscription);
-            if (subscription) {
-                await sendSubscription('POST', subscription);
+            const serverUrl = new URL('/workspace/notifications/push/devices', window.location.origin);
+            if (subscription) serverUrl.searchParams.set('endpoint', subscription.endpoint);
+            const serverResponse = await fetch(serverUrl, { headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'same-origin' });
+            const serverPayload = serverResponse.ok ? await serverResponse.json() : { devices: [] };
+            let pushActive = Boolean(subscription && serverPayload.devices?.some((device) => device.is_current));
+            if (subscription && pushActive) {
                 setPushToggles(true);
                 setPushStatus('Aktif pada perangkat ini.');
+            } else if (subscription) {
+                await subscription.unsubscribe().catch(() => false);
+                subscription = null;
+                setPushToggles(false);
+                setPushStatus('Nonaktif pada perangkat ini.');
             } else if (Notification.permission === 'denied') {
                 setPushStatus('Izin diblokir browser. Ubah izin notifikasi pada pengaturan situs.');
             } else {
                 setPushStatus('Nonaktif pada perangkat ini.');
             }
 
-            setPushToggles(Boolean(subscription));
+            setPushToggles(pushActive);
             pushToggles.forEach((pushToggle) => pushToggle.addEventListener('change', async () => {
                 const enable = pushToggle.checked;
                 setPushToggles(enable, true);
@@ -1168,6 +1244,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         await sendSubscription('POST', subscription);
                         pushActive = true;
                         setPushStatus('Aktif pada perangkat ini.');
+                        refreshPushDevices();
+                        localStorage.setItem('workspace-push-subscriptions-changed', String(Date.now()));
                     } else {
                         subscription = await getSubscription();
                         if (subscription) {
@@ -1176,6 +1254,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                         pushActive = false;
                         setPushStatus('Nonaktif pada perangkat ini. Izin browser tetap dikelola di pengaturan Android.');
+                        refreshPushDevices();
+                        localStorage.setItem('workspace-push-subscriptions-changed', String(Date.now()));
                     }
                 } catch (_) {
                     setPushToggles(!enable);
@@ -2334,7 +2414,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const isExternal = companyClassification?.value === 'external';
             const rolesReady = Boolean(companyEntityType.value && companyClassification?.value);
             companyRoleControl?.classList.toggle('d-none', isGroup);
-            companyVisibilityControl?.classList.toggle('d-none', isGroup);
+            companyVisibilityControl?.classList.toggle('d-none', isGroup || !isExternal);
             companyGroupRoleHint?.classList.toggle('d-none', !isGroup);
             companyRoleTrigger && (companyRoleTrigger.disabled = isGroup || !rolesReady);
             if (companyRoleHint) companyRoleHint.textContent = isGroup ? 'Role Group ditetapkan otomatis berdasarkan jenis entitas.' : rolesReady ? 'Pilih satu atau beberapa peran bisnis yang sesuai.' : 'Isi jenis entitas dan klasifikasi terlebih dahulu untuk memilih peran bisnis.';
@@ -2355,8 +2435,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
             companyVisibilityControl?.querySelectorAll('input[name="visibility_company_ids[]"]').forEach((input) => {
-                input.disabled = isGroup;
-                if (isGroup) input.checked = false;
+                input.disabled = isGroup || !isExternal;
+                if (isGroup || !isExternal) input.checked = false;
             });
         };
         companyEntityType.addEventListener('change', syncCompanyRoleField);

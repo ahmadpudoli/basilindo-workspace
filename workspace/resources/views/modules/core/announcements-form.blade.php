@@ -3,7 +3,7 @@
 @extends('layouts.app', ['title' => $editing ? 'Ubah Pengumuman' : 'Buat Pengumuman'])
 @section('content')
 <div class="d-flex justify-content-between align-items-end gap-3 mb-4"><div><div class="text-uppercase text-secondary small fw-semibold mb-2">Core & Pengaturan</div><h1 class="h3 mb-1">{{ $editing ? 'Ubah pengumuman' : 'Buat pengumuman' }}</h1><p class="text-secondary mb-0">Atur sasaran dan jadwal tayang untuk pengguna.</p></div><a href="{{ route('workspace.settings.announcements') }}" class="btn btn-sm btn-outline-secondary rounded-3 fw-semibold shadow-sm">Kembali</a></div>
-<form method="POST" action="{{ $editing ? route('workspace.settings.announcements.update',$announcement) : route('workspace.settings.announcements.store') }}" class="workspace-announcement-form" data-announcement-form novalidate>
+<form method="POST" action="{{ $editing ? route('workspace.settings.announcements.update',$announcement) : route('workspace.settings.announcements.store') }}" class="workspace-announcement-form" data-announcement-form data-workspace-announcement-form novalidate>
 @csrf @if($editing) @method('PUT') @endif
 <div class="card border-0 shadow-sm"><div class="card-body p-3 p-lg-4"><div class="row g-4">
 <section class="col-12 col-lg-6" aria-labelledby="announcement-content-heading"><h2 id="announcement-content-heading" class="h6 fw-semibold mb-3">Konten Pengumuman</h2><div class="row g-3">
