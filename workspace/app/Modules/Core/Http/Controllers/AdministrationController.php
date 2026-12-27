@@ -61,16 +61,18 @@ class AdministrationController extends Controller
         Gate::authorize('viewAny', User::class);
         $search = $request->string('q')->trim()->toString();
         $selectedRoles = array_values(array_unique(array_filter((array) $request->input('role', []), 'is_string')));
-        $status = in_array($request->string('status')->toString(), ['active', 'system'], true) ? $request->string('status')->toString() : null;
+        $status = in_array($request->string('status')->toString(), ['active', 'inactive', 'system', 'archived'], true) ? $request->string('status')->toString() : null;
         $perPage = in_array($request->integer('limit'), [10, 25, 50, 100], true) ? $request->integer('limit') : 10;
         $sort = in_array($request->string('sort')->toString(), ['name', 'email', 'status'], true) ? $request->string('sort')->toString() : 'name';
         $direction = $request->string('direction')->toString() === 'desc' ? 'desc' : 'asc';
-        $users = User::query()->with(['roles', 'companies'])
+        $users = User::query()->when($status === 'archived', fn ($query) => $query->onlyTrashed())->with(['roles', 'companies'])
             ->when($search, fn ($query) => $query->where(fn ($nested) => $nested->where('name', 'ilike', '%'.$search.'%')->orWhere('email', 'ilike', '%'.$search.'%')))
             ->when($selectedRoles, fn ($query) => $query->whereHas('roles', fn ($roles) => $roles->whereIn('name', $selectedRoles)))
             ->when($status === 'system', fn ($query) => $query->where('is_system_account', true))
-            ->when($status === 'active', fn ($query) => $query->where('is_system_account', false))
-            ->orderBy($sort === 'status' ? 'is_system_account' : $sort, $direction)
+            ->when($status === 'active', fn ($query) => $query->where('is_system_account', false)->where('is_active', true))
+            ->when($status === 'inactive', fn ($query) => $query->where('is_system_account', false)->where('is_active', false))
+            ->when($status === 'system', fn ($query) => $query->whereNull('deleted_at'))
+            ->orderBy($sort === 'status' ? 'is_active' : $sort, $direction)
             ->orderBy('name')->paginate($perPage)->withQueryString();
 
         $employeesByUserId = Employee::query()->whereIn('user_id', $users->getCollection()->pluck('id'))->get()->keyBy('user_id');
@@ -84,7 +86,7 @@ class AdministrationController extends Controller
     public function userStore(Request $request, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('create', User::class);
-        $data = $request->validate(['name' => 'required|string|max:255', 'email' => ['required', 'email', 'max:255', $this->uniqueUserEmail()], 'password' => 'required|string|min:8|confirmed', 'roles' => 'nullable|array', 'roles.*' => $this->modelExistsRule(Role::class, 'name'), 'company_ids' => 'nullable|array', 'company_ids.*' => ['integer', $this->modelExistsRule(Company::class, 'id')->where(fn ($query) => $query->where('entity_type', 'company')->where('classification', 'internal')->where('status', 'active'))], 'permissions' => 'nullable|array', 'permissions.*' => $this->modelExistsRule(Permission::class, 'name')]);
+        $data = $request->validate(['name' => 'required|string|max:255', 'email' => ['required', 'email', 'max:255', $this->uniqueUserEmail()], 'password' => 'required|string|min:8|confirmed', 'is_active' => 'required|boolean', 'roles' => 'nullable|array', 'roles.*' => $this->modelExistsRule(Role::class, 'name'), 'company_ids' => 'nullable|array', 'company_ids.*' => ['integer', $this->modelExistsRule(Company::class, 'id')->where(fn ($query) => $query->where('entity_type', 'company')->where('classification', 'internal')->where('status', 'active'))], 'permissions' => 'nullable|array', 'permissions.*' => $this->modelExistsRule(Permission::class, 'name')]);
         if (in_array('super_admin', $data['roles'] ?? [], true)) throw ValidationException::withMessages(['roles' => 'Role super_admin hanya boleh digunakan oleh akun sistem.']);
         $employeeId = $request->validate(['employee_id' => $this->employeeRule()])['employee_id'] ?? null;
         $roles = $data['roles'] ?? []; $companyIds = $data['company_ids'] ?? []; $permissions = $data['permissions'] ?? [];
@@ -96,7 +98,7 @@ class AdministrationController extends Controller
     public function userUpdate(Request $request, User $user, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('update', $user);
-        $data = $request->validate(['name' => 'required|string|max:255', 'email' => ['required', 'email', 'max:255', $this->uniqueUserEmail($user)], 'password' => 'nullable|string|min:8|confirmed', 'roles' => 'nullable|array', 'roles.*' => $this->modelExistsRule(Role::class, 'name'), 'company_ids' => 'nullable|array', 'company_ids.*' => ['integer', $this->modelExistsRule(Company::class, 'id')->where(fn ($query) => $query->where('entity_type', 'company')->where('classification', 'internal')->where('status', 'active'))], 'permissions' => 'nullable|array', 'permissions.*' => $this->modelExistsRule(Permission::class, 'name')]);
+        $data = $request->validate(['name' => 'required|string|max:255', 'email' => ['required', 'email', 'max:255', $this->uniqueUserEmail($user)], 'password' => 'nullable|string|min:8|confirmed', 'is_active' => 'required|boolean', 'roles' => 'nullable|array', 'roles.*' => $this->modelExistsRule(Role::class, 'name'), 'company_ids' => 'nullable|array', 'company_ids.*' => ['integer', $this->modelExistsRule(Company::class, 'id')->where(fn ($query) => $query->where('entity_type', 'company')->where('classification', 'internal')->where('status', 'active'))], 'permissions' => 'nullable|array', 'permissions.*' => $this->modelExistsRule(Permission::class, 'name')]);
         if (in_array('super_admin', $data['roles'] ?? [], true)) throw ValidationException::withMessages(['roles' => 'Role super_admin hanya boleh digunakan oleh akun sistem.']);
         $employeeId = $request->validate(['employee_id' => $this->employeeRule($user)])['employee_id'] ?? null;
         $roles = $data['roles'] ?? []; $companyIds = $data['company_ids'] ?? []; $permissions = $data['permissions'] ?? [];
@@ -105,6 +107,19 @@ class AdministrationController extends Controller
         return redirect()->route('workspace.core.users')->with('status', 'Pengguna berhasil diperbarui.');
     }
     public function userDestroy(User $user, AuditLogger $audit): RedirectResponse { Gate::authorize('delete', $user); $before = $this->userSnapshot($user); $user->delete(); $audit->recordChange('user.archived', $user, $before, ['deleted_at' => now()->toIso8601String()]); return back()->with('status', 'Pengguna dipindahkan ke arsip.'); }
+    public function userRestore(int $id, AuditLogger $audit): RedirectResponse
+    {
+        $user = User::withTrashed()->findOrFail($id);
+        Gate::authorize('restore', $user);
+        abort_unless($user->trashed(), 404);
+
+        $before = $this->userSnapshot($user);
+        $user->restore();
+        $user->refresh();
+        $audit->recordChange('user.restored', $user, $before, $this->userSnapshot($user));
+
+        return back()->with('status', 'Pengguna berhasil dipulihkan dari arsip.');
+    }
     public function roles(Request $request): View|JsonResponse
     {
         Gate::authorize('viewAny', Role::class);
@@ -194,7 +209,7 @@ class AdministrationController extends Controller
     private function userSnapshot(User $user): array
     {
         return [
-            ...$user->only(['id', 'name', 'email', 'email_verified_at', 'deleted_at']),
+            ...$user->only(['id', 'name', 'email', 'email_verified_at', 'is_active', 'deleted_at']),
             'role_names' => $user->roles()->orderBy('name')->pluck('name')->all(),
             'permission_names' => $user->permissions()->orderBy('name')->pluck('name')->all(),
             'company_ids' => $user->companies()->orderBy('companies.id')->pluck('companies.id')->all(),

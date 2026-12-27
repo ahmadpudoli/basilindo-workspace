@@ -21,6 +21,7 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => $email,
             'email_verified_at' => now(),
+            'is_active' => true,
             'password' => PasswordInput::combine($email, static::$password ??= 'password'),
             'remember_token' => Str::random(10),
         ];

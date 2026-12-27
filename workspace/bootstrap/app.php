@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->append(\App\Modules\Core\Application\Services\EnforceDefaultUploadSize::class);
         $middleware->appendToGroup('web', \App\Modules\Core\Application\Services\Audit\AuditMutationMiddleware::class);
+        $middleware->appendToGroup('web', \App\Modules\Core\Application\Services\EnsureAccountIsActive::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

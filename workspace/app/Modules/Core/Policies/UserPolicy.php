@@ -41,9 +41,10 @@ class UserPolicy
         return ! $target->isProtectedSystemAccount() && ($this->canManageSettings($authUser) || $authUser->can('delete_user'));
     }
 
-    public function restore(AuthUser $authUser): bool
+    public function restore(AuthUser $authUser, ?User $target = null): bool
     {
-        return $this->canManageSettings($authUser) || $authUser->can('restore_user');
+        return ! $target?->isProtectedSystemAccount()
+            && ($this->canManageSettings($authUser) || $authUser->can('restore_user'));
     }
 
     public function forceDelete(AuthUser $authUser, User $target): bool

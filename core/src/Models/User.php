@@ -8,18 +8,19 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasFactory, HasRoles, MustVerifyEmailTrait, Notifiable;
+    use HasFactory, HasRoles, MustVerifyEmailTrait, Notifiable, SoftDeletes;
 
     protected $connection = 'core';
 
     protected $fillable = [
-        'name', 'email', 'email_verified_at', 'password', 'is_system_account',
+        'name', 'email', 'email_verified_at', 'password', 'is_system_account', 'is_active',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -44,6 +45,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_system_account' => 'boolean',
+            'is_active' => 'boolean',
             'email_notifications_enabled' => 'boolean',
             'email_notification_preferences' => 'array',
         ];

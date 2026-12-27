@@ -37,15 +37,11 @@ class DocumentManagementController extends Controller
     public function typeDestroy(DocumentType $type, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('delete', $type);
-        if ($type->documents()->exists()) {
-            return back()->with('error', 'Tipe dokumen tidak dapat dihapus karena sudah digunakan pada upload dokumen.');
-        }
-
         $before = $this->documentTypeAuditSnapshot($type);
-        $type->delete();
-        $audit->recordChange('document_type.archived', $type, $before, ['deleted_at' => now()->toIso8601String()]);
+        $type->update(['is_active' => false]);
+        $audit->recordChange('document_type.archived', $type, $before, $this->documentTypeAuditSnapshot($type));
 
-        return back()->with('status', 'Tipe dokumen dihapus.');
+        return back()->with('status', 'Tipe dokumen dinonaktifkan dan dipindahkan ke arsip.');
     }
 
     private function typeData(Request $request): array

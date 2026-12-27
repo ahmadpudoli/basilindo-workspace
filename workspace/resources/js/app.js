@@ -2,6 +2,97 @@ import './bootstrap';
 import * as bootstrap from 'bootstrap';
 import DateRangePicker from 'daterangepicker';
 
+// Shared image lightbox for small inline screenshots and other opted-in images.
+document.addEventListener('click', (event) => {
+    const trigger = event.target.closest('[data-workspace-image-zoom]');
+    if (!trigger) return;
+
+    let dialog = document.querySelector('[data-workspace-image-lightbox]');
+    if (!dialog) {
+        dialog = document.createElement('dialog');
+        dialog.className = 'workspace-image-lightbox';
+        dialog.setAttribute('data-workspace-image-lightbox', '');
+        dialog.setAttribute('aria-labelledby', 'workspaceImageLightboxTitle');
+        dialog.innerHTML = `
+            <div class="workspace-image-lightbox-panel">
+                <header class="workspace-image-lightbox-header">
+                    <h2 id="workspaceImageLightboxTitle" class="workspace-image-lightbox-title"></h2>
+                    <div class="workspace-image-lightbox-controls" aria-label="Kontrol gambar">
+                        <button type="button" data-image-zoom-out aria-label="Perkecil gambar">−</button>
+                        <output data-image-zoom-level aria-live="polite">100%</output>
+                        <button type="button" data-image-zoom-in aria-label="Perbesar gambar">+</button>
+                        <button type="button" data-image-zoom-reset aria-label="Atur ulang zoom">Atur ulang</button>
+                        <button type="button" data-image-lightbox-close aria-label="Tutup gambar">Tutup</button>
+                    </div>
+                </header>
+                <div class="workspace-image-lightbox-viewport" data-image-lightbox-viewport>
+                    <img class="workspace-image-lightbox-image" data-image-lightbox-image alt="">
+                </div>
+                <p class="workspace-image-lightbox-help">Gunakan tombol zoom atau Ctrl + roda mouse untuk memperbesar dan memperkecil gambar.</p>
+            </div>`;
+        document.body.append(dialog);
+
+        const image = dialog.querySelector('[data-image-lightbox-image]');
+        const viewport = dialog.querySelector('[data-image-lightbox-viewport]');
+        const level = dialog.querySelector('[data-image-zoom-level]');
+        let zoom = 1;
+        let fitWidth = 0;
+        let fitHeight = 0;
+        let lastTrigger = null;
+        const renderZoom = () => {
+            const width = Math.max(1, Math.round(fitWidth * zoom));
+            image.style.width = `${width}px`;
+            image.style.height = 'auto';
+            level.value = `${Math.round(zoom * 100)}%`;
+            level.textContent = `${Math.round(zoom * 100)}%`;
+        };
+        const fitImage = () => {
+            if (!image.naturalWidth || !image.naturalHeight) return;
+            const maxWidth = Math.max(240, Math.min(window.innerWidth - 56, 1120));
+            const maxHeight = Math.max(180, Math.min(window.innerHeight - 176, 760));
+            const ratio = Math.min(maxWidth / image.naturalWidth, maxHeight / image.naturalHeight, 1);
+            fitWidth = image.naturalWidth * ratio;
+            fitHeight = image.naturalHeight * ratio;
+            renderZoom();
+        };
+        const open = (button) => {
+            lastTrigger = button;
+            zoom = 1;
+            dialog.querySelector('.workspace-image-lightbox-title').textContent = button.dataset.imageAlt || 'Tangkapan layar';
+            image.alt = button.dataset.imageAlt || 'Tangkapan layar';
+            image.src = button.dataset.imageSrc || button.querySelector('img')?.currentSrc || '';
+            if (!dialog.open) dialog.showModal();
+            if (image.complete) fitImage();
+            else image.addEventListener('load', fitImage, { once: true });
+            viewport.scrollTop = 0;
+            viewport.scrollLeft = 0;
+            dialog.querySelector('[data-image-lightbox-close]').focus();
+        };
+
+        dialog.querySelector('[data-image-lightbox-close]').addEventListener('click', () => dialog.close());
+        dialog.querySelector('[data-image-zoom-in]').addEventListener('click', () => { zoom = Math.min(4, zoom * 1.25); renderZoom(); });
+        dialog.querySelector('[data-image-zoom-out]').addEventListener('click', () => { zoom = Math.max(.4, zoom / 1.25); renderZoom(); });
+        dialog.querySelector('[data-image-zoom-reset]').addEventListener('click', () => { zoom = 1; renderZoom(); viewport.scrollTo({ top: 0, left: 0 }); });
+        dialog.addEventListener('click', (clickEvent) => { if (clickEvent.target === dialog) dialog.close(); });
+        dialog.addEventListener('close', () => lastTrigger?.focus());
+        dialog.addEventListener('keydown', (keyEvent) => {
+            if (keyEvent.key === '+' || keyEvent.key === '=') { keyEvent.preventDefault(); zoom = Math.min(4, zoom * 1.25); renderZoom(); }
+            if (keyEvent.key === '-') { keyEvent.preventDefault(); zoom = Math.max(.4, zoom / 1.25); renderZoom(); }
+            if (keyEvent.key === '0') { zoom = 1; renderZoom(); viewport.scrollTo({ top: 0, left: 0 }); }
+        });
+        image.addEventListener('wheel', (wheelEvent) => {
+            if (!wheelEvent.ctrlKey && !wheelEvent.metaKey) return;
+            wheelEvent.preventDefault();
+            zoom = Math.min(4, Math.max(.4, zoom * (wheelEvent.deltaY < 0 ? 1.12 : 1 / 1.12)));
+            renderZoom();
+        }, { passive: false });
+        window.addEventListener('resize', () => { if (dialog.open) fitImage(); });
+        dialog._workspaceOpenImage = open;
+    }
+
+    dialog._workspaceOpenImage(trigger);
+});
+
 
 
 document.querySelectorAll('[data-workspace-avatar-photo]').forEach((image) => {

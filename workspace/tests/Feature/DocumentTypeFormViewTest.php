@@ -128,7 +128,7 @@ it('only lists document types within the user company scope', function () {
         ->assertDontSee('Other Invoice');
 });
 
-it('rejects deleting a document type already used by a document', function () {
+it('archives a document type by deactivating it even when documents use it', function () {
     $user = User::query()->whereHas('roles', fn ($query) => $query->where('name', 'super_admin'))->first() ?? User::factory()->create(['email' => 'admin@example.com', 'is_system_account' => true]);
     if (! $user->hasRole('super_admin')) {
         $user->assignRole(Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']));
@@ -139,8 +139,10 @@ it('rejects deleting a document type already used by a document', function () {
 
     $response = $this->actingAs($user)->delete(route('workspace.documents.types.destroy', $type));
 
-    $response->assertRedirect()->assertSessionHas('error', 'Tipe dokumen tidak dapat dihapus karena sudah digunakan pada upload dokumen.');
-    expect(DocumentType::query()->whereKey($type->id)->exists())->toBeTrue();
+    $response->assertRedirect()->assertSessionHas('status', 'Tipe dokumen dinonaktifkan dan dipindahkan ke arsip.');
+    expect(DocumentType::query()->whereKey($type->id)->exists())->toBeTrue()
+        ->and($type->fresh()->is_active)->toBeFalse()
+        ->and(Document::query()->where('document_type_id', $type->id)->exists())->toBeTrue();
 });
 
 

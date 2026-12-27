@@ -75,7 +75,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/account/{user}/profile-photo', [AccountProfilePhotoController::class, 'show'])->whereNumber('user')->name('workspace.account.profile-photo');
     Route::post('/workspace/account/profile-photo', [AccountProfilePhotoController::class, 'store'])->middleware('throttle:6,1')->name('workspace.account.profile-photo.store');
     Route::delete('/workspace/account/profile-photo', [AccountProfilePhotoController::class, 'destroy'])->middleware('throttle:6,1')->name('workspace.account.profile-photo.destroy');
-    Route::get('/workspace/user-guide/{module?}/{group?}/{feature?}', UserGuideController::class)->whereIn('module', ['company', 'hris'])->name('workspace.user-guide');
+    Route::get('/workspace/user-guide/{module?}/{group?}/{feature?}', UserGuideController::class)->whereIn('module', ['core', 'company', 'hris'])->name('workspace.user-guide');
     Route::post('/workspace/account/sessions/revoke', [AccountSessionController::class, 'destroy'])->middleware('throttle:12,1')->name('workspace.account.sessions.revoke');
     Route::post('/workspace/account/sessions/revoke-others', [AccountSessionController::class, 'destroyOthers'])->middleware('throttle:6,1')->name('workspace.account.sessions.revoke-others');
     Route::post('/workspace/account/notifications/push/revoke-device', [AccountSessionController::class, 'revokePushDevice'])->middleware('throttle:12,1')->name('workspace.account.push-device.revoke');
@@ -308,6 +308,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/core/users/{user}/edit', [AdministrationController::class, 'userEdit'])->name('workspace.core.users.edit');
     Route::put('/workspace/core/users/{user}', [AdministrationController::class, 'userUpdate'])->name('workspace.core.users.update');
     Route::delete('/workspace/core/users/{user}', [AdministrationController::class, 'userDestroy'])->name('workspace.core.users.destroy');
+    Route::patch('/workspace/core/users/{id}/restore', [AdministrationController::class, 'userRestore'])->whereNumber('id')->name('workspace.core.users.restore');
     Route::get('/workspace/core/roles', [AdministrationController::class, 'roles'])->name('workspace.core.roles');
     Route::get('/workspace/core/roles/create', [AdministrationController::class, 'roleCreate'])->name('workspace.core.roles.create');
     Route::post('/workspace/core/roles', [AdministrationController::class, 'roleStore'])->name('workspace.core.roles.store');
