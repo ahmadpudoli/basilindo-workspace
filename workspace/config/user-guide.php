@@ -66,10 +66,10 @@ return [
                         'Jalankan ikon Workspace yang baru dibuat dan masuk dengan akun Workspace Anda. Jika sudah memiliki sesi yang aktif di browser, periksa kembali akun yang digunakan.',
                     ],
                       'step_images' => [
-                          0 => ['path' => 'images/user-guide/pwa-android-install.svg', 'label' => 'Contoh ilustrasi pemasangan Workspace melalui menu Chrome Android', 'caption' => 'Contoh ilustrasi. Nama menu dan dialog dapat berbeda menurut versi Android dan Chrome.'],
-                          1 => ['path' => 'images/user-guide/pwa-ios-install.svg', 'label' => 'Contoh ilustrasi Add to Home Screen melalui Safari iPhone', 'caption' => 'Contoh ilustrasi. Pada iPhone, tombol Bagikan dan susunan menu dapat berbeda menurut versi iOS.'],
-                          2 => ['path' => 'images/user-guide/pwa-windows-install.svg', 'label' => 'Contoh ilustrasi pemasangan Workspace melalui Chrome di Windows', 'caption' => 'Contoh ilustrasi. Ikon pemasangan atau lokasi menu dapat berbeda menurut versi Chrome.'],
-                          3 => ['path' => 'images/user-guide/pwa-mac-safari-install.svg', 'label' => 'Contoh ilustrasi Add to Dock melalui Safari di MacBook', 'caption' => 'Contoh ilustrasi Safari di macOS Sonoma 14 atau lebih baru.'],
+                          0 => ['path' => 'images/user-guide/pwa-android-install-hub.svg', 'label' => 'Contoh ilustrasi pemasangan Workspace melalui menu Chrome Android', 'caption' => 'Contoh ilustrasi. Nama menu dan dialog dapat berbeda menurut versi Android dan Chrome.'],
+                          1 => ['path' => 'images/user-guide/pwa-ios-install-hub.svg', 'label' => 'Contoh ilustrasi Add to Home Screen melalui Safari iPhone', 'caption' => 'Contoh ilustrasi. Pada iPhone, tombol Bagikan dan susunan menu dapat berbeda menurut versi iOS.'],
+                          2 => ['path' => 'images/user-guide/pwa-windows-install-hub.svg', 'label' => 'Contoh ilustrasi pemasangan Workspace melalui Chrome di Windows', 'caption' => 'Contoh ilustrasi. Ikon pemasangan atau lokasi menu dapat berbeda menurut versi Chrome.'],
+                          3 => ['path' => 'images/user-guide/pwa-mac-safari-install-hub.svg', 'label' => 'Contoh ilustrasi Add to Dock melalui Safari di MacBook', 'caption' => 'Contoh ilustrasi Safari di macOS Sonoma 14 atau lebih baru.'],
                           4 => ['path' => 'images/user-guide/core-start-login.webp', 'label' => 'Capture halaman login Basilindo Workspace', 'caption' => 'Capture halaman login Workspace. Masuk menggunakan akun perusahaan Anda.'],
                       ],
                     'notes' => [

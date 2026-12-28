@@ -53,7 +53,8 @@ Ringkasan Pengaturan. Cakupan mencakup panduan awal Workspace serta modul Compan
   langkah membuka dan login memakai capture halaman login Workspace. Semua visual
   berada di disclosure per langkah dan dapat diperbesar. Pada viewport mobile,
   disclosure mengikuti lebar area langkah (kolom kedua pada grid bernomor), tidak
-  menyusut ke lebar nomor langkah atau meluber dari kartu panduan.
+  menyusut ke lebar nomor langkah atau meluber dari kartu panduan. Bilah alamat di
+  ilustrasi perangkat harus menampilkan alamat produksi `https://hub.basilindo.co.id`.
 - Topik fitur menjelaskan tujuan halaman dan isi/kemampuan utamanya, selain urutan
   langkah penggunaan. Deskripsi harus sesuai dengan kontrol yang benar-benar tampil
   pada halaman tujuan dan menerangkan batas akses berbasis permission bila relevan.

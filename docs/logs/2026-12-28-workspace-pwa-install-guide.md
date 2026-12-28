@@ -7,6 +7,7 @@
 - Menambahkan catatan HTTPS/jangkauan perangkat, login dan scope tetap berlaku, serta aplikasi memerlukan jaringan.
 - Menambahkan tombol pada topik yang membuka dialog bantuan pemasangan global; dialog memuat langkah semua platform yang didukung.
 - Menambahkan visual di masing-masing dari lima langkah: ilustrasi alur Chrome Android, Safari iPhone/iPad, Chrome Windows, Safari macOS, dan capture halaman login Workspace. Setiap visual ada di disclosure pada langkah terkait dan bisa diperbesar; ilustrasi diberi label sebagai contoh, bukan capture sistem operasi.
+- Bilah alamat pada ilustrasi Android, iPhone/iPad, Windows, dan MacBook menampilkan URL production `https://hub.basilindo.co.id` sebagai alamat contoh.
 - Requirement dan checklist panduan diperbarui.
 
 ## Verifikasi
