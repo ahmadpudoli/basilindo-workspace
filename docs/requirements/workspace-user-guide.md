@@ -55,6 +55,10 @@ Ringkasan Pengaturan. Cakupan mencakup panduan awal Workspace serta modul Compan
   disclosure mengikuti lebar area langkah (kolom kedua pada grid bernomor), tidak
   menyusut ke lebar nomor langkah atau meluber dari kartu panduan. Bilah alamat di
   ilustrasi perangkat harus menampilkan alamat produksi `https://hub.basilindo.co.id`.
+- Topik pemasangan menjelaskan jalur cepat ketika pengguna sedang login: menu akun
+  di kanan atas → Pasang aplikasi. Jika browser menyediakan prompt PWA, tindakan
+  tersebut meminta konfirmasi native; jika tidak, aplikasi membuka dialog panduan
+  pemasangan manual. Langkah ini memiliki visual menu akun dengan alamat email contoh.
 - Topik fitur menjelaskan tujuan halaman dan isi/kemampuan utamanya, selain urutan
   langkah penggunaan. Deskripsi harus sesuai dengan kontrol yang benar-benar tampil
   pada halaman tujuan dan menerangkan batas akses berbasis permission bila relevan.

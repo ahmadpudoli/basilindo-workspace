@@ -8,6 +8,7 @@
 - Menambahkan tombol pada topik yang membuka dialog bantuan pemasangan global; dialog memuat langkah semua platform yang didukung.
 - Menambahkan visual di masing-masing dari lima langkah: ilustrasi alur Chrome Android, Safari iPhone/iPad, Chrome Windows, Safari macOS, dan capture halaman login Workspace. Setiap visual ada di disclosure pada langkah terkait dan bisa diperbesar; ilustrasi diberi label sebagai contoh, bukan capture sistem operasi.
 - Bilah alamat pada ilustrasi Android, iPhone/iPad, Windows, dan MacBook menampilkan URL production `https://hub.basilindo.co.id` sebagai alamat contoh.
+- Menambahkan jalur cepat dari dropdown akun: menu akun kanan atas → Pasang aplikasi. Visual menu akun menyorot opsi tersebut dan memakai alamat email contoh, lalu langkah perangkat manual tetap tersedia.
 - Requirement dan checklist panduan diperbarui.
 
 ## Verifikasi
