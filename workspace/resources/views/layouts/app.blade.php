@@ -12,6 +12,30 @@
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <meta name="apple-mobile-web-app-title" content="{{ $workspaceBranding->name() }}">
+        <script>
+            (() => {
+                const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+                if (!standalone) return;
+                const viewport = window.visualViewport;
+                const root = document.documentElement;
+                root.style.setProperty('--workspace-pwa-launch-left', `${viewport?.offsetLeft ?? window.scrollX}px`);
+                root.style.setProperty('--workspace-pwa-launch-top', `${viewport?.offsetTop ?? window.scrollY}px`);
+                root.style.setProperty('--workspace-pwa-launch-width', `${viewport?.width ?? root.clientWidth}px`);
+                root.style.setProperty('--workspace-pwa-launch-height', `${viewport?.height ?? root.clientHeight}px`);
+                try {
+                    const key = 'basilindo-workspace-pwa-launch-seen';
+                    if (window.sessionStorage.getItem(key)) return;
+                    window.sessionStorage.setItem(key, '1');
+                } catch (_) {}
+                document.documentElement.classList.add('workspace-pwa-launch-pending');
+            })();
+        </script>
+        @if(filled($workspaceBranding->storedLogoPath()))
+            <link rel="apple-touch-startup-image" href="{{ $workspaceBranding->logoUrl('ios-splash-phone-portrait') }}" media="screen and (max-width: 600px) and (orientation: portrait)">
+            <link rel="apple-touch-startup-image" href="{{ $workspaceBranding->logoUrl('ios-splash-phone-landscape') }}" media="screen and (max-height: 600px) and (orientation: landscape)">
+            <link rel="apple-touch-startup-image" href="{{ $workspaceBranding->logoUrl('ios-splash-tablet-portrait') }}" media="screen and (min-width: 601px) and (orientation: portrait)">
+            <link rel="apple-touch-startup-image" href="{{ $workspaceBranding->logoUrl('ios-splash-tablet-landscape') }}" media="screen and (min-height: 601px) and (orientation: landscape)">
+        @endif
     @endauth
     <link rel="icon" type="image/png" sizes="32x32" href="{{ $workspaceBranding->logoUrl('favicon-32') }}">
     <link rel="icon" type="image/png" sizes="64x64" href="{{ $workspaceBranding->logoUrl('favicon') }}">
@@ -23,6 +47,16 @@
     @livewireStyles
 </head>
 <body class="{{ auth()->check() ? '' : 'workspace-auth-page' }}" data-workspace-loading-logo="{{ $workspaceBranding->logoUrl('loading') }}">
+    @auth
+        <div class="workspace-pwa-launch-screen" data-workspace-pwa-launch-screen aria-hidden="true">
+            <div class="workspace-pwa-launch-content">
+                <span class="workspace-pwa-launch-mark"><img src="{{ $workspaceBranding->logoUrl('app') }}" alt="" width="128" height="128"></span>
+                <strong>{{ $workspaceBranding->fullName() }}</strong>
+                <span class="workspace-pwa-launch-caption">Memuat workspace Anda</span>
+                <span class="workspace-pwa-launch-progress" aria-hidden="true"><span></span></span>
+            </div>
+        </div>
+    @endauth
     @php
         $moduleDefinitions = [
             'company' => [

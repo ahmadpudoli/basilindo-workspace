@@ -89,7 +89,10 @@ class WorkspaceBrandingController extends Controller
         abort_unless(Storage::disk('local')->exists($path), 404);
 
         $variant = $request->query('variant', 'app');
-        abort_unless(is_string($variant) && in_array($variant, ['navbar', 'app', 'favicon', 'favicon-32', 'apple-touch', 'pwa-192', 'pwa-512', 'loading'], true), 404);
+        abort_unless(is_string($variant) && in_array($variant, [
+            'navbar', 'app', 'favicon', 'favicon-32', 'apple-touch', 'pwa-192', 'pwa-512', 'loading',
+            'ios-splash-phone-portrait', 'ios-splash-phone-landscape', 'ios-splash-tablet-portrait', 'ios-splash-tablet-landscape',
+        ], true), 404);
         $variantsReady = $assets->ensureVariants($path);
         $variantPath = $assets->variantPath($path, $variant);
         $variantReady = $variantsReady && $assets->hasVariant($path, $variant);

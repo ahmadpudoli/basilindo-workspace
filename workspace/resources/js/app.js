@@ -2,6 +2,41 @@ import './bootstrap';
 import * as bootstrap from 'bootstrap';
 import DateRangePicker from 'daterangepicker';
 
+const pwaLaunchScreen = document.querySelector('[data-workspace-pwa-launch-screen]');
+if (pwaLaunchScreen && document.documentElement.classList.contains('workspace-pwa-launch-pending')) {
+    const launchStartedAt = performance.now();
+    let launchFinished = false;
+    const visualViewport = window.visualViewport;
+    const sizePwaLaunchScreen = () => {
+        if (!visualViewport) return;
+        const root = document.documentElement;
+        root.style.setProperty('--workspace-pwa-launch-left', `${visualViewport.offsetLeft}px`);
+        root.style.setProperty('--workspace-pwa-launch-top', `${visualViewport.offsetTop}px`);
+        root.style.setProperty('--workspace-pwa-launch-width', `${visualViewport.width}px`);
+        root.style.setProperty('--workspace-pwa-launch-height', `${visualViewport.height}px`);
+    };
+    sizePwaLaunchScreen();
+    visualViewport?.addEventListener('resize', sizePwaLaunchScreen);
+    visualViewport?.addEventListener('scroll', sizePwaLaunchScreen);
+    const finishPwaLaunch = () => {
+        if (launchFinished) return;
+        launchFinished = true;
+        const minimumDuration = 950;
+        window.setTimeout(() => {
+            pwaLaunchScreen.classList.add('is-leaving');
+            window.setTimeout(() => {
+                visualViewport?.removeEventListener('resize', sizePwaLaunchScreen);
+                visualViewport?.removeEventListener('scroll', sizePwaLaunchScreen);
+                document.documentElement.classList.remove('workspace-pwa-launch-pending');
+                pwaLaunchScreen.remove();
+            }, 380);
+        }, Math.max(0, minimumDuration - (performance.now() - launchStartedAt)));
+    };
+    if (document.readyState === 'complete') finishPwaLaunch();
+    else window.addEventListener('load', finishPwaLaunch, { once: true });
+    window.setTimeout(finishPwaLaunch, 5000);
+}
+
 // Shared image lightbox for small inline screenshots and other opted-in images.
 document.addEventListener('click', (event) => {
     const trigger = event.target.closest('[data-workspace-image-zoom]');
