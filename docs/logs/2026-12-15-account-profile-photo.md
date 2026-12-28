@@ -20,3 +20,11 @@
 
 - Migration baru perlu dijalankan pada deployment sebelum route/layout foto profil dipakai.
 - Upload MinIO perlu diverifikasi pada environment deployment dengan kredensial dan bucket yang aktif.
+
+## Perbaikan kompresi client-side (2026-12-28)
+
+- Foto yang dipilih kini selalu dikompresi di browser sebelum disubmit; sumber dapat lebih besar dari 2 MiB, tetapi file yang dimasukkan ke upload adalah WebP (JPEG sebagai fallback) maksimal 2 MiB.
+- Preview menggambarkan hasil kompresi. Form menampilkan status dan perbandingan ukuran sebelum/sesudah, serta menghalangi submit saat kompresi berlangsung/gagal.
+- FormData event menjadi fallback bila browser tidak mengizinkan assignment `input.files`; Form Request Laravel tetap menolak upload di atas 2 MB.
+- `node --check resources/js/app.js` lolos. Vite build berhasil diarahkan ke direktori sementara; build langsung ke `public/build` tertahan karena proses tidak dapat menghapus file CSS lama di direktori tersebut.
+- Browser verification dan upload MinIO langsung belum dijalankan.

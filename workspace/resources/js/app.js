@@ -144,7 +144,13 @@ document.querySelectorAll('[data-account-profile-photo-form]').forEach((form) =>
     const name = form.querySelector('[data-account-profile-photo-name]');
     const preview = document.querySelector('[data-account-photo-preview]');
     const fallback = document.querySelector('[data-account-photo-fallback]');
+    const saveButton = form.querySelector('button[type="submit"]:not([form])');
+    const maxBytes = 2 * 1024 * 1024;
     if (!input || !error) return;
+
+    let selectionVersion = 0;
+    let isCompressing = false;
+    let compressedFile = null;
 
     preview?.addEventListener('error', () => {
         preview.hidden = true;
@@ -158,9 +164,81 @@ document.querySelectorAll('[data-account-profile-photo-form]').forEach((form) =>
         error.textContent = message;
         error.hidden = !message;
     };
-    input.addEventListener('change', () => {
+
+    const formatBytes = (bytes) => bytes >= 1024 * 1024
+        ? `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+        : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+    const canvasToBlob = (canvas, type, quality) => new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Gambar tidak dapat dikompresi.')), type, quality);
+    });
+
+    const compressProfilePhoto = async (file) => {
+        let source;
+        let sourceUrl = null;
+        let isBitmap = false;
+        try {
+            if ('createImageBitmap' in window) {
+                source = await createImageBitmap(file);
+                isBitmap = true;
+            } else {
+                sourceUrl = URL.createObjectURL(file);
+                source = new Image();
+                source.src = sourceUrl;
+                await source.decode();
+            }
+
+            const sourceWidth = source.width || source.naturalWidth;
+            const sourceHeight = source.height || source.naturalHeight;
+            if (!sourceWidth || !sourceHeight) throw new Error('Dimensi gambar tidak dapat dibaca.');
+
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d', { alpha: false });
+            if (!context) throw new Error('Browser tidak dapat memproses gambar.');
+
+            let scale = Math.min(1, 1600 / Math.max(sourceWidth, sourceHeight));
+            let outputType = 'image/webp';
+            let outputBlob = null;
+            for (let resizeAttempt = 0; resizeAttempt < 10; resizeAttempt += 1) {
+                canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+                canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+                context.fillStyle = '#ffffff';
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(source, 0, 0, canvas.width, canvas.height);
+
+                for (const quality of [0.84, 0.70, 0.56, 0.42]) {
+                    outputBlob = await canvasToBlob(canvas, outputType, quality);
+                    if (outputType === 'image/webp' && outputBlob.type !== 'image/webp') {
+                        outputType = 'image/jpeg';
+                        context.fillStyle = '#ffffff';
+                        context.fillRect(0, 0, canvas.width, canvas.height);
+                        context.drawImage(source, 0, 0, canvas.width, canvas.height);
+                        outputBlob = await canvasToBlob(canvas, outputType, quality);
+                    }
+                    if (outputBlob.size <= maxBytes) {
+                        const extension = outputType === 'image/webp' ? 'webp' : 'jpg';
+                        return new File([outputBlob], `profile-photo.${extension}`, { type: outputType, lastModified: Date.now() });
+                    }
+                }
+
+                if (Math.max(canvas.width, canvas.height) <= 320) break;
+                scale *= 0.8;
+            }
+
+            throw new Error('Foto masih lebih dari 2 MB setelah dikompresi. Pilih gambar lain dengan resolusi lebih rendah.');
+        } finally {
+            if (isBitmap) source.close();
+            if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+        }
+    };
+
+    input.addEventListener('change', async () => {
+        const version = ++selectionVersion;
         const file = input.files?.[0];
+        compressedFile = null;
         if (!file) {
+            isCompressing = false;
+            if (saveButton) saveButton.disabled = false;
             setError('');
             if (name) name.textContent = 'Belum ada file dipilih.';
             return;
@@ -168,22 +246,62 @@ document.querySelectorAll('[data-account-profile-photo-form]').forEach((form) =>
 
         const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
         const extensionAllowed = /\.(jpe?g|png|webp)$/i.test(file.name);
-        const message = !(allowedTypes.includes(file.type) || (!file.type && extensionAllowed))
-            ? 'Pilih gambar JPG, PNG, atau WebP.'
-            : file.size > 2 * 1024 * 1024 ? 'Ukuran foto maksimal 2 MB.' : '';
-        setError(message);
-        if (name) name.textContent = file.name;
-        if (!message && preview) {
-            if (preview.dataset.previewObjectUrl) URL.revokeObjectURL(preview.dataset.previewObjectUrl);
-            const objectUrl = URL.createObjectURL(file);
-            preview.dataset.previewObjectUrl = objectUrl;
-            preview.src = objectUrl;
-            preview.hidden = false;
-            if (fallback) fallback.hidden = true;
+        if (!(allowedTypes.includes(file.type) || (!file.type && extensionAllowed))) {
+            isCompressing = false;
+            if (saveButton) saveButton.disabled = false;
+            setError('Pilih gambar JPG, PNG, atau WebP.');
+            if (name) name.textContent = file.name;
+            return;
+        }
+
+        isCompressing = true;
+        setError('');
+        if (saveButton) saveButton.disabled = true;
+        if (name) name.textContent = `Mengompresi ${file.name} di perangkat...`;
+
+        try {
+            const result = await compressProfilePhoto(file);
+            if (version !== selectionVersion) return;
+
+            compressedFile = result;
+            try {
+                const transfer = new DataTransfer();
+                transfer.items.add(result);
+                input.files = transfer.files;
+            } catch (_) {
+                // FormData fallback di bawah tetap mengirim hasil kompresi.
+            }
+
+            if (name) name.textContent = `Kompresi selesai: ${formatBytes(file.size)} → ${formatBytes(result.size)}. File siap diunggah.`;
+            if (preview) {
+                if (preview.dataset.previewObjectUrl) URL.revokeObjectURL(preview.dataset.previewObjectUrl);
+                const objectUrl = URL.createObjectURL(result);
+                preview.dataset.previewObjectUrl = objectUrl;
+                preview.src = objectUrl;
+                preview.hidden = false;
+                if (fallback) fallback.hidden = true;
+            }
+            setError('');
+        } catch (compressionError) {
+            if (version !== selectionVersion) return;
+            setError(compressionError?.message || 'Foto gagal dikompresi. Pilih gambar lain.');
+            if (name) name.textContent = file.name;
+        } finally {
+            if (version === selectionVersion) {
+                isCompressing = false;
+                if (saveButton) saveButton.disabled = false;
+            }
         }
     });
+
+    form.addEventListener('formdata', (event) => {
+        if (compressedFile) event.formData.set('photo', compressedFile, compressedFile.name);
+    });
+
     form.addEventListener('submit', (event) => {
-        if (!input.files?.length) setError('Pilih foto profil terlebih dahulu.');
+        if (isCompressing) setError('Tunggu sampai kompresi foto selesai.');
+        else if (!compressedFile) setError('Pilih foto profil terlebih dahulu.');
+        else if (compressedFile.size > maxBytes) setError('Ukuran foto maksimal 2 MB setelah kompresi.');
         if (!form.reportValidity()) event.preventDefault();
     });
 });

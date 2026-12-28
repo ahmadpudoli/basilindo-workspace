@@ -68,14 +68,14 @@
                             <div class="account-profile-photo-copy">
                                 <span class="account-settings-section-kicker">FOTO PROFIL</span>
                                 <h3 id="account-profile-photo-title">Perbarui foto profil</h3>
-                                <p>Gunakan foto JPG, PNG, atau WebP. Ukuran maksimal 2 MB.</p>
+                                <p>Foto JPG, PNG, atau WebP dikompresi otomatis di perangkat sebelum diunggah. Ukuran hasil kompresi maksimal 2 MB.</p>
                             </div>
                             <form method="POST" action="{{ route('workspace.account.profile-photo.store') }}" enctype="multipart/form-data" data-account-profile-photo-form>
                                 @csrf
                                 <label class="form-label" for="account-profile-photo">Pilih foto</label>
                                 <input id="account-profile-photo" name="photo" type="file" class="form-control {{ $errors->has('photo') ? 'is-invalid' : '' }}" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" required data-account-profile-photo-input aria-describedby="account-profile-photo-help account-profile-photo-error">
                                 <div id="account-profile-photo-error" class="invalid-feedback" data-account-profile-photo-error aria-live="polite" @if(!$errors->has('photo')) hidden @endif>@error('photo'){{ $message }}@enderror</div>
-                                <div id="account-profile-photo-help" class="form-text" data-account-profile-photo-name>Belum ada file dipilih.</div>
+                                <div id="account-profile-photo-help" class="form-text" data-account-profile-photo-name aria-live="polite">Belum ada file dipilih.</div>
                                 <div class="account-profile-photo-actions">
                                     <button type="submit" class="btn btn-primary btn-sm">Simpan Foto</button>
                                     @if($profilePhotoUrl)

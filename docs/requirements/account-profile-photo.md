@@ -9,7 +9,9 @@ Pengguna dapat menambahkan, mengganti, dan menghapus foto profil dari Ringkasan 
 - Halaman Ringkasan Akun menampilkan foto profil atau inisial akun sebagai fallback.
 - Navbar dan menu akun menampilkan foto profil akun yang sama, dengan fallback inisial bila foto gagal dimuat.
 - Pengguna hanya dapat mengganti atau menghapus foto milik akun yang sedang login.
-- Foto yang didukung adalah JPEG, PNG, atau WebP dengan ukuran maksimum 2 MB; validasi dilakukan di browser dan server.
+- Foto sumber yang dipilih dapat berupa JPEG, PNG, atau WebP. Browser mengompresi setiap foto di sisi client sebelum submit, termasuk foto sumber yang sudah di bawah batas, lalu mengganti file input/FormData dengan hasil kompresi.
+- Hanya file hasil kompresi berukuran maksimum 2 MiB (2.097.152 byte) yang boleh dikirim. Client menahan submit bila kompresi gagal atau hasilnya masih lebih besar; Form Request Laravel tetap memvalidasi format gambar dan batas 2 MB sebagai pertahanan server-side.
+- UI menampilkan status kompresi dan ukuran sumber dibanding hasil kompresi. Preview menggunakan file hasil kompresi yang sama dengan file yang akan diunggah.
 - File disimpan pada disk `s3` private dengan object key acak; binary tidak disimpan di database atau local public disk.
 - Metadata file disimpan pada tabel Workspace terpisah dan tidak mengubah model/table identitas Core.
 - Foto dibaca melalui endpoint terautentikasi untuk user yang sama, dengan streamed response dan MIME tervalidasi.

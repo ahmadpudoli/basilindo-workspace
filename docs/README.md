@@ -69,6 +69,8 @@ Dokumentasi ini menjadi sumber kebenaran proyek selain kode. Agen wajib membaca 
 - [Keputusan rendering PDF pada dokumen cetak reimbursement](decisions/hris-claim-print-pdf-rendering.md)
 - [Requirement provisioning akun dan akses aplikasi](requirements/account-provisioning-and-application-access.md)
 - [Requirement foto profil akun Workspace](requirements/account-profile-photo.md)
+- [Log foto profil dan kompresi client-side](logs/2026-12-15-account-profile-photo.md)
+- [Riwayat upload dan kompresi foto profil akun](logs/2026-12-15-account-profile-photo.md)
 - [Requirement ikon halaman sesuai konteks](requirements/workspace-contextual-page-icons.md)
 - [Requirement normalisasi nama dan inisial avatar Workspace](requirements/workspace-person-name-formatting.md)
 - [Requirement ringkasan scope perusahaan pada Pengaturan Akun](requirements/account-settings-company-scope-summary.md)
