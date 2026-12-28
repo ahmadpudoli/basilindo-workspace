@@ -17,3 +17,4 @@ Pengguna yang berwenang mengelola master perusahaan dengan daftar yang responsif
 - Daftar tetap memakai `Company::visibleTo` dan `viewAny` authorization.
 - Pada layar mobile, panel filter dapat ditutup dan dibuka; aturan state tertutup tetap berlaku pada form filter dengan layout flex/grid khusus.
 - Aksi tambah perusahaan menggunakan tombol utama ringkas dengan ikon kontekstual dan label visual “Tambah”.
+- Pada perangkat mobile, wrapper daftar dan kartu tabel mengikuti lebar viewport. Lebar minimum tabel hanya berlaku di dalam area scroll horizontal, sehingga tidak mengubah skala atau lebar seluruh halaman.

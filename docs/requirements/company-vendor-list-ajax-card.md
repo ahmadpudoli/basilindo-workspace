@@ -16,3 +16,4 @@ Pengguna yang berwenang menemukan dan mengelola vendor yang terhubung dengan per
 - Mode Tabel/Kartu responsif tersimpan per halaman dan kartu memberi label pada nama, kode, master vendor, perusahaan operasional, Tax ID, status, dan aksi.
 - `viewAny`, scope perusahaan vendor, serta policy show/update/delete tetap berlaku.
 - Tombol aksi tambah tetap berada di sisi kanan header pada layar mobile seperti daftar Perusahaan, memakai ikon kontekstual, style utama compact, dan label “Tambah”.
+- Pada perangkat mobile, wrapper daftar dan kartu tabel mengikuti lebar viewport. Lebar minimum tabel hanya berlaku di dalam area scroll horizontal, sehingga tidak mengubah skala atau lebar seluruh halaman.

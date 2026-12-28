@@ -779,6 +779,9 @@ td.workspace-table-actions { display: table-cell; text-align: right; vertical-al
 .workspace-sort-link:hover, .workspace-sort-link.active { color: var(--workspace-primary); }
 .workspace-sort-link.active span { color: var(--workspace-primary); }
 .workspace-table-card { --workspace-table-min-width: 760px; border: 1px solid #e6eaf0; border-radius: 1rem; box-shadow: 0 6px 22px rgba(15, 23, 42, .055); }
+.workspace-company-index, .workspace-vendor-index { box-sizing: border-box; max-width: 100%; min-width: 0; width: 100%; }
+.workspace-company-index .workspace-company-table-card, .workspace-vendor-index .workspace-vendor-table-card { box-sizing: border-box; max-width: 100%; min-width: 0; width: 100%; }
+.workspace-company-index .workspace-company-table-responsive, .workspace-vendor-index .workspace-vendor-table-responsive { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-inline: contain; }
 .workspace-table-card--queue-jobs { box-sizing: border-box; min-width: 0; max-width: 100%; overflow: hidden; width: 100%; }
 .workspace-table-card--queue-jobs > .table-responsive { box-sizing: border-box; min-width: 0; max-width: 100%; overflow-x: auto; width: 100%; }
 .workspace-table-card--queue-jobs .queue-jobs-table { --workspace-table-min-width: 1120px; }
