@@ -25,6 +25,7 @@ Dokumentasi ini menjadi sumber kebenaran proyek selain kode. Agen wajib membaca 
 - [Log capture navigasi terperinci pada seluruh topik panduan](logs/2026-12-24-workspace-user-guide-detailed-navigation-captures.md)
 - [Log perbaikan langkah dan capture topik Biodata HRIS](logs/2026-12-27-workspace-user-guide-hris-biodata-steps.md)
 - [Log capture verifikasi password rekening pembayaran](logs/2026-12-27-workspace-user-guide-payment-account-password-capture.md)
+- [Log panduan pemasangan PWA lintas perangkat](logs/2026-12-28-workspace-pwa-install-guide.md)
 - [Log perbaikan capture pencarian Cuti & Sakit](logs/2026-12-27-workspace-user-guide-leave-search-capture.md)
 - [Log perbaikan kotak merah capture langkah 8 Tutorial Cuti & Sakit](logs/2026-12-27-workspace-user-guide-leave-tutorial-step-8-capture.md)
 - [Log perbaikan langkah 3–4 Pengajuan Lembur](logs/2026-12-27-workspace-user-guide-overtime-steps-3-4.md)

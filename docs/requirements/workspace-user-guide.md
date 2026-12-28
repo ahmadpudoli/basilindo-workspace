@@ -47,6 +47,13 @@ Ringkasan Pengaturan. Cakupan mencakup panduan awal Workspace serta modul Compan
   boleh diganti dengan gambar error; gunakan aset halaman induk yang relevan dan beri
   keterangan yang jujur atau catat batasan aksesnya.
 - Preview gambar responsif, memakai alt text, lazy loading, dan ukuran aset yang ringkas.
+- Setiap langkah pada topik pemasangan PWA menampilkan visual yang terkait langsung
+  dengan langkah tersebut. Visual alur Chrome Android, Safari iPhone/iPad, Chrome
+  Windows, dan Safari macOS harus diberi label sebagai ilustrasi contoh, sedangkan
+  langkah membuka dan login memakai capture halaman login Workspace. Semua visual
+  berada di disclosure per langkah dan dapat diperbesar. Pada viewport mobile,
+  disclosure mengikuti lebar area langkah (kolom kedua pada grid bernomor), tidak
+  menyusut ke lebar nomor langkah atau meluber dari kartu panduan.
 - Topik fitur menjelaskan tujuan halaman dan isi/kemampuan utamanya, selain urutan
   langkah penggunaan. Deskripsi harus sesuai dengan kontrol yang benar-benar tampil
   pada halaman tujuan dan menerangkan batas akses berbasis permission bila relevan.
@@ -72,6 +79,9 @@ Ringkasan Pengaturan. Cakupan mencakup panduan awal Workspace serta modul Compan
   domain yang bersumber dari konfigurasi `APP_URL`, lalu menjelaskan memasukkan
   kredensial dan melanjutkan ke dashboard.
 - Topik Memulai dan login menyediakan tautan langsung ke halaman utama dan halaman login.
+- Modul Basilindo Workspace memiliki topik pemasangan PWA yang menjelaskan langkah Android dengan Chrome, iPhone/iPad dengan Safari, komputer Windows dengan Chrome, serta MacBook dengan Safari dan macOS Sonoma 14 atau lebih baru.
+- Panduan pemasangan menjelaskan penggunaan HTTPS/alamat Workspace yang dapat dijangkau perangkat, bahwa login dan authorization tetap berlaku, dan bahwa PWA Workspace memerlukan koneksi jaringan.
+- Topik pemasangan menyediakan tombol untuk membuka dialog petunjuk pemasangan global; dialog memuat instruksi Android/Chrome, iPhone/iPad/Safari, Windows/Chrome, dan MacBook/Safari.
 - Topik Memulai dan login menampilkan capture halaman utama lebih dahulu, kemudian
   capture halaman login; judul tiap panel menyebut halaman yang ditampilkan.
 - Crop langkah bersifat selektif sesuai kebutuhan: langkah pertama tidak memerlukan

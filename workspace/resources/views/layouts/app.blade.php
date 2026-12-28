@@ -407,8 +407,10 @@
             <div class="workspace-pwa-install-dialog-body">
                 <div class="alert alert-warning mb-3" data-pwa-secure-warning hidden><strong>Perlu koneksi aman (HTTPS)</strong><div class="small mt-1">Perangkat ini membuka Workspace melalui alamat HTTP. Chrome Android tidak dapat memasang PWA dari alamat IP komputer seperti <code>http://192.168.x.x:8080</code>. Gunakan alamat HTTPS atau akses pengembangan melalui port forwarding USB agar alamat di ponsel menjadi <code>http://localhost:8080</code>.</div></div>
                 <p class="mb-3" data-pwa-install-intro>Tambahkan Workspace ke layar utama agar mudah dibuka seperti aplikasi.</p>
-                <div class="workspace-pwa-install-step"><strong>Android</strong><div>Di Chrome, buka menu <strong>⋮</strong> lalu pilih <em>Install app</em> atau <em>Add to Home screen</em>.</div></div>
-                <div class="workspace-pwa-install-step"><strong>iPhone atau iPad</strong><div>Di Safari, ketuk Bagikan lalu pilih <em>Add to Home Screen</em> (Tambahkan ke Layar Utama).</div></div>
+                <div class="workspace-pwa-install-step"><strong>Android</strong><div>Di Chrome, buka menu <strong>⋮</strong> lalu pilih <em>Install app</em> atau <em>Install and create shortcut</em>. Ikuti konfirmasi pemasangan.</div></div>
+                <div class="workspace-pwa-install-step"><strong>iPhone atau iPad</strong><div>Di Safari, ketuk Bagikan lalu pilih <em>Add to Home Screen</em>. Aktifkan <em>Open as Web App</em> jika tersedia, lalu ketuk Add.</div></div>
+                <div class="workspace-pwa-install-step"><strong>Windows dengan Chrome</strong><div>Pilih ikon Install di bilah alamat, atau buka menu <strong>⋮</strong> → <em>Cast, save and share</em> → <em>Install page as app</em>.</div></div>
+                <div class="workspace-pwa-install-step"><strong>MacBook dengan Safari</strong><div>Di macOS Sonoma 14 atau lebih baru, buka menu <em>File</em> → <em>Add to Dock</em>, atau pilih Bagikan → <em>Add to Dock</em>, lalu pilih Add.</div></div>
             </div>
             <div class="workspace-pwa-install-dialog-footer"><button type="button" class="btn btn-primary" data-pwa-help-close>Mengerti</button></div>
         </dialog>

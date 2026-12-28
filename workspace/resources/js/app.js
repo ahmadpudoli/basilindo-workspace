@@ -1026,6 +1026,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    document.querySelectorAll('[data-pwa-help-open]').forEach((button) => {
+        button.addEventListener('click', showInstallHelp);
+    });
+
     installHelp?.querySelectorAll('[data-pwa-help-close]').forEach((button) => button.addEventListener('click', () => installHelp.close()));
     installHelp?.addEventListener('click', (event) => {
         if (event.target === installHelp) installHelp.close();

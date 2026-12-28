@@ -58,6 +58,15 @@
                 </div>
             @endif
 
+            @if(!empty($page['install_help_button']))
+                <div class="mb-4">
+                    <button class="btn btn-sm btn-primary" type="button" data-pwa-help-open>
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v7m-3-3 3 3 3-3M10 18h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Buka petunjuk pemasangan
+                    </button>
+                </div>
+            @endif
+
             @if(!empty($page['image']))
                 <details class="workspace-user-guide-image-disclosure">
                     <summary>{{ $page['image_label'] ?? 'Lihat tangkapan layar' }}</summary>
@@ -371,6 +380,20 @@
                                 </span>
                             @endif
                             </span>
+                            @if($stepVisual = ($page['step_images'][$stepIndex] ?? null))
+                                <details class="workspace-user-guide-image-disclosure workspace-user-guide-step-image-disclosure">
+                                    <summary>Lihat visual untuk langkah ini</summary>
+                                    <figure class="workspace-user-guide-preview">
+                                        <img src="{{ asset($stepVisual['path']) . '?v=20261228-pwa-install-visuals' }}" alt="{{ $stepVisual['label'] }}" loading="lazy" decoding="async">
+                                        <figcaption>{{ $stepVisual['caption'] }}</figcaption>
+                                    </figure>
+                                    <div class="workspace-user-guide-image-open-row">
+                                        <button type="button" class="workspace-user-guide-preview-open" data-workspace-image-zoom data-image-src="{{ asset($stepVisual['path']) . '?v=20261228-pwa-install-visuals' }}" data-image-alt="{{ $stepVisual['label'] }}" aria-label="Perbesar: {{ $stepVisual['label'] }}">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></svg> Perbesar gambar
+                                        </button>
+                                    </div>
+                                </details>
+                            @endif
                         </li>
                     @endforeach
                 </ol>

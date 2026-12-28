@@ -4,9 +4,9 @@ return [
     'modules' => [
         'core' => [
             'label' => 'Basilindo Workspace',
-            'description' => 'Panduan awal untuk membuka aplikasi dan masuk ke akun Workspace.',
+            'description' => 'Panduan membuka, memasang, dan masuk ke Basilindo Workspace.',
             'groups' => [
-                'access' => ['label' => 'Akses aplikasi', 'items' => ['start-login']],
+                'access' => ['label' => 'Akses aplikasi', 'items' => ['start-login', 'install-app']],
             ],
             'items' => [
                 'start-login' => [
@@ -45,6 +45,41 @@ return [
                         'Jika sudah login, halaman utama dapat langsung mengarahkan Anda ke area Workspace.',
                     ],
                     'route' => 'login',
+                ],
+                'install-app' => [
+                    'label' => 'Pasang di perangkat',
+                    'title' => 'Pasang Basilindo Workspace di perangkat Anda',
+                    'install_help_button' => true,
+                    'intro' => 'Tambahkan Workspace ke layar utama, Dock, atau daftar aplikasi agar bisa dibuka seperti aplikasi.',
+                    'purpose' => 'PWA dapat dipasang melalui browser yang mendukung aplikasi web. Setiap perangkat dipasang secara terpisah dan tetap memakai akun serta hak akses Workspace yang sama.',
+                    'features' => [
+                        'Android menggunakan Chrome untuk memasang Workspace ke layar utama atau launcher.',
+                        'iPhone dan iPad menggunakan Safari untuk menambahkan Workspace ke Home Screen sebagai web app.',
+                        'Windows menggunakan Chrome untuk memasang Workspace sebagai aplikasi desktop.',
+                        'MacBook dengan macOS Sonoma 14 atau lebih baru dapat menambahkan situs menjadi web app dari Safari melalui Add to Dock.',
+                    ],
+                    'steps' => [
+                        'Android — buka alamat Workspace di Google Chrome, lalu buka menu ⋮ dan pilih Install app atau Install and create shortcut. Konfirmasikan pemasangan; ikon Workspace akan tersedia di layar utama atau daftar aplikasi.',
+                        'iPhone/iPad — buka alamat Workspace di Safari, ketuk Bagikan, pilih Add to Home Screen, aktifkan Open as Web App jika opsi itu muncul, lalu ketuk Add. Buka Workspace dari ikon yang ditambahkan.',
+                        'Windows — buka alamat Workspace di Google Chrome. Pilih ikon Install di bilah alamat, atau buka menu ⋮ → Cast, save and share → Install page as app. Ikuti dialog pemasangan; aplikasi dapat dibuka dari Start atau shortcut yang dibuat.',
+                        'MacBook — gunakan Safari di macOS Sonoma 14 atau lebih baru. Buka Workspace, pilih File → Add to Dock, atau Bagikan → Add to Dock, lalu pilih Add. Web app tersedia dari Dock dan Spotlight.',
+                        'Jalankan ikon Workspace yang baru dibuat dan masuk dengan akun Workspace Anda. Jika sudah memiliki sesi yang aktif di browser, periksa kembali akun yang digunakan.',
+                    ],
+                      'step_images' => [
+                          0 => ['path' => 'images/user-guide/pwa-android-install.svg', 'label' => 'Contoh ilustrasi pemasangan Workspace melalui menu Chrome Android', 'caption' => 'Contoh ilustrasi. Nama menu dan dialog dapat berbeda menurut versi Android dan Chrome.'],
+                          1 => ['path' => 'images/user-guide/pwa-ios-install.svg', 'label' => 'Contoh ilustrasi Add to Home Screen melalui Safari iPhone', 'caption' => 'Contoh ilustrasi. Pada iPhone, tombol Bagikan dan susunan menu dapat berbeda menurut versi iOS.'],
+                          2 => ['path' => 'images/user-guide/pwa-windows-install.svg', 'label' => 'Contoh ilustrasi pemasangan Workspace melalui Chrome di Windows', 'caption' => 'Contoh ilustrasi. Ikon pemasangan atau lokasi menu dapat berbeda menurut versi Chrome.'],
+                          3 => ['path' => 'images/user-guide/pwa-mac-safari-install.svg', 'label' => 'Contoh ilustrasi Add to Dock melalui Safari di MacBook', 'caption' => 'Contoh ilustrasi Safari di macOS Sonoma 14 atau lebih baru.'],
+                          4 => ['path' => 'images/user-guide/core-start-login.webp', 'label' => 'Capture halaman login Basilindo Workspace', 'caption' => 'Capture halaman login Workspace. Masuk menggunakan akun perusahaan Anda.'],
+                      ],
+                    'notes' => [
+                        'Gunakan alamat Workspace resmi perusahaan dengan HTTPS. Alamat localhost di laptop tidak otomatis bisa dibuka dari ponsel; untuk development, gunakan konfigurasi akses perangkat yang disediakan admin.',
+                        'Pemasangan tidak membuat akun baru dan tidak menambah hak akses. Menu serta data tetap mengikuti akun, permission, dan scope perusahaan Anda.',
+                        'Workspace memerlukan koneksi jaringan untuk membuka data dan fitur. Pemasangan PWA tidak berarti aplikasi dapat digunakan offline.',
+                        'Pada iPhone/iPad, jika Add to Home Screen tidak terlihat, gulir daftar Bagikan ke bawah dan tambahkan tindakan tersebut melalui Edit Actions.',
+                        'Nama menu dapat sedikit berbeda sesuai versi sistem operasi dan browser.',
+                    ],
+                    'route' => 'dashboard',
                 ],
             ],
         ],

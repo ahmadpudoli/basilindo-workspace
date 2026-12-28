@@ -4108,6 +4108,10 @@ html[data-theme="dark"] .payroll-audit-empty strong { color: #e1eaf5; }
 .workspace-user-guide-revision-card p + p { margin-top: 9px; }
 .workspace-user-guide-revision-card strong { color: #34445b; }
 .workspace-user-guide-revision-types .workspace-user-guide-image-disclosure { margin-top: 16px; }
+.workspace-user-guide-step-image-disclosure { box-sizing: border-box; grid-column: 2; margin-top: 12px; max-width: 760px; min-width: 0; width: 100%; }
+.workspace-user-guide-step-image-disclosure .workspace-user-guide-preview { margin: 0; }
+.workspace-user-guide-step-image-disclosure .workspace-user-guide-preview img { max-height: 420px; }
+.workspace-user-guide-step-image-disclosure .workspace-user-guide-image-open-row { margin: 8px 12px 12px; }
 .workspace-user-guide-revision-help { background: #fff9ee; border: 1px solid #f1dfb8; border-radius: 12px; margin-top: 12px; padding: 14px 16px; }
 .workspace-user-guide-revision-help > strong { color: #865c0d; display: block; font-size: .88rem; margin-bottom: 5px; }
 @media (max-width: 767.98px) { .workspace-user-guide-revision-grid { grid-template-columns: minmax(0, 1fr); } }
