@@ -2283,7 +2283,7 @@ html[data-theme="dark"] .workspace-dashboard-module-icon { background: color-mix
     .workspace-topbar-actions > .dropdown:has(.workspace-module-menu),
     .workspace-topbar-actions > .dropdown:has(.workspace-notification-menu) { position: static !important; }
     .workspace-module-menu.show,
-    .workspace-notification-menu.show { left: auto !important; position: absolute !important; right: max(12px, env(safe-area-inset-right)) !important; top: calc((var(--workspace-topbar-height) + 40px) / 2) !important; transform: none !important; }
+    .workspace-notification-menu.show { left: auto !important; position: absolute !important; right: max(12px, env(safe-area-inset-right)) !important; top: calc((var(--workspace-topbar-height) + 42px) / 2) !important; transform: none !important; }
     .workspace-module-menu { width: min(310px, calc(100vw - 24px)); }
     .workspace-notification-menu { overflow: hidden; width: min(360px, calc(100vw - 24px)); }
     .workspace-notification-list { max-height: calc(100dvh - var(--workspace-topbar-height) - 190px); }
