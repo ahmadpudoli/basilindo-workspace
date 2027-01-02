@@ -18,3 +18,4 @@ Pengguna yang berwenang mengelola master perusahaan dengan daftar yang responsif
 - Pada layar mobile, panel filter dapat ditutup dan dibuka; aturan state tertutup tetap berlaku pada form filter dengan layout flex/grid khusus.
 - Aksi tambah perusahaan menggunakan tombol utama ringkas dengan ikon kontekstual dan label visual “Tambah”.
 - Pada perangkat mobile, wrapper daftar dan kartu tabel mengikuti lebar viewport. Lebar minimum tabel hanya berlaku di dalam area scroll horizontal, sehingga tidak mengubah skala atau lebar seluruh halaman.
+- Pada viewport desktop (mulai 769 px), seluruh kontrol panel filter Perusahaan mengikuti alur horizontal dengan lebar nyaman dan tombol Reset/Terapkan berada setelah field; jika ruang tidak cukup, kontrol membungkus alami ke baris berikutnya tanpa dipadatkan. Field Jenis minimal 130 px dan Klasifikasi minimal 165 px agar pilihan terbaca. Susunan mobile tetap vertikal.

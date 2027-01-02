@@ -208,10 +208,17 @@ class HrisSettingsController extends Controller
         return HrisWorkflowApprover::with(['company', 'user'])->whereIn('company_id', $companies->pluck('id'))->whereIn('workflow_key', ['leave_sick', 'claim'])->where('is_active', true)
             ->when($request->filled('workflow'), fn ($query) => $query->where('workflow_key', $request->string('workflow')->toString()))
             ->when($request->filled('approver_id'), fn ($query) => $query->where('user_id', $request->integer('approver_id')))
-            ->when($request->filled('q'), fn ($query) => $query->where(function ($nested) use ($request): void {
+            ->when($request->filled('q'), function ($query) use ($request, $companies): void {
                 $term = '%'.$request->string('q')->toString().'%';
-                $nested->whereHas('company', fn ($company) => $company->where('name', 'ilike', $term))->orWhereHas('user', fn ($user) => $user->where('name', 'ilike', $term)->orWhere('email', 'ilike', $term));
-            }))
+                $companyIds = $companies
+                    ->filter(fn (Company $company): bool => mb_stripos($company->name, $request->string('q')->toString()) !== false)
+                    ->pluck('id');
+                $userIds = User::query()
+                    ->where(fn ($users) => $users->where('name', 'ilike', $term)->orWhere('email', 'ilike', $term))
+                    ->pluck('id');
+
+                $query->where(fn ($nested) => $nested->whereIn('company_id', $companyIds)->orWhereIn('user_id', $userIds));
+            })
             ->orderBy($sort, $direction);
     }
 

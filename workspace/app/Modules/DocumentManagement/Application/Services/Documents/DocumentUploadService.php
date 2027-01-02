@@ -6,7 +6,7 @@ use App\Modules\DocumentManagement\Domain\Models\Document;
 use App\Modules\DocumentManagement\Domain\Models\DocumentType;
 use App\Modules\DocumentManagement\Domain\Models\DocumentVersion;
 use Core\Models\Company;
-use Core\Models\Project;
+use App\Modules\ProjectManagement\Domain\Models\Project;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -128,6 +128,7 @@ class DocumentUploadService
                 'date' => strtotime((string) $value) !== false,
                 'datetime' => strtotime((string) $value) !== false,
                 'boolean' => filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) !== null,
+                'currency' => $value === 'IDR',
                 'string' => is_scalar($value) && trim((string) $value) !== '',
                 default => false,
             };

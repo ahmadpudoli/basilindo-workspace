@@ -40,10 +40,9 @@ class OvertimeRequestForm extends FormRequest
             'work_location' => ['nullable', 'string', 'max:150'],
             'reason' => ['nullable', 'string', 'max:2000'],
             'entries' => ['required', 'array', 'min:1', 'max:31'],
-            'entries.*.work_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'entries.*.day_type' => ['required', 'in:workday,holiday'],
-            'entries.*.start_time' => ['required', 'date_format:H:i'],
-            'entries.*.end_time' => ['required', 'date_format:H:i'],
+            'entries.*.start_at' => ['required', 'date_format:Y-m-d\\TH:i'],
+            'entries.*.end_at' => ['required', 'date_format:Y-m-d\\TH:i'],
             'entries.*.work_description' => ['required', 'string', 'max:2000'],
         ];
     }
@@ -54,14 +53,17 @@ class OvertimeRequestForm extends FormRequest
             foreach ($this->input('entries', []) as $index => $entry) {
                 if (! is_array($entry)) continue;
 
-                $start = $entry['start_time'] ?? null;
-                $end = $entry['end_time'] ?? null;
+                $start = $entry['start_at'] ?? null;
+                $end = $entry['end_at'] ?? null;
                 if (! is_string($start) || ! is_string($end)
-                    || ! preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $start)
-                    || ! preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $end)) continue;
+                    || ! preg_match('/^\\d{4}-\\d{2}-\\d{2}T(?:[01]\\d|2[0-3]):[0-5]\\d$/', $start)
+                    || ! preg_match('/^\\d{4}-\\d{2}-\\d{2}T(?:[01]\\d|2[0-3]):[0-5]\\d$/', $end)) continue;
 
+                if (substr($start, 0, 10) > now()->toDateString()) {
+                    $validator->errors()->add("entries.{$index}.start_at", 'Tanggal mulai lembur tidak boleh setelah hari ini.');
+                }
                 if ($end <= $start) {
-                    $validator->errors()->add("entries.{$index}.end_time", 'Jam selesai harus setelah jam mulai. Lembur lintas tengah malam tidak diperbolehkan.');
+                    $validator->errors()->add("entries.{$index}.end_at", 'Tanggal dan waktu selesai harus setelah tanggal dan waktu mulai.');
                 }
             }
         });
@@ -80,15 +82,12 @@ class OvertimeRequestForm extends FormRequest
             'entries.required' => 'Minimal satu rincian lembur harus diisi.',
             'entries.min' => 'Minimal satu rincian lembur harus diisi.',
             'entries.max' => 'Rincian lembur tidak boleh lebih dari 31 baris.',
-            'entries.*.work_date.required' => 'Tanggal lembur wajib diisi.',
-            'entries.*.work_date.date_format' => 'Tanggal lembur harus berformat YYYY-MM-DD.',
-            'entries.*.work_date.before_or_equal' => 'Tanggal lembur tidak boleh setelah hari ini.',
             'entries.*.day_type.required' => 'Jenis hari lembur wajib dipilih.',
             'entries.*.day_type.in' => 'Jenis hari lembur tidak valid.',
-            'entries.*.start_time.required' => 'Jam mulai wajib dipilih.',
-            'entries.*.start_time.date_format' => 'Jam mulai harus berformat HH:mm.',
-            'entries.*.end_time.required' => 'Jam selesai wajib dipilih.',
-            'entries.*.end_time.date_format' => 'Jam selesai harus berformat HH:mm.',
+            'entries.*.start_at.required' => 'Tanggal dan waktu mulai wajib diisi.',
+            'entries.*.start_at.date_format' => 'Tanggal dan waktu mulai tidak valid.',
+            'entries.*.end_at.required' => 'Tanggal dan waktu selesai wajib diisi.',
+            'entries.*.end_at.date_format' => 'Tanggal dan waktu selesai tidak valid.',
             'entries.*.work_description.required' => 'Uraian pekerjaan wajib diisi.',
             'entries.*.work_description.max' => 'Uraian pekerjaan maksimal 2.000 karakter.',
         ];
@@ -97,10 +96,9 @@ class OvertimeRequestForm extends FormRequest
     public function attributes(): array
     {
         return [
-            'entries.*.work_date' => 'tanggal lembur',
             'entries.*.day_type' => 'jenis hari lembur',
-            'entries.*.start_time' => 'jam mulai',
-            'entries.*.end_time' => 'jam selesai',
+            'entries.*.start_at' => 'tanggal dan waktu mulai',
+            'entries.*.end_at' => 'tanggal dan waktu selesai',
             'entries.*.work_description' => 'uraian pekerjaan',
         ];
     }

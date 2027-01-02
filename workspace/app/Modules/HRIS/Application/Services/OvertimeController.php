@@ -7,6 +7,7 @@ use App\Modules\Core\Application\Services\Audit\AuditLogger;
 use App\Modules\HRIS\Domain\Models\Employee;
 use App\Modules\HRIS\Domain\Models\OvertimeRequest;
 use App\Modules\HRIS\Domain\Models\OvertimeRequestEntry;
+use App\Modules\HRIS\Domain\Models\HrisSetting;
 use App\Modules\HRIS\Domain\Models\HrisWorkflowApprover;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
@@ -238,7 +239,8 @@ class OvertimeController extends Controller
         $projects = app(OvertimeProjectService::class)->available($employee, $request->user(), ignoreCompanyScope: true)->with('clients')->orderBy('name')->get(['id', 'company_id', 'name', 'end_date']);
         $opportunities = app(OvertimeWorkReferenceService::class)->availableOpportunities($employee, $request->user(), ignoreCompanyScope: true)->with(['account', 'contact'])->orderBy('name')->get();
         $hrApprovers = HrisWorkflowApprover::query()->with('user')->forWorkflow((int) $employee->company_id, 'leave_sick', 'hr')->get();
-        return view('modules.hris-overtime-form', compact('employee', 'requestNumber', 'overtimeRequest', 'projects', 'opportunities', 'hrApprovers'));
+        $overtimeRounding = HrisSetting::resolve($employee->company_id, 'hris.overtime_rounding', ['mode' => 'down', 'interval_minutes' => 30]);
+        return view('modules.hris-overtime-form', compact('employee', 'requestNumber', 'overtimeRequest', 'projects', 'opportunities', 'hrApprovers', 'overtimeRounding'));
     }
 
     private function mutationResponse(Request $request, string $redirectUrl, string $message): RedirectResponse|JsonResponse

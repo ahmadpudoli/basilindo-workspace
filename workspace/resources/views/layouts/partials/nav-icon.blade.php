@@ -8,13 +8,13 @@
     @case('users') @case('account') @case('contact')
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 20a6 6 0 0 1 12 0M15 16a4 4 0 0 1 6 4"/></svg>
         @break
-    @case('lead') @case('opportunity') @case('activity') @case('leaderboard')
+    @case('lead') @case('opportunity') @case('activity')
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-7"/><path d="M16 6h3v3"/></svg>
         @break
     @case('project') @case('board') @case('epic')
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5h16v10H4M8 19h12M8 9h8M8 12h5"/></svg>
         @break
-    @case('ticket') @case('note') @case('comment')
+    @case('task') @case('ticket') @case('note') @case('comment')
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 1-1.7"/><path d="M8 9h8M8 13h5"/></svg>
         @break
     @case('timeline')

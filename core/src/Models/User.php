@@ -65,7 +65,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function projects(): BelongsToMany
     {
-        return $this->belongsToMany(Project::class, 'project_members')->withTimestamps();
+        return $this->belongsToMany(config('core.models.project', Project::class), 'project_members')->withTimestamps();
     }
 
     public function companies(): BelongsToMany

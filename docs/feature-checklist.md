@@ -1,4 +1,7 @@
 ﻿# Feature Checklist
+- [-] Form tambah/ubah Project mendukung client mandiri atau Opportunity Won dengan client otomatis dari account yang terpetakan; dropdown Opportunity memakai tabel searchable seperti form Lembur HRIS dan hanya menampilkan Won, dengan status/client/kontak/perusahaan pemilik, lebar menu mengikuti input dan mode dialog pada mobile; dropdown client menampilkan scope visibilitas, kontak perusahaan, serta detail contact/PIC CRM dan proyeksi lokal Odoo. Pencarian selebar field dan sticky saat scroll, baris bisa diklik di seluruh area, tombol opsi dropdown tanpa easing, semua field rata pada grid form, dan aksi Batal tanpa garis bawah. Relasi Odoo dan relasi CRM di luar cakupan akses tampil baca-saja. Validasi server dan audit ID relasi diterapkan. Test otomatis belum ditambahkan. (Requirement: `requirements/project-client-and-won-opportunity-link.md`; log: `logs/2026-12-30-project-client-and-won-opportunity-link.md`)
+- [-] Ownership Project ditetapkan ke Project Management dan rencana migrasi `core_` ke `pm_` didokumentasikan; implementasi schema, code cutover, dan test masih menunggu tahap migrasi. (Requirement: `requirements/project-management-domain-ownership-migration.md`; keputusan: `decisions/project-domain-ownership.md`; log: `logs/2026-12-30-project-domain-ownership-decision.md`)
+- [x] Tombol aksi biasa Workspace memakai `.workspace-spring-button`; pemicu/isi popup akun, menu popup tabel, pemicu dropdown topbar, seluruh kontrol panel collapse/expand, dan toggle sidebar dikecualikan serta mempertahankan treatment khususnya. Markup dinamis/AJAX dan reduced motion didukung. (Requirement: `requirements/workspace-global-button-spring-easing.md`; log: `logs/2026-12-30-workspace-global-button-spring-easing.md`)
 - [x] Panduan Basilindo Workspace memiliki topik Mulai/login dan pemasangan PWA di Android/Chrome, iPhone/iPad/Safari, Windows/Chrome, dan MacBook/Safari; ilustrasi tiap perangkat memakai URL contoh `https://hub.basilindo.co.id`, setiap langkah punya visual yang dapat diperbesar, dan jalur cepat menu akun → Pasang aplikasi dijelaskan. Panduan juga menjelaskan HTTPS, login/scope, jaringan, serta dialog petunjuk pemasangan interaktif. (Requirement: `requirements/workspace-user-guide.md`; log: `logs/2026-12-28-workspace-pwa-install-guide.md`)
 - [x] Topik Mulai dan login menampilkan capture halaman login serta halaman utama; crop hanya tampil pada langkah yang memerlukannya dan dapat dibuka melalui lightbox global. (Requirement: `requirements/workspace-user-guide.md`; log: `logs/2026-12-24-workspace-user-guide-start-login.md`)
 - [x] Langkah 3 Mulai dan login hanya menampilkan satu crop panel formulir login yang utuh; field dan tombol Masuk terlihat bersama, tanpa crop tombol terpisah. (Requirement: `requirements/workspace-user-guide.md`; log: `logs/2026-12-24-workspace-user-guide-login-form-crop.md`)
@@ -56,7 +59,7 @@
 - [x] Segmen kode wilayah membatasi provinsi/kabupaten/kota/kecamatan menjadi 2 angka dan desa/kelurahan menjadi 4 angka, dengan validasi format lengkap di server.
 - [x] Mode kartu Master wilayah menyusun informasi dalam dua kolom dan kembali satu kolom pada layar ponsel.
 - [x] Tanggal nota dan tanggal kegiatan pada rincian reimbursement dibuka sebagai dialog datepicker pada mobile, termasuk baris yang ditambahkan serta form edit/revisi; pilihan menerapkan nilai melalui OK dan dapat dibatalkan. (Requirement: `requirements/hris-claim-mobile-date-picker-dialog.md`)
-- [x] Input tanggal, jam mulai, dan jam selesai pada rincian lembur membuka dialog mobile dengan tombol Batal/OK; perubahan hanya diterapkan setelah dikonfirmasi dan berlaku pada rincian hasil tambah. (Requirement: `requirements/hris-overtime-mobile-input-dialog.md`)
+- [x] Input tanggal, jam mulai, dan jam selesai pada rincian lembur membuka dialog mobile dengan tombol Batal/OK; perubahan hanya diterapkan setelah dikonfirmasi dan berlaku pada rincian hasil tambah. Pemilih referensi Project dan Opportunity juga tampil sebagai dialog terpusat pada mobile dengan backdrop, pencarian, tabel pilihan, scroll lock, serta tombol tutup/Escape. (Requirement: `requirements/hris-overtime-mobile-input-dialog.md`; log: `logs/2026-12-31-hris-overtime-reference-mobile-dialog.md`)
 - [x] Semua mode kartu daftar HRIS memakai tipografi yang konsisten: isi 14,4 px, label 11,84 px, teks pendukung 12,48 px, dan badge 12,8 px. (Requirement: `requirements/workspace-card-view-typography.md`)
 - [x] Panduan Pengguna statis di Core memiliki sidebar tiga tingkat (modul, kelompok fitur collapsible, topik) untuk Company dan HRIS; menu desktop tampil langsung dengan hierarki sederhana, klik modul/kelompok hanya expand/collapse, badge jumlah topik selalu tampil, topik membuka URL panduan, ikon menu di kiri logo membuka sidebar offcanvas pada mobile, dan visual memakai aksen warna terukur. (Requirement: `requirements/workspace-user-guide.md`)
 - [x] Navigasi Sebelumnya/Berikutnya pada Data Pembayaran dihapus sesuai keputusan UX; tombol Kembali tetap mempertahankan konteks daftar dan menggunakan ikon pintu keluar. (Requirement: `requirements/hris-employee-payment-accounts.md`)
@@ -394,6 +397,7 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [-] Document Management memiliki halaman detail kasus verifikasi, review item, release, dan reject lifecycle (ditunda dari alur MVP sederhana)
 - [x] Document Management memiliki form request bundel berbasis filter dan dispatch queued job
 - [x] Document Management memiliki edit/update metadata dokumen dengan policy dan validasi
+- [x] Master jenis dokumen menyediakan metadata awal khusus per tipe; Nominal dan Mata uang tampil kondisional, dan Mata uang hanya IDR. Migration hanya mengisi konfigurasi kosong dan tidak menghapusnya saat rollback. (Requirement: `requirements/document-type-master-catalog.md`; log: `logs/2027-01-02-document-type-master-catalog.md`)
 - [x] Migrasi seluruh UI Filament yang dipertahankan ke Blade/Bootstrap/Livewire selektif
 - [x] PostgreSQL connection dan migrations
 - [x] Redis cache/queue/lock/rate limit
@@ -488,9 +492,10 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [ ] Project list dan bulk actions tersedia pada UI Laravel non-Filament
 - [-] Workspace Project Management: project, member, ticket, status, priority, assignee, epic, notes, comments, board, timeline, dan reporting
 - [x] Workspace Project Management domain baseline: Epic, Project Notes, Ticket Comments, dan Notification model/migration
-- [x] Workspace Project Management UI parity: board, timeline, leaderboard, user contributions, dan notification resource
+- [x] Workspace Project Management UI parity: board, timeline, user contributions, dan notification resource
 - [x] Project creation dibatasi pada company scope user
-- [x] Detail project menampilkan members, tickets, dan dokumen terkait
+- [x] Detail project menampilkan anggota, dokumen terkait, dan panel Tugas dengan kolom PIC/ditugaskan kepada serta state belum ditugaskan; assignee dimuat eager bersama status Tugas.
+- [x] Detail Project mencegah pengguna mengeluarkan dirinya sendiri dan menolak pengeluaran anggota yang masih ditugaskan pada Tugas aktif dengan alert alasan yang jelas; form pengeluaran memakai AJAX juga pada submit setelah konfirmasi, sehingga gagal tanpa reload; penambahan anggota memakai searchable dropdown global dengan pencarian nama/email dan checkbox multi-pilih; daftar dan opsi diperbarui tanpa reload. (Requirement: `requirements/project-management-role-access.md`; log: `logs/2027-01-03-project-member-assignment-guard.md`)
 - [x] Binding model Project Management pada Core menggunakan model runtime modul, bukan class legacy `App\Models\Ticket`
 - [x] Pengguna dengan `view_any_project` dapat melihat detail project tanpa anggota; perubahan tetap dibatasi scope
 - [x] Vendor management memakai master `Company` berperan `vendor` sebagai identitas vendor
@@ -612,11 +617,15 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Dashboard Finance dengan metrik dokumen, review, dan aktivitas audit
 - [x] Dashboard Workspace dengan ringkasan CRM account, opportunity, dan ticket sesuai scope user
 - [x] Referensi model lintas boundary memakai Core Models untuk Company, Project, dan User
-- [x] Form dokumen membatasi pilihan company, project, CRM account, dan opportunity sesuai scope user
+- [x] Form dokumen membatasi pilihan perusahaan dan Project sesuai scope user; tautan upload dari detail Project otomatis mengisi serta mengunci perusahaan operasional, client utama, dan Project, dan server menurunkan ulang konteks dari Project.
+- [x] Migration menambahkan katalog jenis dokumen global aktif yang idempotent, tidak menimpa tipe admin, mencakup Lainnya, dan tersedia untuk semua perusahaan operasional. (Requirement: `requirements/document-type-master-catalog.md`)
 - [x] Role matrix awal untuk Core, CRM, Project Management, dan Document Management tersedia di seeder
 - [x] Role matrix CRM/Project diprovision secara additive pada existing install
 - [x] Test isolation mencakup database domain Workspace dan verifikasi SSO system account
 - [x] Authorization test CRM company scope dan Project ticket membership
+- [x] Dashboard, board, timeline, dan ekspor tugas mengikuti visibilitas project membership; operasi catatan/komentar memakai permission granular, status/prioritas memvalidasi data pada koneksi PM, navigasi Catatan/Komentar sesuai permission, dan relasi project dokumen divalidasi terhadap perusahaan yang sama. (Requirement: `requirements/project-management-domain-ownership-migration.md`; test: `ProjectManagementVisibilityRegressionTest`)
+- [x] Role `project_admin` memiliki CRUD untuk Project, Tugas, Catatan, dan Komentar serta akses seluruh menu PM; pengguna tetap hanya melihat data pada project yang menjadi membership-nya. (Requirement: `requirements/project-management-role-access.md`)
+- [x] Penambahan anggota Project memvalidasi ID pengguna melalui koneksi `core.users`, sedangkan membership tetap ditulis ke pivot Project Management. (Requirement: `requirements/project-management-role-access.md`)
 - [x] SSO application access projection dengan client credentials dan payload minim
 - [x] Migration dan command sinkronisasi projection access lokal
 - [x] Scheduler sinkronisasi projection access dengan lock overlap
@@ -663,6 +672,7 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Popup aksi tabel Pengumuman memakai item compact berikon dan aksen visual global.
 - [-] Summernote Pengumuman menyediakan palet warna teks/highlight; sanitizer menormalisasi markup warna Summernote ke span dengan properti warna CSS aman. Perlu verifikasi browser. (Requirement: `requirements/workspace-announcements.md`)
 - [-] Input tanggal dan tanggal-waktu menggunakan picker global berbahasa Indonesia (`id-ID`) serta tetap mengirim nilai ISO ke Laravel; verifikasi tampilan lintas browser dan reset/filter AJAX masih perlu dilakukan. (Requirement: `requirements/workspace-date-locale.md`)
+- [x] Popup pemilih tanggal desktop menyediakan tombol Tutup, sementara dialog mobile tetap menggunakan Batal/OK. (Requirement: `requirements/workspace-date-locale.md`)
 - [x] Dropdown target multiselect Pengumuman terbuka ke atas dan tidak terpotong oleh kartu form.
 - [x] Pilihan sasaran perusahaan, role, dan modul menampilkan kontrol lanjutan yang sesuai; tombol form berukuran `sm` dan tombol Simpan tetap beraksen.
 - [x] Permission lihat, buat, ubah, dan hapus Pengumuman dikelompokkan pada submodul Pengumuman untuk assignment role dan permission tambahan pengguna.
@@ -714,6 +724,8 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Approval manager/HR/Finance/final dan approval event
 - [ ] Kalender hari libur dan perhitungan hari kerja
 - [x] Lembur dengan pembulatan, maksimum, dan post-submission policy
+- [x] Form rincian lembur menampilkan durasi per rincian dan total, menggunakan tanggal+waktu mulai dan selesai, mendukung rentang lintas tengah malam, memvalidasi waktu selesai lebih besar, serta menolak konflik antar-rincian maupun terhadap pengajuan aktif/approved. (Requirement: `requirements/hris-overtime-full-datetime.md`; migration lokal berhasil, uji UI/browser masih perlu dilakukan)
+- [x] Detail approval lembur External/Project menampilkan project/opportunity, client, dan status referensi. (Requirement: `requirements/hris-approval-overtime-work-reference.md`; uji tampilan browser masih perlu dilakukan)
 - [x] Pengajuan Lembur multi-rincian dengan snapshot divisi/jabatan dan durasi server-side
 - [x] Setiap rincian lembur menentukan jenis hari Hari Kerja atau Hari Libur dengan validasi dan penyimpanan per baris
 - [x] Form lembur memiliki validasi client-side berbasis JavaScript dan validasi server-side untuk field utama, tanggal, waktu, referensi, dan rincian
@@ -823,7 +835,7 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Badge header timeline detail persetujuan mengikuti status aktual pengajuan dan label aktivitas menunjukkan keputusan beserta tahapnya.
 - [x] Tab Pengajuan Saya memiliki pembatas visual antar kategori, state aktif jelas, dan tetap dapat digeser pada layar mobile.
 - [x] Filter Pengajuan Saya memakai Date Range Picker v4.0.2 yang dibundel lokal, tanpa CDN/jQuery/Moment; preset tanggal, dua kalender berdampingan dengan lebar memadai di desktop dan satu kalender ber-navigasi di mobile, Terapkan, default Bulan Ini, sinkronisasi AJAX/query string, validasi server, dialog mobile dengan margin aman, serta posisi yang konsisten sejak pembukaan pertama Safari iOS.
-- [x] Semua dialog dan area preview interaktif untuk PDF memakai viewer Workspace berbasis pdfjs-dist lokal dengan kontrol halaman, zoom, indikator halaman, dan unduh; mencakup dokumen pendukung, lampiran nota, bukti pembayaran, dan preview dokumen umum. Gambar tetap memakai viewer gambar; popup dari tabel cuti memakai partial toolbar Blade yang sama, MIME dinormalisasi, ikon “Lihat dokumen” kontekstual, dan host PDF mobile direntangkan agar toolbar terlihat. (Requirement: `requirements/workspace-pdf-preview.md`)
+- [x] Semua dialog dan area preview interaktif PDF memakai viewer Workspace berbasis pdfjs-dist lokal yang langsung merender seluruh halaman secara berurutan dalam satu area gulir; navigasi menggulir ke halaman terkait, zoom berlaku ke seluruh halaman, dan unduh tetap tersedia. Gambar tetap memakai viewer gambar; popup dari tabel cuti memakai partial Blade yang sama, MIME dinormalisasi, dan host PDF mobile direntangkan. (Requirement: `requirements/workspace-pdf-preview.md`; log: `logs/2027-01-02-workspace-pdf-continuous-preview.md`)
 - [x] Dialog dan backdrop date range mobile tetap tertutup pada pemuatan halaman, pembukaan panel filter, dan perubahan viewport; hanya interaksi pengguna pada field tanggal yang membukanya.
 - [x] Tabel inbox approval memakai style dan modifier lebar kolom sejak render awal; kolom Aksi cukup untuk seluruh tombol tanpa membuat tabel melebar di desktop.
 - [x] Inbox Persetujuan HRIS menyediakan tampilan Tabel/Kartu di desktop dan mobile; default tabel, scroll horizontal pada layar sempit, preferensi tersimpan, tetap berlaku saat konten diperbarui AJAX, dan kartu tersusun ringkas dalam grid responsif. (Requirement: `requirements/hris-approval-inbox-display.md`)
@@ -878,18 +890,22 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 
 - [x] CRM Account, Contact, Lead, Opportunity, dan Activity memiliki CRUD dengan field relasi yang sesuai model.
 - [x] Project Management memiliki CRUD komentar ticket dan notifikasi selain project, ticket, epic, catatan, status, dan prioritas.
-- [x] Project Management memiliki halaman kontribusi pengguna dan leaderboard.
+- [x] Project Management memiliki halaman kontribusi pengguna; halaman Leaderboard yang menduplikasi metrik kontribusi telah dihapus. (Requirement: `requirements/project-management-analytics-consolidation.md`; log: `logs/2026-12-29-project-management-analytics-consolidation.md`)
 - [x] Document Type memiliki CRUD, definisi metadata JSON, policy, dan proteksi penghapusan ketika masih dipakai.
 - [x] Project memiliki halaman detail dengan daftar/tambah/hapus anggota, ticket, epic, dan catatan.
 - [x] Ticket memiliki status, prioritas, assignee multi-pilih, dan sinkronisasi assignment.
 - [x] Ticket memiliki import CSV tervalidasi dan export CSV dengan authorization project scope.
 - [x] Komponen Livewire selektif untuk memilih tipe dokumen dan merender metadata wajib sesuai definisi tipe.
-- [x] Detail project dan account menampilkan dokumen terkait serta shortcut upload dengan scope relasi.
+- [x] Detail project dan account menampilkan dokumen terkait serta shortcut upload dengan scope relasi; upload dari detail Project kembali ke detail Project, sedangkan upload dari Document Management menuju detail dokumen. (Requirement: `requirements/document-upload-project-context-lock.md`; log: `logs/2027-01-02-document-upload-project-detail-return.md`)
+- [x] Panel dokumen detail Project menampilkan tanggal, menghilangkan status internal, membatasi list dan upload dengan permission dokumen, serta membuka preview terotorisasi dalam dialog. (Requirement: `requirements/project-management-project-document-panel.md`; log: `logs/2027-01-02-project-detail-document-preview.md`)
 
 - [ ] Workspace menampilkan login lokal Laravel dan tidak mengarahkan pengguna ke SSO legacy.
 - [x] Project Management mempertahankan board, timeline, epic, notes, comments,
   status/priority, import/export ticket template, dashboard widgets, dan
   relation managers di Workspace.
+- [x] Label antarmuka Project Management memakai Tugas, Papan Tugas, Timeline Tugas, Komentar Tugas, serta Status & prioritas tugas; item Notifikasi di navigasi Project Management dihilangkan tanpa menghapus notifikasi global Workspace. (Requirement: `requirements/project-management-task-terminology.md`; log: `logs/2026-12-29-project-management-task-terminology.md`)
+- [x] Lima permission Epic tidak lagi ditampilkan atau diberikan kepada role/pengguna; migration menghapus definisi dan grant lama tanpa mengubah data Epic. (Requirement: `requirements/project-management-epic-permissions-removal.md`; log: `logs/2026-12-29-project-management-epic-permission-removal.md`)
+- [x] Fitur Epic ditunda: menu, ringkasan, resource controller, dan route CRUD Epic dinonaktifkan, sementara tabel dan data Epic dipertahankan. (Requirement: `requirements/project-management-epic-deferral.md`; log: `logs/2026-12-29-project-management-epic-deferral.md`)
 
 - [x] Project Management memakai port terisolasi: Artisan `8002` dan Vite `5175`.
 - [x] Port lokal terisolasi: Project SSO `8000`, File Organizer `8001`, Project Management `8002`.
@@ -1105,17 +1121,20 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Daftar Antrean Email memakai AJAX untuk pencarian/filter, reset, sorting, jumlah baris, dan pagination dengan loading/error; aksi baris memakai popup menu global dan mode Tabel/Kartu tersimpan tanpa menampilkan body email. (Requirement: `requirements/core-email-queue-list.md`; GET fallback tetap tersedia)
 - [x] Daftar Karyawan HRIS memakai AJAX untuk filter nama/NIP, perusahaan, status, reset, sorting, jumlah baris, dan pagination dengan loading/error; aksi memakai popup menu global dan mode Tabel/Kartu tersimpan sesuai scope perusahaan. (Requirement: `requirements/hris-employee-list-ajax-display.md`; GET fallback tetap tersedia)
 - [x] Daftar Perusahaan memakai AJAX untuk pencarian, filter, reset, jumlah baris, sorting, dan pagination dengan loading/error; aksi memakai popup menu global, mode Tabel/Kartu tersimpan, scope dan authorization tetap berlaku, serta wrapper tabel mobile tidak mengecilkan halaman. (Requirement: `requirements/company-list-ajax-card.md`; GET fallback tetap tersedia)
+- [x] Panel filter Perusahaan pada desktop memakai alur horizontal dengan lebar field yang nyaman dan pembungkusan alami saat ruang terbatas; susunan mobile tetap vertikal. (Requirement: `requirements/company-list-ajax-card.md`)
 - [x] Daftar Vendor memakai AJAX untuk pencarian, filter perusahaan/status, reset, jumlah baris, sorting, dan pagination dengan loading/error; aksi memakai popup menu global sesuai policy, mode Tabel/Kartu tersimpan berlabel, serta wrapper tabel mobile tidak mengecilkan halaman. (Requirement: `requirements/company-vendor-list-ajax-card.md`; GET fallback tetap tersedia)
+- [x] Panel filter Vendor pada desktop memakai alur horizontal dengan lebar nyaman dan pembungkusan alami saat ruang terbatas; perusahaan dan status tidak menyusut hingga label terpotong. (Requirement: `requirements/company-vendor-list-ajax-card.md`)
 - [x] Daftar Periode Penggajian HRIS memakai filter, Reset, jumlah baris, sorting, dan pagination AJAX dengan loading/error; Detail/Cetak/Edit memakai popup menu sesuai izin/status serta mode Tabel/Kartu tersimpan. (Requirement: `requirements/hris-payroll-period-list-ajax-card.md`; GET fallback tetap tersedia)
 - [x] Daftar Parameter HRIS, Konfigurasi Workflow aktif, Kategori Biaya HRIS, dan Audit Trail memakai filter, Reset, sorting, jumlah baris, serta pagination AJAX dengan loading/error; aksi memakai popup menu global dan mode Tabel/Kartu tersimpan. (Requirement: `requirements/hris-settings-and-audit-list-ajax-card.md`; GET fallback tetap tersedia)
+- [x] Pencarian daftar workflow HRIS menggunakan nama perusahaan dari koleksi Core serta nama/email approver dari User Core, tanpa subquery relasi ke tabel pada koneksi berbeda.
 - [x] Panel filter daftar Workflow Approval HRIS memiliki garis batas yang tegas pada tampilan mobile.
 - [x] Panel filter daftar Workflow Approval HRIS memiliki garis batas yang tegas pada tampilan mobile.
 - [x] Panel filter Kategori Biaya HRIS memiliki jarak penempatan yang sama seperti daftar Workflow Approval HRIS.
 - [x] Panel filter Kategori Biaya HRIS memiliki margin 12 px di keempat sisi pada layar mobile.
 - [x] Panel filter Audit Trail dipisahkan dari kartu tabel dan diletakkan di atasnya tanpa memutus lingkup AJAX.
 - [x] Panel filter Perusahaan dapat dibuka dan ditutup di mobile meskipun form memiliki aturan display flex khusus.
-- [x] Tombol tambah pada daftar Perusahaan memakai style aksi utama ringkas, ikon kontekstual, dan label �Tambah�.
-- [x] Tombol tambah Vendor berada di sisi kanan header, ringkas, berikon kontekstual, dan berlabel �Tambah�.
+- [x] Tombol tambah pada daftar Perusahaan memakai style aksi utama ringkas, ikon kontekstual, dan label “Tambah”.
+- [x] Tombol tambah Vendor berada di sisi kanan header, ringkas, berikon kontekstual, dan berlabel “Tambah”.
 - [x] Toggle mode daftar Cuti & Sakit memakai class dan handler global `.workspace-table-view-toggle` serta penyimpanan preferensi per halaman.
 - [x] Pengajuan cuti/sakit dapat memilih hari libur setelah checkbox jadwal tugas dikonfirmasi; flag tersimpan dan approver diberi peringatan pemeriksaan manual.
 - [x] Cuti bersama tidak mengurangi kuota cuti tahunan; pengaturan lama tetap tersimpan tetapi nonaktif pada form cuti bersama dan tidak dipakai untuk saldo, ringkasan, atau validasi pengajuan. (Requirement: `requirements/hris-holidays-list-display.md`; dasar: Pasal 118 ayat (6) UU No. 27 Tahun 2026)
@@ -1200,3 +1219,62 @@ Status: `[ ]` belum mulai, `[-]` berjalan, `[x]` selesai, `[!]` blocked/keputusa
 - [x] Topik Ringkasan HRIS memakai capture terbaru dari dashboard `/workspace/hris`, bukan gambar halaman Panduan Pengguna.
 - [x] Panduan Ringkasan Cuti menjelaskan tujuan, isi ringkasan, filter, kolom hasil, pilihan tampilan, pagination, status, dan batas aksi berdasarkan permission.
 - [x] Capture Ringkasan Cuti pada Panduan Pengguna diganti dengan capture desktop terbaru saat mode Tabel aktif.
+# Project Management — penyelarasan CRUD global (2026-12-29)
+
+- [x] Requirement CRUD mengikuti standar global dan referensi HRIS terdokumentasi.
+- [x] Daftar Project, Tugas, Catatan, Komentar Tugas, Status, dan Prioritas memakai filter/sorting/pagination AJAX global serta mode Tabel/Kartu.
+- [x] Form CRUD memakai floating field global serta validasi client-side dan server-side.
+- [x] Menu aksi, permission, dan navigation Status/Prioritas konsisten; Epic tetap nonaktif.
+- [x] Dashboard Project Management memakai panel, KPI, tombol, dan warna yang selaras dengan HRIS; header tidak memakai gambar/ikon.
+- [x] Tombol Reset dan Terapkan di daftar Project memakai modifier global: Reset putih ber-border abu-abu, Terapkan biru, menyatu tanpa ikon; Tambah Project memakai CTA primary satu tingkat di atas `sm` dengan ikon tambah.
+- [x] Daftar Project membedakan data Odoo dan Lokal, menampilkan external ID/waktu sinkronisasi, dan menyediakan filter sumber.
+- [x] Perusahaan pemilik tidak dapat diubah setelah Project dibuat; validasi ini ditegakkan pada UI dan controller.
+- [x] Daftar Project memakai header, panel KPI, panel filter, dan tombol sesuai pola HRIS melalui class reusable global yang terdokumentasi.
+- [x] Filter Project menempatkan pasangan Reset/Terapkan menyatu tepat setelah kontrol Baris, mengikuti urutan HRIS pada desktop dan mobile.
+- [x] Route detail Project dibatasi ke ID numerik agar `/projects/create` dipetakan ke form pembuatan, bukan query detail.
+- [x] Form CRUD Project Management memakai panel, section, dan footer aksi global yang selaras dengan form HRIS; header rata kiri, picker Project searchable berbentuk tabel (Project, Perusahaan operasional, Client), penanggung jawab menampilkan nama serta email dan tervalidasi lewat koneksi `core`. Picker Project dan Penanggung jawab memakai dialog pencarian mobile bersama; edit tetap memuat project tersimpan meski bukan dari opsi perusahaan aktif, dan Project pada Tugas/Catatan tampil read-only serta dikunci di server saat edit.
+- [x] Form Komentar Tugas membatasi pilihan ke tugas yang ditugaskan kepada user aktif pada create dan memvalidasinya di server; picker searchable menampilkan tabel status, prioritas, project, perusahaan, dan client serta memakai dialog mobile. Tugas existing tetap dapat dipertahankan pada edit. (Requirement: `requirements/project-management-crud-global-ux.md`; log: `logs/2027-01-02-project-comment-assigned-ticket-picker.md`)
+- [x] Pembuatan Catatan mengisi `created_by` secara otomatis dari user terautentikasi, sehingga insert memenuhi constraint database tanpa menerima actor dari form. (Requirement: `requirements/project-management-crud-global-ux.md`; log: `logs/2027-01-02-project-note-created-by.md`)
+- [x] Status Tugas pada picker Komentar, daftar Tugas, dashboard, detail Project, dan Timeline memakai nama serta warna badge dari master Status Tugas. (Requirement: `requirements/project-management-crud-global-ux.md`; log: `logs/2027-01-02-project-task-status-master-colors.md`)
+- [x] Detail Project: tambah/ubah/hapus Tugas dan status/komentar melalui dialog+AJAX dengan policy pembuat/assignee; assignee otomatis menjadi member. Hapus dokumen dan Catatan terotorisasi dari panel menghapus baris tabel lokal dan menampilkan empty state tanpa navigasi. (Requirement: `requirements/project-management-project-detail-interactions.md`; log: `logs/2027-01-03-project-detail-panel-interactions.md`; log: `logs/2027-01-03-project-document-delete-ajax.md`; log: `logs/2027-01-03-project-note-delete-ajax.md`)
+- [x] Semua tabel Tugas dan Catatan pada daftar, dashboard/timeline, picker Komentar, dan detail Project menampilkan Pembuat; relasi creator di-eager-load. (Requirement: `requirements/project-management-project-detail-interactions.md`; log: `logs/2027-01-03-project-task-note-creators.md`)
+- [x] Ukuran judul detail Project dikecilkan lagi secara spesifik untuk halaman tersebut, dengan batas maksimum 1.25rem. (Requirement: `requirements/project-management-project-detail-interactions.md`; log: `logs/2027-01-03-project-detail-title-size.md`)
+- [x] Mutation AJAX pada detail Project mengambil payload form dan token CSRF sebelum menonaktifkan kontrol loading; token dikirim lewat header dan body, serta respons 419 mencoba refresh token dan retry satu kali. (Requirement: `requirements/project-management-project-detail-interactions.md`; log: `logs/2027-01-03-project-detail-ajax-csrf.md`)
+- [x] Instruksi global untuk searchable dropdown: gunakan komponen bersama, tampilkan popover anchored di desktop dan dialog terpusat dengan backdrop di mobile, serta pertahankan nilai, fokus, validasi, dan scope.
+- [x] Form Project compact dan fancy dengan ikon pada tombol aksi; nomor project otomatis tersimpan unik dan tampil pada daftar/detail/edit.
+- [x] Field Warna Project membuka palet custom tepat di bawah field, mendukung swatch dan kode HEX, serta tidak membuka dialog warna native Firefox/OS.
+- [x] Pada perangkat mobile, palet Warna Project tampil sebagai dialog terpusat dengan backdrop dan dukungan Escape; desktop tetap memakai popover di bawah field.
+- [x] Seluruh date picker form dan filter daftar Project Management menggunakan dialog kalender mobile bersama dengan backdrop serta tombol Batal/OK; desktop tetap memakai popover.
+- [x] Form create Project/Tugas/Catatan/Komentar membatasi pilihan ke perusahaan aktif; edit mempertahankan relasi tersimpan, filter memakai opsi dari data tersimpan sesuai visibility, dan validasi server/impor CSV mengikuti batas aktif yang sama.
+- [x] Pilihan sumber Project memakai kartu ringkas berwarna, ikon SVG kontekstual, state terpilih/fokus yang jelas, dan susunan responsif.
+
+# Standar generik UI Workspace (2026-12-29)
+
+- [x] Header halaman fitur baru memakai judul teks tanpa ikon/gambar dekoratif; tombol aksi memakai warna kontekstual dan style global. Tombol filter Reset/Terapkan tanpa ikon, tombol aksi lain memakai ikon sesuai aksi, dan CTA utama boleh satu tingkat di atas `sm`.
+
+# Ownership Project Management (2026-12-31)
+
+- [x] Schema additive dan backfill mempertahankan ID, nomor Project, party, member, timestamps, serta metadata integrasi pada tabel `pm_`; tabel `core_` tidak dihapus.
+- [x] Runtime CRUD dan consumer CRM, Documents, HRIS, User/Company, serta integrasi Odoo diarahkan ke model/application service Project Management.
+- [x] Test migration backfill, pivot member/party, idempotensi ProjectIntegrationService, dan normalisasi project Odoo lulus pada database test.
+- [x] Pada database lokal aktif, migration ownership berstatus `Ran`; jumlah dan isi project cocok dengan sumber Core, party/member cocok (keduanya 0), referensi CRM/dokumen/HRIS tidak orphan, dan sequence PM sesuai.
+- [x] Class import Excel yang tidak dipakai dihapus; route import tugas aktif tetap menggunakan CSV.
+- [ ] Verifikasi migration dan rekonsiliasi pada database rilis sebelum deployment; pertahankan tabel legacy sebagai arsip rollback.
+
+# Cakupan akses Project Management (2026-12-31)
+
+- [x] Daftar Project/Tugas/Catatan/Komentar, KPI Project, dan pilihan filter dibatasi sesuai cakupan policy serta keanggotaan Project Management.
+- [x] Policy daftar Tugas membaca membership melalui relasi Project Management pada pivot `pm_project_members`; test akses list dan pivot ditambahkan.
+
+# Ownership Project Management (2026-12-31)
+
+- [x] Schema additive dan backfill mempertahankan ID, nomor Project, party, member, timestamps, serta metadata integrasi pada tabel `pm_`; tabel `core_` tidak dihapus.
+- [x] Runtime CRUD dan consumer CRM, Documents, HRIS, User/Company, serta integrasi Odoo diarahkan ke model/application service Project Management.
+- [x] Test migration backfill, pivot member/party, idempotensi ProjectIntegrationService, dan normalisasi project Odoo lulus pada database test.
+- [x] Pada database lokal aktif, migration ownership berstatus `Ran`; jumlah dan isi project cocok dengan sumber Core, party/member cocok (keduanya 0), referensi CRM/dokumen/HRIS tidak orphan, dan sequence PM sesuai.
+- [x] Class import Excel yang tidak dipakai dihapus; route import tugas aktif tetap menggunakan CSV.
+- [ ] Verifikasi migration dan rekonsiliasi pada database rilis sebelum deployment; pertahankan tabel legacy sebagai arsip rollback.
+
+# Pemecahan CSS Workspace (2026-12-31)
+
+- [x] Stylesheet utama dipisah menjadi lima file CSS pada rentang sumber berurutan; entrypoint Vite mempertahankan urutan pemuatan. (Requirement: `requirements/workspace-css-split.md`; log: `logs/2026-12-31-workspace-css-split.md`)

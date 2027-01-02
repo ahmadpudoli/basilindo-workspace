@@ -2,6 +2,8 @@
 
 namespace App\Modules\Integration\Application\Services;
 
+use App\Modules\ProjectManagement\Application\ProjectIntegrationService;
+
 use App\Modules\Integration\Domain\Models\IntegrationSyncRun;
 use Core\Models\Company;
 use Illuminate\Support\Carbon;
@@ -213,12 +215,14 @@ class OdooReferenceSyncService
             'external_id' => $externalId,
             'local_entity_type' => 'project',
         ])->first();
-        $values = ['company_id' => $companyId, 'name' => $displayName, ...$this->integrationValues($externalId), 'updated_at' => now()];
-        if ($reference?->local_id && $core->table('projects')->where('id', $reference->local_id)->exists()) {
-            $core->table('projects')->where('id', $reference->local_id)->update($values);
-            $localId = (int) $reference->local_id;
-        } else {
-            $localId = (int) $core->table('projects')->insertGetId(array_merge($values, ['created_at' => now()]));
+        $project = app(ProjectIntegrationService::class)->upsertExternalProject([
+            'company_id' => $companyId,
+            'name' => $displayName,
+            ...$this->integrationValues($externalId),
+            'source_database' => $this->source->sourceDatabase(),
+        ], $reference?->local_id ? (int) $reference->local_id : null);
+        $localId = (int) $project->getKey();
+        if (! $reference?->local_id || (string) $reference->local_id !== (string) $localId) {
             $this->saveLocalReference('project_project', $externalId, 'project', (string) $localId, $displayName);
         }
 

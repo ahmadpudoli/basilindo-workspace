@@ -226,6 +226,7 @@ class OvertimePayrollController extends Controller
                 'work_description' => $record->overtimeEntry?->work_description,
                 'start_time' => $record->overtimeEntry?->start_time,
                 'end_time' => $record->overtimeEntry?->end_time,
+                'end_date' => ($record->overtimeEntry?->end_date ?? $record->work_date)?->format('d/m/Y'),
             ]))->sortBy(fn ($detail) => ($detail['record']->work_date?->format('Y-m-d') ?? '').' '.($detail['start_time'] ?? ''))->values();
             $workdayMinutes = $details->where('day_type', '!=', 'holiday')->sum(fn ($detail) => $detail['record']->duration_minutes);
             $holidayMinutes = $details->where('day_type', 'holiday')->sum(fn ($detail) => $detail['record']->duration_minutes);

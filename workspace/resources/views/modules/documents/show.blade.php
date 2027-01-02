@@ -1,6 +1,7 @@
 @extends('layouts.app', ['title' => 'Detail Dokumen'])
 
 @section('content')
+@php($documentTypeFields = $document->documentType?->metadataDefinitions() ?? [])
 <div class="workspace-page-heading d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
     <div><span class="workspace-form-kicker">Document Management</span><h1 class="h3 mb-1">Detail dokumen</h1><p class="text-secondary mb-0">Lihat informasi dokumen dan riwayat aktivitasnya.</p></div>
     <div class="d-flex flex-wrap gap-2"><a href="{{ route('workspace.documents.list') }}" class="btn btn-sm btn-outline-secondary">Kembali ke daftar</a>@can('update', $document)<a href="{{ route('workspace.documents.edit', $document) }}" class="btn btn-sm btn-primary">Edit dokumen</a>@endcan</div>
@@ -18,8 +19,8 @@
                     <div class="col-md-6"><span>Nomor referensi</span><strong>{{ $document->reference_number ?: '—' }}</strong></div>
                     <div class="col-md-6"><span>Perusahaan client/vendor</span><strong>{{ $document->counterpartyCompany?->name ?: '—' }}</strong></div>
                     <div class="col-md-6"><span>Project</span><strong>{{ $document->project?->name ?: '—' }}</strong></div>
-                    <div class="col-md-6"><span>Mata uang</span><strong>{{ $document->currency ?: '—' }}</strong></div>
-                    <div class="col-md-6"><span>Nominal</span><strong>{{ $document->amount !== null ? \App\Modules\DocumentManagement\Application\Services\Documents\DocumentMetadataValueNormalizer::formatIndonesian($document->amount) : '—' }}</strong></div>
+                    @if(isset($documentTypeFields['currency']))<div class="col-md-6"><span>Mata uang</span><strong>{{ $document->currency ?: '—' }}</strong></div>@endif
+                    @if(isset($documentTypeFields['amount']))<div class="col-md-6"><span>Nominal</span><strong>{{ $document->amount !== null ? \App\Modules\DocumentManagement\Application\Services\Documents\DocumentMetadataValueNormalizer::formatIndonesian($document->amount) : '—' }}</strong></div>@endif
                 </div>
                 <div class="workspace-document-detail-block"><span>Tag</span><div class="d-flex flex-wrap gap-1 mt-2">@forelse($document->tags ?? [] as $tag)<span class="badge text-bg-light border">{{ $tag }}</span>@empty<span class="text-secondary">—</span>@endforelse</div></div>
                 <div class="workspace-document-detail-block"><span>Deskripsi</span><p class="mb-0 mt-2 text-secondary">{{ $document->description ?: 'Tidak ada deskripsi.' }}</p></div>

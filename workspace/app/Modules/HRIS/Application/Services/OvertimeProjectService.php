@@ -3,7 +3,7 @@
 namespace App\Modules\HRIS\Application\Services;
 
 use App\Modules\HRIS\Domain\Models\Employee;
-use Core\Models\Project;
+use App\Modules\ProjectManagement\Domain\Models\Project;
 use Core\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;

@@ -3,7 +3,7 @@
 namespace App\Modules\ProjectManagement\Application\Exports;
 
 use PhpOffice\PhpSpreadsheet\Style\Fill;
-use Core\Models\Project;
+use App\Modules\ProjectManagement\Domain\Models\Project;
 use App\Modules\ProjectManagement\Domain\Models\TicketStatus;
 use App\Modules\ProjectManagement\Domain\Models\TicketPriority;
 use App\Modules\ProjectManagement\Domain\Models\Epic;
@@ -45,7 +45,7 @@ class TicketTemplateSheet implements FromArray, WithHeadings, WithStyles, Should
 
     public function title(): string
     {
-        return 'Ticket Template';
+        return 'Template Tugas';
     }
 
     public function headings(): array
@@ -67,8 +67,8 @@ class TicketTemplateSheet implements FromArray, WithHeadings, WithStyles, Should
         // Return sample data rows
         return [
             [
-                'Sample Ticket Title',
-                'Sample description for the ticket',
+                'Contoh nama tugas',
+                'Contoh deskripsi tugas',
                 'To Do',
                 'Medium',
                 '',

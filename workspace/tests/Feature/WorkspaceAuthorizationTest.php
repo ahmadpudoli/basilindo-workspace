@@ -7,7 +7,8 @@ use App\Modules\CRM\Policies\CrmAccountPolicy;
 use App\Modules\CRM\Policies\CrmLeadPolicy;
 use App\Modules\ProjectManagement\Policies\TicketPolicy;
 use Core\Models\Company;
-use Core\Models\Project;
+use App\Modules\ProjectManagement\Domain\Models\Project;
+use Core\Models\Permission;
 use Core\Models\Role;
 use Core\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -45,6 +46,7 @@ it('limits CRM account and lead access to the user company scope', function () {
 
 it('limits project tickets to project members', function () {
     $member = User::factory()->create();
+    $member->givePermissionTo(Permission::findOrCreate('view_ticket', 'web'));
     $otherUser = User::factory()->create();
     $company = workspaceCompany('Project Company '.Str::random(5));
     $project = Project::create(['company_id' => $company->id, 'name' => 'Scoped project']);
@@ -54,6 +56,54 @@ it('limits project tickets to project members', function () {
 
     expect($policy->view($member, $ticket))->toBeTrue()
         ->and($policy->view($otherUser, $ticket))->toBeFalse();
+});
+
+it('scopes the Project Management project list to projects the user can view', function () {
+    $member = User::factory()->create();
+    $member->givePermissionTo(
+        Permission::findOrCreate('access_project_management', 'web'),
+        Permission::findOrCreate('view_project', 'web'),
+    );
+    $company = workspaceCompany('Scoped list company '.Str::random(5));
+    $visibleProject = Project::create(['company_id' => $company->id, 'name' => 'Visible project '.Str::random(5)]);
+    $hiddenProject = Project::create(['company_id' => $company->id, 'name' => 'Hidden project '.Str::random(5)]);
+    $visibleProject->members()->attach($member);
+
+    $this->actingAs($member)
+        ->get(route('workspace.pm.resource', 'projects'))
+        ->assertOk()
+        ->assertSee($visibleProject->name)
+        ->assertDontSee($hiddenProject->name);
+});
+
+it('checks task list access through the Project Management membership pivot', function () {
+    $member = User::factory()->create();
+    $member->givePermissionTo(Permission::findOrCreate('access_project_management', 'web'));
+    $company = workspaceCompany('Task access company '.Str::random(5));
+    $project = Project::create(['company_id' => $company->id, 'name' => 'PM pivot project']);
+    $project->members()->attach($member);
+
+    expect((new TicketPolicy())->viewAny($member))->toBeTrue();
+});
+
+it('scopes the Project Management task list to member projects', function () {
+    $member = User::factory()->create();
+    $member->givePermissionTo(
+        Permission::findOrCreate('access_project_management', 'web'),
+        Permission::findOrCreate('view_ticket', 'web'),
+    );
+    $company = workspaceCompany('Scoped task list company '.Str::random(5));
+    $visibleProject = Project::create(['company_id' => $company->id, 'name' => 'Member project']);
+    $hiddenProject = Project::create(['company_id' => $company->id, 'name' => 'Non-member project']);
+    $visibleProject->members()->attach($member);
+    $visibleTicket = Ticket::create(['project_id' => $visibleProject->id, 'name' => 'Visible task '.Str::random(5)]);
+    $hiddenTicket = Ticket::create(['project_id' => $hiddenProject->id, 'name' => 'Hidden task '.Str::random(5)]);
+
+    $this->actingAs($member)
+        ->get(route('workspace.pm.resource', 'tickets'))
+        ->assertOk()
+        ->assertSee($visibleTicket->name)
+        ->assertDontSee($hiddenTicket->name);
 });
 
 it('allows a CRM role to enter the shared workspace before company assignment', function () {

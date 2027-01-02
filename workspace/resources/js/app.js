@@ -2,6 +2,407 @@ import './bootstrap';
 import * as bootstrap from 'bootstrap';
 import DateRangePicker from 'daterangepicker';
 
+const workspaceSpringButtonSelector = 'button, .btn, .workspace-primary-action, [role="button"], input[type="button"], input[type="submit"], input[type="reset"], .page-link, .workspace-sort-link, .dropdown-item';
+const workspaceSpringButtonExclusionSelector = '.dropdown-menu, .workspace-table-action-menu, .workspace-project-client-menu, .workspace-project-opportunity-menu, .accordion-button, [data-bs-toggle="collapse"], [aria-expanded][aria-controls], [data-workspace-sidebar-toggle], .workspace-topbar .dropdown, .workspace-user-menu, .workspace-account-menu';
+const decorateWorkspaceSpringButton = (control) => {
+    if (control.closest(workspaceSpringButtonExclusionSelector)) {
+        control.classList.remove('workspace-spring-button');
+        return;
+    }
+    control.classList.add('workspace-spring-button');
+};
+const initializeProjectLinkSwitch = (root) => {
+    const forms = [];
+    if (root instanceof Element && root.matches('[data-project-link-switch]')) forms.push(root);
+    root.querySelectorAll?.('[data-project-link-switch]').forEach((form) => forms.push(form));
+    forms.forEach((fieldset) => {
+        if (fieldset.dataset.initialized === 'true') return;
+        fieldset.dataset.initialized = 'true';
+        const form = fieldset.closest('form');
+        const manualPanel = fieldset.querySelector('[data-project-link-manual]');
+        const opportunityPanel = fieldset.querySelector('[data-project-link-opportunity]');
+        const clientSelect = fieldset.querySelector('[name="client_company_id"]');
+        const clientPicker = fieldset.querySelector('[data-project-client-picker]');
+        const opportunitySelect = fieldset.querySelector('[name="crm_opportunity_id"]');
+        const companySelect = form?.querySelector('[name="company_id"]');
+        const opportunityCompanySummary = fieldset.querySelector('[data-project-opportunity-company-summary]');
+        const clientSummary = fieldset.querySelector('[data-project-link-client-summary]');
+        const opportunityPicker = fieldset.querySelector('[data-project-opportunity-picker]');
+        const opportunityTrigger = opportunityPicker?.querySelector('[data-project-opportunity-trigger]');
+        const opportunityMenu = opportunityPicker?.querySelector('[data-project-opportunity-menu]');
+        const opportunitySearch = opportunityPicker?.querySelector('[data-project-opportunity-search]');
+        const opportunityValue = opportunityPicker?.querySelector('[data-project-opportunity-value]');
+        let opportunityBodyOverflow = null;
+        const closeOpportunityPicker = () => {
+            if (!opportunityMenu) return;
+            if (opportunityMenu.classList.contains('is-mobile-dialog') && opportunityBodyOverflow !== null) {
+                document.body.style.overflow = opportunityBodyOverflow;
+                opportunityBodyOverflow = null;
+            }
+            opportunityMenu.classList.remove('is-open');
+            opportunityMenu.classList.remove('is-mobile-dialog');
+            opportunityMenu.hidden = true;
+            ['top', 'left', 'width', 'max-height', 'min-width', 'position', 'transform', 'box-shadow'].forEach((property) => opportunityMenu.style.removeProperty(property));
+            opportunityMenu.setAttribute('aria-modal', 'false');
+            if (opportunityMenu.parentElement === document.body) opportunityPicker.append(opportunityMenu);
+            opportunityTrigger?.setAttribute('aria-expanded', 'false');
+        };
+        if (opportunitySelect && opportunityPicker && opportunityTrigger && opportunityMenu && opportunitySearch && opportunityValue) {
+            const updateOpportunityPicker = () => {
+                opportunityValue.textContent = opportunitySelect.selectedOptions[0]?.textContent.trim() || 'Pilih Opportunity Won';
+                opportunityMenu.querySelectorAll('[data-project-opportunity-row]').forEach((row) => {
+                    row.classList.toggle('is-selected', row.dataset.projectOpportunityId === opportunitySelect.value);
+                });
+            };
+            const filterOpportunities = () => {
+                const term = opportunitySearch.value.trim().toLocaleLowerCase();
+                let visible = 0;
+                opportunityMenu.querySelectorAll('[data-project-opportunity-row]').forEach((row) => {
+                    row.hidden = !row.dataset.projectOpportunitySearch.includes(term);
+                    if (!row.hidden) visible++;
+                });
+                opportunityMenu.querySelector('[data-project-opportunity-empty]').hidden = visible > 0;
+            };
+            opportunityTrigger.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (opportunityMenu.classList.contains('is-open')) { closeOpportunityPicker(); return; }
+                closeOpportunityPicker();
+                const rect = opportunityTrigger.getBoundingClientRect();
+                const viewportWidth = document.documentElement.clientWidth;
+                const mobileDialog = window.matchMedia('(max-width: 767.98px)').matches;
+                const width = mobileDialog ? Math.max(280, viewportWidth - 24) : rect.width;
+                document.body.append(opportunityMenu);
+                opportunityMenu.style.setProperty('position', 'fixed', 'important');
+                opportunityMenu.style.setProperty('width', `${width}px`, 'important');
+                if (mobileDialog) {
+                    opportunityBodyOverflow = document.body.style.overflow;
+                    document.body.style.overflow = 'hidden';
+                    opportunityMenu.classList.add('is-mobile-dialog');
+                    opportunityMenu.setAttribute('aria-modal', 'true');
+                    opportunityMenu.style.setProperty('top', '50%', 'important');
+                    opportunityMenu.style.setProperty('left', '50%', 'important');
+                    opportunityMenu.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
+                    opportunityMenu.style.setProperty('box-shadow', '0 0 0 100vmax rgba(17,24,39,.48), 0 18px 48px rgba(17,24,39,.28)', 'important');
+                    opportunityMenu.style.maxHeight = 'calc(100dvh - 24px)';
+                } else {
+                    opportunityMenu.setAttribute('aria-modal', 'false');
+                    opportunityMenu.style.setProperty('top', `${Math.min(rect.bottom + 4, window.innerHeight - 24)}px`, 'important');
+                    opportunityMenu.style.setProperty('left', `${Math.max(16, Math.min(rect.left, viewportWidth - width - 16))}px`, 'important');
+                    opportunityMenu.style.maxHeight = `${Math.max(180, window.innerHeight - rect.bottom - 32)}px`;
+                }
+                opportunityMenu.hidden = false;
+                opportunityMenu.classList.add('is-open');
+                opportunityTrigger.setAttribute('aria-expanded', 'true');
+                opportunitySearch.value = '';
+                filterOpportunities();
+                opportunitySearch.focus();
+            });
+            opportunityMenu.addEventListener('click', (event) => {
+                const row = event.target.closest('[data-project-opportunity-row]');
+                const option = row?.querySelector('[data-project-opportunity-option]');
+                if (!option) return;
+                opportunitySelect.value = option.dataset.projectOpportunityOption;
+                opportunitySelect.dispatchEvent(new Event('change', { bubbles: true }));
+                closeOpportunityPicker();
+                opportunityTrigger.focus();
+            });
+            opportunityMenu.addEventListener('keydown', (event) => {
+                if (event.key !== 'Tab' || !opportunityMenu.classList.contains('is-mobile-dialog')) return;
+                const controls = [...opportunityMenu.querySelectorAll('input:not(:disabled), button:not(:disabled)')];
+                const first = controls[0];
+                const last = controls[controls.length - 1];
+                if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+                else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+            });
+            opportunitySearch.addEventListener('input', filterOpportunities);
+            opportunityPicker.querySelector('[data-project-opportunity-close]').addEventListener('click', () => { closeOpportunityPicker(); opportunityTrigger.focus(); });
+            opportunitySelect.addEventListener('change', updateOpportunityPicker);
+            document.addEventListener('click', (event) => {
+                if (!opportunityPicker.contains(event.target) && !opportunityMenu.contains(event.target)) closeOpportunityPicker();
+            });
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && opportunityMenu.classList.contains('is-open')) { closeOpportunityPicker(); opportunityTrigger.focus(); }
+            });
+            updateOpportunityPicker();
+        }
+        if (clientPicker && clientSelect) {
+            const trigger = clientPicker.querySelector('[data-project-client-trigger]');
+            const menu = clientPicker.querySelector('[data-project-client-menu]');
+            const search = clientPicker.querySelector('[data-project-client-search]');
+            const value = clientPicker.querySelector('[data-project-client-value]');
+            const updateClientPicker = () => {
+                value.textContent = clientSelect.selectedOptions[0]?.textContent.trim() || 'Tanpa client';
+                trigger.disabled = clientSelect.disabled;
+            };
+            const filterClientRows = () => {
+                const term = search.value.trim().toLocaleLowerCase();
+                let visible = 0;
+                clientPicker.querySelectorAll('[data-project-client-row]').forEach((row) => {
+                    row.hidden = !`${row.dataset.projectClientName} ${row.dataset.projectClientScope} ${row.dataset.projectClientContact} ${row.dataset.projectClientPic}`.includes(term);
+                    if (!row.hidden) visible++;
+                });
+                clientPicker.querySelector('[data-project-client-empty]').hidden = visible > 0;
+            };
+            trigger.addEventListener('click', () => {
+                menu.hidden = !menu.hidden;
+                trigger.setAttribute('aria-expanded', String(!menu.hidden));
+                if (!menu.hidden) { search.value = ''; filterClientRows(); search.focus(); }
+            });
+            menu.addEventListener('click', (event) => {
+                const row = event.target.closest('[data-project-client-row]');
+                const option = row?.querySelector('[data-project-client-option]');
+                if (!option) return;
+                clientSelect.value = option.dataset.projectClientOption;
+                clientSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                menu.hidden = true;
+                trigger.setAttribute('aria-expanded', 'false');
+            });
+            search.addEventListener('input', filterClientRows);
+            clientSelect.addEventListener('change', updateClientPicker);
+            document.addEventListener('click', (event) => {
+                if (!clientPicker.contains(event.target)) { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); }
+            });
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && !menu.hidden) { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); trigger.focus(); }
+            });
+            updateClientPicker();
+        }
+        const sync = () => {
+            const mode = fieldset.querySelector('[name="project_link_mode"]:checked')?.value || 'manual';
+            const fromOpportunity = mode === 'opportunity';
+            if (!fromOpportunity) closeOpportunityPicker();
+            if (manualPanel) manualPanel.hidden = fromOpportunity;
+            if (opportunityPanel) opportunityPanel.hidden = !fromOpportunity;
+            if (clientSelect) clientSelect.disabled = fromOpportunity;
+            if (clientPicker) clientPicker.querySelector('[data-project-client-trigger]').disabled = fromOpportunity;
+            if (companySelect) companySelect.disabled = fromOpportunity || companySelect.dataset.projectCompanyLocked === 'true';
+            if (opportunitySelect) {
+                opportunitySelect.disabled = !fromOpportunity;
+                if (opportunityTrigger) opportunityTrigger.disabled = !fromOpportunity;
+                const current = opportunitySelect.selectedOptions[0];
+                if (clientSummary) clientSummary.textContent = current?.dataset.clientCompanyName ? `Client : ${current.dataset.clientCompanyName}` : '';
+                if (opportunityCompanySummary) opportunityCompanySummary.textContent = current?.dataset.projectCompanyName ? `Perusahaan operasional: ${current.dataset.projectCompanyName}` : '';
+            }
+        };
+        fieldset.querySelectorAll('[name="project_link_mode"]').forEach((radio) => radio.addEventListener('change', sync));
+        opportunitySelect?.addEventListener('change', sync);
+        sync();
+    });
+};
+const initializeWorkspaceSearchableDropdowns = (root) => {
+    const wrappers = [];
+    if (root instanceof Element && root.matches('[data-searchable-dropdown]')) wrappers.push(root);
+    root.querySelectorAll?.('[data-searchable-dropdown]').forEach((wrapper) => wrappers.push(wrapper));
+    wrappers.forEach((wrapper) => {
+        if (wrapper.dataset.searchableDropdownInitialized === 'true') return;
+        wrapper.dataset.searchableDropdownInitialized = 'true';
+        const search = wrapper.querySelector('[data-dropdown-search]');
+        const label = wrapper.querySelector('[data-dropdown-label]');
+        const items = [...wrapper.querySelectorAll('[data-dropdown-item]')];
+        const update = () => {
+            const selected = items.filter((item) => item.checked);
+            const selectedLabels = selected.map((item) => item.dataset.dropdownValue || item.closest('[data-dropdown-option]')?.querySelector('span')?.textContent.trim() || item.value);
+            if (label) {
+                label.textContent = selectedLabels.length
+                    ? (wrapper.dataset.dropdownSummary === 'count' ? `${selectedLabels.length} dipilih` : selectedLabels.join(', '))
+                    : (wrapper.dataset.dropdownEmptyLabel || 'Pilih dari daftar');
+                label.title = selectedLabels.join(', ');
+            }
+            const query = search?.value.trim().toLowerCase() || '';
+            wrapper.querySelectorAll('[data-dropdown-option]').forEach((option) => {
+                option.classList.toggle('is-filtered', query !== '' && !option.textContent.toLowerCase().includes(query));
+            });
+        };
+        search?.addEventListener('input', update);
+        items.forEach((item) => item.addEventListener('change', () => {
+            if (wrapper.dataset.singleSelect === 'true' && item.checked) {
+                items.forEach((other) => { if (other !== item) other.checked = false; });
+            }
+            update();
+            if (wrapper.dataset.singleSelect === 'true' && item.checked) {
+                const toggle = wrapper.querySelector('[data-bs-toggle="dropdown"]');
+                if (toggle) bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+            }
+        }));
+        wrapper.querySelectorAll('[data-dropdown-option]').forEach((option) => option.addEventListener('click', (event) => {
+            if (event.target.closest('input, label, button, a')) return;
+            const item = option.querySelector('[data-dropdown-item]');
+            if (!item) return;
+            item.checked = item.type === 'checkbox' ? !item.checked : true;
+            item.dispatchEvent(new Event('change', { bubbles: true }));
+        }));
+        update();
+    });
+};
+const applyWorkspaceSpringButtonClass = (root) => {
+    if (root instanceof Element && root.matches(workspaceSpringButtonSelector)) decorateWorkspaceSpringButton(root);
+    root.querySelectorAll?.(workspaceSpringButtonSelector).forEach(decorateWorkspaceSpringButton);
+    initializeProjectLinkSwitch(root);
+    initializeWorkspaceSearchableDropdowns(root);
+};
+const submitProjectDetailMutation = async (form) => {
+    const root = form.closest('[data-pm-project-detail]');
+    const feedback = root?.querySelector('[data-pm-project-feedback]');
+    if (!root || !feedback) return;
+    const formData = new FormData(form);
+    const controls = [...form.querySelectorAll('button, input, select, textarea')];
+    controls.forEach((control) => { control.disabled = true; });
+    root.setAttribute('aria-busy', 'true');
+    root.classList.add('is-loading');
+    try {
+        const requestUrl = new URL(form.action, window.location.href);
+        const sendMutation = () => fetch(requestUrl, {
+            method: (form.method || 'POST').toUpperCase(),
+            body: formData,
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-Workspace-Project-Detail': 'true',
+                'X-CSRF-TOKEN': formData.get('_token') || document.querySelector('meta[name="csrf-token"]')?.content || '',
+            },
+            credentials: 'same-origin',
+        });
+        let response = await sendMutation();
+        if (response.status === 419) {
+            const refreshedPage = await fetch(window.location.href, { credentials: 'same-origin', headers: { Accept: 'text/html' } });
+            if (refreshedPage.ok && !refreshedPage.redirected) {
+                const refreshedHtml = await refreshedPage.text();
+                const refreshedToken = new DOMParser().parseFromString(refreshedHtml, 'text/html').querySelector('meta[name="csrf-token"]')?.content;
+                if (refreshedToken) {
+                    formData.set('_token', refreshedToken);
+                    const tokenField = form.querySelector('input[name="_token"]');
+                    if (tokenField) tokenField.value = refreshedToken;
+                    document.querySelector('meta[name="csrf-token"]')?.setAttribute('content', refreshedToken);
+                    response = await sendMutation();
+                }
+            }
+        }
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            const messages = payload.errors ? Object.values(payload.errors).flat().join(' ') : '';
+            throw new Error(messages || payload.message || 'Perubahan tidak dapat disimpan.');
+        }
+        const modal = form.closest('.modal');
+        const modalInstance = modal ? bootstrap.Modal.getInstance(modal) : null;
+        if (modalInstance) {
+            await new Promise((resolve) => {
+                modal.addEventListener('hidden.bs.modal', resolve, { once: true });
+                modalInstance.hide();
+            });
+        }
+        if (payload.tasks_html) root.querySelector('[data-pm-project-tasks-wrap]')?.replaceWith(document.createRange().createContextualFragment(payload.tasks_html));
+        if (payload.documents_html) root.querySelector('[data-pm-project-documents]')?.replaceWith(document.createRange().createContextualFragment(payload.documents_html));
+        if (payload.notes_html) root.querySelector('[data-pm-project-notes-wrap]')?.replaceWith(document.createRange().createContextualFragment(payload.notes_html));
+        if (payload.members_html) root.querySelector('[data-pm-project-members-content]')?.replaceChildren(document.createRange().createContextualFragment(payload.members_html));
+        if (payload.deleted_document_id) {
+            const row = root.querySelector(`[data-pm-document-row="${CSS.escape(String(payload.deleted_document_id))}"]`);
+            const body = row?.closest('tbody');
+            row?.remove();
+            if (body && !body.querySelector('[data-pm-document-row]')) body.innerHTML = '<tr><td colspan="4" class="text-center text-secondary py-4">Belum ada dokumen.</td></tr>';
+        }
+        if (payload.deleted_note_id) {
+            const row = form.closest('tr');
+            const body = row?.closest('tbody');
+            row?.remove();
+            if (body && body.children.length === 0) body.innerHTML = '<tr><td colspan="5" class="text-center text-secondary py-4">Belum ada catatan pada Project ini.</td></tr>';
+        }
+        feedback.textContent = payload.message || 'Perubahan berhasil disimpan.';
+        feedback.className = 'small text-success mb-3';
+        feedback.hidden = false;
+    } catch (error) {
+        const errorPanel = form.querySelector('[data-workspace-mutation-error]') || (() => {
+            const panel = document.createElement('div');
+            panel.className = 'alert alert-danger mb-3';
+            panel.dataset.workspaceMutationError = '';
+            panel.setAttribute('role', 'alert');
+            form.querySelector('.modal-body')?.prepend(panel);
+            return panel;
+        })();
+        errorPanel.textContent = error.message || 'Koneksi gagal. Periksa jaringan lalu coba kembali.';
+        feedback.textContent = errorPanel.textContent;
+        feedback.className = 'small text-danger mb-3';
+        feedback.hidden = false;
+    } finally {
+        root.classList.remove('is-loading');
+        root.removeAttribute('aria-busy');
+        controls.forEach((control) => { control.disabled = false; });
+    }
+};
+
+document.addEventListener('workspace:before-confirmed-submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-pm-project-mutation')) return;
+    event.preventDefault();
+    submitProjectDetailMutation(form);
+});
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-pm-project-mutation') || event.defaultPrevented) return;
+    if (form.dataset.confirm && form.dataset.confirmHandled !== 'true') return;
+    event.preventDefault();
+    submitProjectDetailMutation(form);
+}, true);
+
+const submitProjectMemberMutation = async (form, submitter) => {
+    const root = form.closest('[data-pm-project-members]');
+    const content = root?.querySelector('[data-pm-project-members-content]');
+    const feedback = root?.querySelector('[data-pm-member-feedback]');
+    if (!root || !content || !feedback) return;
+
+    const formData = new FormData(form);
+    if (submitter?.name) formData.set(submitter.name, submitter.value);
+    const controls = [...root.querySelectorAll('button, input, select')];
+    controls.forEach((control) => { control.disabled = true; });
+    root.classList.add('is-loading');
+    root.setAttribute('aria-busy', 'true');
+    feedback.textContent = 'Memproses perubahan anggota...';
+    feedback.className = 'alert alert-info mb-3';
+    feedback.setAttribute('role', 'status');
+    feedback.hidden = false;
+
+    try {
+        const response = await fetch(new URL(form.action, window.location.href), {
+            method: (form.method || 'POST').toUpperCase(),
+            body: formData,
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            const validationMessages = payload.errors ? Object.values(payload.errors).flat().join(' ') : '';
+            throw new Error(validationMessages || payload.message || 'Perubahan anggota tidak dapat disimpan.');
+        }
+        if (typeof payload.html !== 'string') throw new Error('Daftar anggota tidak dapat diperbarui.');
+        content.innerHTML = payload.html;
+        feedback.textContent = payload.message || 'Daftar anggota diperbarui.';
+        feedback.className = 'alert alert-success mb-3';
+        feedback.setAttribute('role', 'status');
+    } catch (error) {
+        feedback.textContent = error.message || 'Koneksi gagal. Periksa jaringan lalu coba kembali.';
+        feedback.className = 'alert alert-warning mb-3';
+        feedback.setAttribute('role', 'alert');
+    } finally {
+        root.classList.remove('is-loading');
+        root.removeAttribute('aria-busy');
+        controls.forEach((control) => { control.disabled = false; });
+    }
+};
+
+document.addEventListener('workspace:before-confirmed-submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-pm-member-mutation')) return;
+    event.preventDefault();
+    submitProjectMemberMutation(form, event.detail?.submitter);
+});
+
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-pm-member-mutation') || event.defaultPrevented) return;
+    event.preventDefault();
+    submitProjectMemberMutation(form, event.submitter);
+});
+
 const pwaLaunchScreen = document.querySelector('[data-workspace-pwa-launch-screen]');
 if (pwaLaunchScreen && document.documentElement.classList.contains('workspace-pwa-launch-pending')) {
     const launchStartedAt = performance.now();
@@ -530,7 +931,7 @@ const initializeWorkspaceDateInputs = (scope = document) => {
         };
         const open = () => {
             close();
-            mobileDialog = Boolean(source.form?.matches('[data-leave-form], #overtime-form, #claim-form, [data-client-validation="employee"], [data-workspace-holiday-form], [data-workspace-announcement-form], [data-workspace-hris-settings-form]') && window.matchMedia('(max-width: 767.98px)').matches);
+            mobileDialog = Boolean(source.form?.matches('[data-leave-form], #overtime-form, #claim-form, [data-client-validation="employee"], [data-workspace-holiday-form], [data-workspace-announcement-form], [data-workspace-hris-settings-form], [data-workspace-mobile-date-dialog]') && window.matchMedia('(max-width: 767.98px)').matches);
             pendingValue = source.value;
             pendingHasSelection = Boolean(source.value);
             const now = new Date();
@@ -642,6 +1043,12 @@ const initializeWorkspaceDateInputs = (scope = document) => {
                     });
                     footer.append(cancel, confirm); panel.append(footer);
                 } else {
+                    const footer = document.createElement('div'); footer.className = 'workspace-localized-date-desktop-actions';
+                    const clear = panel.querySelector('.workspace-localized-date-clear');
+                    if (clear) footer.append(clear);
+                    const closeButton = document.createElement('button'); closeButton.type = 'button'; closeButton.className = 'btn btn-sm btn-outline-secondary'; closeButton.textContent = 'Tutup';
+                    closeButton.addEventListener('click', () => { close(); visible.focus(); });
+                    footer.append(closeButton); panel.append(footer);
                     const rect = visible.getBoundingClientRect();
                     panel.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - Math.min(340, window.innerWidth - 16) - 8))}px`;
                     panel.style.top = `${Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 420))}px`;
@@ -725,7 +1132,7 @@ window.workspacePdfViewer = {
         viewer.dataset.pdfUrl = url;
         viewer.dataset.downloadUrl = downloadUrl;
         viewer.setAttribute('aria-label', 'Pratinjau PDF');
-        viewer.innerHTML = '<div class="workspace-pdf-toolbar" role="toolbar" aria-label="Kontrol PDF"><div class="workspace-pdf-page-controls"><button type="button" class="btn btn-sm btn-outline-secondary" data-pdf-previous aria-label="Halaman sebelumnya" disabled>‹</button><span data-pdf-page-status aria-live="polite">Memuat PDF…</span><button type="button" class="btn btn-sm btn-outline-secondary" data-pdf-next aria-label="Halaman berikutnya" disabled>›</button></div><div class="workspace-pdf-zoom-controls"><button type="button" class="btn btn-sm btn-outline-secondary" data-pdf-zoom-out aria-label="Perkecil PDF" disabled>−</button><span data-pdf-zoom-label>100%</span><button type="button" class="btn btn-sm btn-outline-secondary" data-pdf-zoom-in aria-label="Perbesar PDF" disabled>+</button></div><a class="btn btn-sm btn-outline-primary" data-pdf-download>Unduh</a></div><div class="workspace-pdf-pages" data-pdf-page-viewport tabindex="0" aria-label="Halaman PDF"></div><div class="workspace-pdf-error" data-pdf-error role="alert" hidden>PDF tidak dapat ditampilkan. Silakan unduh file untuk membukanya.</div>';
+        viewer.innerHTML = '<div class="workspace-pdf-toolbar" role="toolbar" aria-label="Kontrol PDF"><div class="workspace-pdf-page-controls"><button type="button" class="btn btn-sm btn-outline-secondary" data-pdf-previous aria-label="Halaman sebelumnya" disabled>‹</button><span data-pdf-page-status aria-live="polite">Memuat PDF…</span><button type="button" class="btn btn-sm btn-outline-secondary" data-pdf-next aria-label="Halaman berikutnya" disabled>›</button></div><div class="workspace-pdf-zoom-controls"><button type="button" class="btn btn-sm btn-outline-secondary" data-pdf-zoom-out aria-label="Perkecil PDF" disabled>−</button><span data-pdf-zoom-label>100%</span><button type="button" class="btn btn-sm btn-outline-secondary" data-pdf-zoom-in aria-label="Perbesar PDF" disabled>+</button></div><a class="btn btn-sm btn-outline-primary" data-pdf-download>Unduh</a></div><div class="workspace-pdf-pages" data-pdf-page-viewport tabindex="0" aria-label="Semua halaman PDF"></div><div class="workspace-pdf-error" data-pdf-error role="alert" hidden>PDF tidak dapat ditampilkan. Silakan unduh file untuk membukanya.</div>';
         host.append(viewer);
         if (host.closest('.modal.show')) this.load(viewer, url, downloadUrl);
         return viewer;
@@ -733,15 +1140,13 @@ window.workspacePdfViewer = {
     async load(container, url, downloadUrl = url) {
         if (!container || !url) return;
         this.destroy(container);
-        const viewer = {
-            token: 0, document: null, task: null, renderTask: null,
-            page: 1, zoom: 1, baseScale: 1,
-        };
+        const viewer = { token: 0, document: null, task: null, renderTasks: [], resizeObserver: null, pageObserver: null, page: 1, zoom: 1, isRendering: false, scrollHandler: null };
         workspacePdfViewers.set(container, viewer);
         const viewport = container.querySelector('[data-pdf-page-viewport]');
         const status = container.querySelector('[data-pdf-page-status]');
         const zoomLabel = container.querySelector('[data-pdf-zoom-label]');
         const error = container.querySelector('[data-pdf-error]');
+        const download = container.querySelector('[data-pdf-download]');
         const resetControl = (selector) => {
             const control = container.querySelector(selector);
             if (!control) return null;
@@ -753,7 +1158,6 @@ window.workspacePdfViewer = {
         const next = resetControl('[data-pdf-next]');
         const zoomOut = resetControl('[data-pdf-zoom-out]');
         const zoomIn = resetControl('[data-pdf-zoom-in]');
-        const download = container.querySelector('[data-pdf-download]');
         if (!viewport || !status || !zoomLabel || !error) return;
         if (download) download.href = downloadUrl;
         error.textContent = 'PDF tidak dapat ditampilkan. Silakan unduh file untuk membukanya.';
@@ -765,52 +1169,104 @@ window.workspacePdfViewer = {
             if (workspacePdfViewers.get(container) !== viewer) return;
             viewer.task = pdfjsLib.getDocument({ url, withCredentials: true });
             viewer.document = await viewer.task.promise;
-            const renderPage = async () => {
-                if (workspacePdfViewers.get(container) !== viewer) return;
-                viewer.renderTask?.cancel();
-                const token = ++viewer.token;
-                const page = await viewer.document.getPage(viewer.page);
-                if (workspacePdfViewers.get(container) !== viewer || token !== viewer.token) return;
-                const naturalViewport = page.getViewport({ scale: 1 });
-                viewer.baseScale = Math.max(.35, Math.min(2, (viewport.clientWidth - 24) / naturalViewport.width));
-                const pageViewport = page.getViewport({ scale: viewer.baseScale * viewer.zoom });
-                const outputScale = Math.min(window.devicePixelRatio || 1, 2);
-                const canvas = document.createElement('canvas');
-                canvas.className = 'workspace-pdf-page';
-                canvas.width = Math.ceil(pageViewport.width * outputScale);
-                canvas.height = Math.ceil(pageViewport.height * outputScale);
-                canvas.style.width = `${pageViewport.width}px`;
-                canvas.style.height = `${pageViewport.height}px`;
-                viewport.replaceChildren(canvas);
-                viewer.renderTask = page.render({ canvas, canvasContext: canvas.getContext('2d'), viewport: pageViewport, transform: outputScale === 1 ? null : [outputScale, 0, 0, outputScale, 0, 0] });
-                try {
-                    await viewer.renderTask.promise;
-                } catch (renderError) {
-                    if (renderError?.name !== 'RenderingCancelledException') throw renderError;
-                }
-                if (workspacePdfViewers.get(container) !== viewer || token !== viewer.token) return;
-                status.textContent = `Halaman ${viewer.page} dari ${viewer.document.numPages}`;
+            const updateControls = () => {
+                status.textContent = `Halaman ${viewer.page} dari ${viewer.document.numPages} · Semua halaman ditampilkan`;
                 zoomLabel.textContent = `${Math.round(viewer.zoom * 100)}%`;
                 if (previous) previous.disabled = viewer.page <= 1;
                 if (next) next.disabled = viewer.page >= viewer.document.numPages;
                 if (zoomOut) zoomOut.disabled = viewer.zoom <= .5;
                 if (zoomIn) zoomIn.disabled = viewer.zoom >= 2.5;
+            };
+            const scrollToPage = (pageNumber, behavior = 'smooth') => {
+                const pageShell = viewport.querySelector(`[data-pdf-page-number="${pageNumber}"]`);
+                if (!pageShell) return;
+                viewer.page = pageNumber;
+                const viewportRect = viewport.getBoundingClientRect();
+                const pageRect = pageShell.getBoundingClientRect();
+                viewport.scrollTo({ top: viewport.scrollTop + pageRect.top - viewportRect.top - 12, behavior });
+                updateControls();
+            };
+            const showRenderError = () => {
+                viewer.isRendering = false;
+                error.hidden = false;
+            };
+            const renderAllPages = async () => {
+                viewer.renderTasks.forEach((renderTask) => renderTask.cancel());
+                viewer.renderTasks = [];
+                if (workspacePdfViewers.get(container) !== viewer) return;
+                const token = ++viewer.token;
+                viewer.isRendering = true;
+                viewport.replaceChildren();
+                for (let pageNumber = 1; pageNumber <= viewer.document.numPages; pageNumber += 1) {
+                    if (workspacePdfViewers.get(container) !== viewer || token !== viewer.token) return;
+                    const page = await viewer.document.getPage(pageNumber);
+                    if (workspacePdfViewers.get(container) !== viewer || token !== viewer.token) return;
+                    const naturalViewport = page.getViewport({ scale: 1 });
+                    const fitScale = Math.max(.35, Math.min(2, (viewport.clientWidth - 24) / naturalViewport.width));
+                    const scale = fitScale * viewer.zoom;
+                    const pageViewport = page.getViewport({ scale });
+                    const pageShell = document.createElement('div');
+                    pageShell.className = 'workspace-pdf-page-shell';
+                    pageShell.dataset.pdfPageNumber = String(pageNumber);
+                    pageShell.style.width = `${Math.max(viewport.clientWidth - 24, pageViewport.width)}px`;
+                    const canvas = document.createElement('canvas');
+                    canvas.className = 'workspace-pdf-page';
+                    canvas.width = Math.ceil(pageViewport.width);
+                    canvas.height = Math.ceil(pageViewport.height);
+                    canvas.style.width = `${pageViewport.width}px`;
+                    canvas.style.height = `${pageViewport.height}px`;
+                    canvas.setAttribute('aria-label', `Halaman ${pageNumber} dari ${viewer.document.numPages}`);
+                    pageShell.appendChild(canvas);
+                    viewport.appendChild(pageShell);
+                    const renderTask = page.render({ canvas, canvasContext: canvas.getContext('2d'), viewport: pageViewport });
+                    viewer.renderTasks.push(renderTask);
+                    try {
+                        await renderTask.promise;
+                    } catch (renderError) {
+                        if (renderError?.name !== 'RenderingCancelledException') throw renderError;
+                    }
+                    if (workspacePdfViewers.get(container) !== viewer || token !== viewer.token) return;
+                }
+                if (workspacePdfViewers.get(container) !== viewer || token !== viewer.token) return;
+                viewer.isRendering = false;
+                viewer.page = Math.min(viewer.page, viewer.document.numPages);
+                updateControls();
+                scrollToPage(viewer.page, 'auto');
                 container.dispatchEvent(new CustomEvent('workspace:pdf-loaded', { bubbles: true }));
             };
-            previous?.addEventListener('click', () => { if (viewer.page > 1) { viewer.page--; viewport.scrollTop = 0; renderPage().catch(() => { error.hidden = false; }); } });
-            next?.addEventListener('click', () => { if (viewer.page < viewer.document.numPages) { viewer.page++; viewport.scrollTop = 0; renderPage().catch(() => { error.hidden = false; }); } });
-            zoomOut?.addEventListener('click', () => { viewer.zoom = Math.max(.5, viewer.zoom / 1.2); renderPage().catch(() => { error.hidden = false; }); });
-            zoomIn?.addEventListener('click', () => { viewer.zoom = Math.min(2.5, viewer.zoom * 1.2); renderPage().catch(() => { error.hidden = false; }); });
-            await renderPage();
+            previous?.addEventListener('click', () => scrollToPage(Math.max(1, viewer.page - 1)));
+            next?.addEventListener('click', () => scrollToPage(Math.min(viewer.document.numPages, viewer.page + 1)));
+            zoomOut?.addEventListener('click', () => {
+                viewer.zoom = Math.max(.5, Math.round((viewer.zoom / 1.2) * 100) / 100);
+                renderAllPages().catch(showRenderError);
+            });
+            zoomIn?.addEventListener('click', () => {
+                viewer.zoom = Math.min(2.5, Math.round((viewer.zoom * 1.2) * 100) / 100);
+                renderAllPages().catch(showRenderError);
+            });
+            viewer.scrollHandler = () => {
+                if (viewer.isRendering) return;
+                const viewportTop = viewport.getBoundingClientRect().top + 24;
+                const visiblePages = [...viewport.querySelectorAll('[data-pdf-page-number]')];
+                const currentPage = visiblePages.filter((pageShell) => pageShell.getBoundingClientRect().top <= viewportTop).at(-1);
+                const pageNumber = Number(currentPage?.dataset.pdfPageNumber || 1);
+                if (pageNumber !== viewer.page) {
+                    viewer.page = pageNumber;
+                    updateControls();
+                }
+            };
+            viewport.addEventListener('scroll', viewer.scrollHandler, { passive: true });
+            await renderAllPages();
             let observedWidth = viewport.clientWidth;
             viewer.resizeObserver = new ResizeObserver(() => {
                 if (!viewer.document || viewport.clientWidth === observedWidth) return;
                 observedWidth = viewport.clientWidth;
-                renderPage().catch(() => { error.hidden = false; });
+                renderAllPages().catch(showRenderError);
             });
             viewer.resizeObserver.observe(viewport);
         } catch (loadError) {
             if (workspacePdfViewers.get(container) !== viewer) return;
+            viewer.isRendering = false;
             console.error('Gagal merender PDF di viewer aplikasi.', loadError);
             status.textContent = 'PDF tidak dapat dimuat';
             error.hidden = false;
@@ -826,8 +1282,10 @@ window.workspacePdfViewer = {
         const viewer = workspacePdfViewers.get(container);
         if (!viewer) return;
         workspacePdfViewers.delete(container);
-        viewer.renderTask?.cancel();
+        viewer.renderTasks.forEach((renderTask) => renderTask.cancel());
         viewer.resizeObserver?.disconnect();
+        viewer.pageObserver?.disconnect();
+        if (viewer.scrollHandler) container.querySelector('[data-pdf-page-viewport]')?.removeEventListener('scroll', viewer.scrollHandler);
         viewer.task?.destroy().catch(() => {});
         container.querySelector('[data-pdf-page-viewport]')?.replaceChildren();
     },
@@ -1021,6 +1479,78 @@ const applyWorkspaceTableView = (scope = document) => {
 const initializeWorkspaceTableView = () => applyWorkspaceTableView();
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeWorkspaceTableView, { once: true });
 else initializeWorkspaceTableView();
+
+const closeWorkspaceColorPickers = (keepOpen = null) => {
+    document.querySelectorAll('[data-workspace-color-picker]').forEach((picker) => {
+        if (picker === keepOpen) return;
+        picker.querySelector('[data-workspace-color-popover]')?.setAttribute('hidden', '');
+        picker.querySelector('[data-workspace-color-toggle]')?.setAttribute('aria-expanded', 'false');
+    });
+};
+
+document.addEventListener('click', (event) => {
+    const toggle = event.target.closest?.('[data-workspace-color-toggle]');
+    if (toggle) {
+        const picker = toggle.closest('[data-workspace-color-picker]');
+        const popover = picker?.querySelector('[data-workspace-color-popover]');
+        const shouldOpen = popover?.hasAttribute('hidden');
+        closeWorkspaceColorPickers(shouldOpen ? picker : null);
+        if (popover) {
+            popover.toggleAttribute('hidden', !shouldOpen);
+            toggle.setAttribute('aria-expanded', String(shouldOpen));
+            const mobileDialog = shouldOpen && window.matchMedia('(max-width: 768px)').matches;
+            popover.setAttribute('aria-modal', String(mobileDialog));
+            if (mobileDialog) window.requestAnimationFrame(() => popover.querySelector('[data-workspace-color-option]')?.focus());
+        }
+        return;
+    }
+
+    const option = event.target.closest?.('[data-workspace-color-option]');
+    if (option) {
+        const picker = option.closest('[data-workspace-color-picker]');
+        const input = picker?.querySelector('[data-workspace-color-value]');
+        const swatch = picker?.querySelector('[data-workspace-color-swatch]');
+        const color = option.dataset.workspaceColorOption;
+        if (input && /^#[0-9a-fA-F]{6}$/.test(color || '')) {
+            input.value = color;
+            if (swatch) swatch.style.backgroundColor = color;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        closeWorkspaceColorPickers();
+        picker?.querySelector('[data-workspace-color-toggle]')?.focus();
+        return;
+    }
+
+    if (!event.target.closest?.('[data-workspace-color-picker]')) closeWorkspaceColorPickers();
+});
+
+document.addEventListener('input', (event) => {
+    const input = event.target.closest?.('[data-workspace-color-value]');
+    if (!input) return;
+    if (/^#[0-9a-fA-F]{6}$/.test(input.value)) {
+        input.closest('[data-workspace-color-picker]')?.querySelector('[data-workspace-color-swatch]')?.style.setProperty('background-color', input.value);
+    }
+});
+
+document.addEventListener('keydown', (event) => {
+    const openPopover = document.querySelector('[data-workspace-color-popover]:not([hidden])');
+    if (!openPopover) return;
+    const openPicker = document.querySelector('[data-workspace-color-picker]:has([data-workspace-color-popover]:not([hidden]))');
+    if (event.key === 'Escape') {
+        closeWorkspaceColorPickers();
+        openPicker?.querySelector('[data-workspace-color-toggle]')?.focus();
+        return;
+    }
+    if (event.key !== 'Tab' || openPopover.getAttribute('aria-modal') !== 'true') return;
+    const focusable = [...openPopover.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!first || !last) return;
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+});
+
 document.addEventListener('click', (event) => {
     const button = event.target.closest?.('[data-workspace-table-view]');
     const root = button?.closest('[data-workspace-table-view-root]');
@@ -2014,8 +2544,16 @@ document.addEventListener('DOMContentLoaded', () => {
         form.querySelectorAll('.client-validation-error').forEach((element) => element.remove());
         form.querySelectorAll('.is-invalid').forEach((field) => field.classList.remove('is-invalid'));
         const errors = [];
-        const field = (name) => form.querySelector(`[name="${name}"]`);
-        const value = (name) => field(name)?.value?.trim() || '';
+        const field = (name) => {
+            const radio = form.querySelector(`[name="${name}"][type="radio"]`);
+            return radio?.closest('[data-workspace-searchable-dialog]')?.querySelector('[data-bs-toggle="dropdown"]')
+                || form.querySelector(`[name="${name}"]:checked`)
+                || form.querySelector(`[name="${name}"]`);
+        };
+        const value = (name) => {
+            if (form.querySelector(`[name="${name}"][type="radio"]`)) return form.querySelector(`[name="${name}"]:checked`)?.value?.trim() || '';
+            return field(name)?.value?.trim() || '';
+        };
         const addError = (name, message, target = field(name)) => {
             if (!target) return;
             target.classList.add('is-invalid');
@@ -2032,6 +2570,61 @@ document.addEventListener('DOMContentLoaded', () => {
             if (value('sync_type') && !['initial', 'incremental'].includes(value('sync_type'))) addError('sync_type', 'Pilih jenis sinkronisasi yang tersedia.');
             if (value('status') && !['running', 'completed', 'failed'].includes(value('status'))) addError('status', 'Pilih status yang tersedia.');
             if (!['10', '25', '50', '100'].includes(value('per_page'))) addError('per_page', 'Pilih jumlah baris yang tersedia.');
+        }
+
+        if (type === 'project-management') {
+            const resource = form.dataset.pmResource || '';
+            const required = (name, message, max = null) => {
+                if (!value(name)) addError(name, message);
+                else if (max && value(name).length > max) addError(name, `Maksimal ${max} karakter.`);
+            };
+            if (resource === 'projects') {
+                const linkMode = form.querySelector('[name="project_link_mode"]:checked')?.value || '';
+                if (!['manual', 'opportunity'].includes(linkMode)) addError('project_link_mode', 'Pilih cara menghubungkan client project.', form.querySelector('[data-project-link-switch]'));
+                if (linkMode !== 'opportunity') required('company_id', 'Perusahaan wajib dipilih.');
+                required('name', 'Nama project wajib diisi.', 255);
+                if (linkMode === 'opportunity' && !value('crm_opportunity_id')) addError('crm_opportunity_id', 'Pilih Opportunity Won yang akan dihubungkan.');
+                if (value('ticket_prefix').length > 20) addError('ticket_prefix', 'Prefix kode tugas maksimal 20 karakter.');
+                const start = value('start_date'); const end = value('end_date');
+                if (start && end && end < start) addError('end_date', 'Tanggal selesai tidak boleh sebelum tanggal mulai.');
+                if (value('color') && !/^#[0-9a-fA-F]{6}$/.test(value('color'))) addError('color', 'Warna harus memakai format heksadesimal.');
+            }
+            if (resource === 'tickets') {
+                if (!form.hasAttribute('data-pm-project-mutation')) required('project_id', 'Project wajib dipilih.');
+                required('name', 'Nama tugas wajib diisi.', 255);
+                const start = value('start_date'); const due = value('due_date');
+                if (start && due && due < start) addError('due_date', 'Tenggat tidak boleh sebelum tanggal mulai.');
+            }
+            if (resource === 'notes') {
+                if (!form.hasAttribute('data-pm-project-mutation')) required('project_id', 'Project wajib dipilih.');
+                required('title', 'Judul catatan wajib diisi.', 255); required('content', 'Isi catatan wajib diisi.');
+            }
+            if (resource === 'comments') { required('ticket_id', 'Tugas wajib dipilih.'); required('comment', 'Komentar wajib diisi.'); }
+            if (resource === 'statuses' || resource === 'priorities') {
+                required('name', `Nama ${resource === 'statuses' ? 'status' : 'prioritas'} wajib diisi.`, 100);
+                if (value('sort_order') && (!/^\d+$/.test(value('sort_order')) || Number(value('sort_order')) > 9999)) addError('sort_order', 'Urutan harus berupa angka dari 0 sampai 9.999.');
+                if (value('color') && !/^#[0-9a-fA-F]{6}$/.test(value('color'))) addError('color', 'Warna harus memakai format heksadesimal.');
+            }
+        }
+        if (type === 'project-management-detail') {
+            if (form.dataset.pmResource === 'status' && !value('ticket_status_id')) addError('ticket_status_id', 'Status wajib dipilih.');
+            if (form.dataset.pmResource === 'comment' && !value('comment')) addError('comment', 'Komentar wajib diisi.');
+            if (form.dataset.pmResource === 'comment' && value('comment').length > 10000) addError('comment', 'Komentar maksimal 10.000 karakter.');
+        }
+        if (type === 'project-management-import') {
+            const file = field('ticket_file')?.files?.[0];
+            if (!file) addError('ticket_file', 'Pilih file CSV atau TXT.');
+            else if (!/\.(csv|txt)$/i.test(file.name)) addError('ticket_file', 'File harus berformat CSV atau TXT.');
+            else if (file.size > 5 * 1024 * 1024) addError('ticket_file', 'Ukuran file maksimal 5 MB.');
+        }
+        if (type === 'project-management-member' && !form.querySelector('[name="user_ids[]"]:checked')) {
+            addError('user_ids[]', 'Pilih minimal satu pengguna yang akan ditambahkan.', form.querySelector('[data-searchable-dropdown] [data-bs-toggle="dropdown"]'));
+        }
+        if (type === 'project-management-list') {
+            if (value('q').length > 120) addError('q', 'Pencarian maksimal 120 karakter.');
+            if (value('limit') && !['10', '25', '50', '100'].includes(value('limit'))) addError('limit', 'Pilih jumlah baris yang tersedia.');
+            if (value('date_from') && value('date_to') && value('date_to') < value('date_from')) addError('date_to', 'Tanggal sampai tidak boleh sebelum tanggal dari.');
+            if (value('integration_source') && !['odoo', 'local'].includes(value('integration_source'))) addError('integration_source', 'Pilih sumber data yang tersedia.');
         }
 
         if (type === 'company') {
@@ -2196,6 +2789,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const canonical = amount.includes(',') ? amount.replace(/\./g, '').replace(',', '.') : amount;
                 if (!/^\d+(?:\.\d+)?$/.test(canonical)) addError('amount', 'Nominal harus berupa angka desimal yang valid.', field('amount'));
             }
+            const currency = form.querySelector('select[name="currency"]');
+            if (currency?.required && !currency.value) addError('currency', 'Mata uang wajib dipilih.', currency);
+            if (currency?.value && currency.value !== 'IDR') addError('currency', 'Mata uang dokumen hanya dapat menggunakan IDR.', currency);
             form.querySelectorAll('[name^="metadata["][required]').forEach((metadataField) => {
                 if (!metadataField.value?.trim()) addError(metadataField.name, 'Metadata wajib diisi.', metadataField);
             });
@@ -2213,7 +2809,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!value('code')) addError('code', 'Kode tipe dokumen wajib diisi.');
             else if (value('code').length > 100) addError('code', 'Kode tipe dokumen maksimal 100 karakter.');
 
-            const allowedMetadataTypes = new Set(['string', 'text', 'numeric', 'numeric_decimal', 'date', 'datetime', 'boolean']);
+            const allowedMetadataTypes = new Set(['string', 'text', 'numeric', 'numeric_decimal', 'date', 'datetime', 'boolean', 'currency']);
             const metadataNames = new Set();
             form.querySelectorAll('[data-metadata-row]').forEach((row) => {
                 const metadataName = row.querySelector('[data-metadata-name]');
@@ -2543,32 +3139,52 @@ document.addEventListener('DOMContentLoaded', () => {
         update();
     });
 
-    document.querySelectorAll('[data-searchable-dropdown]').forEach((wrapper) => {
-        const search = wrapper.querySelector('[data-dropdown-search]');
-        const label = wrapper.querySelector('[data-dropdown-label]');
-        const items = [...wrapper.querySelectorAll('[data-dropdown-item]')];
-        const update = () => {
-            const selected = items.filter((item) => item.checked);
-            const selectedLabels = selected.map((item) => item.dataset.dropdownValue || item.closest('[data-dropdown-option]')?.querySelector('span')?.textContent.trim() || item.value);
-            if (label) {
-                label.textContent = selectedLabels.length
-                    ? (wrapper.dataset.dropdownSummary === 'count' ? `${selectedLabels.length} dipilih` : selectedLabels.join(', '))
-                    : (wrapper.dataset.dropdownEmptyLabel || 'Pilih dari daftar');
-                label.title = selectedLabels.join(', ');
-            }
-            const query = search?.value.trim().toLowerCase() || '';
-            wrapper.querySelectorAll('[data-dropdown-option]').forEach((option) => {
-                option.classList.toggle('is-filtered', query !== '' && !option.textContent.toLowerCase().includes(query));
-            });
-        };
-        search?.addEventListener('input', update);
-        items.forEach((item) => item.addEventListener('change', () => {
-            if (wrapper.dataset.singleSelect === 'true' && item.checked) {
-                items.forEach((other) => { if (other !== item) other.checked = false; });
-            }
-            update();
-        }));
-        update();
+    let mobileSearchDialogBodyOverflow = null;
+    document.addEventListener('shown.bs.dropdown', (event) => {
+        const wrapper = event.target instanceof Element ? event.target.closest('[data-workspace-searchable-dialog]') : null;
+        if (!wrapper || !window.matchMedia('(max-width: 767.98px)').matches) return;
+        const menu = wrapper.querySelector('.dropdown-menu');
+        const toggle = wrapper.querySelector('[data-bs-toggle="dropdown"]');
+        if (!menu || !toggle) return;
+        mobileSearchDialogBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        menu.classList.add('workspace-dropdown-menu--mobile-dialog');
+        menu.setAttribute('role', 'dialog');
+        menu.setAttribute('aria-modal', 'true');
+        menu.setAttribute('aria-labelledby', `${wrapper.id}-dialog-title`);
+        toggle.setAttribute('aria-haspopup', 'dialog');
+        menu.querySelector('[data-dropdown-search]')?.focus({ preventScroll: true });
+    });
+    document.addEventListener('hidden.bs.dropdown', (event) => {
+        const wrapper = event.target instanceof Element ? event.target.closest('[data-workspace-searchable-dialog]') : null;
+        const menu = wrapper?.querySelector('.workspace-dropdown-menu--mobile-dialog');
+        if (!wrapper || !menu) return;
+        menu.classList.remove('workspace-dropdown-menu--mobile-dialog');
+        menu.removeAttribute('role');
+        menu.removeAttribute('aria-modal');
+        menu.removeAttribute('aria-labelledby');
+        wrapper.querySelector('[data-bs-toggle="dropdown"]')?.removeAttribute('aria-haspopup');
+        if (mobileSearchDialogBodyOverflow !== null) document.body.style.overflow = mobileSearchDialogBodyOverflow;
+        mobileSearchDialogBodyOverflow = null;
+        wrapper.querySelector('[data-bs-toggle="dropdown"]')?.focus({ preventScroll: true });
+    });
+    document.addEventListener('click', (event) => {
+        const close = event.target.closest?.('[data-workspace-searchable-dialog-close]');
+        if (!close) return;
+        const toggle = close.closest('[data-workspace-searchable-dialog]')?.querySelector('[data-bs-toggle="dropdown"]');
+        if (!toggle) return;
+        event.preventDefault();
+        bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab') return;
+        const menu = document.querySelector('.workspace-dropdown-menu--mobile-dialog');
+        if (!menu) return;
+        const focusable = [...menu.querySelectorAll('button:not(:disabled), input:not(:disabled), [href], [tabindex]:not([tabindex="-1"])')].filter((element) => element.getClientRects().length);
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     });
 
     document.querySelectorAll('[data-document-company-select]').forEach((select) => {
@@ -3465,10 +4081,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (sortField) sortField.value = displayUrl.searchParams.get('sort') || 'created_at';
                     if (directionField) directionField.value = displayUrl.searchParams.get('direction') || 'desc';
                 }
-                if (['numbering-rules', 'roles', 'users', 'announcements', 'integration', 'queue-jobs', 'email-queue', 'hris-employees', 'companies', 'vendors', 'hris-settings', 'hris-workflow', 'hris-expense-categories', 'audit-log'].includes(tableRoot.dataset.tableKey)) {
+                if (['numbering-rules', 'roles', 'users', 'announcements', 'integration', 'queue-jobs', 'email-queue', 'hris-employees', 'companies', 'vendors', 'hris-settings', 'hris-workflow', 'hris-expense-categories', 'audit-log', 'project-management-projects', 'project-management-tickets', 'project-management-notes', 'project-management-comments', 'project-management-statuses', 'project-management-priorities'].includes(tableRoot.dataset.tableKey)) {
                     const sortField = filter.querySelector('[name="sort"]');
                     const directionField = filter.querySelector('[name="direction"]');
-                    if (sortField) sortField.value = displayUrl.searchParams.get('sort') || ({'numbering-rules':'company_id',announcements:'starts_at',integration:'created_at','queue-jobs':'queued_at','email-queue':'queued_at','hris-employees':'created_at',companies:'created_at',vendors:'created_at','hris-settings':'effective_from','hris-workflow':'company_id','hris-expense-categories':'sort_order','audit-log':'created_at'}[tableRoot.dataset.tableKey] || 'name');
+                    if (sortField) sortField.value = displayUrl.searchParams.get('sort') || ({'numbering-rules':'company_id',announcements:'starts_at',integration:'created_at','queue-jobs':'queued_at','email-queue':'queued_at','hris-employees':'created_at',companies:'created_at',vendors:'created_at','hris-settings':'effective_from','hris-workflow':'company_id','hris-expense-categories':'sort_order','audit-log':'created_at','project-management-projects':'name','project-management-tickets':'name','project-management-notes':'title','project-management-comments':'created_at','project-management-statuses':'name','project-management-priorities':'name'}[tableRoot.dataset.tableKey] || 'name');
                     if (directionField) directionField.value = displayUrl.searchParams.get('direction') || (['announcements', 'integration', 'queue-jobs', 'email-queue', 'hris-employees', 'companies', 'vendors', 'hris-settings', 'audit-log'].includes(tableRoot.dataset.tableKey) ? 'desc' : 'asc');
                     if (tableRoot.dataset.tableKey === 'email-queue') {
                         const perPageField = filter.querySelector('[name="per_page"]');
@@ -3874,7 +4490,7 @@ document.addEventListener('DOMContentLoaded', () => {
             row.className = 'workspace-metadata-row';
             row.draggable = true;
             row.dataset.metadataRow = 'true';
-            const types = [['string', 'Teks'], ['text', 'Teks panjang'], ['numeric', 'Angka'], ['numeric_decimal', 'Angka desimal'], ['date', 'Tanggal'], ['datetime', 'Tanggal & waktu'], ['boolean', 'Ya/Tidak']];
+            const types = [['string', 'Teks'], ['text', 'Teks panjang'], ['numeric', 'Angka'], ['numeric_decimal', 'Angka desimal'], ['date', 'Tanggal'], ['datetime', 'Tanggal & waktu'], ['boolean', 'Ya/Tidak'], ['currency', 'Mata uang (IDR)']];
             row.innerHTML = `<span class="workspace-metadata-drag" title="Tarik untuk mengurutkan" aria-label="Tarik untuk mengurutkan">⋮⋮</span><div class="workspace-metadata-row-field"><label>Nama field</label><input type="text" data-metadata-name placeholder="contoh: nomor_invoice"></div><div class="workspace-metadata-row-field"><label>Tipe input</label><select data-metadata-type>${types.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select></div><label class="workspace-metadata-required"><input type="checkbox" data-metadata-required> Wajib</label><button type="button" class="workspace-metadata-remove" data-metadata-remove aria-label="Hapus metadata">&times;</button>`;
             row.querySelector('[data-metadata-name]').value = field.field_name || '';
             row.querySelector('[data-metadata-type]').value = field.type || 'string';
@@ -3997,6 +4613,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
+// Register UI enhancement after delegated submit handlers so an enhancement
+// initialization error cannot prevent AJAX mutations from being bound.
+try {
+    applyWorkspaceSpringButtonClass(document);
+} catch (error) {
+    console.error('Workspace UI enhancement initialization failed.', error);
+}
+new MutationObserver((records) => records.forEach(({ addedNodes }) => addedNodes.forEach((node) => {
+    if (!(node instanceof Element)) return;
+    try {
+        applyWorkspaceSpringButtonClass(node);
+    } catch (error) {
+        console.error('Workspace UI enhancement update failed.', error);
+    }
+}))).observe(document.documentElement, { childList: true, subtree: true });
 
 document.addEventListener('DOMContentLoaded', () => {
     const page = document.querySelector('[data-announcement-history]');

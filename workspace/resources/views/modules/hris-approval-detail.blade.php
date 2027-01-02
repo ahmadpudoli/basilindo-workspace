@@ -100,6 +100,25 @@
                             <div><dt>Divisi / unit</dt><dd>{{ $model->organization_unit_name ?: '-' }}</dd></div>
                             <div><dt>Jenis / lokasi</dt><dd>{{ $model->overtime_type === 'external_project' ? 'External / Project' : 'Internal' }} · {{ $model->work_location ?: '-' }}</dd></div>
                             <div><dt>Total durasi</dt><dd>{{ intdiv($model->duration_minutes, 60) }} jam {{ $model->duration_minutes % 60 }} menit</dd></div>
+                            @if($model->overtime_type === 'external_project')
+                                @php($approvalReferenceType = $model->work_reference_type ?: ($model->opportunity_id ? 'opportunity' : ($model->project_id ? 'project' : 'none')))
+                                @if($approvalReferenceType === 'project')
+                                    @php($approvalClients = $model->project?->clients?->pluck('name')->filter()->unique()->join(', '))
+                                    @php($approvalProjectStatus = $model->project?->end_date && $model->project->end_date->toDateString() < now()->toDateString() ? 'Selesai' : 'Aktif')
+                                    <div><dt>Project</dt><dd>{{ $model->project?->name ?: $model->reference_name_snapshot ?: 'Project tidak tersedia' }}</dd></div>
+                                    <div><dt>Client</dt><dd>{{ $approvalClients ?: 'Belum ditentukan' }}</dd></div>
+                                    <div><dt>Status project</dt><dd>{{ $model->project ? $approvalProjectStatus : 'Informasi project tidak tersedia' }}</dd></div>
+                                @elseif($approvalReferenceType === 'opportunity')
+                                    <div><dt>Opportunity</dt><dd>{{ $model->opportunity?->name ?: $model->reference_name_snapshot ?: 'Opportunity tidak tersedia' }}</dd></div>
+                                    <div><dt>Client</dt><dd>{{ $model->opportunity?->account?->name ?: 'Belum ditentukan' }}</dd></div>
+                                    <div><dt>Status opportunity</dt><dd>{{ $model->opportunity ? app(\App\Modules\HRIS\Application\Services\OvertimeWorkReferenceService::class)->statusLabel($model->opportunity) : ($model->reference_status_snapshot ?: 'Informasi opportunity tidak tersedia') }}</dd></div>
+                                    @if($model->opportunity?->project)
+                                        <div><dt>Project terkait</dt><dd>{{ $model->opportunity->project->name }}</dd></div>
+                                    @endif
+                                @else
+                                    <div><dt>Referensi pekerjaan</dt><dd>Belum dipilih</dd></div>
+                                @endif
+                            @endif
                             <div class="is-reason"><dt>Alasan</dt><dd>{{ $model->reason ?: '-' }}</dd></div>
                         </dl>
                     @endif

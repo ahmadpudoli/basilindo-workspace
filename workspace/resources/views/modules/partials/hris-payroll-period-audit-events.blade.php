@@ -15,7 +15,7 @@
                             <tbody>@foreach($event->entry_details as $detail)<tr>
                                 <td class="text-nowrap">{{ $detail['work_date'] }}</td>
                                 <td><strong>{{ $detail['request_number'] }}</strong><small>{{ $detail['employee_name'] }}</small><small class="payroll-audit-work-description">{{ $detail['work_description'] }}</small></td>
-                                <td class="text-nowrap">{{ $detail['start_time'] }}–{{ $detail['end_time'] }}</td>
+                                <td class="text-nowrap">{{ $detail['work_date'] }} {{ $detail['start_time'] }}–{{ $detail['end_date'] ?? $detail['work_date'] }} {{ $detail['end_time'] }}</td>
                                 <td><span class="payroll-audit-day-badge {{ $detail['day_type'] === 'Hari libur' ? 'is-holiday' : 'is-workday' }}">{{ $detail['day_type'] }}</span></td>
                                 <td class="text-end text-nowrap">{{ intdiv($detail['duration_minutes'], 60) }}j {{ $detail['duration_minutes'] % 60 }}m</td>
                             </tr>@endforeach</tbody>

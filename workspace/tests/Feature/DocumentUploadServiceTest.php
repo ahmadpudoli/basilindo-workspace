@@ -3,7 +3,7 @@
 use App\Modules\DocumentManagement\Domain\Models\DocumentType;
 use App\Modules\DocumentManagement\Application\Services\Documents\DocumentUploadService;
 use Core\Models\Company;
-use Core\Models\Project;
+use App\Modules\ProjectManagement\Domain\Models\Project;
 use Core\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;

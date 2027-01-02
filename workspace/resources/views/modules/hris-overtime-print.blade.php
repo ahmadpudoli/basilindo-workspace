@@ -98,7 +98,7 @@
         </section></section>
         <section class="print-content-panel" data-print-flow-block><h3>Rincian pekerjaan lembur</h3>
             <table><thead><tr><th>#</th><th>Tanggal</th><th>Waktu</th><th>Jenis hari</th><th>Uraian pekerjaan</th><th>Durasi</th></tr></thead><tbody>
-                @foreach($item->entries as $index => $entry)<tr><td>{{ $index + 1 }}</td><td>{{ $entry->work_date?->format('d/m/Y') ?? '—' }}</td><td>{{ substr((string) $entry->start_time, 0, 5) }}–{{ substr((string) $entry->end_time, 0, 5) }}</td><td>{{ $entry->day_type === 'holiday' ? 'Hari Libur' : 'Hari Kerja' }}</td><td>{{ $entry->work_description }}</td><td>{{ intdiv((int) $entry->duration_minutes, 60) }}j {{ (int) $entry->duration_minutes % 60 }}m</td></tr>@endforeach
+                @foreach($item->entries as $index => $entry)<tr><td>{{ $index + 1 }}</td><td>{{ $entry->work_date?->format('d/m/Y') ?? '—' }}@if(($entry->end_date ?? $entry->work_date)?->toDateString() !== $entry->work_date?->toDateString())–{{ $entry->end_date?->format('d/m/Y') }}@endif</td><td>{{ substr((string) $entry->start_time, 0, 5) }}–{{ substr((string) $entry->end_time, 0, 5) }}</td><td>{{ $entry->day_type === 'holiday' ? 'Hari Libur' : 'Hari Kerja' }}</td><td>{{ $entry->work_description }}</td><td>{{ intdiv((int) $entry->duration_minutes, 60) }}j {{ (int) $entry->duration_minutes % 60 }}m</td></tr>@endforeach
             </tbody></table>
             @if($item->reason)<div class="field wide mt-3"><label>Alasan pengajuan</label><strong>{{ $item->reason }}</strong></div>@endif
         </section>

@@ -139,6 +139,8 @@ class RoleSeeder extends Seeder
         $projectPermissions = Permission::whereIn('name', [
             'view_company', 'view_any_company', 'view_project', 'view_any_project', 'create_project', 'update_project', 'delete_project',
             'view_ticket', 'view_any_ticket', 'create_ticket', 'update_ticket', 'delete_ticket',
+            'view_note', 'view_any_note', 'create_note', 'update_note', 'delete_note',
+            'view_comment', 'view_any_comment', 'create_comment', 'update_comment', 'delete_comment',
         ])->get();
         $projectAdmin->syncPermissions($projectPermissions);
         $projectMember->syncPermissions($projectPermissions->filter(fn ($permission) => str_starts_with($permission->name, 'view')));

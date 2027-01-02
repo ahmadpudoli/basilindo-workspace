@@ -17,7 +17,7 @@ class TicketsExport implements FromCollection, WithHeadings, WithMapping, WithSt
     protected $tickets;
     protected $selectedColumns;
     protected $availableColumns = [
-        'uuid' => 'Ticket ID',
+        'uuid' => 'ID Tugas',
         'name' => 'Title',
         'description' => 'Description',
         'status' => 'Status',

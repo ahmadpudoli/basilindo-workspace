@@ -28,9 +28,15 @@
                     @foreach($definitions as $field => $config)
                         @php($metadataType = $config['type'] ?? 'string')
                         @php($metadataValue = old('metadata.'.$field, $metadata[$field] ?? ''))
+                        @php($metadataLabel = match ($field) { 'amount' => 'Nominal', 'currency' => 'Mata uang', default => str($field)->headline() })
+                        @php($metadataErrorName = match ($field) { 'amount' => 'amount', 'currency' => 'currency', default => 'metadata.'.$field })
                         <div class="col-md-6">
-                            <label class="form-label">{{ str($field)->headline() }} @if($config['mandatory'])*@endif</label>
-                            @if($metadataType === 'text')
+                            <label class="form-label">{{ $metadataLabel }} @if($config['mandatory'])*@endif</label>
+                            @if($field === 'amount' && in_array($metadataType, ['numeric', 'numeric_decimal'], true))
+                                <input name="amount" value="{{ \App\Modules\DocumentManagement\Application\Services\Documents\DocumentMetadataValueNormalizer::formatIndonesian(old('amount', $metadataValue)) }}" class="form-control" inputmode="decimal" data-local-decimal data-metadata-type="{{ $metadataType }}" placeholder="0,00" @required($config['mandatory'])>
+                            @elseif($field === 'currency' && $metadataType === 'currency')
+                                <select name="currency" class="form-select" @required($config['mandatory'])><option value="IDR" @selected(old('currency', $metadataValue ?: 'IDR') === 'IDR')>IDR — Rupiah Indonesia</option></select>
+                            @elseif($metadataType === 'text')
                                 <textarea name="metadata[{{ $field }}]" class="form-control" rows="3" @required($config['mandatory'])>{{ old('metadata.'.$field, $metadata[$field] ?? '') }}</textarea>
                             @elseif($metadataType === 'boolean')
                                 <input type="hidden" name="metadata[{{ $field }}]" value="0">
@@ -38,7 +44,7 @@
                             @else
                                 <input name="metadata[{{ $field }}]" value="{{ in_array($metadataType, ['numeric', 'numeric_decimal'], true) ? \App\Modules\DocumentManagement\Application\Services\Documents\DocumentMetadataValueNormalizer::formatIndonesian($metadataValue) : $metadataValue }}" class="form-control" @required($config['mandatory']) @if(in_array($metadataType, ['numeric','numeric_decimal'], true)) type="text" inputmode="decimal" data-local-decimal data-metadata-type="{{ $metadataType }}" @elseif($metadataType === 'date') type="date" @elseif($metadataType === 'datetime') type="datetime-local" @else type="text" @endif>
                             @endif
-                            @error('metadata.'.$field)<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                            @error($metadataErrorName)<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                         </div>
                     @endforeach
                 </div>

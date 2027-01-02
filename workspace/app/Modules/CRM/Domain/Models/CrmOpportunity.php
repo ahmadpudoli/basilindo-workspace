@@ -2,7 +2,7 @@
 
 namespace App\Modules\CRM\Domain\Models;
 
-use Core\Models\Project;
+use App\Modules\ProjectManagement\Domain\Models\Project;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;

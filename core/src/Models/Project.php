@@ -14,6 +14,19 @@ class Project extends Model
 {
     use HasFactory;
 
+    protected static function booted(): void
+    {
+        static::created(function (self $project): void {
+            if (filled($project->project_number)) {
+                return;
+            }
+
+            $project->forceFill([
+                'project_number' => 'PRJ-'.str_pad((string) $project->getKey(), 6, '0', STR_PAD_LEFT),
+            ])->saveQuietly();
+        });
+    }
+
     protected $connection = 'core';
 
     protected $fillable = [

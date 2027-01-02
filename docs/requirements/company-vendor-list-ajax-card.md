@@ -17,3 +17,4 @@ Pengguna yang berwenang menemukan dan mengelola vendor yang terhubung dengan per
 - `viewAny`, scope perusahaan vendor, serta policy show/update/delete tetap berlaku.
 - Tombol aksi tambah tetap berada di sisi kanan header pada layar mobile seperti daftar Perusahaan, memakai ikon kontekstual, style utama compact, dan label “Tambah”.
 - Pada perangkat mobile, wrapper daftar dan kartu tabel mengikuti lebar viewport. Lebar minimum tabel hanya berlaku di dalam area scroll horizontal, sehingga tidak mengubah skala atau lebar seluruh halaman.
+- Pada viewport desktop, filter Vendor mengikuti alur horizontal dengan lebar minimum yang nyaman untuk pencarian, perusahaan, status, jumlah baris, dan aksi; bila ruang tidak cukup, field membungkus alami tanpa menyusut hingga label terpotong. Layout mobile tetap responsif.

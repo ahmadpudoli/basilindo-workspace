@@ -20,7 +20,7 @@ Browser
 - **Identity**: Core/Identity mengelola user, password lokal, role, permission, company membership, session, dan audit login. Tidak ada SSO pada runtime.
 - **core/**: shared code untuk model general, migration, factory, dan library. Core bukan aplikasi terpisah.
 - **Laravel UI**: Blade + Bootstrap untuk layout, navigation, halaman, form, dan tabel dasar. Livewire hanya menjadi adapter presentasi untuk pencarian dinamis, wizard, review interaktif, dan status progress. Controller/Form Request/Policy serta service domain tetap berada di Laravel.
-- **PostgreSQL**: source of truth terpusat untuk metadata dan status bisnis. Binary tidak disimpan di database. Modul Workspace memakai prefix `ws_`, sedangkan model shared memakai koneksi `core` dengan prefix `core_`.
+- **PostgreSQL**: source of truth terpusat untuk metadata dan status bisnis. Binary tidak disimpan di database. Tabel platform bersama memakai prefix `core_`, domain Project Management memakai prefix `pm_`, dan tabel Workspace memakai prefix `ws_`.
 - **Redis**: cache hasil yang aman, queue backend, distributed lock, dan throttling. Redis bukan source of truth.
 - **MinIO**: bucket private dengan object key acak yang tidak berasal langsung dari nama file pengguna dan menyertakan ekstensi berdasarkan tipe file tervalidasi.
 - **Queue worker**: OCR, checksum, preview, matching berat, dan bundling berjalan asynchronous.
@@ -36,9 +36,8 @@ Browser
 
 - `Core\\Models\\User`: identitas aplikasi dan relasi membership general.
 - `Core\\Models\\Company`: master seluruh entitas perusahaan, baik Group/anak perusahaan internal maupun client/vendor eksternal.
-- `Core\\Models\\ProjectParty`: hubungan perusahaan dengan project berdasarkan role `client`, `vendor`, atau `partner`.
-- `Core\\Models\\Project`: project lintas aplikasi; fitur ticket atau dokumen tetap dimiliki aplikasi pemakainya.
 - `Core\\Models\\Setting` dan `Roles`: fungsi general aplikasi.
+- Project, project parties, dan project membership dimiliki `ProjectManagement` dan runtime memakai tabel `pm_`. Tabel `core_` lama dipertahankan sebagai arsip kompatibilitas sampai periode rollback/observasi berakhir.
 - Seluruh file migration aktif berada di `core/database/migrations`, dikelompokkan menjadi `shared/`, `file-organizer/`, dan `project-management/`.
 - Ownership logic tetap mengikuti domain, tetapi `core` menjadi satu-satunya source of truth untuk schema database.
 - Migration `shared/` dan migration Workspace dijalankan oleh `workspace` sebagai owner tunggal database.
@@ -46,7 +45,8 @@ Browser
 Ownership perubahan data harus mengikuti pemilik domain. Aplikasi lain menyimpan reference ID dan memakai service/API/event ketika boundary dipisahkan; tidak boleh membuat salinan model yang sama dengan aturan bisnis berbeda.
 
 - `Identity`: user, external identity, company membership, roles, permissions.
-- `Catalog`: group/anak perusahaan, client/vendor sebagai role perusahaan, project, project parties, document type, tags.
+- `Catalog`: group/anak perusahaan, client/vendor sebagai role perusahaan, document type, tags.
+- `ProjectManagement`: project, project parties, project membership, ticket, status, priority, dan notes.
 - `Documents`: upload, versions, metadata, object storage, lifecycle.
 - `Search`: filter, sorting, full-text metadata, saved searches.
 - `Verification`: relations, matching rules, review decisions, discrepancies.
@@ -67,7 +67,7 @@ workspace/app/Modules/
 └── HRIS/                 # future: employee, organization, attendance, payroll
 ```
 
-Core adalah platform bersama, sedangkan Company, CRM, ProjectManagement, dan DocumentManagement adalah empat modul bisnis aktif. HRIS akan mengikuti kontrak yang sama. Model shared di `core/src` tetap menjadi source of truth untuk entitas lintas modul; modul tidak membuat salinan User, Company, atau Project.
+Core adalah platform bersama, sedangkan Company, CRM, ProjectManagement, dan DocumentManagement adalah empat modul bisnis aktif. HRIS akan mengikuti kontrak yang sama. Model shared di `core/src` menjadi source of truth untuk User dan Company. Project dimiliki ProjectManagement; modul lain memakai kontrak publiknya dan tidak membuat salinan Project.
 
 Aturan boundary:
 

@@ -5,6 +5,7 @@
 !workspace/public/vendor/**
 
 user_test.txt
+.agents/*
 
 
 # Abaikan file environment/konfigurasi rahasia di semua subfolder
@@ -44,6 +45,8 @@ docs/test
 !/docs/requirements/hris-leave-requests-list-display.md
 !/docs/requirements/workspace-card-view-typography.md
 !/docs/requirements/hris-overtime-mobile-input-dialog.md
+!/docs/requirements/hris-overtime-full-datetime.md
+!/docs/requirements/hris-approval-overtime-work-reference.md
 !/docs/requirements/hris-claim-mobile-date-picker-dialog.md
 !/docs/requirements/hris-region-master.md
 !/docs/requirements/hris-employee-list-ajax-display.md
@@ -53,6 +56,7 @@ docs/test
 !/docs/requirements/archive-data-retention.md
 !/docs/requirements/company-list-ajax-card.md
 !/docs/requirements/company-vendor-list-ajax-card.md
+!/docs/requirements/project-client-and-won-opportunity-link.md
 !/docs/requirements/hris-payroll-period-list-ajax-card.md
 !/docs/requirements/hris-settings-and-audit-list-ajax-card.md
 !/docs/requirements/core-queue-jobs-list.md
@@ -82,7 +86,12 @@ docs/test
 !/docs/logs/2026-12-27-workspace-user-guide-claims-create-steps.md
 !/docs/logs/2026-12-27-workspace-user-guide-finance-and-approvals-captures.md
 !/docs/logs/2026-12-27-workspace-user-guide-claim-summary-step-5-access.md
+!/docs/logs/2026-12-30-project-client-and-won-opportunity-link.md
 !/docs/logs/2026-12-14-hris-overtime-mobile-input-dialog.md
+!/docs/logs/2026-12-31-hris-overtime-full-datetime.md
+!/docs/logs/2026-12-31-workspace-date-popover-desktop-close.md
+!/docs/logs/2026-12-31-hris-approval-overtime-work-reference.md
+!/docs/logs/2026-12-31-hris-overtime-reference-mobile-dialog.md
 !/docs/logs/2026-12-14-hris-claim-mobile-date-picker-dialog.md
 !/docs/logs/2026-12-17-hris-leave-print.md
 !/docs/logs/2026-12-17-hris-overtime-print.md
@@ -240,3 +249,25 @@ readme-deployment.txt
 !/docs/logs/2026-12-28-header-dropdown-right-alignment.md
 !/docs/logs/2026-12-28-workspace-ios-pwa-launch-assets.md
 !/docs/logs/2026-12-28-workspace-pwa-install-guide.md
+!/docs/requirements/project-management-task-terminology.md
+!/docs/logs/2026-12-29-project-management-task-terminology.md
+!/docs/requirements/project-management-analytics-consolidation.md
+!/docs/logs/2026-12-29-project-management-analytics-consolidation.md
+!/docs/requirements/project-management-epic-permissions-removal.md
+!/docs/logs/2026-12-29-project-management-epic-permission-removal.md
+!/docs/requirements/project-management-epic-deferral.md
+!/docs/logs/2026-12-29-project-management-epic-deferral.md
+!/docs/requirements/project-management-crud-global-ux.md
+!/docs/logs/2026-12-29-project-management-crud-global-ux.md
+!/docs/logs/2026-12-29-project-management-hris-visual-alignment.md
+!/docs/requirements/workspace-ui-global-style.md
+!/docs/ui-global-list-page-standard.md
+!/docs/decisions/project-management-project-numbering.md
+!/docs/logs/2026-12-29-workspace-ui-global-style.md
+!/docs/decisions/project-domain-ownership.md
+!/docs/requirements/project-management-domain-ownership-migration.md
+!/docs/logs/2026-12-30-project-domain-ownership-decision.md
+
+!/docs/requirements/workspace-css-split.md
+!/docs/logs/2026-12-31-workspace-css-split.md
+!/docs/logs/2026-12-31-project-domain-ownership-migration.md

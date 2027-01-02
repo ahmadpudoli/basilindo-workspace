@@ -11,5 +11,5 @@ it('renders the project management dashboard with the active status schema', fun
     $this->actingAs($user)
         ->get('/workspace/project-management')
         ->assertOk()
-        ->assertSee('Ticket terbuka');
+        ->assertSee('Tugas terbuka');
 });

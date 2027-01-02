@@ -2,7 +2,7 @@
 
 namespace App\Modules\ProjectManagement\Domain\Models;
 
-use Core\Models\Project;
+use App\Modules\ProjectManagement\Domain\Models\Project;
 use Core\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

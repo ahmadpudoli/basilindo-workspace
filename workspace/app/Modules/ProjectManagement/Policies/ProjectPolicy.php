@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\ProjectManagement\Policies;
 
-use Core\Models\Project;
+use App\Modules\ProjectManagement\Domain\Models\Project;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Foundation\Auth\User as AuthUser;
+use Illuminate\Support\Facades\DB;
 
 class ProjectPolicy
 {
@@ -22,7 +23,10 @@ class ProjectPolicy
             return true;
         }
 
-        return $project->members()->where('users.id', $authUser->id)->exists();
+        return DB::connection('pm')->table('project_members')
+            ->where('project_id', $project->getKey())
+            ->where('user_id', $authUser->getKey())
+            ->exists();
     }
 
     private function hasGlobalProjectView(AuthUser $authUser): bool

@@ -82,7 +82,7 @@
             str_contains($name, 'company') || str_contains($name, 'vendor') => 'Company & Vendor',
             str_contains($name, 'crm_') => 'CRM',
             str_contains($name, 'document') => 'Document Management',
-            str_contains($name, 'project') || str_contains($name, 'ticket') || str_contains($name, 'epic') || str_contains($name, 'note') || str_contains($name, 'comment') => 'Project Management',
+            str_contains($name, 'project') || str_contains($name, 'ticket') || str_contains($name, 'note') || str_contains($name, 'comment') => 'Project Management',
             str_contains($name, 'hris') || str_ends_with($name, '_employee') || str_ends_with($name, '_leave_request') || str_ends_with($name, '_overtime') || str_ends_with($name, '_claim') => 'HRIS',
             str_contains($name, 'user') || str_contains($name, 'role') || str_contains($name, 'audit') || $name === 'access_settings' => 'Core & Pengaturan',
             default => 'Lainnya',

@@ -12,6 +12,6 @@
         </div>
         <a class="btn btn-sm btn-outline-primary" data-pdf-download href="{{ $downloadUrl ?? $url }}">Unduh</a>
     </div>
-    <div class="workspace-pdf-pages" data-pdf-page-viewport tabindex="0" aria-label="Halaman PDF"></div>
+    <div class="workspace-pdf-pages" data-pdf-page-viewport tabindex="0" aria-label="Semua halaman PDF"></div>
     <div class="workspace-pdf-error" data-pdf-error role="alert" hidden>PDF tidak dapat ditampilkan. Silakan unduh file untuk membukanya.</div>
 </section>

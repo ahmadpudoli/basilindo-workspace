@@ -47,7 +47,7 @@ class Company extends Model
 
     public function projects()
     {
-        return $this->hasMany(Project::class);
+        return $this->hasMany(config('core.models.project', Project::class));
     }
 
     public function vendors()
@@ -121,12 +121,12 @@ class Company extends Model
 
     public function projectParties()
     {
-        return $this->hasMany(ProjectParty::class);
+        return $this->hasMany(config('core.models.project_party', ProjectParty::class));
     }
 
     public function clientProjects()
     {
-        return $this->belongsToMany(Project::class, 'project_parties')
+        return $this->belongsToMany(config('core.models.project', Project::class), 'project_parties')
             ->wherePivot('role', 'client')
             ->withPivot('role', 'is_primary')
             ->withTimestamps();
@@ -134,7 +134,7 @@ class Company extends Model
 
     public function vendorProjects()
     {
-        return $this->belongsToMany(Project::class, 'project_parties')
+        return $this->belongsToMany(config('core.models.project', Project::class), 'project_parties')
             ->wherePivot('role', 'vendor')
             ->withPivot('role', 'is_primary')
             ->withTimestamps();

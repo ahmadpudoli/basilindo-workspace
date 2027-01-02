@@ -4,7 +4,7 @@ namespace App\Modules\CRM\Application\Services;
 
 use App\Modules\CRM\Domain\Models\CrmOpportunity;
 use App\Modules\CRM\Domain\Models\CrmPipelineStage;
-use Core\Models\Project;
+use App\Modules\ProjectManagement\Domain\Models\Project;
 use Throwable;
 
 final class ConvertOpportunityToProject

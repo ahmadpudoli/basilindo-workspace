@@ -109,7 +109,7 @@ class HrisOperationsController extends Controller
 
         $model = match ($type) {
             'leave' => LeaveRequest::query()->with(['employee.company', 'employee.manager', 'dates', 'approvalEvents.actor'])->findOrFail($id),
-            'overtime' => OvertimeRequest::query()->with(['employee.company', 'employee.manager', 'entries', 'approvalEvents.actor'])->findOrFail($id),
+            'overtime' => OvertimeRequest::query()->with(['employee.company', 'employee.manager', 'entries', 'approvalEvents.actor', 'project.clients', 'opportunity.project', 'opportunity.account', 'opportunity.contact', 'opportunity.pipelineStage', 'opportunity.closingStatus'])->findOrFail($id),
             'claim' => Claim::query()->with(['employee.company', 'employee.manager', 'expenseItems.attachments', 'project'])->findOrFail($id),
             default => abort(404),
         };

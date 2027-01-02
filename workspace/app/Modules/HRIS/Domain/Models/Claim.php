@@ -23,7 +23,7 @@ class Claim extends Model
     public function finalApprover() { return $this->belongsTo(\Core\Models\User::class, 'final_approved_by'); }
     public function expenseItems() { return $this->hasMany(ClaimExpenseItem::class)->where('is_active', true)->orderBy('line_number'); }
     public function approvalEvents() { return $this->hasMany(ApprovalEvent::class, 'request_id')->where('request_type', 'claim')->orderBy('created_at'); }
-    public function project() { return $this->belongsTo(\Core\Models\Project::class); }
+    public function project() { return $this->belongsTo(\App\Modules\ProjectManagement\Domain\Models\Project::class); }
     public function opportunity() { return $this->belongsTo(\App\Modules\CRM\Domain\Models\CrmOpportunity::class, 'opportunity_id'); }
     public function getStatusLabelAttribute(): string { return ['draft' => 'Draft', 'pending_manager' => 'Menunggu persetujuan atasan', 'pending_finance' => 'Menunggu persetujuan Finance', 'pending_final' => 'Menunggu approval final', 'completed' => 'Selesai', 'awaiting_accountability' => 'Menunggu pertanggungjawaban', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'needs_revision' => 'Perlu revisi', 'submitted' => 'Diajukan'][$this->status] ?? ucfirst(str_replace('_', ' ', (string) $this->status)); }
     public function getEffectiveSubmissionDateAttribute(): ?\Illuminate\Support\Carbon { return $this->revision_submitted_at ?: $this->submitted_at ?: $this->created_at; }

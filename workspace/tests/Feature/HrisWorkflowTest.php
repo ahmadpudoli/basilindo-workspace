@@ -36,11 +36,11 @@ it('renders only accessible company projects on the overtime form and rejects in
     $employee->update(['user_id' => $user->id]);
     $accessibleCompany = Company::create(['name' => 'OT-PROJECT-ACCESS', 'code' => 'OT-PROJECT-ACCESS', 'entity_type' => 'company', 'classification' => 'internal', 'roles' => ['operating_company'], 'status' => 'active']);
     $user->companies()->attach($accessibleCompany);
-    $project = \Core\Models\Project::create(['company_id' => $company->id, 'name' => 'Allowed Overtime Project', 'ticket_prefix' => 'OTF']);
+    $project = \App\Modules\ProjectManagement\Domain\Models\Project::create(['company_id' => $company->id, 'name' => 'Allowed Overtime Project', 'ticket_prefix' => 'OTF']);
     $project->members()->attach($user);
-    $crossCompanyProject = \Core\Models\Project::create(['company_id' => $accessibleCompany->id, 'name' => 'Accessible Company Project', 'ticket_prefix' => 'OTC']);
+    $crossCompanyProject = \App\Modules\ProjectManagement\Domain\Models\Project::create(['company_id' => $accessibleCompany->id, 'name' => 'Accessible Company Project', 'ticket_prefix' => 'OTC']);
     $crossCompanyProject->members()->attach($user);
-    \Core\Models\Project::create(['company_id' => $company->id, 'name' => 'Hidden Overtime Project', 'ticket_prefix' => 'OTH']);
+    \App\Modules\ProjectManagement\Domain\Models\Project::create(['company_id' => $company->id, 'name' => 'Hidden Overtime Project', 'ticket_prefix' => 'OTH']);
     $this->actingAs($user)->get(route('workspace.hris.overtime.create'))->assertOk()
         ->assertSee('Referensi pekerjaan')->assertSee('Cari nama project atau client')->assertSee('Status')->assertSee('Client')->assertSee('Allowed Overtime Project')->assertSee('Accessible Company Project')->assertDontSee('Hidden Overtime Project');
     $data = ['overtime_type' => 'external_project', 'project_id' => 'not-an-id', 'entries' => [['work_date' => now()->subDay()->format('Y-m-d'), 'start_time' => '18:00', 'end_time' => '20:00', 'work_description' => 'Project work']]];
@@ -51,7 +51,7 @@ it('renders only accessible company projects on the overtime form and rejects in
 it('persists an optional project on external overtime and clears it on internal revision', function () {
     [$user, $company, $employee] = hrisEmployeeForTest('HRIS-OT-PROJECT');
     $user->givePermissionTo(\Core\Models\Permission::firstOrCreate(['name' => 'view_project', 'guard_name' => 'web']));
-    $project = \Core\Models\Project::create(['company_id' => $company->id, 'name' => 'Project Lembur', 'ticket_prefix' => 'OTP']);
+    $project = \App\Modules\ProjectManagement\Domain\Models\Project::create(['company_id' => $company->id, 'name' => 'Project Lembur', 'ticket_prefix' => 'OTP']);
     $project->members()->attach($user);
     $data = ['overtime_type' => 'external_project', 'project_id' => $project->id, 'work_date' => '2026-10-24', 'start_time' => '18:00', 'end_time' => '20:00', 'reason' => 'Pekerjaan project'];
     $service = app(OvertimeService::class);
@@ -92,7 +92,7 @@ it('supports an opportunity as external overtime reference and snapshots its sta
 it('rejects an inaccessible or nonexistent overtime project without creating a request', function (string $scope) {
     [$user, $company, $employee] = hrisEmployeeForTest('OT-DENY-'.$scope);
     $otherCompany = Company::create(['name' => 'Other company', 'code' => 'OT-OTHER-'.$scope, 'entity_type' => 'company', 'classification' => 'internal', 'roles' => ['operating_company'], 'status' => 'active']);
-    $project = \Core\Models\Project::create(['company_id' => $scope === 'other_company' ? $otherCompany->id : $company->id, 'name' => 'Restricted project', 'ticket_prefix' => 'OTR']);
+    $project = \App\Modules\ProjectManagement\Domain\Models\Project::create(['company_id' => $scope === 'other_company' ? $otherCompany->id : $company->id, 'name' => 'Restricted project', 'ticket_prefix' => 'OTR']);
     if (in_array($scope, ['other_company', 'no_membership'], true)) {
         $user->givePermissionTo(\Core\Models\Permission::firstOrCreate(['name' => 'view_project', 'guard_name' => 'web']));
     }

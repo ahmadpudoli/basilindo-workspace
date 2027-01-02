@@ -18,7 +18,7 @@ class OvertimeRequest extends Model
     protected static function booted(): void { static::creating(function (self $item): void { $item->id ??= (string) Str::ulid(); if ($item->status !== 'draft') $item->request_number ??= self::generateRequestNumber(); }); }
     public static function generateRequestNumber(): string { return 'HRIS-OVERTIME-'.now()->format('Ymd').'-'.Str::upper(Str::random(10)); }
     public function employee() { return $this->belongsTo(Employee::class); }
-    public function project() { return $this->belongsTo(\Core\Models\Project::class); }
+    public function project() { return $this->belongsTo(\App\Modules\ProjectManagement\Domain\Models\Project::class); }
     public function opportunity() { return $this->belongsTo(\App\Modules\CRM\Domain\Models\CrmOpportunity::class, 'opportunity_id'); }
     public function entries() { return $this->hasMany(OvertimeRequestEntry::class)->orderBy('sort_order'); }
     public function payrollEntries() { return $this->hasMany(PayrollOvertimeEntry::class, 'overtime_request_id'); }

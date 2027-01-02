@@ -86,6 +86,7 @@ class OvertimePayrollService
                     'work_date' => $entry->work_date?->format('d/m/Y') ?? '—',
                     'start_time' => substr((string) $entry->start_time, 0, 5),
                     'end_time' => substr((string) $entry->end_time, 0, 5),
+                    'end_date' => ($entry->end_date ?? $entry->work_date)?->format('d/m/Y'),
                     'day_type' => match ($entry->day_type) {
                         'holiday' => 'Hari libur',
                         'weekend' => 'Akhir pekan',

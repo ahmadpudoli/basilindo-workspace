@@ -19,7 +19,7 @@ use App\Modules\Core\Notifications\Services\EmailNotificationDispatcher;
 use App\Modules\Core\Notifications\Jobs\SendWebPushNotification;
 use App\Modules\ProjectManagement\Domain\Models\Notification;
 use Core\Models\Role;
-use Core\Models\Project;
+use App\Modules\ProjectManagement\Domain\Models\Project;
 use Core\Models\User;
 use Core\Models\Company;
 use App\Modules\Core\Application\Services\Audit\AuditModelObserver;
@@ -179,7 +179,7 @@ class AppServiceProvider extends ServiceProvider
         foreach ([
             \Core\Models\Company::class,
             \Core\Models\Vendor::class,
-            \Core\Models\Project::class,
+            \App\Modules\ProjectManagement\Domain\Models\Project::class,
             \Core\Models\OrganizationUnit::class,
             \App\Modules\CRM\Domain\Models\CrmAccount::class,
             \App\Modules\CRM\Domain\Models\CrmContact::class,

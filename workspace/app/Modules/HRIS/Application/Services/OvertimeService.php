@@ -54,21 +54,22 @@ class OvertimeService
             $config = HrisSetting::resolve($employee->company_id, 'hris.overtime_rounding', ['mode' => 'down', 'interval_minutes' => 30]);
             $interval = max(1, (int) ($config['interval_minutes'] ?? 30));
             $normalized = collect($entries)->values()->map(function (array $entry, int $index) use ($config, $interval): array {
-                $start = CarbonImmutable::createFromFormat('H:i', $entry['start_time']);
-                $end = CarbonImmutable::createFromFormat('H:i', $entry['end_time']);
+                $start = CarbonImmutable::createFromFormat('!Y-m-d\\TH:i', $entry['start_at'], config('app.timezone', 'Asia/Jakarta'));
+                $end = CarbonImmutable::createFromFormat('!Y-m-d\\TH:i', $entry['end_at'], config('app.timezone', 'Asia/Jakarta'));
                 if ($end->lessThanOrEqualTo($start)) {
-                    throw ValidationException::withMessages(["entries.{$index}.end_time" => 'Jam selesai harus setelah jam mulai. Lembur lintas tengah malam tidak diperbolehkan.']);
+                    throw ValidationException::withMessages(["entries.{$index}.end_at" => 'Tanggal dan waktu selesai harus setelah tanggal dan waktu mulai.']);
                 }
-                $minutes = $start->diffInMinutes($end);
+                $minutes = (int) $start->diffInMinutes($end);
                 $minutes = ($config['mode'] ?? 'down') === 'up' ? (int) (ceil($minutes / $interval) * $interval) : (int) (floor($minutes / $interval) * $interval);
-                if ($minutes <= 0) throw ValidationException::withMessages(["entries.{$index}.end_time" => 'Durasi setelah pembulatan harus lebih dari 0 menit.']);
-                return [...$entry, 'duration_minutes' => $minutes, 'sort_order' => $index];
+                if ($minutes <= 0) throw ValidationException::withMessages(["entries.{$index}.end_at" => 'Durasi setelah pembulatan harus lebih dari 0 menit.']);
+                unset($entry['start_at'], $entry['end_at']);
+                return [...$entry, 'work_date' => $start->toDateString(), 'end_date' => $end->toDateString(), 'start_time' => $start->format('H:i'), 'end_time' => $end->format('H:i'), 'duration_minutes' => $minutes, 'sort_order' => $index];
             });
             $minutes = (int) $normalized->sum('duration_minutes');
             $maximum = HrisSetting::resolve($employee->company_id, 'hris.overtime_maximum_minutes');
             if ($maximum !== null && $minutes > (int) $maximum) throw ValidationException::withMessages(['entries' => "Total durasi lembur setelah pembulatan tidak boleh melebihi {$maximum} menit."]);
+            app(OvertimeScheduleConflictService::class)->assertNoConflicts($employee, $normalized, $request);
             if (! $draft && ! $revisionDraft) {
-                app(OvertimeScheduleConflictService::class)->assertNoConflicts($employee, $normalized, $request);
                 app(OvertimeDurationLimitService::class)->assertWithinLimits($employee, $normalized, $request);
             }
             $first = $normalized->first();

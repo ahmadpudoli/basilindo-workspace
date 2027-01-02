@@ -2,6 +2,8 @@
 
 return [
     'models' => [
+        'project' => App\Modules\ProjectManagement\Domain\Models\Project::class,
+        'project_party' => App\Modules\ProjectManagement\Domain\Models\ProjectParty::class,
         'document' => App\Modules\DocumentManagement\Domain\Models\Document::class,
         // Core exposes configurable model bindings so feature modules can own
         // their domain models without falling back to the removed legacy

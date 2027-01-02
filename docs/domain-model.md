@@ -1,7 +1,7 @@
 # Domain Model Awal
 
 Pengajuan lembur HRIS untuk jenis `external_project` memiliki referensi pekerjaan
-opsional yang dapat menunjuk ke `Core\Models\Project` atau CRM opportunity. Referensi
+opsional yang dapat menunjuk ke Project milik Project Management atau CRM opportunity. Referensi
 disimpan sebagai `project`, `opportunity`, atau `none`; nama dan status referensi juga
 disimpan sebagai snapshot agar histori pengajuan tetap dapat dibaca ketika data sumber
 berubah atau dihapus. Jenis internal tidak menyimpan relasi pekerjaan.
@@ -10,7 +10,7 @@ berubah atau dihapus. Jenis internal tidak menyimpan relasi pekerjaan.
 
 ### Pemilik data
 
-- `core/`: users, companies, organization units, vendors, projects, project membership, external identities, dan settings general.
+- `core/`: users, companies, organization units, vendors, external identities, dan settings general. Tabel Project `core_` lama dipertahankan sebagai arsip; runtime Project dimiliki Project Management.
 - `app/file-organizer/` Workspace: Core/Identity, Company, CRM, Project Management, dan Document Management dalam satu modular monolith.
 - `project-sso/`: adapter OIDC opsional/future federation; bukan bagian dari runtime domain utama Workspace.
 
@@ -20,8 +20,9 @@ berubah atau dihapus. Jenis internal tidak menyimpan relasi pekerjaan.
 - `account_profile_photos`: metadata foto profil Workspace per user (disk private, object key, MIME, ukuran); binary berada di MinIO dan metadata tidak mengubah tabel identitas `core.users`.
 - `company_user`: keanggotaan user dan role/scope; satu user dapat memiliki banyak perusahaan/pihak. Hak akses dokumen dibatasi berdasarkan company ID yang terhubung pada user; dimiliki `core`.
 - `announcements`: informasi admin dengan audience global atau satu kategori perusahaan/role/modul, prioritas, masa tayang, dan isi rich text tersanitasi. `announcement_targets` menyimpan satu atau beberapa target pada kategori terpilih; kolom target tunggal lama dibackfill dan dipertahankan untuk kompatibilitas. `announcement_user_states` menyimpan status baca/sembunyikan per pengguna.
-- `projects`: proyek yang dijalankan oleh anak perusahaan internal; dimiliki `core`, sedangkan ticket/dokumen adalah extension domain aplikasi.
-- `project_parties`: relasi project dengan perusahaan client/vendor/partner. Vendor adalah role perusahaan, bukan master entity terpisah. Model/tabel vendor lama dipertahankan sementara hanya untuk kompatibilitas migrasi.
+- `projects`: proyek yang dijalankan oleh anak perusahaan internal; dimiliki Project Management dan disimpan di `pm_projects`. Tabel legacy `core_projects` dipertahankan untuk kompatibilitas/rollback.
+- `project_parties`: relasi project dengan perusahaan client/vendor/partner; target tabel `pm_project_parties`. Vendor adalah role perusahaan, bukan master entity terpisah.
+- `project_members`: membership user pada project; target tabel `pm_project_members`, dipindahkan bersama Project agar authorization tidak terbelah.
 - `document_parties`: pihak yang menerbitkan, menerima, membayar, atau menerima pembayaran dokumen.
 - `document_types`: Invoice, PO, Receipt, Contract, Payment Proof, dan tipe custom.
 - `documents`: metadata dokumen, owner scope, status lifecycle, tanggal, nomor referensi, nominal, checksum.

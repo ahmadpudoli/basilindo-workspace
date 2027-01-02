@@ -21,5 +21,6 @@
 - Filter tanggal Audit Trail memakai date range picker bersama dengan default Bulan Ini serta markup floating label global.
 - Filter, scope perusahaan, status arsip, dan perilaku CRUD yang ada tetap dipertahankan.
 - Panel filter daftar workflow HRIS memiliki garis batas yang tegas dan mudah dibedakan dari area tabel, termasuk pada layar mobile.
+- Pencarian konfigurasi workflow mencari nama perusahaan dari koleksi perusahaan pada koneksi Core dan nama/email approver dari model User Core; query utama tetap pada koneksi HRIS dan tidak membuat subquery relasi lintas koneksi.
 - Panel filter Kategori Biaya HRIS ditempatkan dengan jarak atas yang sama seperti panel daftar Workflow Approval HRIS.
 - Pada layar mobile, panel filter Kategori Biaya HRIS memiliki margin 12 px di sisi atas, kanan, bawah, dan kiri.

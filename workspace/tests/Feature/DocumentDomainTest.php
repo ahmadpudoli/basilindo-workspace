@@ -3,7 +3,7 @@
 use Core\Models\Company;
 use App\Modules\DocumentManagement\Domain\Models\Document;
 use App\Modules\DocumentManagement\Domain\Models\DocumentType;
-use Core\Models\Project;
+use App\Modules\ProjectManagement\Domain\Models\Project;
 use Core\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;

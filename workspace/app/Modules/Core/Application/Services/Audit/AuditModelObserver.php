@@ -58,7 +58,7 @@ class AuditModelObserver
             str_contains($model::class, '\\CRM\\') => 'crm',
             str_contains($model::class, '\\Integration\\') => 'integration',
             str_contains($model::class, '\\Core\\Notifications\\') => 'notifications',
-            str_contains($model::class, '\\ProjectManagement\\') || $model instanceof \Core\Models\Project => 'project_management',
+            str_contains($model::class, '\\ProjectManagement\\') => 'project_management',
             str_contains($model::class, '\\Company\\') || in_array($model::class, [\Core\Models\Company::class, \Core\Models\Vendor::class], true) => 'company',
             str_contains($model::class, '\\DocumentManagement\\') => 'documents',
             str_starts_with($model::class, 'Core\\Models\\') => 'core',
